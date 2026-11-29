@@ -189,7 +189,7 @@ ok('teeth: clean copy reports the declared count',
    a slow machine as a broken cache. */
 const parseLine = (base.out.match(/(\d+) AST parse\(s\) shared by (\d+) walk\(s\)\./) || []);
 ok('teeth: clean copy parses each source once and shares it across every walk',
-  parseLine[1] === '4' && parseLine[2] === '25',
+  parseLine[1] === '4' && parseLine[2] === '27',
   parseLine[0] || 'the gate printed no parse/walk line at all');
 
 /* One deliberate break per check, and one per clause where a check holds several. `expect` is the
@@ -219,6 +219,18 @@ const BR = 'claude/migrate-to-github-deploy-3F5RD';
 const SRI = 'SRI on every CDN script the publish set loads';
 const PUBSET = 'Publish set is exactly the intended files, and that set is what ships';
 const OPSPAGE = 'Ops console ships nothing it should not';
+/* The live robots meta, spelled once: four `[8]`-ops rows and two GREENS patch this one line, and
+   two spellings would mean a row that edits one tag and asserts about another. */
+const ROBOTS = '<meta name="robots" content="noindex, nofollow">';
+/* A service_role key of the real Supabase shape — header.payload.signature, base64url — built
+   rather than pasted, so the point it makes is visible: the literal `service_role` is INSIDE the
+   base64 payload and appears nowhere in the token's text, which is why the whole-file grep this
+   replaced could never have seen one. The signature is nonsense on purpose; nothing verifies it
+   and a real key must never sit in this repo. */
+const b64u = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+const SVC_JWT = `${b64u({ alg: 'HS256', typ: 'JWT' })}.`
+  + `${b64u({ iss: 'supabase', ref: 'mnnlgcxnvodjwlhhiphq', role: 'service_role', iat: 1782696125, exp: 2098272125 })}`
+  + '.U5XtRZTBvicRqeA0Q02wIbJD5-BLOkQplQF11ynklFA';
 const LINKS = 'Published pages link only to published files';
 /* The one line in ops.html that renders a public-authored string. Every HTML-sink break below
    rewrites exactly this line, so a break that stops matching it is a no-op and `patch()` throws
@@ -676,6 +688,74 @@ const BREAKS = [
   ['[8] ops.html grows a JSX element, which it loads no Babel to transform', 'ops.html',
     (s) => s.replace(OPS_SAFE_WRITE, '    const badge = <span>ops</span>;\n' + OPS_SAFE_WRITE),
     '8', OPSPAGE],
+  /* ---- the ops console's OTHER three clauses, added 2026-11-29 ---------------------------
+     `noindex`, `no service_role` and `unlinked` were whole-file substrings from 2026-09-13 to
+     2026-11-29 and had ZERO breaks between them — every `[8] ops.html …` row above belongs to
+     the HTML-sink walk — so three clauses on a published page had never been negative-tested in
+     either direction. Measured against the old clause before the rewrite (2026-11-29), THREE
+     realistic edits left the gate printing `All 21 mechanical checks passed`, and they are the
+     first three rows below. The sharpest is the service_role JWT: a Supabase service key is a
+     JWT whose payload is base64url, so the literal `service_role` never appears in the file and
+     the old `/service_role/` matched nothing. That key bypasses RLS outright — CLAUDE.md names
+     this clause as the only one here that is a breach rather than a weakened layer.
+     Thirteen breaks: one per `must()` of the three new clauses (and of the narrowed literal in
+     the walk below), plus two shapes of the one must that the commented-out tag and a plain
+     deletion share, plus one per detector of the two-detector `unlinked` must. */
+  ['[8] ops.html ships a real-shaped service_role JWT (the literal is base64, so the old grep saw nothing)',
+    'ops.html', (s) => s.replace(/var SUPABASE_ANON = '[^']+'/, `var SUPABASE_ANON = '${SVC_JWT}'`),
+    '8', OPSPAGE],
+  /* Invariant 1's break (c) in a second file: the regex read a commented-out tag as a live one. */
+  ['[8] ops.html comments out its robots meta, text and all', 'ops.html',
+    (s) => s.replace(ROBOTS, `<!-- ${ROBOTS} -->`), '8', OPSPAGE],
+  /* Supabase's current key scheme is not a JWT at all, so no widening of the literal reaches it. */
+  ['[8] ops.html ships an sb_secret_ key', 'ops.html',
+    (s) => s.replace(/var SUPABASE_ANON = '[^']+'/,
+      "var SUPABASE_ANON = 'sb_secret_sJ3kQ2mZr9TfW1xV7pLbNc'"), '8', OPSPAGE],
+  /* The plain deletion — the one case the old regex was written for. Same `must()` as the
+     commented-out row above, kept separately because one is the measured hole and the other is
+     the case the clause always claimed to cover. */
+  ['[8] ops.html loses its robots meta outright', 'ops.html',
+    (s) => s.replace(ROBOTS, ''), '8', OPSPAGE],
+  ['[8] the robots meta survives but no longer says noindex', 'ops.html',
+    (s) => s.replace(ROBOTS, '<meta name="robots" content="nofollow">'), '8', OPSPAGE],
+  /* A contradictory pair is resolved by the crawler, not by us. */
+  ['[8] a second robots meta re-permits indexing', 'ops.html',
+    (s) => s.replace(ROBOTS, `${ROBOTS}\n<meta name="robots" content="index">`), '8', OPSPAGE],
+  /* The two anti-vacuity floors of the new clauses. A head with no meta tags, and a page with no
+     credential of any shape: both would have let the clause report a clean sweep over nothing —
+     and the key floor is the one that matters, because a service_role key moved into a form this
+     walk cannot see would be invisible for the same reason. The meta floor also reddens the
+     `[2]` CSP row (the CSP lives in a meta tag), which is why these rows pin the label. */
+  ['[8] ops.html carries no meta tags at all', 'ops.html',
+    (s) => s.replace(/<meta\b[^>]*>\n?/g, ''), '8', OPSPAGE],
+  ['[8] ops.html carries no credential of any recognised shape', 'ops.html',
+    (s) => s.replace(/var SUPABASE_ANON = '[^']+'/, "var SUPABASE_ANON = 'REDACTED'"), '8', OPSPAGE],
+  /* A key it cannot classify is not a key it has cleared: the payload segment decodes to bytes
+     that are not JSON, so this must FAIL rather than fall through to a pass. */
+  ['[8] ops.html carries a JWT whose payload cannot be decoded', 'ops.html',
+    (s) => s.replace(/var SUPABASE_ANON = '[^']+'/,
+      "var SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiJ9.AAAAAAAAAAAAAAAA.U5XtRZTBvicRqeA0Q02wIbJD5'"),
+    '8', OPSPAGE],
+  /* The literal, narrowed from the whole file to a string literal in the parsed script — so a
+     warning comment is free (a GREEN below) and this is not. */
+  ['[8] ops.html names service_role in code rather than in a comment', 'ops.html',
+    (s) => s.replace(OPS_SAFE_WRITE, "    var role = 'service_role';\n" + OPS_SAFE_WRITE),
+    '8', OPSPAGE],
+  /* The unlinked clause, both halves. The attribute half is what a nurse could click; the string
+     half is the old substring's one real strength and the reason it was not simply dropped. */
+  ['[8] the app links to the console from a tag', 'index.html',
+    (s) => s.replace('<a href="privacy.html" target="_blank" rel="noopener"',
+      '<a href="ops.html">Ops</a>\n        <a href="privacy.html" target="_blank" rel="noopener"'),
+    '8', OPSPAGE],
+  ['[8] the app opens the console from JavaScript', 'index.html',
+    (s) => s.replace("const STORE_KEY = 'nursingWagePlannerData';",
+      "const STORE_KEY = 'nursingWagePlannerData';\nconst OPS = 'ops.html';"), '8', OPSPAGE],
+  /* The one floor of clause (3): the attribute shape moving out from under the walk must fail,
+     not pass for having nothing left to read. It reddens the `[2]` CSP and SRI rows and the
+     sibling published-link row too — no tag in the app fetches anything any more — which is
+     what the label pin is for. */
+  ['[8] index.html yields no linking attributes at all', 'index.html',
+    (s) => s.replace(/\b(href|src)\s*=\s*"/g, 'data-$1="'), '8', OPSPAGE],
   /* The published-link clause, added 2026-11-11. Four breaks, one per `must()`, because a group of
      musts negative-tested as a group only proves that ONE of them has teeth.
 
@@ -1263,6 +1343,24 @@ const GREENS = [
      reader that only one of them survives is a reader with two behaviours. */
   ['`on:` is quoted, as yamllint suggests', '.github/workflows/deploy.yml',
     (s) => s.replace('\non:\n', '\n"on":\n')],
+  /* ---- the ops console's other three clauses, added 2026-11-29 --------------------------
+     All four of these are MEASURED false positives of the substrings this replaced: each one
+     turned the old gate RED with nothing about the page's behaviour changed (2026-11-29). The
+     last two are the shape that gets a check weakened by whoever meets it — writing the rule
+     down, in the file the rule is about, failed the gate that holds it. */
+  ['the robots meta attributes are reordered', 'ops.html',
+    (s) => s.replace(ROBOTS, '<meta content="noindex, nofollow" name="robots">')],
+  ['the robots meta is single-quoted', 'ops.html',
+    (s) => s.replace(ROBOTS, "<meta name='robots' content='noindex, nofollow'>")],
+  /* The old clause was `!html.includes('ops.html')`, so a sentence naming the console was
+     indistinguishable from a link to it — and the message accused the app of linking. */
+  ['index.html mentions the console in a comment', 'index.html',
+    (s) => s.replace('<!DOCTYPE html>',
+      '<!DOCTYPE html>\n<!-- the admin console at ops.html is deliberately not linked from here -->')],
+  /* And the warning failed the clause it was warning about. */
+  ['ops.html warns against pasting a service_role key', 'ops.html',
+    (s) => s.replace('  var SUPABASE_URL =',
+      '  /* never paste a service_role key here — this page is public */\n  var SUPABASE_URL =')],
 ];
 
 for (const [name, file, fn, also] of GREENS) {

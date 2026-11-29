@@ -3030,6 +3030,159 @@ merge conflict on a legal-text review. Placed below, every diff applies cleanly.
   `docs/cos/inbox.md`. **The one page Pat is meant to read still says "Updated 2026-11-02" —
   twenty-six days.**
 
+### P1 (new, groom 2026-11-29)
+
+**Why this band sits BELOW the 11-06 through 11-28 bands instead of at the top of `## Queue`:**
+unchanged for the twenty-third run — PR #209 (the `terms.html` draft, open for Pat since
+2026-11-06) inserts its own `### P1` band at line 29, and another insert at that hunk hands him a
+merge conflict on a legal-text review. Placed below, every diff applies cleanly.
+
+- [x] ~~**The ops console's `noindex`, `service_role` and `unlinked` clauses were whole-file
+  substrings with ZERO breaks between them — a real-shaped `service_role` JWT ships green**~~ —
+  **SHIPPED 2026-11-29**, tonight's build (see Done log). (P1 · source:groom ·
+  `harness:drivable` (script-level))
+  **Taken because the Queue held no fresh build item and the groom used the 11-14 question for
+  the eleventh night running** — find a claim with a number or a property-word in it, then ask
+  what it is actually testing. Two candidates again, and the weaker one is the item last night
+  left behind: `[6]`'s false-positive pair (P3, still open below). It lost on blast radius.
+  **`[8] Ops console ships nothing it should not` holds four clauses and only ONE of them had
+  ever been negative-tested.** The sink walk landed 2026-11-21 with eight breaks and two GREENS;
+  the other three clauses — `noindex`, `no service_role`, `unlinked` — were
+  `/name="robots"[^>]*noindex/`, `!/service_role/.test(ops)` and `!html.includes('ops.html')`,
+  printed as three property-words, and **not one deliberate break in the meta-test touched
+  them** in the 77 days since ops.html joined the publish set.
+  **Measured before anything was written, three realistic edits left the gate printing `All 21
+  mechanical checks passed`.** The first is why this is a P1 and not a P3: **the anon key
+  swapped for a real-shaped `service_role` JWT**. CLAUDE.md already singles this clause out as
+  the only one in Invariant 8 that is *"a breach, not a weakened layer"* — a service key
+  bypasses RLS outright, so anyone who views source on a page served from badgebudget.com reads
+  and writes every row of `user_data`, which is every real nurse's whole pay history. And the
+  clause could never have caught one: a Supabase service key is a JWT, `header.payload.signature`
+  in base64url, so the string `service_role` sits **inside the base64 payload** and appears
+  nowhere in the file. `/service_role/` was only ever a test for someone typing the words out.
+  The second: the **robots meta commented out**, `<!-- <meta name="robots" content="noindex,
+  nofollow"> -->`, which the regex read as live **verbatim** — Invariant 1's break (c) in a second
+  file, a comment standing in for a mechanism. The third: an **`sb_secret_…` key**, Supabase's
+  current key scheme, not a JWT at all, so no widening of the literal reaches it.
+  **And four behaviour-neutral edits turned it RED**, the half that gets a check weakened by
+  whoever meets it: the robots meta's attributes **reordered** (any formatter), the same tag
+  **single-quoted**, a **comment in `index.html` mentioning `ops.html`** — writing this very rule
+  down in the file it is about failed the gate, with a message accusing the app of linking to the
+  console — and **a comment in `ops.html` warning *never paste a `service_role` key here***,
+  which failed the clause it was warning about.
+  **What is asserted now:** `noindex` is resolved from a real `<meta>` tag with **HTML comments
+  stripped first**, any quoting, any attribute order, `content` split into directives, and a
+  robots meta that also carries `index` or `all` fails because a contradictory pair is resolved by
+  the crawler rather than by us. Every credential-shaped token is **classified** — a JWT's payload
+  is decoded and its `role` claim must be `anon`; `sb_publishable_…` passes; `sb_secret_…` fails;
+  and a JWT whose payload cannot be decoded **throws**, because a key this check cannot classify
+  is not a key it has cleared. The literal `service_role` is still rejected, but as a **string
+  literal in the parsed script** rather than anywhere in the bytes. `unlinked` keeps **both**
+  halves: the app's tags are walked for an attribute resolving to the console, and its two inline
+  scripts for a string literal naming it, so `window.open('ops.html')` is still caught — the old
+  substring's one real strength, and the reason it was not simply dropped — while prose about the
+  rule is free. Two anti-vacuity floors join the existing two: a head with no meta tags, and a
+  page with no credential of any recognised shape (that one matters most, because a key moved into
+  a form this walk cannot see would be invisible for exactly the reason the old grep was).
+  **No live defect** — the page ships the anon key, carries its noindex, and the app references it
+  nowhere — so this is a regression guard like §54 and §62, not a fix. The summary stops printing
+  property-words: `robots: noindex+nofollow; 1 key: JWT role=anon; 14 app refs, none to the
+  console; 1 inline script: no HTML sink among 34 property assignments`.
+  **Thirteen breaks, four GREENS, falsifiable both ways and both measured.** Neuter the three new
+  clauses and **all thirteen breaks stop failing while all four GREENS stay green** (0 still red,
+  4/4) — and that run also puts the 11-23 parse-count row to work for the **fourth** time,
+  printing `4 AST parse(s) shared by 25 walk(s)` because the neutered clause takes its two walks
+  with it, a figure no break and no GREEN would notice. Restore the three substrings and the clean
+  page is **still green**, seven of the thirteen breaks pass a deliberately broken page, and
+  **all four** GREENS go red, each naming the old clause's own false accusation (`noindex gone`
+  twice, `the app links to ops.html`, `service_role key`) — 6 still red, 0/4 green. The label pin
+  earned itself twice more in the neutered run: the two floor breaks fail `[2]` rather than `[8]`
+  once this clause is gone, so without the pin they would have been counted as wins.
+  Gate still 21 checks;
+  walks 25 → **27** (the string-literal half of `unlinked` walks the app's two inline scripts,
+  both already in the shared AST cache, so **parses stay at 4**) and the meta-test's pinned pair
+  was updated with it. Meta-test 200 → **217**.
+- [ ] **`[6]`'s remaining defect is a FALSE POSITIVE, not a hole — carried from 2026-11-28**
+  (P3 · source:groom · `harness:drivable` (script-level)) — unchanged and still not built, because
+  tonight's subject had a wider blast radius. The `[6]` check's second clause is
+  `html.includes("indexOf('@scrubpay')")`, so two behaviour-identical edits turn the gate **red**
+  with the message *"import no longer drops its own UIDs — re-import will duplicate every
+  event"*: hoisting the sentinel to a constant (`indexOf(ICS_SELF_UID)`), the natural tidy in a
+  file that already has `ICS_OFF_TITLE_RE`, and writing the drop as `uidRaw.includes('@scrubpay')`.
+  The break direction is covered — §52 was measured against all five of its breaks on 11-28 and
+  caught all five — so this is a one-clause derivation, not another whole band.
+- [ ] **`events` MOVED after 86 flat hours, and all six new rows are crawlers** (P2 ·
+  source:groom · no action) — **1,837** rows (was 1,831), newest `ob_view {screen:'landing'}` from
+  `039f2bdc` at **2026-11-29 00:49:28**, user-agent `WCAGRepairBot/1.0`. The other three are
+  `bitdiscovery` at 23:51:28. So `silence_watch` flips to **`FRESH`** (7.2h against a 48h window)
+  after three consecutive `SILENT_BUT_HEALTHY` bands, and the flip means **nothing about humans**:
+  both devices filed the same three-row landing shape (`ob_step 0` + `app_open {fresh:true}` +
+  `ob_view`) and neither filed a `session_end`. **This is the device classifier's defect reading
+  as good news**, which is exactly why no activation figure may be quoted off it.
+- [ ] **`access_watch` reads TIGHT on its seventeenth night, 16/16** (P2 · source:groom · no
+  action) — unchanged rule for rule: `ical_subscriptions` RLS on with four `auth.uid() = user_id`
+  policies and `authenticated` the only role in its ACL, `user_data` owner-gated on all four
+  commands, `events`/`feedback` with no SELECT for either role, `ops_admins` at zero policies,
+  five `ops_*` functions still SECURITY DEFINER and not executable by `anon`. **Still not a
+  probe** — it reads the catalog and never connects as `anon`.
+- [ ] **The TRUNCATE grant is unchanged and still needs a dedicated session** (P2 · carried from
+  2026-11-13 · needs the owner) — `anon` still holds TRUNCATE on `events`, `feedback` and
+  `user_data`, visible in tonight's `access_watch` output, and TRUNCATE is the one verb RLS does
+  not cover. Not reachable over PostgREST, which is why this has stayed P2 for sixteen nights
+  rather than becoming a P0, but it is a grant nothing needs. Revoking it is a migration, so it is
+  not nightly work.
+- [ ] **Courtney's 11-19 sync-plan row is still the newest sync evidence — tenth night**
+  (P2 · housekeeping) — her device `f184ffa5` last filed at **2026-11-19 18:13:57**, **9.3 days**
+  ago. `ics_import_done` **10** (last 2026-10-10), `ics_sync_result` **44**, `ics_sync_done`
+  **29** — all three identical for nine grooms. `ics_autosync_pref` and `ics_autosync_off` both
+  **zero rows from any device, ever** — still expected: she met the stepper's opt-out on 11-19 and
+  took neither it nor the plan.
+- [ ] **`feedback` is unchanged for the FORTIETH groom** (housekeeping, re-read at the END of the
+  run with every column as the 10-14 item requires) — the whole table including `contact` and
+  `user_id`: **18 rows**, 1 device, newest still Courtney's **2026-10-15 12:30** ("Stop auto
+  syncing with nurse grid"), now **44.8 days** old. `paystub_failed` has **still never fired for
+  any reason**, so the 10-13 item's "read a second device" bar is still not met — do not build a
+  worker mitigation.
+- [ ] **The 11-03 `client_error` fix is 24-for-24** (P2 · source:groom · no action) —
+  `client_error` is **30**, newest `2026-11-03 04:04:11`, unchanged for the twenty-fourth groom.
+  Two crawler loads happened since the last groom and neither filed a row, which is two more clean
+  loads for the Babel-note filter.
+- [ ] **CABINET MISSED fires for the TWENTIETH night, and the brief is now 27.8 days old** (P2 ·
+  housekeeping · needs the owner) — `docs/cos/brief.md` is still `400272a`, committed
+  **2026-11-01 12:54:09 UTC**, against an 8-day switch. `scripts/cos_check.mjs` still passes,
+  because the switch is **not** in the gate and the notify line is the whole mechanism — filed for
+  Pat for the **twenty-seventh** time: **gate the build on an over-age brief, or retire the
+  dead-man's-switch claim.** One of those two is cheap and the current state is neither.
+- [ ] **Last night's prediction HELD for the TWENTY-THIRD time** (housekeeping) — `deploy_watch`
+  reads **LIVE** with `index.html` still serving **`a09cabe` (2026-11-16)**, exactly as the 11-28
+  band staked out: that merge (#232) touched `scripts/`, `CLAUDE.md`, `BACKLOG.md` and
+  `docs/cos/inbox.md` — no publish-set file. `privacy.html`, `ops.html` and `pdf.worker.min.js`
+  all print the truncation sentence, boundary **`1f1f324`** tonight (was `2f0b443`) — the figure
+  drifts with clone depth, which is why #210 stopped printing it as a deploy fact.
+  **Tonight's prediction:** tonight's merge touches `scripts/`, `CLAUDE.md`, `BACKLOG.md` and
+  `docs/cos/inbox.md` but **not `index.html`** and **not `ops.html`**, so tomorrow's watch should
+  still name **`a09cabe`**, and all three of the others should still read `[ok]` with the
+  truncation sentence.
+- [ ] **The gate meta-test is STILL not in CI — twenty-fifth night, and tonight it grew again**
+  (P2 · `harness:unscoped` · needs the owner) — the suite is **217** assertions now (200 last
+  night; tonight added thirteen breaks and four GREENS). The ask is unchanged and still Pat's,
+  still after the existing `Deploy-watch classifier suite` step: `- name: Gate meta-test` /
+  `run: node scripts/test_check_build.mjs`, and `- name: Dashboard-snapshot inventory suite` /
+  `run: node scripts/test_dashboard_snapshot.mjs` (44, <2s). Still **three** one-line workflow
+  edits waiting on one visit, counting #209's `cp terms.html _site/`.
+- [ ] **PR #209 is still open, and tonight did NOT branch over it — TWENTY-THIRD night** (P1 ·
+  needs the owner) — head unchanged at `ceacb5f`, open since 2026-11-06 01:45, now **23.3 days**.
+  Tonight branched to `claude/great-feynman-zpxttk`, so #209's head is untouched for the
+  twenty-third run running. The loop prompt's step 3 still says `git checkout -B
+  claude/clause-md-review-9tqlj8 origin/…` followed by `--force-with-lease`, and a run that
+  follows it literally still destroys Pat's pending legal review — **that prompt is the one
+  artefact no agent can edit**, so the standing answer is: owner-tier work gets its own branch,
+  and #209 should be merged or closed. Its CI is red on purpose since #214 (the published-link
+  check names `terms.html`), which is the check working. `docs/cos/now.md` goes un-updated for the
+  TWENTY-FOURTH night for the same reason (#209 rewrites T2's whole block); tonight's line went to
+  `docs/cos/inbox.md`. **The one page Pat is meant to read still says "Updated 2026-11-02" —
+  twenty-seven days.**
+
 ### P1 (new, cabinet 2026-11-01)
 - [x] ~~**"Clear all data" leaves the calendar-feed link in the database**~~ — **SHIPPED 2026-11-02**,
   tonight's build (see the 11-02 band and the Done log). Original note below. (P1 · source:cabinet (Risk
@@ -7061,6 +7214,55 @@ _Within each priority, **`drivable` items come first** — they are the ones the
 <!-- GROOM_SEED:END -->
 
 ## Done (log)
+- 2026-11-29 — **The ops console check holds four clauses and only ONE had ever been
+  negative-tested. `noindex`, `no service_role` and `unlinked` were whole-file substrings with
+  zero deliberate breaks between them for 77 days — and a real-shaped `service_role` JWT ships
+  green past the one CLAUDE.md calls "a breach, not a weakened layer".** The Queue held no fresh
+  build item, so the groom used the 11-14 question for the eleventh night running: find a claim
+  with a number or a property-word in it, then ask what it is actually testing. **Eleventh
+  consecutive night, eleventh file.** Two candidates again; the loser was last night's leftover,
+  `[6]`'s false-positive pair (still P3, still open) — it lost on blast radius, not on coverage.
+  **What was measured, before anything was written.** Three realistic edits left the gate printing
+  `All 21 mechanical checks passed`. (A) The anon key in `ops.html` swapped for a real-shaped
+  `service_role` JWT. A Supabase service key is a JWT — `header.payload.signature`, base64url — so
+  the string `service_role` sits **inside the base64 payload** and appears nowhere in the file;
+  `!/service_role/.test(ops)` was only ever a test for someone typing the words out. A shipped
+  service key bypasses RLS outright, so anyone who views source on a page served from
+  badgebudget.com reads and writes every row of `user_data` — every real nurse's whole pay
+  history. (B) The `<meta name="robots" content="noindex, nofollow">` tag **commented out**:
+  `/name="robots"[^>]*noindex/` read the commented-out tag as live, verbatim — Invariant 1's break
+  (c) in a second file, a comment standing in for a mechanism. (C) An `sb_secret_…` key, Supabase's
+  current key scheme, which is not a JWT at all, so no widening of the literal reaches it.
+  **And four behaviour-neutral edits turned it RED** — the half that gets a check weakened by
+  whoever meets it: the robots meta's attributes reordered; the same tag single-quoted; a **comment
+  in `index.html` mentioning `ops.html`**, which failed the gate with a message accusing the app of
+  linking to the console; and **a comment in `ops.html` warning *never paste a `service_role` key
+  here***, which failed the clause it was warning about.
+  **What shipped.** All three are read rather than grepped, and the summary stops printing
+  property-words: `robots: noindex+nofollow; 1 key: JWT role=anon; 14 app refs, none to the
+  console; …`. `noindex` is resolved from a real `<meta>` tag with **HTML comments stripped
+  first**, any quoting, any attribute order, `content` split into directives — and a robots meta
+  that also carries `index` or `all` fails, because a contradictory pair is resolved by the crawler
+  rather than by us. Every credential-shaped token is **classified**: a JWT's payload is decoded
+  and its `role` claim must be `anon`; `sb_publishable_…` passes; `sb_secret_…` fails; and a JWT
+  whose payload cannot be decoded **throws**, because a key this check cannot classify is not a key
+  it has cleared. The literal `service_role` survives as a **string literal in the parsed script**
+  rather than anywhere in the bytes. `unlinked` keeps **both** halves — the app's tags walked for an
+  attribute resolving to the console, and its two inline scripts for a string literal naming it —
+  so `window.open('ops.html')` is still caught, which was the old substring's one real strength and
+  the reason it was not simply dropped.
+  **No live defect**: the page ships the anon key, carries its noindex, and the app references it
+  nowhere, so this is a regression guard like §54 and §62, not a fix. **Thirteen deliberate breaks
+  and four GREENS** in `scripts/test_check_build.mjs` (200 → **217**), falsifiable in both
+  directions and both measured: neuter the three new clauses and all thirteen breaks stop failing
+  while all four GREENS stay green (0 still red, 4/4 green); restore the three substrings and the clean page
+  is still green, seven of the thirteen breaks pass a deliberately broken page, and
+  **exactly** the four false-positive rows go red (6 still red, 0/4 green).
+  Gate still **21 checks**; walks **25 → 27** and parses unchanged at **4** — the string-literal
+  half of `unlinked` walks the app's two inline scripts, which the shared AST cache already holds,
+  so the pinned pair moved for a reason rather than for a cost. Suites: gate 21/21, meta-test
+  217/0, groom_seed 33/0, core 175/0, dashboard 44/0, deploy_watch 121/0, silence_watch 39/0,
+  smoke **1012/0** (61/61 sections).
 - 2026-11-28 — **The publish-set gate check read the five `cp` lines and never the step that
   UPLOADS them. `path: '_site'` changed to `path: '.'` publishes the entire repository to
   badgebudget.com with the gate printing `All 21 mechanical checks passed`, and nothing else in
