@@ -7,6 +7,23 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-11-29 · nightly · **The ops console's `noindex`, `service_role` and `unlinked` gate clauses
+  were whole-file substrings with ZERO deliberate breaks between them** — 77 days since `ops.html`
+  joined the publish set, and every `[8] ops.html …` row in the meta-test belonged to the fourth
+  clause (the HTML-sink walk). Three measured edits left the gate printing `All 21 mechanical
+  checks passed`, and the first is a **breach** rather than a weakened layer: the anon key swapped
+  for a real-shaped `service_role` JWT, which bypasses RLS entirely, so view-source on a page
+  served from badgebudget.com reads and writes every row of `user_data`. The clause could never
+  have caught one — a Supabase service key is a JWT and the literal `service_role` lives
+  base64-encoded inside its payload, appearing nowhere in the file. Also green: the robots meta
+  **commented out** (read as live verbatim), and an `sb_secret_…` key, which is not a JWT at all.
+  Four behaviour-neutral edits turned it red, two of them writing the rule down in the file the
+  rule is about. Derived now: noindex read from a real tag with comments stripped, every credential
+  classified by decoding its `role` claim (unclassifiable **throws**), and `unlinked` keeping both
+  the tag half and the string-literal half. No live defect. 13 breaks, 4 GREENS, measured both
+  ways. **Eleventh consecutive night of this repo's recurring defect, in an eleventh file.**
+  · → park: shipped; belongs to no live thread.
+
 - 2026-11-28 · nightly · **The publish-set gate check read the five `cp` lines and never the step
   that UPLOADS them.** `path: '_site'` on the Pages upload step changed to `path: '.'` serves the
   ENTIRE repository from badgebudget.com — `BACKLOG.md`, `CLAUDE.md`, `docs/cos/`,

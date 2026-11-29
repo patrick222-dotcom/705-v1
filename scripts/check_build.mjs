@@ -1481,7 +1481,60 @@ check(8, 'Publish set is exactly the intended files, and that set is what ships'
    Postgres (ops_feedback_inbox raises 42501), but four things about the page itself would
    turn a safe design into a leak, and all four are mechanically checkable.
 
-   The fourth is the HTML-injection clause, and until 2026-11-21 it was the regex
+   THREE OF THE FOUR WERE WHOLE-FILE SUBSTRINGS UNTIL 2026-11-29, and the summary printed them
+   as three property-words: `noindex, no service_role, unlinked`. None of the three had a single
+   deliberate break in `scripts/test_check_build.mjs` — the eight breaks there all belonged to
+   the fourth clause, the HTML-sink walk — so they had never been negative-tested in either
+   direction. Measured before any of this was written (2026-11-29), THREE realistic edits left
+   the gate printing `All 21 mechanical checks passed`:
+
+     A. the anon key swapped for a real-shaped `service_role` JWT. **This is the one that
+        matters**, and it is the clause CLAUDE.md singles out as the only one here that is a
+        breach rather than a weakened layer: a service_role key bypasses RLS outright, so
+        anyone who views source on a published page reads and writes every row of
+        `user_data` — every real nurse's whole pay history. A Supabase service key is a JWT:
+        `header.payload.signature`, base64url. The string `service_role` lives in the PAYLOAD,
+        base64-encoded, so the literal **never appears in the file** and `/service_role/`
+        matches nothing. The clause could only ever have caught someone typing the words out.
+     B. the `<meta name="robots" content="noindex, nofollow">` tag COMMENTED OUT. The regex was
+        `/name="robots"[^>]*noindex/` over the raw bytes, so the commented-out tag satisfied it
+        verbatim — Invariant 1's break (c) in a second file: a comment standing in for a
+        mechanism. An admin console with a feedback inbox in Google's index is the whole of
+        what `noindex` is defending.
+     C. the anon key swapped for a `sb_secret_…` key — Supabase's current key scheme, same
+        breach as A, and not a JWT at all, so no amount of widening the literal reaches it.
+
+   And FOUR behaviour-neutral edits turned it RED, which is the half that gets a check weakened
+   by whoever meets it:
+
+     D. `<meta content="noindex, nofollow" name="robots">` — attribute order. Any formatter.
+     E. the same tag single-quoted.
+     F. a COMMENT in index.html mentioning ops.html. Writing this very rule down in the file it
+        is about failed the gate, with a message accusing the app of linking to the console.
+     G. a comment in ops.html warning *never paste a service_role key here*. The warning failed
+        the clause it was warning about.
+
+   So all three are read rather than grepped now, and the summary prints what was read:
+
+     (1) noindex is resolved from a real `<meta>` tag with HTML comments stripped first, any
+         quoting and any attribute order, and the `content` is split into directives — so the
+         question is "does a tag tell robots not to index this page", not "do these characters
+         appear somewhere in the file". A robots meta that also carries `index` or `all` fails.
+     (2) every credential-shaped token in the page is CLASSIFIED: a JWT's payload is decoded and
+         its `role` claim must be `anon`; `sb_publishable_…` passes; `sb_secret_…` fails; and a
+         JWT whose payload cannot be decoded or parsed **throws**, because a key this check
+         cannot classify is not a key it has cleared. The literal `service_role` is still
+         rejected, but as a STRING LITERAL in the parsed script rather than anywhere in the
+         bytes, which is what makes G green and a real `headers: {apikey: 'service_role…'}` red.
+     (3) the app's own tags are walked for an attribute that resolves to the console, and the
+         app's two inline scripts are walked for a string literal naming it — so
+         `window.open('ops.html')` is still caught (the old substring's one real strength) while
+         prose about the rule is free.
+
+   No live defect was found: the page ships the anon key and carries its noindex today, and the
+   app references it nowhere. This is a regression guard like §54 and §62, not a fix.
+
+   The fourth clause is the HTML-injection walk, and until 2026-11-21 it was the regex
    `!/\.innerHTML\s*=/.test(ops)` while the summary line printed `no innerHTML` and
    CLAUDE.md printed "never assigns innerHTML". The page's own header states the real
    property: "NOTHING HERE IS TRUSTED TO BE SAFE TO RENDER AS HTML. Every value that came out
@@ -1512,12 +1565,105 @@ check(8, 'Publish set is exactly the intended files, and that set is what ships'
    the boot watchdog's error screen, with its own `esc()` helper — so this is not a rule the app
    could take, and claiming it for both files would be the same over-reach being fixed here. */
 check(8, 'Ops console ships nothing it should not', () => {
-  must(/name="robots"[^>]*noindex/.test(ops),
-    'ops.html lost its noindex — an admin console in Google results is not an admin console');
-  must(!/service_role/.test(ops) && !/"role":"service_role"/.test(ops),
-    'ops.html contains a service_role key — that key bypasses RLS entirely and must never ship');
-  must(!html.includes('ops.html'),
-    'the app links to ops.html — it must stay unreferenced so nurses never discover it exists');
+  /* Attribute reader shared by clauses (1) and (3): any quoting, any order, values unescaped
+     only as far as this needs them. Deliberately NOT reused from the privacy.html walk in the
+     `[2]` check — that one asks whether a value is remote, this one asks what it names, and the
+     two have different tag scopes. One helper, two questions, stated rather than implied. */
+  const ATTR = /([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/g;
+  const attrsOf = (tag) => {
+    const o = {};
+    for (const m of tag.matchAll(ATTR)) o[m[1].toLowerCase()] = (m[2] ?? m[3] ?? m[4] ?? '');
+    return o;
+  };
+
+  /* ---- (1) robots: noindex, from a TAG and not from the bytes ----------------------------
+     HTML comments are stripped FIRST. That is the whole of break B: the old regex read a
+     commented-out meta tag as a live one, which is Invariant 1's "a comment satisfied the
+     includes()" in a second file. */
+  const opsLive = ops.replace(/<!--[\s\S]*?-->/g, ' ');
+  const metas = opsLive.match(/<meta\b[^>]*>/gi) || [];
+  must(metas.length > 0,
+    'ops.html yields no <meta> tags outside its comments — the head shape moved out from under ' +
+    'this clause, so it is answering a question about nothing and its silence is not evidence');
+  const robots = metas.map(attrsOf).filter((a) => (a.name || '').trim().toLowerCase() === 'robots');
+  must(robots.length > 0,
+    'ops.html has no live <meta name="robots"> tag — an admin console with a public feedback ' +
+    'inbox in Google results is not an admin console. A commented-out tag is not a tag: the ' +
+    'old clause read one as live, which is exactly how this hole was found');
+  const directives = robots.flatMap((a) => String(a.content || '').toLowerCase()
+    .split(',').map((d) => d.trim()).filter(Boolean));
+  must(directives.includes('noindex'),
+    `ops.html's robots meta carries [${directives.join(', ') || 'nothing'}] and not noindex — ` +
+    'the tag is present and no longer says the one thing it exists to say');
+  const permits = directives.filter((d) => d === 'index' || d === 'all');
+  must(!permits.length,
+    `ops.html's robots directives include "${permits[0]}" alongside noindex — a contradictory ` +
+    'pair is resolved by the crawler, not by us, so it is not a state to ship');
+
+  /* ---- (2) no key on this page grants more than `anon` -----------------------------------
+     The old clause was `!/service_role/.test(ops)`, and a Supabase service key is a JWT whose
+     payload is base64url — so the literal never appears and the clause could only catch someone
+     typing the words. Every credential-shaped token is classified instead, and an unclassifiable
+     one throws: a key this check cannot read is not a key it has cleared. */
+  const CRED = /(?:eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}|sb_(?:secret|publishable)_[A-Za-z0-9_-]{8,})/g;
+  const creds = [...new Set(ops.match(CRED) || [])];
+  must(creds.length > 0,
+    'ops.html carries no API key of any recognised shape — it talks to Supabase with the ' +
+    'publishable anon key, so zero means the key moved into a form this clause cannot see and ' +
+    'a service_role key in that same form would be invisible too');
+  const classified = [];
+  for (const cred of creds) {
+    must(!cred.startsWith('sb_secret_'),
+      `ops.html ships ${cred.slice(0, 14)}… — an sb_secret_ key is Supabase's current spelling ` +
+      'of a service key: it bypasses RLS entirely, so anyone who views source on this published ' +
+      'page reads and writes every row of user_data. It must never ship');
+    if (cred.startsWith('sb_publishable_')) { classified.push('sb_publishable_'); continue; }
+    let claims = null;
+    try { claims = JSON.parse(Buffer.from(cred.split('.')[1], 'base64url').toString('utf8')); }
+    catch (e) { claims = null; }
+    must(claims && typeof claims === 'object',
+      `ops.html carries a JWT whose payload this check cannot decode (${cred.slice(0, 12)}…) — ` +
+      'a key it cannot classify is not a key it has cleared, so this fails rather than shrugging');
+    const role = claims.role;
+    must(role === 'anon',
+      `ops.html ships a key whose role claim is "${role}", not "anon" — a service_role key ` +
+      'bypasses RLS outright, which is a breach and not a weakened layer. The literal is ' +
+      'base64 inside the token, which is why the grep this replaced saw nothing');
+    classified.push(`JWT role=${role}`);
+  }
+
+  /* ---- (3) the app references the console NOWHERE ----------------------------------------
+     `!html.includes('ops.html')` was red on any prose mentioning the name (break F: documenting
+     this very rule in index.html failed the gate) and its one real strength was catching a URL
+     built in JavaScript. Both halves are kept: tag attributes are resolved, and the app's two
+     inline scripts are walked for a string literal naming the page. */
+  const appTags = html.match(/<[a-zA-Z][^>]*>/g) || [];
+  const LINKING = /^(?:href|src|action|formaction|poster|data|srcset)$/;
+  const appRefs = [];
+  for (const tag of appTags) {
+    for (const m of tag.matchAll(ATTR)) {
+      if (!LINKING.test(m[1].toLowerCase())) continue;
+      appRefs.push((m[2] ?? m[3] ?? m[4] ?? '').trim());
+    }
+  }
+  /* ONE floor rather than two: "no tags" and "no linking attributes" are the same failure in
+     two steps (no tags implies no refs), and a must with no break of its own is a must whose
+     teeth are assumed. */
+  must(appRefs.length > 0,
+    'index.html yields no href/src attributes at all — the attribute shape moved, so this walk ' +
+    'is blind and a link to the console would ship unseen');
+  const NAMES_OPS = /(?:^|\/)ops\.html(?:[?#]|$)/i;
+  const linked = appRefs.filter((v) => NAMES_OPS.test(v));
+  const strings = [];
+  for (const { body } of inlineScripts()) {
+    walk(body, {
+      StringLiteral(p) { if (NAMES_OPS.test(p.node.value)) strings.push(p.node.value); },
+    });
+  }
+  must(!linked.length && !strings.length,
+    `the app references the console: ${[...linked, ...strings][0]} — it must stay unreferenced ` +
+    'so nurses never discover it exists. The Postgres gate is what makes it safe; being ' +
+    'unfindable is the layer in front of it');
 
   /* Every property, method and object key that hands a string to the HTML parser. `write` and
      `writeln` are matched on the property name alone rather than on `document.write`: blunt in
@@ -1538,6 +1684,7 @@ check(8, 'Ops console ships nothing it should not', () => {
     : n.type === 'Identifier' ? n.name
     : n.type === 'StringLiteral' ? n.value : null;
   const hits = [];
+  const privileged = [];
   let assigns = 0;
   for (const src of inline) {
     /* Parsed as PLAIN JavaScript — no `jsx` plugin, deliberately. ops.html loads no Babel (its
@@ -1573,6 +1720,10 @@ check(8, 'Ops console ships nothing it should not', () => {
          mentioning a sink is not a hit — only the bare string that could index into one. */
       StringLiteral(p) {
         if (SINKS.test(p.node.value)) hits.push(`the bare string '${p.node.value}' (computed property)`);
+        /* Clause (2)'s second half, in the walk that is already running rather than in a walk of
+           its own: the literal `service_role` as CODE. A comment warning never to paste one is
+           free (break G), and `apikey: 'service_role…'` is not. */
+        if (/service_role/.test(p.node.value)) privileged.push(p.node.value.slice(0, 20));
       },
       }, []);
     } catch (e) {
@@ -1592,8 +1743,13 @@ check(8, 'Ops console ships nothing it should not', () => {
     "app's auth session. Render it with textContent, or narrow this list on purpose with a line " +
     'saying why');
 
-  return `noindex, no service_role, unlinked, ${inline.length} inline script` +
-    `${inline.length === 1 ? '' : 's'}: no HTML sink among ${assigns} property assignments`;
+  must(!privileged.length,
+    `ops.html names service_role in code: '${privileged[0]}…' — that role bypasses RLS ` +
+    'entirely and nothing on a published page has any business naming it');
+
+  return `robots: ${directives.join('+')}; ${classified.length} key${classified.length === 1 ? '' : 's'}: ${classified.join(', ')}; `
+    + `${appRefs.length} app refs, none to the console; ${inline.length} inline script`
+    + `${inline.length === 1 ? '' : 's'}: no HTML sink among ${assigns} property assignments`;
 });
 
 /* ---- Invariant 8: a published page may only link to a published file -------------------
