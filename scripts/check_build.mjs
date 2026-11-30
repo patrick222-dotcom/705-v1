@@ -1212,18 +1212,320 @@ check(5, 'Storage keys unrenamed', () => {
 });
 
 /* ---- Invariant 6: the .ics self-recognition sentinel ----------------------------------- */
+/* ---- Invariant 6: the .ics self-recognition sentinel, READ rather than grepped -------------
+   CLAUDE.md: "`@scrubpay` is the .ics self-recognition sentinel: export stamps UIDs as
+   `scrubpay-<date>-<id>@scrubpay`, import drops any UID containing `@scrubpay`. Change either
+   half and every previously exported event re-imports as a duplicate." Its Detect trailer is
+   `none` — the symptom is duplicate shifts after a re-import, visible to the nurse and reported
+   nowhere — and the blast radius is every wage figure downstream of the inflated hours.
+
+   This was two regexes until 2026-11-30: a count of `/'UID:scrubpay-'\s*\+/g` and
+   `html.includes("indexOf('@scrubpay')")`. One spelling of each half, and wrong in BOTH
+   directions. MEASURED against the old clause before any of this was written:
+
+   THREE realistic edits left the gate printing `All 21 mechanical checks passed`:
+
+     A. the export's `@scrubpay` SUFFIX changed to `@badgebudget` on both sites. The prefix the
+        old regex counted is untouched, so it still found its two stamps — while the import
+        matches on the SUFFIX, so every event this app has ever exported re-imports as a
+        duplicate. This is the likeliest of the three: the 2026-09-04 ScrubPay→BadgeBudget rename
+        kept these strings on purpose (Invariant 6), and a brand find/replace is the thing it was
+        keeping them from.
+     B. the import's drop condition INVERTED — `indexOf('@scrubpay')>=0` to `<0`, one character.
+        The substring the old clause looked for is still there verbatim. The app now drops every
+        FOREIGN event and imports its own, which is worse than having no sentinel at all.
+     C. the drop loses its `return` — `{ droppedOwn++; }`. The event is counted as dropped and
+        then parsed anyway, so the duplicate lands while the counter says it did not.
+
+   And THREE behaviour-IDENTICAL edits turned it RED, which is the half that gets a check weakened
+   by whoever meets it: `indexOf(…)>=0` written as `.includes(…)`; the sentinel hoisted to a
+   constant (`indexOf(ICS_SELF_UID)`, the natural tidy in a file that already has
+   `ICS_OFF_TITLE_RE`); and the two export stamps written as template literals. All three are
+   GREENS in `scripts/test_check_build.mjs`.
+
+   So both halves are DERIVED. The export half is read as a PAIRING rather than as a count of one
+   literal: every VEVENT the exporter writes must carry a UID whose resolved shape starts with
+   `UID:scrubpay-` and ends with `@scrubpay`, so a third export site is covered the day it lands
+   and an unstamped one fails whatever spelling it uses. UID expressions resolve through string
+   concatenation, template literals, constant bindings and a single-return helper — the last so
+   that consolidating the two near-identical stamps into one function stays green. The import half
+   is read as SEMANTICS rather than as a substring: the sentinel must resolve to the same
+   spelled-once literal, the test must fire when the UID CONTAINS it, and the branch that fires
+   must actually return. Anything unresolvable THROWS; there is no regex fallback, because a check
+   that shrugs at an export site it cannot read is the hole being replaced.
+
+   What this does NOT claim: the `<date>` is asserted only as "the shape carries at least two
+   dynamic segments", not as a real date. `tests/smoke.mjs` §52 reads the bytes of a real export
+   and pins `scrubpay-\d{4}-\d{2}-\d{2}-<id>@scrubpay`, then feeds the file back through the
+   picker — so §52, which runs in CI, is the layer that would have caught measured edits A and B
+   before tonight, and this check is defence in depth rather than the only thing standing under
+   the invariant. It is worth having anyway: it fails in a 2.7s parse rather than a browser drive,
+   it names which half broke, and §52 cannot see an export site it does not exercise. */
 check(6, '@scrubpay .ics sentinel, both halves', () => {
-  /* There are TWO export stamps — shifts (~index.html:4781) and day events (~4802) — and this
-     check needed only one match until 2026-10-27, so breaking the time-off export alone passed
-     all fourteen checks while the label said "both halves". Asserted as an exact count, the way
-     the publish set and the SRI count are: a third export site is a deliberate change, so it
-     should land here in the same commit rather than silently widen the hole. */
-  const stamps = (html.match(/'UID:scrubpay-'\s*\+/g) || []).length;
-  must(stamps === 2,
-    `expected 2 export sites stamping scrubpay- UIDs (shifts + day events), found ${stamps} — ` +
-    'an unstamped export is not self-recognised, so every event it writes re-imports as a duplicate');
-  must(html.includes("indexOf('@scrubpay')"), 'import no longer drops its own UIDs — re-import will duplicate every event');
-  return `${stamps} export stamps + import drops`;
+  const open = html.indexOf('<script type="text/babel" data-presets="react">');
+  const start = html.indexOf('>', open) + 1;
+  const src = html.slice(start, html.indexOf('</script>', start));
+
+  /* Spelled ONCE and read by both halves. That is what makes "both halves" structural rather
+     than a third assertion: a rename that changed the export and the import together cannot pass
+     by agreeing with itself, because each is compared to this. */
+  const SENTINEL = '@scrubpay';
+  const PREFIX = 'UID:scrubpay-';
+  const DYN = '\u0000';          // one unresolvable segment of a resolved shape
+
+  /* Module-scope string constants and single-return helpers, so a hoisted sentinel and a
+     consolidated UID builder both RESOLVE instead of reading as dynamic. One walk, collected
+     first, so declaration order does not matter. */
+  const strings = new Map(), helpers = new Map();
+  walk(src, {
+    VariableDeclarator(p) {
+      if (p.node.id.type !== 'Identifier') return;
+      const v = p.node.init;
+      if (!v) return;
+      if (v.type === 'StringLiteral') { strings.set(p.node.id.name, v.value); return; }
+      if (v.type !== 'ArrowFunctionExpression' && v.type !== 'FunctionExpression') return;
+      if (v.body.type !== 'BlockStatement') { helpers.set(p.node.id.name, v.body); return; }
+      const only = v.body.body;
+      if (only.length === 1 && only[0].type === 'ReturnStatement' && only[0].argument) {
+        helpers.set(p.node.id.name, only[0].argument);
+      }
+    },
+  });
+
+  /* A resolved SHAPE: the literal text an expression produces, with everything this cannot
+     resolve collapsed to DYN. Adjacent DYNs are folded by norm() so the dynamic-segment count
+     below is a property of the shape rather than of how many `+` the author wrote. */
+  const shapeOf = (node, depth = 0) => {
+    if (!node || depth > 8) return DYN;
+    if (node.type === 'StringLiteral') return node.value;
+    if (node.type === 'TemplateLiteral') {
+      let out = '';
+      node.quasis.forEach((q, i) => {
+        out += q.value.cooked != null ? q.value.cooked : q.value.raw;
+        if (i < node.expressions.length) out += shapeOf(node.expressions[i], depth + 1);
+      });
+      return out;
+    }
+    if (node.type === 'BinaryExpression') {
+      return node.operator === '+'
+        ? shapeOf(node.left, depth + 1) + shapeOf(node.right, depth + 1)
+        : DYN;
+    }
+    if (node.type === 'Identifier' && strings.has(node.name)) return strings.get(node.name);
+    if (node.type === 'CallExpression' && node.callee.type === 'Identifier' && helpers.has(node.callee.name)) {
+      return shapeOf(helpers.get(node.callee.name), depth + 1);
+    }
+    return DYN;
+  };
+  const norm = (s) => s.replace(/\u0000+/g, DYN);
+  const show = (u) => JSON.stringify(u.replace(/\u0000/g, '<dyn>'));
+
+  /* ---- the export half: every VEVENT written carries a self-recognising UID ----------------
+     Each `BEGIN:VEVENT` is located, then the nearest enclosing function is searched for UID
+     expressions — which is how the two sites are written (one `forEach` callback each) and which
+     keeps working if a UID is pushed a few lines below the `BEGIN:` instead of sitting in the
+     same array literal. */
+  let sawExport = false;
+  const vevents = [];
+  const uidsIn = (scope) => {
+    const uids = [];
+    const add = (path, node) => uids.push(norm(shapeOf(node)));
+    scope.traverse({
+      StringLiteral(r) {
+        if (!r.node.value.startsWith('UID:')) return;
+        /* Climb to the UID expression's own root, so `'UID:…' + x + '@scrubpay'` is resolved
+           whole rather than as its leftmost literal. */
+        let root = r;
+        while (root.parentPath && (root.parentPath.isBinaryExpression({ operator: '+' })
+               || root.parentPath.isTemplateLiteral())) root = root.parentPath;
+        add(r, root.node);
+      },
+      TemplateLiteral(r) {
+        const q0 = r.node.quasis[0];
+        const head = q0 && (q0.value.cooked != null ? q0.value.cooked : q0.value.raw);
+        if (!head || !head.startsWith('UID:')) return;
+        add(r, r.node);
+      },
+      /* A call to a single-return helper, so consolidating the two near-identical stamps into one
+         `icsUid(dateKey, id)` stays green. Without this the VEVENT's scope holds no `UID:` literal
+         at all and the pairing clause below would report an unstamped export — a false accusation
+         about the most obvious tidy available in this function (measured: it is GREEN 4). */
+      CallExpression(r) {
+        if (r.node.callee.type !== 'Identifier' || !helpers.has(r.node.callee.name)) return;
+        const shape = norm(shapeOf(r.node));
+        if (shape.startsWith('UID:')) uids.push(shape);
+      },
+    });
+    return [...new Set(uids)];
+  };
+  walk(src, {
+    VariableDeclarator(p) {
+      if (!(p.node.id.type === 'Identifier' && p.node.id.name === 'exportICS')) return;
+      sawExport = true;
+      p.traverse({
+        StringLiteral(q) {
+          if (q.node.value !== 'BEGIN:VEVENT') return;
+          vevents.push({ at: q.node.start, uids: uidsIn(q.findParent((a) => a.isFunction()) || p) });
+        },
+      });
+    },
+  });
+
+  must(sawExport, 'exportICS was not found as a variable holding a function — the export half of '
+    + 'this sentinel is stamped there and nowhere else, so a renamed or moved exporter would turn '
+    + 'this clause into a pass by omission (check 3\'s rule, and check 13\'s)');
+  /* Anti-vacuity, and the same intended friction the publish set and the storage-key set take:
+     shifts and day events are the two VEVENTs this app writes. A third is a deliberate change. */
+  must(vevents.length >= 2,
+    `exportICS writes ${vevents.length} VEVENT(s) this check can see; it writes two today (shifts `
+    + 'and day events), so this is reading less than the file contains and cannot speak for the '
+    + 'export half');
+
+  const unstamped = vevents.filter((v) => !v.uids.length);
+  must(!unstamped.length,
+    `${unstamped.length} of ${vevents.length} exported VEVENT(s) carry no UID this check can resolve `
+    + '— an unstamped UID is one the import cannot recognise, so every event it writes re-imports '
+    + 'as a duplicate. Build the UID from literals, constants or a single-return helper');
+
+  const uids = [...new Set(vevents.flatMap((v) => v.uids))];
+  const badPrefix = uids.filter((u) => !u.startsWith(PREFIX));
+  must(!badPrefix.length,
+    `an exported UID is not stamped ${PREFIX}… (${badPrefix.map(show).join(', ')}) — Invariant 6 `
+    + 'names this exact stamp, and renaming it orphans every .ics this app has already written');
+  const badSuffix = uids.filter((u) => !u.endsWith(SENTINEL));
+  must(!badSuffix.length,
+    `an exported UID does not end in ${SENTINEL} (${badSuffix.map(show).join(', ')}) — the import `
+    + 'recognises its own events by that SUFFIX, which is the half the old regex could not see: '
+    + 'every previously exported event re-imports as a duplicate, inflating hours and every wage '
+    + 'figure downstream of them');
+  /* The date, as structure only: two dynamic segments, which `<date>-<id>` is and `<id>` alone is
+     not. §52 pins the real date off the exported bytes. */
+  const flat = uids.filter((u) => (u.split(DYN).length - 1) < 2);
+  must(!flat.length,
+    `an exported UID carries fewer than two dynamic segments (${flat.map(show).join(', ')}) — `
+    + 'Invariant 6 names the shape scrubpay-<date>-<id>@scrubpay, and a UID that dropped its date '
+    + 'would collide across days');
+
+  /* ---- the import half: the drop fires on CONTAINS, and it returns ------------------------ */
+  let sawParser = false;
+  const drops = [];
+  walk(src, {
+    FunctionDeclaration(p) {
+      if (!(p.node.id && p.node.id.name === 'parseICSSchedule')) return;
+      sawParser = true;
+      p.traverse({
+        CallExpression(q) {
+          const callee = q.node.callee;
+          if (callee.type !== 'MemberExpression') return;
+          const method = String(callee.property.name || callee.property.value || '');
+          if (!/^(indexOf|includes|search|startsWith|endsWith|match)$/.test(method)) return;
+          if (!q.node.arguments.length) return;
+          const needle = shapeOf(q.node.arguments[0]);
+          if (!needle.includes(SENTINEL)) return;          // not a test about the sentinel
+          drops.push({ q, method, needle, subject: callee.object });
+        },
+      });
+    },
+  });
+  must(sawParser, 'parseICSSchedule was not found — the import half of this sentinel is the drop '
+    + 'inside it, so a renamed parser turns this clause into a pass by omission');
+  must(drops.length === 1,
+    `found ${drops.length} sentinel test(s) in parseICSSchedule, expected exactly 1 — zero means `
+    + 'the import no longer drops its own UIDs, so every previously exported event re-imports as a '
+    + 'duplicate; more than one means two spellings of one rule, which has to be classified here '
+    + 'on purpose rather than left half-read');
+
+  const drop = drops[0];
+  must(drop.needle === SENTINEL,
+    `the import drops on ${JSON.stringify(drop.needle)}, not ${JSON.stringify(SENTINEL)} — both halves `
+    + 'of this sentinel must be the same string, or self-recognition breaks in one direction');
+
+  /* The SUBJECT is the UID, not another field of the VEVENT. Resolved through the binding, so the
+     local name is free while `raw` (the whole block's text) or a title is not. */
+  const subj = drop.subject;
+  let subjText = '';
+  if (subj.type === 'Identifier') {
+    const b = drop.q.scope.getBinding(subj.name);
+    subjText = b && b.path && b.path.node ? src.slice(b.path.node.start, b.path.node.end) : '';
+  } else {
+    subjText = src.slice(subj.start, subj.end);
+  }
+  must(/\bUID\b/.test(subjText),
+    `the sentinel is tested against ${subj.type === 'Identifier' ? `\`${subj.name}\`` : `a ${subj.type}`}, `
+    + `which this check cannot trace to a VEVENT's UID (it resolves to ${JSON.stringify(subjText.slice(0, 70))}) `
+    + '— the rule is about the UID: testing the raw block text or another property drops the wrong events');
+
+  /* POLARITY. `includes`/`startsWith`/`endsWith`/`match` are already truthy-on-match; `indexOf`
+     and `search` return a POSITION, so they only mean "contains" when compared against -1 or 0 in
+     the right direction. A comparison this cannot classify THROWS rather than being guessed at —
+     `idx > 0` is the near-miss that would read as working today and break on the first UID that
+     is nothing but the sentinel. Every `!` between the test and the condition flips the sense. */
+  let node = drop.q;
+  let contains = drop.method !== 'indexOf' && drop.method !== 'search';
+  if (!contains) {
+    const cmp = drop.q.parentPath;
+    must(cmp && cmp.isBinaryExpression(),
+      `the import's \`${drop.method}\` result is not compared to anything — it is a POSITION and 0 `
+      + 'is falsy, so using it directly as a condition keeps every one of our own events whose UID '
+      + 'starts with the sentinel');
+    const callLeft = cmp.node.left === drop.q.node;
+    const other = callLeft ? cmp.node.right : cmp.node.left;
+    const num = other.type === 'NumericLiteral' ? other.value
+      : (other.type === 'UnaryExpression' && other.operator === '-' && other.argument.type === 'NumericLiteral'
+        ? -other.argument.value : null);
+    must(num !== null,
+      `the import compares \`${drop.method}\` to a ${other.type} this check cannot read — a position `
+      + 'test has to be against -1 or 0 so its sense can be established mechanically');
+    /* Mirror the operator when the literal is on the left, so `0 <= idx` reads as `idx >= 0`. */
+    const MIRROR = { '<': '>', '>': '<', '<=': '>=', '>=': '<=' };
+    const op = callLeft ? cmp.node.operator : (MIRROR[cmp.node.operator] || cmp.node.operator);
+    const CONTAINS = new Set(['>=:0', '>:-1', '!==:-1', '!=:-1']);
+    const MISSES = new Set(['<:0', '===:-1', '==:-1', '<=:-1']);
+    const spelling = `${op}:${num}`;
+    must(CONTAINS.has(spelling) || MISSES.has(spelling),
+      `the import tests \`${drop.method}(…) ${cmp.node.operator} ${num}\`, which this check will not `
+      + 'classify: "contains" is >= 0, > -1 or !== -1. Anything else is a near-miss that reads as '
+      + 'working — `> 0` keeps a UID that is nothing but the sentinel — so it is rejected rather '
+      + 'than guessed at');
+    contains = CONTAINS.has(spelling);
+    node = cmp;
+  }
+  for (let up = node.parentPath; up && up.isUnaryExpression({ operator: '!' }); up = up.parentPath) {
+    contains = !contains; node = up;
+  }
+  must(contains,
+    'the import\'s sentinel test does not fire when the UID CONTAINS the sentinel — inverted, it '
+    + 'drops every FOREIGN event and imports our own, which is worse than having no sentinel at '
+    + 'all, and it is the one-character edit the old substring check could not see');
+
+  /* And the branch that fires must actually SKIP the event. Counting it and parsing it anyway is
+     the shape that reads correct in the dropped-counter and lands the duplicate. */
+  let cond = node;
+  while (cond.parentPath && !cond.parentPath.isFunction()
+         && !(cond.parentPath.isIfStatement() && cond.parentPath.node.test === cond.node)
+         && !cond.parentPath.isConditionalExpression() && !cond.parentPath.isLogicalExpression()) {
+    cond = cond.parentPath;
+  }
+  const owner = cond.parentPath;
+  must(owner && (owner.isIfStatement() || owner.isConditionalExpression() || owner.isLogicalExpression()),
+    'the import\'s sentinel test is not the condition of anything — it is computed and discarded, '
+    + 'so nothing is dropped');
+  let skips = false;
+  if (owner.isIfStatement()) {
+    const branch = owner.get('consequent');
+    if (branch.isReturnStatement() || branch.isContinueStatement()) skips = true;
+    branch.traverse({ ReturnStatement() { skips = true; }, ContinueStatement() { skips = true; } });
+  } else {
+    /* A conditional or logical expression yields the drop rather than branching to it, so there
+       is no consequent block to read; the test above already established the sense. */
+    skips = true;
+  }
+  must(skips,
+    'the import recognises its own UID and does not return — the event is counted as dropped and '
+    + 'then parsed anyway, so the duplicate lands while the counter says it did not');
+
+  return `${vevents.length} exported VEVENTs, each stamped ${PREFIX}…${SENTINEL}; import drops `
+    + `on ${drop.method}(${JSON.stringify(SENTINEL)}) and returns`;
 });
 
 /* ---- Invariant 8/9: the deploy path itself --------------------------------------------- */

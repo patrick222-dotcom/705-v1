@@ -7,6 +7,19 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-11-30 · nightly · **The `@scrubpay` .ics sentinel was the last substring-shaped check in
+  the gate, and it was wrong in both directions** — a count of one UID prefix plus one spelling of
+  the import drop. Three measured edits left the gate printing `All 21 mechanical checks passed`,
+  the sharpest being the export's `@scrubpay` **suffix** changed to `@badgebudget`: the import
+  matches on the suffix, so every event this app has ever exported would re-import as a duplicate,
+  and a brand find/replace is exactly what the 2026-09-04 rename kept these strings from. Three
+  behaviour-identical edits turned it red, two of them accusing a correct file of the defect.
+  Both halves derived now; fifteen breaks, seven GREENS, measured both ways. No live defect —
+  `tests/smoke.mjs` §52 already covered two of the three off the real bytes, so the gate here is
+  defence in depth. → **no seat**: gate hardening, CTO's files only (`scripts/`), no decision for
+  Pat. The standing ask is unchanged and still his: the meta-test (now **236** assertions) is not
+  in CI, because editing a workflow file is blocked for agent sessions.
+
 - 2026-11-29 · nightly · **The ops console's `noindex`, `service_role` and `unlinked` gate clauses
   were whole-file substrings with ZERO deliberate breaks between them** — 77 days since `ops.html`
   joined the publish set, and every `[8] ops.html …` row in the meta-test belonged to the fourth
