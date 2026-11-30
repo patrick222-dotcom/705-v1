@@ -3102,7 +3102,13 @@ merge conflict on a legal-text review. Placed below, every diff applies cleanly.
   walks 25 → **27** (the string-literal half of `unlinked` walks the app's two inline scripts,
   both already in the shared AST cache, so **parses stay at 4**) and the meta-test's pinned pair
   was updated with it. Meta-test 200 → **217**.
-- [ ] **`[6]`'s remaining defect is a FALSE POSITIVE, not a hole — carried from 2026-11-28**
+- [x] ~~**`[6]`'s remaining defect is a FALSE POSITIVE, not a hole — carried from 2026-11-28**~~
+  — **SHIPPED 2026-11-30** as part of the full `[6]` derivation (see the 11-30 band). This entry's
+  own framing was **wrong**, and that is the lesson worth keeping: it called the false positive
+  `[6]`'s *remaining* defect. Reading the check for what it could not see found three
+  green-but-broken edits as well, one of them Invariant 6's blast radius verbatim — the export's
+  `@scrubpay` **suffix** changed while the counted prefix stayed. A P3 "one-clause derivation"
+  was a P1 two-direction hole. Original note below.
   (P3 · source:groom · `harness:drivable` (script-level)) — unchanged and still not built, because
   tonight's subject had a wider blast radius. The `[6]` check's second clause is
   `html.includes("indexOf('@scrubpay')")`, so two behaviour-identical edits turn the gate **red**
@@ -3182,6 +3188,157 @@ merge conflict on a legal-text review. Placed below, every diff applies cleanly.
   TWENTY-FOURTH night for the same reason (#209 rewrites T2's whole block); tonight's line went to
   `docs/cos/inbox.md`. **The one page Pat is meant to read still says "Updated 2026-11-02" —
   twenty-seven days.**
+
+### P1 (new, groom 2026-11-30)
+
+**Why this band sits BELOW the 11-06 through 11-29 bands instead of at the top of `## Queue`:**
+unchanged for the twenty-fourth run — PR #209 (the `terms.html` draft, open for Pat since
+2026-11-06) inserts its own `### P1` band at line 29, and another insert at that hunk hands him a
+merge conflict on a legal-text review. Placed below, every diff applies cleanly.
+
+- [x] ~~**The `@scrubpay` .ics sentinel was the LAST substring-shaped check in the gate, and it
+  was wrong in both directions**~~ — **SHIPPED 2026-11-30**, tonight's build (see Done log).
+  (P1 · source:groom · `harness:drivable` (script-level))
+  **Taken because it is the carried item the last two grooms deferred, and because reading it
+  with the 11-14 question raised it from a P3 to a P1.** The queue's open `[6]` entry named only
+  the false-positive half (hoisting the sentinel to a constant turns the gate red). Asking the
+  other half of the question — *what can this check NOT see?* — found three green-but-broken
+  edits, and the first is Invariant 6's blast radius verbatim.
+  **Measured before anything was written, three realistic edits left the gate printing `All 21
+  mechanical checks passed`:** (a) the export's **`@scrubpay` suffix** changed to `@badgebudget`
+  on both sites — the old check counted the *prefix* (`/'UID:scrubpay-'\s*\+/g`, exactly 2) while
+  the import recognises its own events by the **suffix**, so every event this app has ever
+  exported re-imports as a duplicate; this is the likeliest edit of the three, because CLAUDE.md
+  records the 2026-09-04 ScrubPay→BadgeBudget rename as deliberately keeping these strings, and a
+  brand find/replace is what it was keeping them from; (b) the drop condition **inverted**,
+  `indexOf('@scrubpay')>=0` → `<0` — **one character**, with the grepped substring surviving
+  verbatim, after which the app drops every *foreign* event and imports its own, which is worse
+  than having no sentinel at all; (c) the drop **losing its `return`**, so the event is counted in
+  `droppedOwn` and then parsed anyway — the counter says dropped and the duplicate lands.
+  **And three behaviour-identical edits turned it RED**, the direction that gets a check weakened
+  by whoever meets it: `indexOf(…)>=0` written as `.includes(…)`; the sentinel hoisted to a
+  constant (`indexOf(ICS_SELF_UID)`, the natural tidy in a file that already has
+  `ICS_OFF_TITLE_RE`); and the two export stamps written as template literals. The last two fail
+  with *"import no longer drops its own UIDs — re-import will duplicate every event"* and
+  *"expected 2 export sites … found 0"* about a file that does both correctly.
+  **What is asserted now.** The export half is a **pairing** rather than a count of one literal:
+  every `BEGIN:VEVENT` the exporter writes must carry a UID whose resolved shape starts with
+  `UID:scrubpay-` and ends with `@scrubpay`, so a third export site is covered the day it lands
+  and an unstamped one fails whatever spelling it uses. UID expressions resolve through
+  concatenation, template literals, constant bindings **and a single-return helper** — that last
+  branch exists because the first draft went **red** on consolidating the two near-identical
+  stamps into one `icsUid()`, which is the most obvious tidy in that function and changes no byte
+  of the exported file. Its GREEN row caught that before it shipped. The import half is
+  **semantics**: the sentinel must resolve to the same spelled-once literal, the test's subject
+  must trace *through its binding* to a VEVENT's `UID` (so the local name is free and `raw` is
+  not), the comparison must mean *contains* — `>= 0`, `> -1`, `!== -1`, with **`> 0` rejected as
+  unclassifiable** rather than guessed at, because it reads as working on every real UID — and
+  the branch that fires must actually return. Anything unresolvable **throws**. The date is
+  asserted too, but only as structure (two dynamic segments), which closes the one hole
+  CLAUDE.md had recorded as left open.
+  **No live defect** — both halves are correct today, so this is a regression guard like §54 and
+  §62, not a fix. And the honest scope: **the gate is defence in depth here, not the only
+  layer.** `tests/smoke.mjs` §52 runs in CI, reads the bytes of a real export and feeds the file
+  back through the picker, so it would have caught measured edits (a) and (b). What the gate adds
+  is a 3-second parse that names which half broke, and coverage of an export site §52 does not
+  drive.
+  **Fifteen breaks, seven GREENS, falsifiable both ways and both measured.** Neuter the check and
+  **all fifteen breaks stop failing while all seven GREENS stay green** (0 still red, 7/7) — the
+  **fifth** time the 11-23 parse-count row has caught something no break and no GREEN would
+  notice, printing `4 AST parse(s) shared by 27 walk(s)` because the neutered check takes its
+  three walks with it. Restore the two regexes and the clean page is **still green**, **ten of the
+  fifteen** breaks pass a deliberately broken tree, and **five of the seven** GREENS go red (2/7
+  green) — three measured false positives of the old clause, two of the obvious *new*
+  implementation, which is a weaker claim and is labelled one in the file. Gate still 21 checks;
+  walks 27 → **30**, parses unchanged at 4. Meta-test 217 → **236**.
+- [ ] **Every gate check is now a derivation, and that is a milestone worth NOT over-reading**
+  (P2 · source:build · no action) — with `[6]` rewritten, no check in `check_build.mjs` stands on
+  an unanchored substring any more. That does **not** mean the invariants are covered: 7, 10, 11
+  and 12 are still human-held and no machine sees them, 13's RLS clause is read nightly by
+  `access_watch` rather than gated, and 3 is gated only on its persona rule. The roll-call keeps
+  saying so, and it should stay that way. What it does mean is that the 11-14 question — *find a
+  claim with a number or a property-word in it, then ask what it is actually testing* — has run
+  out of targets **inside the gate**. The next place to point it is the suites: `tests/smoke.mjs`
+  has 1,012 assertions and no meta-test, and §58's roll-call checks that a section ran, never
+  that its assertions can fail.
+- [ ] **A night with ZERO new rows, and `silence_watch` still reads FRESH** (P2 · source:groom ·
+  no action) — `events` is **1,837**, unchanged from last night, newest still
+  `ob_view {screen:'landing'}` from `039f2bdc` at **2026-11-29 00:49:28**, now **31.2h** old
+  against a 48h window. So the verdict is `FRESH` on a night that added nothing: the watch reads
+  the newest row's **age**, not whether any row is new, which is correct for what it claims
+  ("is telemetry alive?") and must not be read as traffic. Same seven devices in seven days, every
+  one of them the three-row landing shape (`ob_step 0` + `app_open {fresh:true}` + `ob_view`),
+  two of them named crawlers. **No activation figure may be quoted off this**, per CLAUDE.md.
+- [ ] **The harness neutraliser got a live confirmation nobody asked for** (P2 · source:build ·
+  no action) — `events` read **1,837** before tonight's suites and **1,837** after a full
+  `tests/smoke.mjs` run (1,012 assertions, 61 sections, a real browser). That is not a substitute
+  for the 11-27 gate check — a count that does not move proves only that *this* run wrote nothing,
+  and the 2026-09-07→09-16 defect inserted 291 rows precisely because nobody was reading the
+  count — but it is the first time in this loop's notes that the before/after pair was recorded
+  on purpose. Cheap enough to keep doing.
+- [ ] **`access_watch` reads TIGHT on its eighteenth night, 16/16** (P2 · source:groom · no
+  action) — unchanged rule for rule: `ical_subscriptions` RLS on with four `auth.uid() = user_id`
+  policies and `authenticated` the only role in its ACL, `user_data` owner-gated on all four
+  commands, `events`/`feedback` with no SELECT for either role, `ops_admins` at zero policies,
+  five `ops_*` functions still SECURITY DEFINER and not executable by `anon`. **Still not a
+  probe** — it reads the catalog and never connects as `anon`.
+- [ ] **The TRUNCATE grant is unchanged and still needs a dedicated session** (P2 · carried from
+  2026-11-13 · needs the owner) — `anon` still holds TRUNCATE on `events`, `feedback` and
+  `user_data`, visible in tonight's `access_watch` output, and TRUNCATE is the one verb RLS does
+  not cover. Not reachable over PostgREST, which is why this has stayed P2 for seventeen nights
+  rather than becoming a P0, but it is a grant nothing needs. Revoking it is a migration, so it is
+  not nightly work.
+- [ ] **Courtney's 11-19 sync-plan row is still the newest sync evidence — eleventh night**
+  (P2 · housekeeping) — her device `f184ffa5` last filed at **2026-11-19 18:13:57**, **10.6 days**
+  ago. `ics_import_done` **10** (last 2026-10-10), `ics_sync_result` **44**, `ics_sync_done`
+  **29** — all three identical for ten grooms. `ics_autosync_pref` and `ics_autosync_off` both
+  **zero rows from any device, ever** — still expected: she met the stepper's opt-out on 11-19 and
+  took neither it nor the plan.
+- [ ] **`feedback` is unchanged for the FORTY-FIRST groom** (housekeeping, re-read at the END of
+  the run with every column as the 10-14 item requires) — the whole table including `contact` and
+  `user_id`: **18 rows**, 1 device, newest still Courtney's **2026-10-15 12:30** ("Stop auto
+  syncing with nurse grid"), now **45.8 days** old. `paystub_failed` has **still never fired for
+  any reason**, so the 10-13 item's "read a second device" bar is still not met — do not build a
+  worker mitigation.
+- [ ] **The 11-03 `client_error` fix is 25-for-25** (P2 · source:groom · no action) —
+  `client_error` is **30**, newest `2026-11-03 04:04:11`, unchanged for the twenty-fifth groom.
+  No new loads happened since the last groom, so tonight adds no evidence either way; the streak
+  is a streak of nothing-to-disprove-it, which is weaker than it sounds and is said that way.
+- [ ] **CABINET MISSED fires for the TWENTY-FIRST night, and the brief is now 28.8 days old** (P2
+  · housekeeping · needs the owner) — `docs/cos/brief.md` is still `400272a`, committed
+  **2026-11-01 12:54:09 UTC**, against an 8-day switch. `scripts/cos_check.mjs` still passes,
+  because the switch is **not** in the gate and the notify line is the whole mechanism — filed for
+  Pat for the **twenty-eighth** time: **gate the build on an over-age brief, or retire the
+  dead-man's-switch claim.** One of those two is cheap and the current state is neither.
+- [ ] **Last night's prediction HELD for the TWENTY-FOURTH time** (housekeeping) — `deploy_watch`
+  reads **LIVE** with `index.html` still serving **`a09cabe` (2026-11-16)**, exactly as the 11-29
+  band staked out: that merge (#233) touched `scripts/`, `CLAUDE.md`, `BACKLOG.md` and
+  `docs/cos/inbox.md` — no publish-set file. `privacy.html`, `ops.html` and `pdf.worker.min.js`
+  all print the truncation sentence, boundary **`643a110`** tonight (was `1f1f324`) — the figure
+  drifts with clone depth, which is why #210 stopped printing it as a deploy fact.
+  **Tonight's prediction:** tonight's merge touches `scripts/`, `CLAUDE.md`, `BACKLOG.md` and
+  `docs/cos/inbox.md` but **not `index.html`** and **not `ops.html`**, so tomorrow's watch should
+  still name **`a09cabe`**, and all three of the others should still read `[ok]` with the
+  truncation sentence.
+- [ ] **The gate meta-test is STILL not in CI — twenty-sixth night, and tonight it grew again**
+  (P2 · `harness:unscoped` · needs the owner) — the suite is **236** assertions now (217 last
+  night; tonight added twelve breaks and seven GREENS). The ask is unchanged and still Pat's,
+  still after the existing `Deploy-watch classifier suite` step: `- name: Gate meta-test` /
+  `run: node scripts/test_check_build.mjs`, and `- name: Dashboard-snapshot inventory suite` /
+  `run: node scripts/test_dashboard_snapshot.mjs` (44, <2s). Still **three** one-line workflow
+  edits waiting on one visit, counting #209's `cp terms.html _site/`.
+- [ ] **PR #209 is still open, and tonight did NOT branch over it — TWENTY-FOURTH night** (P1 ·
+  needs the owner) — head unchanged at `ceacb5f`, open since 2026-11-06 01:45, now **24.3 days**.
+  Tonight branched to `claude/great-feynman-oeq5g2`, so #209's head is untouched for the
+  twenty-fourth run running. The loop prompt's step 3 still says `git checkout -B
+  claude/clause-md-review-9tqlj8 origin/…` followed by `--force-with-lease`, and a run that
+  follows it literally still destroys Pat's pending legal review — **that prompt is the one
+  artefact no agent can edit**, so the standing answer is: owner-tier work gets its own branch,
+  and #209 should be merged or closed. Its CI is red on purpose since #214 (the published-link
+  check names `terms.html`), which is the check working. `docs/cos/now.md` goes un-updated for the
+  TWENTY-FIFTH night for the same reason (#209 rewrites T2's whole block); tonight's line went to
+  `docs/cos/inbox.md`. **The one page Pat is meant to read still says "Updated 2026-11-02" —
+  twenty-eight days.**
 
 ### P1 (new, cabinet 2026-11-01)
 - [x] ~~**"Clear all data" leaves the calendar-feed link in the database**~~ — **SHIPPED 2026-11-02**,
@@ -7214,6 +7371,67 @@ _Within each priority, **`drivable` items come first** — they are the ones the
 <!-- GROOM_SEED:END -->
 
 ## Done (log)
+- 2026-11-30 — **The `@scrubpay` .ics sentinel was the LAST substring-shaped check in this gate,
+  and it was wrong in BOTH directions: a count of one UID prefix plus one spelling of the import
+  drop. The export's `@scrubpay` SUFFIX could change to `@badgebudget` and the gate printed
+  `All 21 mechanical checks passed` — which is Invariant 6's blast radius verbatim, because the
+  import recognises its own events by the suffix.** Twelfth consecutive night of the 11-14
+  question, twelfth file — and the first time the answer *promoted* a queued item rather than
+  displacing it: the Queue's open `[6]` entry called the false positive this check's *remaining*
+  defect and filed it P3. Asking the other half — what can it not see? — made it a P1.
+  **What was measured, before anything was written.** Three realistic edits left the gate green.
+  (A) The export's `@scrubpay` suffix changed to `@badgebudget` on both stamp sites. The old
+  clause counted the **prefix** (`/'UID:scrubpay-'\s*\+/g`, exactly 2), which is untouched; the
+  import drops on the **suffix**, so every event this app has ever exported re-imports as a
+  duplicate, inflating hours and every wage figure downstream of them. This is the likeliest of
+  the three: CLAUDE.md records the 2026-09-04 ScrubPay→BadgeBudget rename as keeping these
+  strings **on purpose**, and a brand find/replace is precisely what it was keeping them from.
+  (B) The drop condition inverted, `indexOf('@scrubpay')>=0` → `<0`. **One character**, and the
+  substring the gate looked for survives verbatim. The app then drops every **foreign** event and
+  imports its own — worse than having no sentinel at all. (C) The drop loses its `return`:
+  `droppedOwn++` still fires, the event is parsed anyway, and the counter says it was dropped
+  while the duplicate lands.
+  **And three behaviour-IDENTICAL edits turned it RED**, the half that gets a check weakened by
+  whoever meets it: `.includes(…)` for `indexOf(…)>=0`; the sentinel hoisted to a constant
+  (`indexOf(ICS_SELF_UID)`, the natural tidy in a file that already has `ICS_OFF_TITLE_RE`); and
+  the two export stamps written as template literals. The messages were *"import no longer drops
+  its own UIDs — re-import will duplicate every event"* and *"expected 2 export sites … found 0"*,
+  both about a file that does both correctly — the same false-accusation shape as Invariant 4's
+  old clause and the 11-26 `/* viaBeacon */` row.
+  **What is asserted now.** The export half is a **pairing**, not a count: every `BEGIN:VEVENT`
+  the exporter writes must carry a UID whose resolved shape starts `UID:scrubpay-` and ends
+  `@scrubpay`, so a third export site is covered the day it lands and an unstamped one fails
+  whatever spelling it uses. UIDs resolve through concatenation, template literals, constant
+  bindings **and a single-return helper** — that last branch exists because the first draft went
+  red on consolidating the two near-identical stamps into one `icsUid()`, the most obvious tidy
+  in that function, which changes no byte of the exported file. Its GREEN row caught that **before
+  it shipped**, which is the third time in eight nights a new row has caught a bad assertion of
+  its own. The import half is **semantics**: the sentinel resolves to the same spelled-once
+  literal; the test's subject traces *through its binding* to a VEVENT's `UID`, so the local name
+  is free and `raw` (the whole block's text) is not; the comparison must mean *contains* —
+  `>= 0`, `> -1`, `!== -1`, with **`> 0` rejected as unclassifiable** rather than guessed at,
+  because it reads as working on every real UID and keeps one that is nothing but the sentinel;
+  and the branch that fires must actually return. Anything unresolvable **throws** — no regex
+  fallback. The date is asserted too, but only as structure (two dynamic segments), which closes
+  the one hole this invariant had recorded as left open.
+  **No live defect** — both halves are correct today, so this is a regression guard like §54 and
+  §62, not a fix. **And the honest scope: the gate is defence in depth here, not the only layer.**
+  `tests/smoke.mjs` §52 runs in CI, exports a real file, asserts every UID off those bytes and
+  feeds the file back through the picker, so it would have caught measured edits (A) and (B). What
+  the gate adds is a 3-second parse that names which half broke, and coverage of an export site
+  §52 does not drive. Saying otherwise would be the over-claim.
+  **Fifteen breaks, seven GREENS, falsifiable both ways and both measured.** Neuter the check:
+  **all fifteen breaks stop failing while all seven GREENS stay green** (0 still red, 7/7) — and
+  that run is the **fifth** time the 11-23 parse-count row has caught something no break and no
+  GREEN would notice, printing `4 AST parse(s) shared by 27 walk(s)` because the neutered check
+  takes its three walks with it. Restore the two regexes: the clean page is **still green**, **ten
+  of the fifteen** breaks pass a deliberately broken tree, and **five of the seven** GREENS go red
+  (2/7 green) — three measured false positives of the old clause, two of the obvious *new*
+  implementation, which is a weaker claim and is labelled one in the file. Gate still 21 checks,
+  walks 27 → **30**, parses unchanged at 4, 2.65s → ~2.9s. Meta-test 217 → **236**, and it ran 236 passed / 0 failed.
+  Files: `scripts/check_build.mjs`, `scripts/test_check_build.mjs`, `CLAUDE.md`, `BACKLOG.md`,
+  `docs/cos/inbox.md`. No change to `index.html`, so PR #209's region is untouched for the
+  twenty-fourth night.
 - 2026-11-29 — **The ops console check holds four clauses and only ONE had ever been
   negative-tested. `noindex`, `no service_role` and `unlinked` were whole-file substrings with
   zero deliberate breaks between them for 77 days — and a real-shaped `service_role` JWT ships

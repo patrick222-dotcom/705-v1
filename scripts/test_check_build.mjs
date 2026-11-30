@@ -23,7 +23,7 @@
  *             per deliberate break, and must EXIT NON-ZERO and name the right invariant each
  *             time. A roster test alone would still pass if `must()` quietly became a no-op or
  *             `check()` started swallowing throws, which is the way a gate most plausibly dies.
- *   GREENS  — edits that must leave the gate GREEN (first added 2026-11-19, thirty-two of them now).
+ *   GREENS  — edits that must leave the gate GREEN (first added 2026-11-19, forty-three of them now).
  *             TEETH only ever asks
  *             "does a break go red?", and a check can be wrong in the other direction: one false
  *             positive on an ordinary edit gets the check weakened by whoever meets it. See the
@@ -189,7 +189,7 @@ ok('teeth: clean copy reports the declared count',
    a slow machine as a broken cache. */
 const parseLine = (base.out.match(/(\d+) AST parse\(s\) shared by (\d+) walk\(s\)\./) || []);
 ok('teeth: clean copy parses each source once and shares it across every walk',
-  parseLine[1] === '4' && parseLine[2] === '27',
+  parseLine[1] === '4' && parseLine[2] === '30',
   parseLine[0] || 'the gate printed no parse/walk line at all');
 
 /* One deliberate break per check, and one per clause where a check holds several. `expect` is the
@@ -580,15 +580,85 @@ const BREAKS = [
   ['[5] a declared key stops being reached through localStorage', 'index.html',
     (s) => s.split('localStorage.setItem(ICAL_CTA_KEY').join('wrapStore.setItem(ICAL_CTA_KEY')
       .split("localStorage.getItem(ICAL_CTA_KEY").join("wrapStore.getItem(ICAL_CTA_KEY"), '5'],
+  /* ---- Invariant 6's fifteen, twelve of them added 2026-11-30 ---------------------------
+     The three rows this band opened with were the WHOLE of `[6]`'s teeth, and they covered two
+     clauses of a two-half invariant: the import-side literal and the export-side PREFIX. The
+     check was `/'UID:scrubpay-'\s*\+/g` counted to 2 plus `html.includes("indexOf('@scrubpay')")`,
+     and it was MEASURED before the rewrite — THREE realistic edits left the gate printing
+     `All 21 mechanical checks passed`:
+
+       A. the export's `@scrubpay` SUFFIX changed to `@badgebudget` on both sites (row N5 below).
+          The prefix the regex counted is untouched; the IMPORT matches on the suffix, so every
+          event this app has ever exported re-imports as a duplicate. The likeliest of the three:
+          the 2026-09-04 rename kept these strings on purpose, and a brand find/replace is what
+          it was keeping them from.
+       B. the drop condition INVERTED, `>=0` to `<0` — one character, substring intact (row N8).
+          The app drops every FOREIGN event and keeps its own: worse than no sentinel.
+       C. the drop loses its `return` (row N9). Counted as dropped, parsed anyway.
+
+     And THREE behaviour-identical edits turned it RED; all three are GREENS at the foot of this
+     file. `[6]` is a tag held by one check, so these rows need no label pin. */
   ['[6] import side stops dropping its own UIDs', 'index.html',
     (s) => s.split("indexOf('@scrubpay')").join("indexOf('@nothing')"), '6'],
-  /* The two export stamps are asserted separately: index.html has one for shifts (~4781) and one
-     for day events (~4802), and breaking only ONE of them passed all fourteen checks until
-     tonight — the third hole in `[6]`, which the gate's own "both halves" label denied. */
+  /* The two export stamps are asserted separately: index.html has one for shifts (~4934) and one
+     for day events (~4955), and breaking only ONE of them passed all fourteen checks until
+     2026-10-27 — the third hole in `[6]`, which the gate's own "both halves" label denied. */
   ['[6] only the FIRST export stamp broken', 'index.html',
     (s) => s.replace("'UID:scrubpay-'+dateKey+'-'+safeId(s.id)", "'UID:badgebudget-'+dateKey+'-'+safeId(s.id)"), '6'],
   ['[6] only the SECOND export stamp broken', 'index.html',
     (s) => s.replace("'UID:scrubpay-'+dateKey+'-'+safeId(ev.id)", "'UID:badgebudget-'+dateKey+'-'+safeId(ev.id)"), '6'],
+  /* Pass-by-omission, both halves — check 3's rule and check 13's. A renamed exporter or parser
+     must FAIL here rather than leave the clause reading nothing. The parser row also reddens
+     `[13]`, which is correct (its parser clause has the same dependency) and is why `expect`
+     requires the `[6]` row to be among them. */
+  ['[6] exportICS renamed', 'index.html',
+    (s) => s.split('exportICS').join('exportCalendarFile'), '6'],
+  ['[6] parseICSSchedule renamed', 'index.html',
+    (s) => s.split('parseICSSchedule').join('parseFeedSchedule'), '6'],
+  /* The export half is read as a PAIRING: every VEVENT the exporter writes must carry a
+     conforming UID. So a VEVENT that stops being one, and a VEVENT whose UID is gone, are two
+     different failures — the old count of one literal could see neither. */
+  ['[6] one of the two exported VEVENTs is no longer a VEVENT', 'index.html',
+    (s) => s.replace("const lines = ['BEGIN:VEVENT', 'UID:scrubpay-'+dateKey+'-'+safeId(ev.id)+'@scrubpay'",
+      "const lines = ['BEGIN:VTODO', 'UID:scrubpay-'+dateKey+'-'+safeId(ev.id)+'@scrubpay'"), '6'],
+  ['[6] an exported VEVENT carries no UID at all', 'index.html',
+    (s) => s.replace("'BEGIN:VEVENT', 'UID:scrubpay-'+dateKey+'-'+safeId(ev.id)+'@scrubpay', 'DTSTAMP:'+dtstamp,",
+      "'BEGIN:VEVENT', 'DTSTAMP:'+dtstamp,"), '6'],
+  /* MEASURED A. This is the row the whole rewrite is for: green on the old clause, and the
+     invariant's blast radius verbatim. */
+  ['[6] the export UID keeps its prefix and loses the @scrubpay SUFFIX', 'index.html',
+    (s) => s.split("+'@scrubpay'").join("+'@badgebudget'"), '6'],
+  /* The one hole CLAUDE.md recorded as left open ("a UID that drops its date still passes"),
+     now closed as structure: two dynamic segments, which `<date>-<id>` is and `<id>` is not.
+     Asserted as a shape and not as a real date — §52 reads the date off the exported bytes. */
+  ['[6] an exported UID drops its date', 'index.html',
+    (s) => s.replace("'UID:scrubpay-'+dateKey+'-'+safeId(s.id)+'@scrubpay'",
+      "'UID:scrubpay-'+safeId(s.id)+'@scrubpay'"), '6'],
+  ['[6] the import-side drop is deleted outright', 'index.html',
+    (s) => s.replace("if(uidRaw.indexOf('@scrubpay')>=0){ droppedOwn++; return; }", ''), '6'],
+  /* MEASURED B — one character, and the old clause's substring survives it verbatim. */
+  ['[6] the drop fires when the UID does NOT contain the sentinel', 'index.html',
+    (s) => s.replace("if(uidRaw.indexOf('@scrubpay')>=0){ droppedOwn++; return; }",
+      "if(uidRaw.indexOf('@scrubpay')<0){ droppedOwn++; return; }"), '6'],
+  /* MEASURED C — the counter says dropped and the duplicate lands. */
+  ['[6] the drop counts the event and does not return', 'index.html',
+    (s) => s.replace("if(uidRaw.indexOf('@scrubpay')>=0){ droppedOwn++; return; }",
+      "if(uidRaw.indexOf('@scrubpay')>=0){ droppedOwn++; }"), '6'],
+  /* The rule is about the UID. Testing the whole VEVENT's raw text drops any event whose
+     DESCRIPTION happens to carry the sentinel, and it is the kind of edit that reads as a
+     simplification. The subject is resolved through its BINDING, so the local name is free. */
+  ['[6] the sentinel is tested against the raw block, not the UID', 'index.html',
+    (s) => s.replace("if(uidRaw.indexOf('@scrubpay')>=0){ droppedOwn++; return; }",
+      "if(raw.indexOf('@scrubpay')>=0){ droppedOwn++; return; }"), '6'],
+  /* A position test the check will not classify, rather than one it guesses at. `> 0` reads as
+     working on every real UID and keeps one that is nothing but the sentinel, so it is rejected
+     with a message naming the three spellings that mean "contains". */
+  ['[6] the position test is an unclassifiable near-miss', 'index.html',
+    (s) => s.replace("if(uidRaw.indexOf('@scrubpay')>=0){ droppedOwn++; return; }",
+      "if(uidRaw.indexOf('@scrubpay')>0){ droppedOwn++; return; }"), '6'],
+  ['[6] the sentinel test is computed and discarded', 'index.html',
+    (s) => s.replace("if(uidRaw.indexOf('@scrubpay')>=0){ droppedOwn++; return; }",
+      "const own = uidRaw.indexOf('@scrubpay')>=0; if(props.RRULE){ droppedOwn++; return; }"), '6'],
   ['[8] CNAME dropped from the publish set', '.github/workflows/deploy.yml',
     (s) => s.split('cp CNAME _site/').join('# cp CNAME _site/'), '8', PUBSET],
   /* ---- the publish set's ten, added 2026-11-28 ------------------------------------------
@@ -1361,6 +1431,46 @@ const GREENS = [
   ['ops.html warns against pasting a service_role key', 'ops.html',
     (s) => s.replace('  var SUPABASE_URL =',
       '  /* never paste a service_role key here — this page is public */\n  var SUPABASE_URL =')],
+  /* ---- Invariant 6's seven, added 2026-11-30 --------------------------------------------
+     The first three are MEASURED false positives of the two regexes this replaced: each one
+     turned the old gate RED with the .ics round trip provably unchanged (2026-11-30), and the
+     message accused the app of a defect it did not have — `import no longer drops its own UIDs`
+     about a line that drops them, and `expected 2 export sites … found 0` about an export that
+     stamps both. That is the direction that gets a check weakened by whoever meets it, and the
+     clean baseline cannot see any of the three: today's file uses the one spelling each regex
+     knew.
+
+     The last four guard the NEW logic rather than the old clause, which is a weaker claim and is
+     stated as one: they are shapes an obvious implementation of "read the drop's polarity" would
+     reject. Row 5 and row 6 are the same test written two ways a linter or a reviewer suggests;
+     row 7 renames the local the subject clause resolves through, which is the thing that clause
+     most plausibly over-pins. Row 4 is the one with a real argument behind it: consolidating two
+     near-identical stamp sites into one helper is the most obvious tidy available in exportICS,
+     it changes no byte of the exported file, and the FIRST draft of this check went red on it
+     (measured in this session) — the UID resolver gained a helper-call branch because of that
+     row, so it is a false positive this suite caught before it shipped rather than after. */
+  ['the import drop is written as .includes() instead of indexOf() >= 0', 'index.html',
+    (s) => s.replace("uidRaw.indexOf('@scrubpay')>=0", "uidRaw.includes('@scrubpay')")],
+  ['the sentinel is hoisted to a named constant', 'index.html',
+    (s) => s.replace("uidRaw.indexOf('@scrubpay')>=0", "uidRaw.indexOf(ICS_SELF_UID)>=0")
+      .replace('const ICS_OFF_TITLE_RE', "const ICS_SELF_UID='@scrubpay';\nconst ICS_OFF_TITLE_RE")],
+  ['both export stamps are written as template literals', 'index.html',
+    (s) => s.replace("'UID:scrubpay-'+dateKey+'-'+safeId(s.id)+'@scrubpay'",
+      '`UID:scrubpay-${dateKey}-${safeId(s.id)}@scrubpay`')
+      .replace("'UID:scrubpay-'+dateKey+'-'+safeId(ev.id)+'@scrubpay'",
+        '`UID:scrubpay-${dateKey}-${safeId(ev.id)}@scrubpay`')],
+  ['the two export stamps are consolidated into one helper', 'index.html',
+    (s) => s.replace("'UID:scrubpay-'+dateKey+'-'+safeId(s.id)+'@scrubpay'", 'icsUid(dateKey, s.id)')
+      .replace("'UID:scrubpay-'+dateKey+'-'+safeId(ev.id)+'@scrubpay'", 'icsUid(dateKey, ev.id)')
+      .replace('const safeId = v =>',
+        "const icsUid = (dateKey,id)=>'UID:scrubpay-'+dateKey+'-'+safeId(id)+'@scrubpay';\n    const safeId = v =>")],
+  ['the position test is written as !== -1', 'index.html',
+    (s) => s.replace("uidRaw.indexOf('@scrubpay')>=0", "uidRaw.indexOf('@scrubpay') !== -1")],
+  ['the position test is written with the literal on the left', 'index.html',
+    (s) => s.replace("uidRaw.indexOf('@scrubpay')>=0", "0 <= uidRaw.indexOf('@scrubpay')")],
+  ['the uid local is renamed and the drop double-negated', 'index.html',
+    (s) => s.replace("const uidRaw = props.UID ? props.UID.value.trim() : '';\n    if(uidRaw.indexOf('@scrubpay')>=0){ droppedOwn++; return; }",
+      "const ownUid = props.UID ? props.UID.value.trim() : '';\n    if(!!ownUid.includes('@scrubpay')){ droppedOwn++; return; }")],
 ];
 
 for (const [name, file, fn, also] of GREENS) {
