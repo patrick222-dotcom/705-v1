@@ -7,6 +7,21 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-01 · nightly · **`ok()` accepted any truthy value, so one missing `await` buys an
+  assertion that can never fail — in the suite that is CI's binding gate.** Thirteenth consecutive
+  night of this repo's recurring defect, and the first aimed at a **suite** rather than a script,
+  because last night's own closing note said where to aim: §58's roll-call asks whether a section
+  RAN and whether it RECORDED anything, and a permanently-green assertion did both. Measured both
+  ways: a realistic missing-`await` assertion FAILS with the guard and prints **PASS** with it
+  removed. No live defect — an instrumented full run found 1,012 of 1,012 conditions already
+  boolean and all 959 call sites parsed with none suspect, so nothing was refactored. Five breaks,
+  one GREEN, two independent halves (twelve pure rows for the classifier, one arithmetic row
+  proving `ok()` consults it). 1,012 → **1,027** assertions. → **no seat**: test-harness
+  hardening, CTO's files only (`tests/`), no decision for Pat. What it leaves open is honest and
+  unscoped: the rest of "an assertion that cannot fail" is *logic* vacuity, this repo has five
+  recorded instances and every one was caught by a human re-reading a draft; the tractable next
+  step is mutation coverage on a chosen band, and 61 sections is not one night.
+
 - 2026-11-30 · nightly · **The `@scrubpay` .ics sentinel was the last substring-shaped check in
   the gate, and it was wrong in both directions** — a count of one UID prefix plus one spelling of
   the import drop. Three measured edits left the gate printing `All 21 mechanical checks passed`,
