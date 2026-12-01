@@ -3340,6 +3340,158 @@ merge conflict on a legal-text review. Placed below, every diff applies cleanly.
   `docs/cos/inbox.md`. **The one page Pat is meant to read still says "Updated 2026-11-02" —
   twenty-eight days.**
 
+### P1 (new, groom 2026-12-01)
+
+**Why this band sits BELOW the 11-06 through 11-30 bands instead of at the top of `## Queue`:**
+unchanged for the twenty-fifth run — PR #209 (the `terms.html` draft, open for Pat since
+2026-11-06) inserts its own `### P1` band at line 29, and another insert at that hunk hands him a
+merge conflict on a legal-text review. Placed below, every diff applies cleanly.
+
+- [x] ~~**`ok()` accepted ANY truthy value, so one missing `await` buys an assertion that can
+  never fail — in the suite that is CI's binding gate**~~ — **SHIPPED 2026-12-01**, tonight's
+  build (see Done log). (P1 · source:groom · `harness:drivable`)
+  **Taken because last night's own closing note named the target.** The 11-30 band ended: *"the
+  11-14 question has run out of targets inside the gate. The next place to point it is the suites:
+  `tests/smoke.mjs` has 1,012 assertions and no meta-test, and §58's roll-call checks that a
+  section ran, never that its assertions can fail."* This is the slice of *"can fail"* a machine
+  can actually resolve.
+  **The claim audited.** The suite prints `==== smoke: 1012 passed / 0 failed ====` and §58
+  asserts every declared section ran and recorded assertions. Neither can see an assertion that is
+  **permanently green**: it ran, it recorded a PASS, and it is indistinguishable from a working
+  one. `ok()` was `if (cond)`, so any truthy value passed — and in an async Playwright suite the
+  realistic shape of that is one keyword wide. `ok('the sheet is open',
+  page.locator(sel).isVisible())` hands it a **Promise**; every Promise is truthy; the row prints
+  PASS forever whatever the page does. Of the file's **959** `ok()` call sites, **31** pass an
+  `await` expression and **136** pass a bare call.
+  **Measured BOTH directions, and the second is the whole argument.** With the guard, a realistic
+  missing-`await` assertion added to §1 (`ok('#root is on screen',
+  page.locator('#root').isVisible())`) prints
+  `FAIL … [harness] condition is a Promise — a missing \`await\`, so this assertion can never
+  fail`, and §58's live row names it by name: 2 failures. The **identical edit with the guard
+  removed prints `PASS`** and the suite exits 0 — that is the hole, demonstrated rather than
+  argued, and nothing else in this repo could have said so.
+  **No live defect, and that was measured before anything was written** — not assumed. A full run
+  was instrumented to record `typeof cond` for every assertion: **1,012 of 1,012 are already
+  booleans**, 0 Promises, 0 functions, 0 objects, 0 strings, 0 numbers. Every one of the 959 call
+  sites was then parsed and its second argument classified, and **none** is statically suspect
+  (427 binary, 272 logical, 136 call, 73 unary, 31 await, 14 identifier, 5 member, 1 conditional;
+  zero literals, objects, arrays or arrow functions, and zero calls with the argument missing). So
+  **nothing was refactored to adopt it** and this is a regression guard like §54 and §62, not a
+  fix.
+  **What is asserted.** A pure `condFault(cond)` classifies the condition and `ok()` records a
+  FAILURE rather than a pass when it is not a boolean: a Promise or any thenable (named as a
+  missing `await`, caught by **shape** rather than `instanceof`, so a stubbed thenable counts), a
+  function referenced instead of called, `undefined` (the argument omitted — named as a harness
+  fault instead of read as `false`), `null`, an object, an array, a string, a number. A **number
+  is rejected on purpose**: `ok(…, arr.length)` reads as a test and is a coercion; `arr.length > 0`
+  says what it means. That is intended friction, the same deal the storage-key set and the publish
+  set take, and it is the one false-positive direction a future run should expect to meet.
+  **The two halves are independent, which is the lesson from the gate's own GREENS.** Twelve pure
+  rows prove the classifier, and one **wiring** row proves `ok()` consults it — `condSeen` is
+  incremented inside `condFault` and read against the assertions recorded *before* §58's own rows
+  add to either number, so arithmetic catches a guard that is DEFINED and never called. Measured:
+  neuter `condFault` to `return ''` and **ten pure rows go red while the wiring row stays green**;
+  remove the call from `ok()`, or remove the counter, and **only the wiring row goes red** (1
+  failure each). Plus a full-run floor (`guardSeen > 900`) scoped to a full run, because §58
+  deliberately runs on a narrowed one too, where an equality of `0 === 0` would satisfy the wiring
+  row alone.
+  **And a GREEN control:** an ordinary boolean assertion added to §1 leaves the suite green — the
+  direction that gets a check weakened by whoever meets it. Five breaks, one green, all six
+  measured. 1,012 → **1,027** assertions; 61 sections unchanged, because §58 is the roll-call and
+  is deliberately not one.
+- [ ] **The next target for the 11-14 question is logic vacuity, and it is NOT mechanical**
+  (P2 · source:build · `harness:unscoped`) — tonight closed the *type* slice of "an assertion that
+  cannot fail". The rest of the slice is logic: an assertion that compares a thing to itself, reads
+  state after the retry it is testing has already landed, or measures overflow against a container
+  that grows with it. This repo has **five recorded instances** and every one was caught by a human
+  re-reading the draft, not by a check: §33's two clock reads landing in the same millisecond,
+  §34's stopwatch boot bound, §35's `window.innerWidth` subtraction and its transient-blip read,
+  §36's `position:fixed` overflow measure, and Invariant 1's `bootErrReads >= 1`. There is no
+  general mechanical test for that and a run should not pretend otherwise. What is tractable, and
+  is the honest next step, is **mutation coverage on a chosen band**: pick the sections guarding an
+  invariant with `Detect: none`, break the mechanism in a scratch copy, and require the named
+  assertion to fail — which is the harness skill's protocol, run as a script rather than by hand.
+  Size it before taking it: 61 sections is not one night.
+- [ ] **A night of crawlers only: every one of the nine new `events` rows is a bot** (P2 ·
+  source:groom · no action) — `events` 1,837 → **1,846**, and all nine are the three-row landing
+  shape (`ob_step 0` + `app_open {fresh:true}` + `ob_view {screen:'landing'}`) from four
+  self-identifying crawlers: `WCAGRepairBot/1.0` (11-29 00:49), **`360Spider`** twice (11-30
+  23:52:06 and 23:52:26, two distinct ids 20 seconds apart) and `bitdiscovery` (12-01 08:03:50,
+  the newest row in the table). Not one reached screen 1, not one filed a `session_end`. CLAUDE.md
+  records every activation figure since 2026-09-07 as inflated by exactly this cohort until the
+  device classifier is fixed; **four more crawler landings do not change it** and no activation
+  rate may be quoted off this.
+- [ ] **`silence_watch` reads FRESH at 0.0h, and that is a crawler's freshness** (P2 ·
+  source:groom · no action) — the newest row is `bitdiscovery`'s `app_open`, **minutes** before
+  this groom read it, so the verdict is as green as it has ever been off a visit no human made.
+  The watch reads the newest row's **age** and claims only "is telemetry alive?", which is correct
+  and must not be read as traffic. Worth keeping in view that for five grooms running the only
+  thing holding this verdict out of `SILENT_BUT_HEALTHY` has been bot traffic.
+- [ ] **`access_watch` reads TIGHT on its nineteenth night, 16/16** (P2 · source:groom · no
+  action) — unchanged rule for rule: `ical_subscriptions` RLS on with four `auth.uid() = user_id`
+  policies and `authenticated` the only role in its ACL, `user_data` owner-gated on all four
+  commands, `events`/`feedback` with no SELECT for either role, `ops_admins` at zero policies, five
+  `ops_*` functions still SECURITY DEFINER and not executable by `anon`. **Still not a probe** — it
+  reads the catalog and never connects as `anon`.
+- [ ] **The TRUNCATE grant is unchanged and still needs a dedicated session** (P2 · carried from
+  2026-11-13 · needs the owner) — `anon` still holds TRUNCATE on `events`, `feedback` and
+  `user_data`, visible in tonight's `access_watch` output, and TRUNCATE is the one verb RLS does
+  not cover. Not reachable over PostgREST, which is why this has stayed P2 for eighteen nights
+  rather than becoming a P0, but it is a grant nothing needs. Revoking it is a migration, so it is
+  not nightly work.
+- [ ] **Courtney's 11-19 sync-plan row is still the newest sync evidence — twelfth night**
+  (P2 · housekeeping) — her device `f184ffa5` last filed at **2026-11-19 18:13:57**, **11.6 days**
+  ago. `ics_import_done` **10** (last 2026-10-10), `ics_sync_result` **44**, `ics_sync_done`
+  **29** — all three identical for eleven grooms. `ics_autosync_pref` and `ics_autosync_off` both
+  **zero rows from any device, ever** — still expected: she met the stepper's opt-out on 11-19 and
+  took neither it nor the plan.
+- [ ] **`feedback` is unchanged for the FORTY-SECOND groom** (housekeeping, re-read at the END of
+  the run with every column as the 10-14 item requires) — the whole table including `contact` and
+  `user_id`: **18 rows**, 1 device, newest still Courtney's **2026-10-15 12:30** ("Stop auto
+  syncing with nurse grid"), now **46.8 days** old. `paystub_failed` has **still never fired for
+  any reason**, so the 10-13 item's "read a second device" bar is still not met — do not build a
+  worker mitigation.
+- [ ] **The 11-03 `client_error` fix is 26-for-26** (P2 · source:groom · no action) —
+  `client_error` is **30**, newest `2026-11-03 04:04:11`, unchanged for the twenty-sixth groom.
+  Four crawler loads happened since the last groom and none filed a row, which is the first
+  evidence in six nights that is not merely "nothing happened" — thin, but in the right direction.
+- [ ] **CABINET MISSED fires for the TWENTY-SECOND night, and the brief is now 29.8 days old** (P2
+  · housekeeping · needs the owner) — `docs/cos/brief.md` is still `400272a`, committed
+  **2026-11-01 12:54:09 UTC**, against an 8-day switch. `scripts/cos_check.mjs` still passes,
+  because the switch is **not** in the gate and the notify line is the whole mechanism — filed for
+  Pat for the **twenty-ninth** time: **gate the build on an over-age brief, or retire the
+  dead-man's-switch claim.** One of those two is cheap and the current state is neither.
+- [ ] **Last night's prediction HELD for the TWENTY-FIFTH time** (housekeeping) — `deploy_watch`
+  reads **LIVE** with `index.html` still serving **`a09cabe` (2026-11-16)**, exactly as the 11-30
+  band staked out: that merge (#234) touched `scripts/`, `CLAUDE.md`, `BACKLOG.md` and
+  `docs/cos/inbox.md` — no publish-set file. `privacy.html`, `ops.html` and `pdf.worker.min.js` all
+  print the truncation sentence, boundary **`c691fd0`** tonight (was `643a110`) — the figure drifts
+  with clone depth, which is why #210 stopped printing it as a deploy fact.
+  **Tonight's prediction:** tonight's merge touches `tests/smoke.mjs`, `CLAUDE.md`, `BACKLOG.md`
+  and `docs/cos/inbox.md` but **no publish-set file**, so tomorrow's watch should still name
+  **`a09cabe`**, and all three of the others should still read `[ok]` with the truncation sentence.
+- [ ] **The gate meta-test is STILL not in CI — twenty-seventh night** (P2 · `harness:unscoped` ·
+  needs the owner) — the suite is **236** assertions, unchanged tonight, because tonight's work is
+  a runtime assertion in the Playwright suite, which CI **does** run: all five measured breaks and
+  the one green sit behind the binding gate rather than behind the half that is not in it. The ask
+  is unchanged and still Pat's, still after the existing `Deploy-watch classifier suite` step:
+  `- name: Gate meta-test` / `run: node scripts/test_check_build.mjs`, and
+  `- name: Dashboard-snapshot inventory suite` / `run: node scripts/test_dashboard_snapshot.mjs`
+  (44, <2s). Still **three** one-line workflow edits waiting on one visit, counting #209's
+  `cp terms.html _site/`.
+- [ ] **PR #209 is still open, and tonight did NOT branch over it — TWENTY-FIFTH night** (P1 ·
+  needs the owner) — head unchanged at `ceacb5f`, open since 2026-11-06 01:45, now **25.3 days**.
+  Tonight branched to `claude/great-feynman-tofm4t`, so #209's head is untouched for the
+  twenty-fifth run running. The loop prompt's step 3 still says `git checkout -B
+  claude/clause-md-review-9tqlj8 origin/…` followed by `--force-with-lease`, and a run that
+  follows it literally still destroys Pat's pending legal review — **that prompt is the one
+  artefact no agent can edit**, so the standing answer is: owner-tier work gets its own branch,
+  and #209 should be merged or closed. Its CI is red on purpose since #214 (the published-link
+  check names `terms.html`), which is the check working. `docs/cos/now.md` goes un-updated for the
+  TWENTY-SIXTH night for the same reason (#209 rewrites T2's whole block); tonight's line went to
+  `docs/cos/inbox.md`. **The one page Pat is meant to read still says "Updated 2026-11-02" —
+  twenty-nine days.**
+
 ### P1 (new, cabinet 2026-11-01)
 - [x] ~~**"Clear all data" leaves the calendar-feed link in the database**~~ — **SHIPPED 2026-11-02**,
   tonight's build (see the 11-02 band and the Done log). Original note below. (P1 · source:cabinet (Risk
@@ -7371,6 +7523,51 @@ _Within each priority, **`drivable` items come first** — they are the ones the
 <!-- GROOM_SEED:END -->
 
 ## Done (log)
+
+- 2026-12-01 — **`ok()` took `if (cond)`, so ANY truthy value was a passing assertion. In an
+  async Playwright suite that is not a style point: `ok('the sheet is open',
+  page.locator(sel).isVisible())` — ONE missing `await` — hands it a Promise, every Promise is
+  truthy, and the row prints PASS forever whatever the page does. Measured: with the guard that
+  edit FAILS and §58 names it; with the guard removed the identical edit prints PASS and the suite
+  exits 0.** Thirteenth consecutive night of the 11-14 question, and the first one pointed at a
+  **suite** rather than at a script — because the 11-30 band's closing note said exactly where to
+  point it: *"§58's roll-call checks that a section ran, never that its assertions can fail."*
+  **Why this one and not the rest of that sentence.** Vacuity in general is not machine-detectable;
+  this repo's five recorded instances (§33's two clock reads in the same millisecond, §34's
+  stopwatch boot bound, §35's `window.innerWidth` subtraction, §36's `position:fixed` overflow
+  measure, Invariant 1's `bootErrReads >= 1`) were each caught by a human re-reading a draft. The
+  slice a machine **can** resolve is the **type** of the condition, and it is also the realistic
+  one: of this file's **959** `ok()` call sites, **31** pass an `await` expression and **136** pass
+  a bare call. The margin between a real test and a permanently-green one is one keyword wide, in
+  the suite that is CI's binding gate for every runtime behaviour in this app.
+  **No live defect, measured rather than assumed.** A full run was instrumented to record
+  `typeof cond` for every assertion: **1,012 of 1,012 are already booleans** — no Promise, no
+  function, no object, no array, no string, no number. All 959 call sites were then parsed and
+  their second argument classified: **none statically suspect** (427 binary, 272 logical, 136 call,
+  73 unary, 31 await, 14 identifier, 5 member, 1 conditional; zero literals, objects, arrays or
+  arrow functions, zero calls with the argument missing). So nothing was refactored to adopt the
+  guard, and this is a regression guard like §54 and §62, not a fix.
+  **What it does.** A pure `condFault(cond)` classifies the condition, and `ok()` records a
+  **FAILURE** rather than a pass when it is not a boolean: a Promise or any thenable (named as a
+  missing `await`, caught by **shape** rather than `instanceof`), a function referenced instead of
+  called, `undefined` (the argument omitted — named as a harness fault rather than read as
+  `false`), `null`, an object, an array, a string, a number. A number is rejected **on purpose** —
+  `ok(…, arr.length)` reads as a test and is a coercion, `arr.length > 0` says what it means — and
+  that is the one false-positive direction to expect, intended friction of the same kind the
+  storage-key set and the publish set take.
+  **Two independent halves, which is the lesson the gate's GREENS taught.** Twelve pure rows prove
+  the classifier; one **wiring** row proves `ok()` consults it, by incrementing `condSeen` inside
+  `condFault` and reading it against the assertions recorded *before* §58's own rows add to either
+  number — arithmetic, so a guard that is DEFINED and never called is caught. Measured: neuter
+  `condFault` to `return ''` → **ten pure rows red, wiring row green**; delete the call from
+  `ok()` → **wiring row red alone** (0 classified / 81 recorded); delete the counter → **wiring row
+  red alone**. Plus a full-run floor (`guardSeen > 900`) scoped to a full run, because §58
+  deliberately runs on narrowed ones where `0 === 0` would satisfy the wiring row by itself.
+  **Five breaks, one GREEN, all six measured**, the GREEN being an ordinary boolean assertion added
+  to §1 that must leave the suite green — the direction that gets a check weakened by whoever meets
+  it. **1,012 → 1,027 assertions**; 61 sections unchanged, because §58 is the roll-call and is
+  deliberately not one. Live confirmation: no publish-set file changed, so `deploy_watch` reads
+  `LIVE` on `a09cabe` as predicted.
 - 2026-11-30 — **The `@scrubpay` .ics sentinel was the LAST substring-shaped check in this gate,
   and it was wrong in BOTH directions: a count of one UID prefix plus one spelling of the import
   drop. The export's `@scrubpay` SUFFIX could change to `@badgebudget` and the gate printed

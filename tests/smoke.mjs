@@ -152,8 +152,59 @@ const rosterProblems = ({ declared, ran: order, marks: at, total, only }) => {
 };
 const STEP_TIMEOUT = Number(process.env.SMOKE_TIMEOUT || 0);
 
+/* THE CONDITION GUARD (section 58's fourth clause, 2026-12-01).
+ *
+ * `ok()` took `if (cond)`, so ANY truthy value was a pass. In an async suite that is not a style
+ * point, it is the one way to write an assertion that CANNOT FAIL:
+ * `ok('the sheet is open', page.locator(sel).isVisible())` — one missing `await` — hands it a
+ * Promise, every Promise is truthy, and the row prints PASS forever whatever the page does. The
+ * margin is one keyword wide: of this file's 959 `ok()` call sites, 31 pass an `await` expression
+ * and **136 pass a bare call**.
+ *
+ * This is the hole §58's roll-call is blind to by construction. That clause asks whether a section
+ * RAN and whether it RECORDED anything; a permanently-green assertion ran and recorded a PASS, so
+ * it is indistinguishable from a working one — and `==== smoke: N passed / 0 failed ====` is the
+ * binding CI gate for every runtime behaviour in this app. Vacuity in general is not machine-
+ * detectable; the slice that is, is the TYPE of the condition, and it is also the realistic one.
+ *
+ * Measured before this was written: all 1,012 conditions in a full run are already booleans, and
+ * no call site is statically suspect (parsed, every `ok()` second argument classified). So nothing
+ * was refactored to adopt it and there is no live defect here — this is a regression guard like
+ * §54 and §62, not a fix.
+ *
+ * A number is rejected on purpose: `ok(..., arr.length)` reads as a test and is a coercion, and
+ * `arr.length > 0` says what it means. That is intended friction, the same deal the storage-key
+ * set and the publish set take.
+ *
+ * Pure, so §58 can prove it has teeth without a browser — and the counter lives INSIDE it, because
+ * the failure mode every neutered mechanism in this repo has taken is being DEFINED and never
+ * consulted. §58 reads `condSeen` against the assertions recorded so far, before its own rows add
+ * to either, so a guard `ok()` does not call is caught by arithmetic. */
+let condSeen = 0;
+const condFaults = [];
+const condFault = (cond) => {
+  condSeen++;
+  if (typeof cond === 'boolean') return '';
+  if (cond !== null && typeof cond === 'object' && typeof cond.then === 'function') {
+    return 'a Promise — a missing `await`, so this assertion can never fail';
+  }
+  if (typeof cond === 'function') return 'a function — referenced, never called, so this assertion can never fail';
+  if (cond === undefined) return 'undefined — the condition argument is missing, so this assertion can never pass';
+  if (cond === null) return 'null — so this assertion can never pass';
+  if (typeof cond === 'object') {
+    return `${Array.isArray(cond) ? 'an array' : 'an object'} — truthy whatever it holds, so this assertion can never fail`;
+  }
+  return `a ${typeof cond} (${JSON.stringify(cond)}) — coerced, not compared; write the comparison out`;
+};
+
 let pass = 0, fail = 0;
 const ok = (name, cond, detail = '') => {
+  const fault = condFault(cond);
+  if (fault) {
+    fail++; condFaults.push(name);
+    console.log(`FAIL  ${name}  [harness] condition is ${fault}`);
+    return;
+  }
   if (cond) { pass++; console.log(`PASS  ${name}${detail ? '  ' + detail : ''}`); }
   else { fail++; console.log(`FAIL  ${name}${detail ? '  ' + detail : ''}`); }
 };
@@ -8117,6 +8168,46 @@ const run = async () => {
     SECTIONS.every(([, label]) => typeof label === 'string' && label.trim().length > 3),
     String(SECTIONS.length));
 
+  /* (d) THE CONDITION GUARD — the clause (a) through (c) are blind to by construction. They ask
+     whether a section ran and whether it recorded anything; an assertion that CANNOT FAIL ran and
+     recorded a PASS. See the guard's own note above `ok()` for why the type of the condition is the
+     slice a machine can resolve, and why a Promise is the realistic shape of it.
+
+     The wiring is read FIRST, before these rows add to either number: every `ok()` call so far has
+     passed exactly one condition through the classifier, so `condSeen` must equal the assertions
+     recorded. That is what catches the guard being defined and never consulted — the pure rows
+     below would all stay green through it. The two halves are independent on purpose: neuter
+     `condFault` and the pure rows go red while this one stays green. */
+  const guardSeen = condSeen, guardRecorded = pass + fail;
+  ok('roll-call: the condition guard is WIRED into ok() — every assertion so far went through it',
+    guardSeen === guardRecorded, `${guardSeen} conditions classified / ${guardRecorded} assertions recorded`);
+  ok('roll-call: no assertion in this run had a condition that cannot fail',
+    condFaults.length === 0, condFaults.length ? condFaults.join(' | ') : 'none');
+
+  ok('condition guard: a boolean true is a real condition', condFault(true) === '', condFault(true));
+  ok('condition guard: a boolean false is a real condition', condFault(false) === '', condFault(false));
+  ok('condition guard: a Promise is named as a missing await — the permanently-green assertion',
+    /Promise/.test(condFault(Promise.resolve(false))) && /await/.test(condFault(Promise.resolve(false))),
+    condFault(Promise.resolve(false)));
+  ok('condition guard: an un-awaited async call — what a locator assertion actually looks like',
+    /await/.test(condFault((async () => false)())), condFault((async () => false)()));
+  ok('condition guard: a thenable that is not a Promise is caught by SHAPE, not by instanceof',
+    /Promise/.test(condFault({ then: () => {} })), condFault({ then: () => {} }));
+  ok('condition guard: a function referenced instead of called is named',
+    /function/.test(condFault(() => false)), condFault(() => false));
+  ok('condition guard: a missing condition argument is NAMED, not silently read as false',
+    /missing/.test(condFault(undefined)), condFault(undefined));
+  ok('condition guard: null is named rather than read as false',
+    /null/.test(condFault(null)), condFault(null));
+  ok('condition guard: an object is truthy whatever it holds',
+    /object/.test(condFault({ ok: false })), condFault({ ok: false }));
+  ok('condition guard: an empty array is truthy too',
+    /array/.test(condFault([])), condFault([]));
+  ok('condition guard: a string is coerced, not compared',
+    /string/.test(condFault('false')), condFault('false'));
+  ok('condition guard: a number is coerced, not compared — write the comparison out',
+    condFault(1) !== '' && condFault(0) !== '', `${condFault(1)} || ${condFault(0)}`);
+
   /* And the live one. */
   const liveProblems = rosterProblems({ declared: SECTIONS, ran, marks, total: liveTotal, only: ONLY });
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
@@ -8125,6 +8216,11 @@ const run = async () => {
     ok('roll-call: a full run means all 61 sections, counted not assumed',
       ran.length === SECTIONS.length && SECTIONS.length === 61,
       `${ran.length} ran / ${SECTIONS.length} declared`);
+    /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
+       full run the guard must have classified the whole suite. Scoped to a full run because §58
+       deliberately runs on a narrowed one too, where the floor is meaningless. */
+    ok('roll-call: a full run classified EVERY condition it tested — the guard is not a no-op',
+      guardSeen > 900, `${guardSeen} conditions classified`);
   }
 
   console.log(`\n==== smoke: ${pass} passed / ${fail} failed ====${ONLY.length ? `  (sections ${ONLY.join(',')} only)` : ''}\n`);
