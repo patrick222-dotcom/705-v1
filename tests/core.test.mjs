@@ -50,6 +50,25 @@ ok('wage: custom bonus is flat, not per-hour',
     `fica=${n.fica} fed=${n.fed} st=${n.st} net=${n.net}`);
 }
 
+/* ---- roundCents: commercial rounding, half AWAY FROM ZERO ----------------------------------
+   Found 2026-12-02 by the mutation band at the foot of this file: `roundCents` carries an
+   explicit negative branch -- `x < 0 ? -Math.round(-x) : Math.round(x)` -- and replacing the
+   whole thing with a plain `Math.round(x)` left all 175 assertions GREEN, while swapping it for
+   `Math.floor` or `Math.ceil` was caught by seven. So the branch was the one line of the cents
+   helpers no fixture reached: every amount that reaches it in the probes above is positive.
+   `Math.round` alone rounds -0.5 toward +Infinity (`Math.round(-0.5)` is -0, not -1), which is
+   the "silently favour one direction on negative adjustments" the helper's own comment names.
+   Asserted directly on the exported helper, because the shortest route to a negative cents
+   figure through periodPaycheck is a contrived blob and the property is about the helper. */
+ok('cents: roundCents is half away from zero, positive', C.roundCents(0.5) === 1 && C.roundCents(1.5) === 2,
+  `${C.roundCents(0.5)}, ${C.roundCents(1.5)}`);
+ok('cents: roundCents is half away from zero, NEGATIVE (Math.round alone gives -0 and -1)',
+  C.roundCents(-0.5) === -1 && C.roundCents(-1.5) === -2, `${C.roundCents(-0.5)}, ${C.roundCents(-1.5)}`);
+ok('cents: roundCents does not floor or ceil', C.roundCents(2.4) === 2 && C.roundCents(-2.4) === -2,
+  `${C.roundCents(2.4)}, ${C.roundCents(-2.4)}`);
+ok('cents: roundCents leaves whole cents alone, both signs',
+  C.roundCents(7) === 7 && C.roundCents(-7) === -7 && C.roundCents(0) === 0);
+
 /* ---- periodPaycheck: the hero figure, hoisted out of App's calc() on 2026-10-07 --------- */
 const taxes = { ficaType: 'standard', ficaPct: '', federalTaxRate: 10, stateTaxRate: 0,
   pretaxDeductions: 0, posttaxDeductions: 0, customWithholdings: [] };
@@ -847,6 +866,184 @@ ok('pay: a blank, negative or junk salary is no rate at all',
      a {taxable, nonTaxable:0} split with supplemental 0 give the same federal figure. */
   ok('items identity: computeNet with a zero supplemental equals the plain call',
     JSON.stringify(C.computeNet(1234.56, idT)) === JSON.stringify(C.computeNet({ taxable: 1234.56, nonTaxable: 0, supplemental: 0 }, idT)));
+}
+
+/* ---- mutation coverage: can the assertions above actually FAIL? (2026-12-02) ---------------
+   Everything above answers "does the math still produce these figures?". None of it answers
+   "would this suite notice if the math changed?", and those are different questions -- the
+   2026-12-01 build closed the *type* slice of that gap in tests/smoke.mjs (an un-awaited
+   Promise is truthy, so the row printed PASS forever), and its own closing note named the rest:
+   mutation coverage on a chosen band, run as a script rather than by hand.
+
+   This is that band, scoped to the one suite that matters most. Invariant 3's trailer reads
+   `Detect: none` -- a wrong take-home figure throws no error -- and its blast radius is "every
+   displayed dollar figure, i.e. the one thing the app is for". `tests/core.test.mjs` is the only
+   mechanical check on it that CI runs. It has been mutation-tested exactly once, by hand, in the
+   2026-10-11 wage-core session (23 mutations, noted in BACKLOG.md's Done log); nothing has
+   re-run that since, and nothing could.
+
+   How it works: each row patches ONE line of the generated core into a scratch copy and re-runs
+   THIS FILE against it (`CORE_MODULE=<copy>`, the negative-test hook the header has documented
+   since the module was extracted). `CORE_MUTATIONS=0` on the child stops the recursion. A
+   mutation must make the child exit non-zero AND print at least one named FAIL, so a mutation
+   that merely crashes the harness is not quietly counted as caught.
+
+   Three properties make it falsifiable rather than decorative, and all three were measured:
+     * every patch must match its anchor EXACTLY ONCE -- an anchor that has drifted is a
+       FAILURE, never a skip, because a silently-skipped mutation is how a suite like this rots
+       into a list of edits nobody applies any more;
+     * the two CONTROL rows run through the same `runCore()` as the mutations and assert the
+       opposite outcome -- an unmutated copy must come back GREEN with its full assertion count,
+       and a comment-only edit must too. So a `runCore` neutered to "always caught" turns both
+       controls red, and one neutered to "never caught" turns all the mutation rows red. Neither
+       direction can pass unnoticed, which is the lesson from check_build.mjs's GREENS;
+     * the set has a floor, so deleting mutations is visible.
+
+   It lives inside this file rather than in a script of its own ON PURPOSE: CI runs this suite,
+   and editing a workflow file is blocked for agent sessions, so a fourth orphan suite would sit
+   outside the binding gate exactly like scripts/test_check_build.mjs has for twenty-seven
+   nights. Same reasoning CLAUDE.md records for access_watch's classifier living in smoke §59.
+
+   WHAT IT FOUND, and what it deliberately did not fix:
+     * `roundCents`'s negative branch was unreached -- closed above, four assertions.
+     * `workPeriodRule`'s 8/80 record returns `days:14, hours:80, daily:8` and the engine reads
+       NONE of the three for an 8/80 job: `overtimePremiumCents` re-states the 80 as a literal in
+       its own `is880` branch, the daily 8 as a literal `dayHours > 8`, and `workPeriodChunks`
+       has a separate `workPeriod==='8-80'` branch that never looks at `rule.days`. The
+       Breakdown's label is the hard-coded string `'8 in a day or 80 in the period'`. Measured:
+       all four of those fields can be set to anything at all and this suite stays green --
+       because they are dead data, not because the suite is blind. So the mutations below are on
+       the LITERALS the engine really reads (all four caught), and the dead-field trap is filed
+       in BACKLOG.md instead: anyone who "fixes" the 8/80 threshold in the obvious place changes
+       nothing. Reading the rule instead of the literals is wage core, so it is not nightly work. */
+if(process.env.CORE_MUTATIONS !== '0'){
+  const { readFileSync: rfs, writeFileSync: wfs, mkdtempSync } = await import('node:fs');
+  const { execFileSync } = await import('node:child_process');
+  const { tmpdir } = await import('node:os');
+  const SELF = fileURLToPath(import.meta.url);
+  const coreSrc = rfs(modPath, 'utf8');
+  const scratch = mkdtempSync(join(tmpdir(), 'core-mut-'));
+
+  /* One child run against a given source. The mutations and the controls BOTH go through this,
+     which is what makes a neutered version of it visible from either side. */
+  const runCore = (label, source) => {
+    const f = join(scratch, label.replace(/[^a-z0-9-]/gi, '_') + '.mjs');
+    wfs(f, source);
+    let code = 0, out = '';
+    try {
+      out = execFileSync(process.execPath, [SELF],
+        { env: { ...process.env, CORE_MODULE: f, CORE_MUTATIONS: '0' }, encoding: 'utf8',
+          stdio: ['ignore', 'pipe', 'pipe'] });
+    } catch (e) { code = e.status === undefined ? -1 : e.status; out = (e.stdout || '') + (e.stderr || ''); }
+    const lines = out.split('\n');
+    const fails = lines.filter(l => l.startsWith('FAIL  ')).map(l => l.slice(6));
+    const tally = /==== core: (\d+) passed \/ (\d+) failed ====/.exec(out);
+    return { code, fails, passed: tally ? Number(tally[1]) : -1, first: fails[0] || '' };
+  };
+
+  /* Each entry: [id, why it is a realistic edit, anchor, replacement]. The anchor is a whole
+     expression wherever one fits, so a reformat is a drifted anchor (reported) and not a pass. */
+  const MUTATIONS = [
+    ['toCents-rounds-down', 'the cents helper floors instead of rounding',
+      'const toCents   = d => Math.round((Number(d)||0) * 100);',
+      'const toCents   = d => Math.floor((Number(d)||0) * 100);'],
+    ['roundCents-plain-round', 'the negative branch dropped -- half toward +Infinity',
+      'const roundCents = x => (x < 0 ? -Math.round(-x) : Math.round(x));',
+      'const roundCents = x => Math.round(x);'],
+    ['roundCents-floors', 'commercial rounding becomes a floor',
+      'const roundCents = x => (x < 0 ? -Math.round(-x) : Math.round(x));',
+      'const roundCents = x => Math.floor(x);'],
+    ['supplemental-rate-25', 'IRS Pub 15 s.7 flat 22% becomes 25%',
+      'const SUPPLEMENTAL_FED_RATE = 22;', 'const SUPPLEMENTAL_FED_RATE = 25;'],
+    ['ot-premium-full-not-half', '29 CFR 778.115 half-time premium charged at full time',
+      'roundCents(0.5 * premiumBase * unflagged)', 'roundCents(1 * premiumBase * unflagged)'],
+    ['ot-premium-base-is-base-rate', 'the regular rate becomes the base rate -- the common shortcut that under-reports OT',
+      'const regularRateCents = stCents / hours;', 'const regularRateCents = baseCents;'],
+    ['ot-flagged-hours-charged-twice', 'a hand-flagged OT shift is paid 1.5x inside shiftGross AND charged a derived premium',
+      'const unflagged = Math.max(0, otHours - flaggedHours);', 'const unflagged = Math.max(0, otHours);'],
+    ['ot-880-period-threshold', "8/80's 80-hour half, as the engine really reads it",
+      'Math.max(dailyExcess, Math.max(0, hours - 80))', 'Math.max(dailyExcess, Math.max(0, hours - 86))'],
+    ['ot-880-thresholds-summed', 'an hour counted as overtime twice -- daily plus period instead of the larger',
+      'Math.max(dailyExcess, Math.max(0, hours - 80))', '(dailyExcess + Math.max(0, hours - 80))'],
+    ['ot-880-daily-floor', "8/80's 8-hour daily half, as the engine really reads it",
+      'if(dayHours > 8) dailyExcess += dayHours - 8;', 'if(dayHours > 12) dailyExcess += dayHours - 12;'],
+    ['ot-880-is-one-period', '8/80 stops being one fourteen-day period',
+      "if(job && job.workPeriod==='8-80') return keys.length ? [keys] : [];",
+      "if(job && job.workPeriod==='8-80') return [];"],
+    ['ot-week-is-a-fortnight', 'the 40-hour workweek chunked as fourteen days',
+      'for(let i=0;i<keys.length;i+=7) out.push(keys.slice(i,i+7));',
+      'for(let i=0;i<keys.length;i+=14) out.push(keys.slice(i,i+14));'],
+    ['ot-custom-falls-back-to-nothing', 'a corrupt custom period falls back to NO overtime instead of the 40-hour week',
+      "  return { id:'40', days:7, hours:40, daily:null, anchor:null };\n}", '  return null;\n}'],
+    ['minimum-hours-enter-the-regular-rate', '29 CFR 778.221(b): hours a minimum pays but she did not work',
+      'shiftGrossCents(baseCents, diff, {...s, isOvertime:false, minHours:null}, meal);',
+      'shiftGrossCents(baseCents, diff, {...s, isOvertime:false}, meal);'],
+    ['minimum-pays-the-lesser', 'max(worked, minimum) becomes min(worked, minimum)',
+      'const rateHours = Math.max(hours, minHoursOf(s));',
+      'const rateHours = Math.min(hours, minHoursOf(s));'],
+    ['ot-multiplier-floor-removed', 'a 1.2x "premium" accepted, which under-pays the week it is subtracted from',
+      'm>1.5 && m<=OT_MULT_MAX', 'm>0 && m<=OT_MULT_MAX'],
+    ['fica-takes-the-health-premium', 'the two pre-tax buckets collapsed back into one (the 2026-10-11 fix, reverted)',
+      'const ficaBase = taxable - Math.min(health, Math.max(0, taxable));', 'const ficaBase = taxable;'],
+    ['fica-standard-rate', 'the 7.65% FICA rate',
+      'fica = roundCents(ficaBase*0.0765)', 'fica = roundCents(ficaBase*0.0665)'],
+    ['supplemental-uncapped', 'the flat 22% applied past the income-tax base the item adds',
+      'const suppBase = Math.min(supp, incomeTaxBase);', 'const suppBase = supp;'],
+    ['nontaxable-lost-from-net', 'a stipend stops passing through to net',
+      'const net = Math.max(0, taxable-ded) + nonTaxable;', 'const net = Math.max(0, taxable-ded);'],
+    ['percent-differential-divisor', 'a +10% differential priced as +100%',
+      "if(diff.type==='percent') return baseCents * (1 + amt/100);",
+      "if(diff.type==='percent') return baseCents * (1 + amt/10);"],
+    ['meal-deduction-adds-time', 'a deducted meal break adds half an hour instead of removing it',
+      "if(meal.mealBreakMode==='deducted') return Math.max(0, s.noMeal===true ? h : h - m);",
+      "if(meal.mealBreakMode==='deducted') return Math.max(0, s.noMeal===true ? h : h + m);"],
+    ['raise-starts-a-day-late', 'the raise date itself priced at the old rate',
+      'if(list[i].from <= dateKey)', 'if(list[i].from < dateKey)'],
+    ['pay-item-ignores-the-raise', 'an hours-based pay item priced at the original rate',
+      'if(item.hours!=null) return roundCents(toCents(rateOn(baseRate, rateChanges, dateKey)) * item.hours);',
+      'if(item.hours!=null) return roundCents(toCents(baseRate) * item.hours);'],
+  ];
+
+  /* Anchors first, as one row: a drifted anchor is a FAILURE, because a mutation that silently
+     stops applying is indistinguishable from one the suite catches. */
+  const drifted = MUTATIONS.filter(([, , find]) => coreSrc.split(find).length - 1 !== 1)
+    .map(([id, , find]) => `${id} (${coreSrc.split(find).length - 1}x)`);
+  ok('mutation: every anchor still matches the generated core exactly once',
+    drifted.length === 0 && MUTATIONS.length >= 20,
+    drifted.length ? `drifted: ${drifted.join(', ')}` : `${MUTATIONS.length} mutations`);
+
+  /* CONTROL, direction one: the unmutated copy must come back GREEN through runCore, with its
+     whole assertion count. This is what a runCore stuck on "caught" fails. */
+  {
+    const r = runCore('CONTROL-unmutated', coreSrc);
+    ok('mutation CONTROL: the unmutated core runs GREEN through the same runner',
+      r.code === 0 && r.fails.length === 0 && r.passed >= 175,
+      `exit=${r.code} fails=${r.fails.length} passed=${r.passed} ${r.first}`);
+  }
+  /* CONTROL, direction two: an edit that changes no behaviour must also come back green, so the
+     rows below mean "this behaviour is pinned" and not "any edit at all turns the suite red". */
+  {
+    const anchor = '/* Dollar-in/dollar-out wrappers.';
+    const r = runCore('CONTROL-comment', coreSrc.replace(anchor, '/* dollar in, dollar out.'));
+    ok('mutation CONTROL: a comment-only edit runs GREEN -- the rows below are not "any edit fails"',
+      coreSrc.split(anchor).length - 1 === 1 && r.code === 0 && r.fails.length === 0,
+      `exit=${r.code} fails=${r.fails.length} ${r.first}`);
+  }
+
+  let caughtCount = 0;
+  MUTATIONS.forEach(([id, why, find, repl]) => {
+    if(coreSrc.split(find).length - 1 !== 1){
+      ok(`mutation caught: ${id}`, false, `anchor drifted -- ${why}`);
+      return;
+    }
+    const r = runCore(id, coreSrc.replace(find, repl));
+    const caught = r.code !== 0 && r.fails.length >= 1;
+    if(caught) caughtCount++;
+    ok(`mutation caught: ${id}`, caught,
+      caught ? '' : `NOT CAUGHT (${why}) -- exit=${r.code}, ${r.fails.length} named failures, ${r.passed} passed`);
+  });
+  ok('mutation: every mutation in the set was caught', caughtCount === MUTATIONS.length,
+    `${caughtCount}/${MUTATIONS.length}`);
 }
 
 console.log(`\n==== core: ${pass} passed / ${fail} failed ====`);

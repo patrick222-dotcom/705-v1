@@ -7,6 +7,21 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-02 · nightly · **The wage-math suite had never been asked whether its own assertions can
+  FAIL, and the one time anything asked was by hand on 2026-10-11.** A mutation band at the foot of
+  `tests/core.test.mjs` now patches one line of the generated core into a scratch copy, re-runs the
+  suite against it and requires the break to be caught — 24 of them, 1.7s, inside the suite CI runs
+  because a fourth orphan suite would sit outside the binding gate. Chosen as the band with the
+  worst blast radius in the repo: Invariant 3 carries `Detect: none` and this is its only
+  mechanical check in CI. **It found one hole and one trap.** The hole: `roundCents`'s negative
+  branch was unreached — a plain `Math.round(x)` left all 175 assertions green — closed with four
+  assertions, and reverting them turns exactly that one mutation red. The trap needs Pat or a
+  dedicated wage-core session: **`workPeriodRule`'s 8/80 record is dead data**, the engine
+  re-states `80`, `8` and the fortnight as literals in three other places and the Breakdown's
+  label is a hard-coded string, so anyone who "fixes" the 8/80 threshold in the obvious place sees
+  a green suite and ships nothing. Filed as a P1 in `BACKLOG.md`. · → needs a seat: CTO (quality)
+  for the band, and the 8/80 trap is Invariant 3 work, so Pat's tier.
+
 - 2026-12-01 · nightly · **`ok()` accepted any truthy value, so one missing `await` buys an
   assertion that can never fail — in the suite that is CI's binding gate.** Thirteenth consecutive
   night of this repo's recurring defect, and the first aimed at a **suite** rather than a script,
