@@ -170,8 +170,18 @@ next to the existing `wage:` block. A wage change without a new assertion is not
 **3. Run the probes again, plus the gate:**
 
 ```bash
-node scripts/check_build.mjs && node tests/smoke.mjs
+node scripts/check_build.mjs && node tests/smoke.mjs && node tests/core.test.mjs
 ```
+
+`tests/core.test.mjs` carries a **mutation band** since 2026-12-02: it patches one line of the
+generated core into a scratch copy, re-runs itself against it (`CORE_MODULE=<copy>`) and requires
+each of 24 breaks to be caught. Two things it does for you here. If your change moves a line a
+mutation anchors on, the band fails with `anchor drifted` naming the mutation — **re-anchor it in
+the same commit**, because a mutation that silently stops applying is worse than one that is
+missing. And if the behaviour you just added is money math, add a mutation for it beside the
+assertion from step 2: an assertion proves the figure is right today, a mutation proves the
+assertion would notice tomorrow. That is step 2 done properly rather than extra work — the 2026-10-11
+session did it by hand for 23 mutations and nothing could re-run them until the band existed.
 
 **4. The equality assertion against the DEPLOYED build.** This is the step Invariant 3 exists
 for and the one that is easy to skip. **It is now a script — `node tests/equality.mjs`** (needs

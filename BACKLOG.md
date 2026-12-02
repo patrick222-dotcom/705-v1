@@ -3492,6 +3492,144 @@ merge conflict on a legal-text review. Placed below, every diff applies cleanly.
   `docs/cos/inbox.md`. **The one page Pat is meant to read still says "Updated 2026-11-02" —
   twenty-nine days.**
 
+### P1 (new, groom 2026-12-02)
+
+**Why this band sits BELOW the 11-06 through 12-01 bands instead of at the top of `## Queue`:**
+unchanged for the twenty-sixth run — PR #209 (the `terms.html` draft, open for Pat since
+2026-11-06) inserts its own `### P1` band at line 29, and another insert at that hunk hands him a
+merge conflict on a legal-text review. Placed below, every diff applies cleanly.
+
+- [x] ~~**Nothing had ever asked whether the WAGE-MATH suite's assertions can fail, and the one
+  time anything asked it was by hand**~~ — **SHIPPED 2026-12-02**, tonight's build (see Done log).
+  (P1 · source:groom · `harness:drivable` (script-level))
+  **Taken because last night's own closing note named the target and told the next run to size
+  it.** The 12-01 band ended: *"what is tractable, and is the honest next step, is mutation
+  coverage on a chosen band… Size it before taking it: 61 sections is not one night."* It was
+  sized: scoped to **one** band, 24 mutations, 1.7s, and chosen as the band with the worst blast
+  radius in the repo — Invariant 3 carries `Detect: none` and `tests/core.test.mjs` is the only
+  mechanical check on it that CI runs. One real coverage hole found (`roundCents`'s negative
+  branch, closed) and one trap found and filed (the P1 below). Core 175 → **207**; five deliberate
+  breaks, measured in both directions.
+- [ ] **`workPeriodRule`'s 8/80 record is DEAD DATA — the engine re-states all three of its
+  numbers as literals, so "fixing the 8/80 threshold" in the obvious place is a silent no-op**
+  (P1 · source:build · needs a dedicated wage-core session) — found by tonight's mutation band.
+  `workPeriodRule(job)` returns `{ id:'8-80', days:14, hours:80, daily:8, anchor:null }` for an
+  8/80 election, and **not one of `days`, `hours`, `daily` is read on that path**:
+  * `overtimePremiumCents` computes `threshold = rule.hours` and then never uses it for 8/80 — its
+    `is880` branch is `Math.max(dailyExcess, Math.max(0, hours - 80))`, an **80 written as a
+    literal**;
+  * the daily half is the literal `if(dayHours > 8) dailyExcess += dayHours - 8;`, never
+    `rule.daily` (which is read **nowhere in the repo** — grep it);
+  * `workPeriodChunks` returns early on `job.workPeriod==='8-80'` with `[keys]` and never looks at
+    `rule.days`;
+  * the Breakdown's label is the hard-coded string `'8 in a day or 80 in the period'`, so not even
+    the displayed text reads the record.
+  **Measured:** set `hours` to 86, to 40, `daily` to 12 or `days` to 7 and `tests/core.test.mjs`
+  stays green at 179 — and that is **not** a coverage hole, which is the part worth being precise
+  about. The fields are unread, so no assertion *could* notice; a coverage metric would have
+  scored this band as tested and been exactly backwards. A mutation run is what draws the
+  distinction, and the four mutations that landed instead are on the literals (all caught).
+  **Why it matters:** CLAUDE.md records the 40-hour and 8/80 rules as *"UNCHANGED, line for line,
+  since 2026-10-10"*, and that is true — but it is held by three literals in two functions plus a
+  string in a fourth place, not by the record that looks like the single source of truth. The next
+  person to change an 8/80 threshold will edit `workPeriodRule`, see a green suite, and ship
+  nothing. **The fix is one sentence of wage core** — read `rule.hours`/`rule.daily` in the `is880`
+  branch and the daily tally, and derive the Breakdown label — so it is Invariant 3 work: a
+  dedicated session, the equality check against the deployed build, Pat's tier because it touches
+  a figure's provenance even if the figure must not move. Add the four dead-field mutations to the
+  band in the same commit; they are the proof the fix landed.
+- [ ] **The next target for the 11-14 question is the OTHER five suites' `ok()`, and it is thin on
+  its own** (P2 · source:build · `harness:unscoped`) — the 12-01 build put the condition guard in
+  `tests/smoke.mjs` only. Measured tonight: `tests/core.test.mjs`, `scripts/test_groom_seed.mjs`,
+  `scripts/test_dashboard_snapshot.mjs`, `scripts/test_deploy_watch.mjs`,
+  `scripts/test_silence_watch.mjs` and `scripts/test_check_build.mjs` all use the same
+  `cond ? pass++ : fail++` shape, so all six take any truthy value. **But every one of their 459
+  call sites was parsed and classified and none is statically suspect** (no literals, objects,
+  arrays, arrow functions or omitted arguments; `core` 79 logical / 78 binary / 14 call / 4 unary,
+  and the others the same shape), and only two of the six contain an `await` at all. So the
+  realistic failure mode the smoke guard exists for — a missing `await` on a Playwright call — has
+  nowhere to happen in five of them. Worth doing as **one shared `condFault` module** rather than
+  six copies, and worth doing *when something else takes you into those files*; on its own it is a
+  regression guard with no measured exposure, and this repo's standard is to say so.
+- [ ] **A second crawler-only night: all three new `events` rows are `360Spider` again** (P2 ·
+  source:groom · no action) — `events` 1,846 → **1,849**, one device
+  (`2654fdd1`, 2026-12-01 18:17:04, the newest row in the table), the same three-row landing shape
+  (`ob_step 0` + `app_open {fresh:true}` + `ob_view {screen:'landing'}`), UA
+  `…Chrome/140.0.0.0 Safari/537.36 Edg/140.0.0.0; 360Spider`. It did not reach screen 1 and filed
+  no `session_end`. **Every one of the nine devices in the last eight days is a self-identifying
+  crawler** — 360Spider ×3, bitdiscovery ×2, WCAGRepairBot, Googlebot, and two more of the same
+  shape. CLAUDE.md records every activation figure since 2026-09-07 as inflated by exactly this
+  cohort until the device classifier is fixed; **no activation rate may be quoted off this.**
+- [ ] **`silence_watch` reads FRESH at 13.8h, and that is still a crawler's freshness** (P2 ·
+  source:groom · no action) — the newest row is 360Spider's `app_open`. The watch reads the newest
+  row's **age** and claims only "is telemetry alive?", which is correct and must not be read as
+  traffic. Sixth groom running where the only thing holding this verdict out of
+  `SILENT_BUT_HEALTHY` is bot traffic.
+- [ ] **`access_watch` reads TIGHT on its twentieth night, 16/16** (P2 · source:groom · no
+  action) — unchanged rule for rule: `ical_subscriptions` RLS on with four `auth.uid() = user_id`
+  policies and `authenticated` the only role in its ACL, `user_data` owner-gated on all four
+  commands, `events`/`feedback` with no SELECT for either role, `ops_admins` at zero policies, five
+  `ops_*` functions still SECURITY DEFINER and not executable by `anon`. **Still not a probe** — it
+  reads the catalog and never connects as `anon`.
+- [ ] **The TRUNCATE grant is unchanged and still needs a dedicated session** (P2 · carried from
+  2026-11-13 · needs the owner) — `anon` still holds TRUNCATE on `events`, `feedback` and
+  `user_data`, visible in tonight's `access_watch` output, and TRUNCATE is the one verb RLS does
+  not cover. Not reachable over PostgREST, which is why this has stayed P2 for nineteen nights
+  rather than becoming a P0, but it is a grant nothing needs. Revoking it is a migration, so it is
+  not nightly work.
+- [ ] **Courtney's 11-19 sync-plan row is still the newest sync evidence — thirteenth night**
+  (P2 · housekeeping) — her device `f184ffa5` last filed at **2026-11-19 18:13:57**, **12.6 days**
+  ago. `ics_import_done` **10** (last 2026-10-10), `ics_sync_result` **44**, `ics_sync_done`
+  **29** — all three identical for twelve grooms. `ics_autosync_pref` and `ics_autosync_off` both
+  **zero rows from any device, ever** — still expected: she met the stepper's opt-out on 11-19 and
+  took neither it nor the plan.
+- [ ] **`feedback` is unchanged for the FORTY-THIRD groom** (housekeeping, re-read at the END of
+  the run with every column as the 10-14 item requires) — the whole table including `contact` and
+  `user_id`: **18 rows**, 1 device, newest still Courtney's **2026-10-15 12:30** ("Stop auto
+  syncing with nurse grid"), now **47.8 days** old. `paystub_failed` has **still never fired for
+  any reason**, so the 10-13 item's "read a second device" bar is still not met — do not build a
+  worker mitigation.
+- [ ] **The 11-03 `client_error` fix is 27-for-27** (P2 · source:groom · no action) —
+  `client_error` is **30**, newest `2026-11-03 04:04:11`, unchanged for the twenty-seventh groom.
+  Three more crawler loads since the last groom and none filed a row.
+- [ ] **CABINET MISSED fires for the TWENTY-THIRD night, and the brief is now 30.8 days old** (P2
+  · housekeeping · needs the owner) — `docs/cos/brief.md` is still `400272a`, committed
+  **2026-11-01 12:54:09 UTC**, against an 8-day switch. `scripts/cos_check.mjs` still passes,
+  because the switch is **not** in the gate and the notify line is the whole mechanism — filed for
+  Pat for the **thirtieth** time: **gate the build on an over-age brief, or retire the
+  dead-man's-switch claim.** One of those two is cheap and the current state is neither.
+- [ ] **Last night's prediction HELD for the TWENTY-SIXTH time** (housekeeping) — `deploy_watch`
+  reads **LIVE** with `index.html` still serving **`a09cabe` (2026-11-16)**, exactly as the 12-01
+  band staked out: that merge (#235) touched `tests/smoke.mjs`, `CLAUDE.md`, `BACKLOG.md` and
+  `docs/cos/inbox.md` — no publish-set file. `privacy.html`, `ops.html` and `pdf.worker.min.js` all
+  print the truncation sentence, boundary **`830352c`** tonight (was `c691fd0`) — the figure drifts
+  with clone depth, which is why #210 stopped printing it as a deploy fact.
+  **Tonight's prediction:** tonight's merge touches `tests/core.test.mjs`, `CLAUDE.md`,
+  `BACKLOG.md`, `.claude/skills/wage-core/SKILL.md` and `docs/cos/inbox.md` but **no publish-set
+  file**, so tomorrow's watch should still name **`a09cabe`**, and all three of the others should
+  still read `[ok]` with the truncation sentence.
+- [ ] **The gate meta-test is STILL not in CI — twenty-eighth night** (P2 · `harness:unscoped` ·
+  needs the owner) — the suite is **236** assertions, unchanged tonight, because tonight's work is
+  in `tests/core.test.mjs`, which CI **does** run: all five measured breaks and the two controls
+  sit behind the binding gate rather than behind the half that is not in it. The ask is unchanged
+  and still Pat's, still after the existing `Deploy-watch classifier suite` step:
+  `- name: Gate meta-test` / `run: node scripts/test_check_build.mjs`, and
+  `- name: Dashboard-snapshot inventory suite` / `run: node scripts/test_dashboard_snapshot.mjs`
+  (44, <2s). Still **three** one-line workflow edits waiting on one visit, counting #209's
+  `cp terms.html _site/`.
+- [ ] **PR #209 is still open, and tonight did NOT branch over it — TWENTY-SIXTH night** (P1 ·
+  needs the owner) — head unchanged at `ceacb5f`, open since 2026-11-06 01:45, now **26.3 days**.
+  Tonight branched to `claude/great-feynman-xzem9f`, so #209's head is untouched for the
+  twenty-sixth run running. The loop prompt's step 3 still says `git checkout -B
+  claude/clause-md-review-9tqlj8 origin/…` followed by `--force-with-lease`, and a run that
+  follows it literally still destroys Pat's pending legal review — **that prompt is the one
+  artefact no agent can edit**, so the standing answer is: owner-tier work gets its own branch,
+  and #209 should be merged or closed. Its CI is red on purpose since #214 (the published-link
+  check names `terms.html`), which is the check working. `docs/cos/now.md` goes un-updated for the
+  TWENTY-SEVENTH night for the same reason (#209 rewrites T2's whole block); tonight's line went to
+  `docs/cos/inbox.md`. **The one page Pat is meant to read still says "Updated 2026-11-02" —
+  thirty days.**
+
 ### P1 (new, cabinet 2026-11-01)
 - [x] ~~**"Clear all data" leaves the calendar-feed link in the database**~~ — **SHIPPED 2026-11-02**,
   tonight's build (see the 11-02 band and the Done log). Original note below. (P1 · source:cabinet (Risk
@@ -7523,6 +7661,66 @@ _Within each priority, **`drivable` items come first** — they are the ones the
 <!-- GROOM_SEED:END -->
 
 ## Done (log)
+
+- 2026-12-02 — **The wage-math suite had never been asked whether its own assertions can FAIL, and
+  the one time anything asked was by hand fourteen months of commits ago. A mutation band at the
+  foot of `tests/core.test.mjs` now patches one line of the generated core into a scratch copy,
+  re-runs the suite against it and requires the break to be caught — 24 of them. It found one real
+  coverage hole and one trap.** Fourteenth consecutive night of the 11-14 question, and the second
+  pointed at a suite rather than a script. Last night's own closing note named the target: *"what
+  is tractable, and is the honest next step, is mutation coverage on a chosen band… Size it before
+  taking it: 61 sections is not one night."* So it was sized and scoped to **one** band, and the
+  band chosen is the one with the worst blast radius in the repo.
+  **Why this band.** Invariant 3's trailer reads `Detect: none` — a wrong take-home figure throws
+  no error, and the *A number looks wrong* feedback tile is the only channel, opt-in and human —
+  and its blast is "every displayed dollar figure, i.e. the one thing the app is for".
+  `tests/core.test.mjs` is the only mechanical check on it that CI runs. Its 175 assertions all
+  answer "does the math still produce these figures?"; **none** answered "would this suite notice
+  if the math changed?" The math was mutation-tested exactly once, **by hand**, in the 2026-10-11
+  wage-core session (23 mutations, four lines up this log), and nothing has re-run that since
+  because nothing could.
+  **Where it lives, and why that is not laziness.** Inside `tests/core.test.mjs`, not in
+  `scripts/test_core_mutations.mjs`. CI runs this suite; editing a workflow file is blocked for
+  agent sessions, so a fourth orphan suite would sit outside the binding gate exactly like
+  `scripts/test_check_build.mjs` has for twenty-seven nights and `scripts/test_dashboard_snapshot.mjs`
+  for twenty-two. Same reasoning CLAUDE.md records for `access_watch`'s classifier living in smoke
+  §59. The recursion is stopped by `CORE_MUTATIONS=0` on the child; the whole band costs **1.7s**.
+  **The two properties that keep it from being decorative, both measured.** (a) An anchor that no
+  longer matches the generated core **exactly once** is a FAILURE, never a skip — a mutation that
+  silently stops applying is how a list like this rots into edits nobody applies, and it reports
+  the drifted id by name (measured: 204 passed / 3 failed, the anchor row + that mutation + the
+  tally). (b) Two **CONTROL** rows go through the same `runCore()` as the mutations and assert the
+  **opposite** outcome: an unmutated copy must come back green with its full assertion count, and a
+  comment-only edit must too. So the runner is pinned from both sides — stuck on *caught* turns
+  **exactly** the two controls red (measured 205/2, all 24 mutation rows still green); stuck on
+  *green* turns **all 24** mutation rows plus the tally red and leaves both controls green
+  (measured 182/25). Neither direction can pass unnoticed, which is the lesson the gate's GREENS
+  taught. A mutation must also print a **named** FAIL, not merely exit non-zero, so one that
+  crashes the harness is not quietly counted as caught.
+  **THE HOLE IT FOUND.** `roundCents` carries an explicit negative branch —
+  `x < 0 ? -Math.round(-x) : Math.round(x)` — and replacing the whole helper with a plain
+  `Math.round(x)` left **all 175 assertions green**, while `Math.floor` and `Math.ceil` were each
+  caught by five and seven. `Math.round(-0.5)` is `-0`, not `-1`: that is the *"silently favour one
+  direction on negative adjustments"* the helper's own comment names, and it was the one line of
+  the cents helpers no fixture reached, because every amount reaching it in the probes is positive.
+  Closed with four assertions on the exported helper (half away from zero both signs, not a floor
+  or a ceil, whole cents untouched both signs), and the pairing proves itself: **revert them and
+  exactly the `roundCents-plain-round` row goes red**, child back to 175 (measured 201/2). Small
+  blast radius — it needs a negative adjustment to reach — but it was unprotected and documented as
+  deliberate, which is the worst pair.
+  **THE TRAP IT FOUND, and why it is filed rather than fixed.** See the P1 below. `workPeriodRule`'s
+  8/80 record returns `days:14, hours:80, daily:8` and **the engine reads none of the three**. All
+  four of its fields can be set to anything at all and the suite stays green — **because they are
+  dead data, not because the suite is blind**, which is the distinction a mutation run is uniquely
+  able to draw and which a coverage percentage would have got exactly backwards. So the 8/80
+  mutations are on the **literals** the engine really reads (`hours - 80`, `dayHours > 8`, the
+  `8-80` chunk branch, summing the two thresholds instead of taking the larger) and all four are
+  caught. Reading the rule instead of the literals is wage core, so it is not nightly work.
+  Core 175 → **207**: 4 roundCents assertions, 24 mutations, 2 controls, the anchor row and the
+  tally. Five deliberate breaks, every one measured, falsifiable in both directions. Gate 21/21,
+  smoke 1,027/0, every other suite unchanged. `index.html` untouched, no `@core` region touched,
+  no publish-set file touched — **no displayed dollar figure can have moved**, which is the only
+  claim a nightly is allowed to make near Invariant 3.
 
 - 2026-12-01 — **`ok()` took `if (cond)`, so ANY truthy value was a passing assertion. In an
   async Playwright suite that is not a style point: `ok('the sheet is open',
