@@ -7,6 +7,29 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-03 · nightly · **The caps on THIS directory were two marker-family regexes, and the
+  thread cap and the SessionStart hook kept two different definitions of what a thread is.**
+  Measured before anything was written: a seat queue normalized from `1. ` to `- ` and grown to
+  **nine** items left the gate printing `All 21 mechanical checks passed`, because the cap matched
+  one marker family and a bullet list counted **zero** — the cap gone, not loosened. `## Needs Pat`
+  renumbered the other way did the same at seven decisions. The two halves of this directory
+  already disagree (decisions bulleted, seat queues numbered), so normalizing either one deletes a
+  cap silently. And a fourth **real** thread parked under `## Parked` was invisible to the cap
+  while the hook, which scans the whole file, printed *"The 4 live threads"* into every session —
+  the cap reporting a 3-thread committee that the hook announced as 4. Wrong the other way too: a
+  `### How to read this` note under `## Threads` turned the gate RED claiming `4 threads (cap 3)`,
+  and T3's em-dash written as a plain hyphen left the cap green while the hook **silently dropped
+  `personas`** from every session's context — the exact failure the hook exists to prevent. Fixed:
+  one `threadsIn()` shared by both readers, structural item counting, two new clauses, an
+  anti-vacuity floor, and the gate now prints what it resolved (`3/3 threads …, 10 seat-queue
+  items …, brief 33/40 lines`) instead of the caps read back. No cap was being exceeded. 16 breaks
+  + 10 GREENS in `tests/smoke.mjs` §63 (in CI) and 3 wiring rows in the meta-test; measured both
+  ways. **One thing this did NOT touch and should be read as a finding:** every cap here is about
+  **size**, none about **age** — a 33-line brief from 2026-11-01 passes all thirteen, which is why
+  CABINET MISSED has fired twenty-four nights running off a notify line and nothing else. Changing
+  that is the committee's charter, so it stays Pat's. · → needs a seat: chief of staff (the caps
+  are its own files); the age-vs-size gap is the open decision Pat has been asked thirty-one times.
+
 - 2026-12-02 · nightly · **The wage-math suite had never been asked whether its own assertions can
   FAIL, and the one time anything asked was by hand on 2026-10-11.** A mutation band at the foot of
   `tests/core.test.mjs` now patches one line of the generated core into a scratch copy, re-runs the

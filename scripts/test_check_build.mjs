@@ -23,7 +23,7 @@
  *             per deliberate break, and must EXIT NON-ZERO and name the right invariant each
  *             time. A roster test alone would still pass if `must()` quietly became a no-op or
  *             `check()` started swallowing throws, which is the way a gate most plausibly dies.
- *   GREENS  — edits that must leave the gate GREEN (first added 2026-11-19, forty-three of them now).
+ *   GREENS  — edits that must leave the gate GREEN (first added 2026-11-19, forty-five of them now).
  *             TEETH only ever asks
  *             "does a break go red?", and a check can be wrong in the other direction: one false
  *             positive on an ordinary edit gets the check weakened by whoever meets it. See the
@@ -1127,6 +1127,22 @@ const BREAKS = [
     (s) => s.split('icsLooksOff').join('icsOffGuess'), '13'],
   ['[cos] a fourth thread appears in now.md', 'docs/cos/now.md',
     (s) => s.replace(/^## Threads\s*$/m, '## Threads\n\n### T9 `extra` — a fourth thread\n'), 'cos'],
+  /* The caps' counting was two marker-family regexes until 2026-12-03, and this is the shape that
+     left the gate printing `All 21 mechanical checks passed` with a NINE-item seat queue: the old
+     pattern was `/^\d+\. /gm`, so a queue normalized to `- ` bullets scored zero and the cap was
+     gone outright rather than loosened. §63 of tests/smoke.mjs holds sixteen rows on the caps
+     themselves; this one is the WIRING half — it proves the GATE consults them on a case the old
+     clause could not see. Six measured cases are in cos_check.mjs's header. */
+  ['[cos] a seat queue normalized to bullets grows past the cap', 'docs/cos/seats/cto.md',
+    (s) => s.replace(/^(\d+)\. /gm, '- ')
+      .replace(/^## Last report/m, '- five\n- six\n- seven\n- eight\n- nine\n\n## Last report'),
+    'cos'],
+  /* And the other new clause, also through the gate: a fourth REAL thread parked outside
+     `## Threads`. The SessionStart hook scans the whole file and printed it as a 4th live thread
+     into every session, while the cap sectioned first and never saw it. */
+  ['[cos] a fourth thread is parked outside ## Threads', 'docs/cos/now.md',
+    (s) => s.replace(/^## Parked/m, '### T4 `siri` — the Siri shortcut\n- **Seat:** CTO\n\n## Parked'),
+    'cos'],
   /* The headline defect, stated as the backlog item found it: delete a whole check() call and the
      suite used to print "All 14 … passed" and exit 0. It must now be RED. */
   ['[gate] a whole check() call is deleted', 'scripts/check_build.mjs', (s) => {
@@ -1471,6 +1487,25 @@ const GREENS = [
   ['the uid local is renamed and the drop double-negated', 'index.html',
     (s) => s.replace("const uidRaw = props.UID ? props.UID.value.trim() : '';\n    if(uidRaw.indexOf('@scrubpay')>=0){ droppedOwn++; return; }",
       "const ownUid = props.UID ? props.UID.value.trim() : '';\n    if(!!ownUid.includes('@scrubpay')){ droppedOwn++; return; }")],
+
+  /* ---- the committee caps' two, added 2026-12-03 ----------------------------------------
+     The two halves of docs/cos/ disagree about list markers today — the seat queues are numbered
+     and `## Needs Pat` is bulleted — so normalizing either one is the ordinary tidy, and under
+     the old regexes it silently DELETED a cap. It must now be free, and the gate's figure must
+     stay right: a check that passes while printing a count nothing reads is the defect the
+     `[cos]` label was fixed for in the same commit. */
+  ['the cto seat queue is renumbered as bullets', 'docs/cos/seats/cto.md',
+    (s) => s.replace(/^(\d+)\. /gm, '- '),
+    { claim: 'the gate still counts 10 seat-queue items', row: /\[cos\].*/,
+      test: (out) => /10 seat-queue items/.test(out) }],
+  /* And the thread half: one ordinary keystroke. The hook required an em-dash, so a plain hyphen
+     dropped `personas` out of every session's context while the cap stayed green — the failure
+     the hook's own header says it exists to prevent. Both readers share one definition now, so
+     this must be green AND must still read three threads. */
+  ['T3 is written with a plain hyphen instead of an em-dash', 'docs/cos/now.md',
+    (s) => s.replace('### T3 `personas` — beyond nurses', '### T3 `personas` - beyond nurses'),
+    { claim: 'the gate still counts 3 threads', row: /\[cos\].*/,
+      test: (out) => /3\/3 threads/.test(out) }],
 ];
 
 for (const [name, file, fn, also] of GREENS) {

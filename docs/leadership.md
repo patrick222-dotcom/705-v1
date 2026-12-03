@@ -16,6 +16,27 @@ the committee produces exists to keep that page true. `docs/cos/brief.md` is the
 (one screen). `docs/cos/inbox.md` is where uncaptured ideas and off-plan work land. All three caps
 are enforced by `scripts/cos_check.mjs`, which `check_build.mjs` runs, so a fourth thread fails CI.
 
+**That sentence was only partly true until 2026-12-03, and the enforcement is now read rather
+than grepped.** The counting was two marker-family regexes: the seat-queue cap matched `1. ` and
+the decision cap matched `- `, so a list normalized to the other family counted **zero** and the
+cap was gone outright rather than loosened — a nine-item seat queue and seven open decisions each
+left the gate printing `All 21 mechanical checks passed` (measured). The thread cap sectioned
+`now.md` first, so a fourth **real** thread parked under `## Parked` was invisible to it while the
+SessionStart hook, which scans the whole file, announced *"The 4 live threads"* into every new
+session — the cap and the hook contradicting each other about the one page this section is about.
+And the hook kept a second copy of the thread pattern requiring an em-dash, so T3 written with a
+plain hyphen silently dropped `personas` out of every session's context with the cap still green,
+which is the failure the hook's own header says it exists to prevent. There is **one** definition
+of a thread now (`threadsIn()`, exported by `cos_check.mjs` and imported by the hook), the list
+caps count items structurally in both marker families, a thread-shaped heading outside
+`## Threads` fails, a `### ` heading inside it that is not thread-shaped fails and says so, and a
+tree that resolves zero threads and zero queue items fails rather than passing every upper bound
+vacuously. The gate prints what it resolved (`3/3 threads …, 0/3 decisions, 10 seat-queue items
+…, brief 33/40 lines`) instead of the caps read back. Sixteen deliberate breaks and ten GREENS in
+`tests/smoke.mjs` §63, plus three gate-level rows in `scripts/test_check_build.mjs`; falsifiable
+in both directions and both measured. No cap was actually being exceeded, so this is a regression
+guard, not a fix.
+
 ## Seats
 
 | Seat | Owns (only it writes here) | Runs when | Escalates to Pat |
