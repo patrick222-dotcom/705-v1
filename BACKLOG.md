@@ -3630,6 +3630,166 @@ merge conflict on a legal-text review. Placed below, every diff applies cleanly.
   `docs/cos/inbox.md`. **The one page Pat is meant to read still says "Updated 2026-11-02" —
   thirty days.**
 
+### P1 (new, groom 2026-12-03)
+
+**Why this band sits BELOW the 11-06 through 12-02 bands instead of at the top of `## Queue`:**
+unchanged for the twenty-seventh run — PR #209 (the `terms.html` draft, open for Pat since
+2026-11-06) inserts its own `### P1` band at line 29, and another insert at that hunk hands him a
+merge conflict on a legal-text review. Placed below, every diff applies cleanly.
+
+- [x] ~~**The committee's caps were two marker-family regexes, and the cap and the SessionStart
+  hook disagreed about what a thread IS — in both directions**~~ — **SHIPPED 2026-12-03**,
+  tonight's build (see Done log). (P1 · source:groom · `harness:drivable` (script-level))
+  **Taken because `## Queue` holds no unblocked build item that is not either a dedicated session
+  or explicitly deferred by its own entry.** The 12-02 band's two closing notes name (a) the 8/80
+  dead-data fix, which is Invariant 3 and says so — *"a dedicated session, the equality check
+  against the deployed build, Pat's tier"* — and (b) the other five suites' `ok()` guard, whose
+  own entry says it is *"thin on its own… a regression guard with no measured exposure"* and to
+  take it *"when something else takes you into those files"*. So the 11-14 question was pointed at
+  the one mechanism in this repo that had never been asked it: `scripts/cos_check.mjs`, the only
+  gate check holding **thirteen** clauses behind **one** deliberate break.
+  **The claim audited.** `docs/leadership.md` states it outright: *"All three caps are enforced by
+  `scripts/cos_check.mjs`, which `check_build.mjs` runs, so a fourth thread fails CI."* Measured
+  before anything was written, **four realistic edits left the gate printing `All 21 mechanical
+  checks passed`**, and the fail-open half was unbounded rather than loose:
+  * a seat queue normalized from `1. ` to `- ` bullets and grown to **nine** items. The cap was
+    `(q.match(/^\d+\. /gm)||[]).length`, so a bullet list counts **zero** — the cap is gone, not
+    weakened. This is the likeliest of the four: `now.md`'s decisions are bulleted and the seat
+    queues are numbered, so the two halves of `docs/cos/` disagree today and normalizing either
+    one silently deletes a cap.
+  * `## Needs Pat` renumbered the other way and grown to **seven** decisions — the mirror image,
+    since that cap was `/^- /gm`.
+  * the same queue written `1)` instead of `1.`, nine items.
+  * a fourth **real** thread parked under `## Parked`. The cap sections `now.md` first, so it
+    never saw it — while the hook scans the whole file and printed **"The 4 live threads"** into
+    every new session. The cap failed open on the one page Pat is meant to read, and the mechanism
+    that *announces* threads was the one contradicting it.
+  **And wrong in the other direction, which is the half that gets a check weakened by whoever
+  meets it:** a `### How to read this` note under `## Threads` turned the gate **RED** with
+  `now.md has 4 threads (cap 3) — park one or propose a swap` about a file with three; a fenced
+  numbered list in a seat queue fired the cap (found by a GREEN row, not predicted); and T3's
+  em-dash written as a plain **hyphen** — one keystroke — left the cap green while the hook
+  **silently dropped `personas`** and told every session there were two live threads. That last
+  one is precisely the failure the hook's own header says it exists to prevent.
+  **The fix is one definition, not a wider regex.** `threadsIn()` is exported by `cos_check.mjs`
+  and imported by the hook, so the two readers cannot drift again; list caps count items
+  structurally in both marker families, top level only, fences stripped; two new clauses (a
+  thread-shaped heading outside `## Threads`, a `### ` heading inside it that is not thread-shaped,
+  each named for what it is); and an anti-vacuity floor, because every cap is an **upper** bound
+  and a counter resolving nothing passes all of them at once. The gate prints what it resolved —
+  `3/3 threads (one definition, shared with the SessionStart hook), 0/3 decisions, 10 seat-queue
+  items across 4 seats, brief 33/40 lines` — instead of the caps read back.
+  **No cap was actually being exceeded**, measured before and after, so this is a regression guard
+  like §54 and §62, not a fix. Sixteen breaks and ten GREENS in `tests/smoke.mjs` §63 (which CI
+  runs) plus three gate-level rows in `scripts/test_check_build.mjs`; smoke 1,027 → **1,056**,
+  roster 61 → **62**, meta-test 236 → **242**.
+- [ ] **The 8/80 dead-data item is now the OLDEST unblocked build-shaped item in `## Queue`, and
+  it is still not nightly work** (P1 · carried from 2026-12-02 · needs a dedicated wage-core
+  session) — unchanged: `workPeriodRule`'s `{days:14, hours:80, daily:8}` is read by nothing, the
+  engine re-states all three as literals, and `rule.daily` appears nowhere in the repo. Two nights
+  running, the nightly has had to reach past it because the fix is one sentence of wage core and
+  therefore Invariant 3, Pat's tier, equality check against the deployed build. **Worth saying
+  plainly: `## Queue` is now functionally empty for the nightly.** Every remaining item is a
+  dedicated session, an owner decision, or a note. Three consecutive nights have been spent on
+  "can this check fail?", which is real work and is also the loop running out of product work to
+  do. The honest next step is a **persona pass** (`docs/reddit_personas.json`, six personas as
+  subagents, CLAUDE.md → nightly step 1) to replenish the queue, which is what the loop's own
+  design says to do when it runs dry — and that is a run of its own, not a tail-end task.
+- [ ] **The remaining target for the 11-14 question is the other five suites' `ok()`** (P2 ·
+  carried from 2026-12-02 · `harness:unscoped`) — tonight did not touch it and the reason is
+  unchanged from its own entry: all 459 call sites across the five were parsed and none is
+  statically suspect, only two of the six files contain an `await` at all, so the failure mode the
+  smoke guard exists for has nowhere to happen in five of them. Still worth doing as **one shared
+  `condFault` module** when something else takes a run into those files. Tonight's work added
+  twenty-nine assertions to `tests/smoke.mjs`, which already has the guard, so it carries no new
+  exposure.
+- [ ] **A THIRD consecutive crawler-only night: all six new `events` rows are bots** (P2 ·
+  source:groom · no action) — `events` 1,849 → **1,855**, two devices, each the same three-row
+  landing shape (`ob_step 0` + `app_open {fresh:true}` + `ob_view {screen:'landing'}`):
+  `059ca10e` with UA `Mozilla/5.0 (compatible; Dataprovider.com)` (12-02 17:36:49) and `62de75cf`
+  with UA `bitdiscovery` (12-02 19:51:28, the newest row in the table — bitdiscovery's third
+  visit). Neither reached screen 1; neither filed a `session_end`. **Every device in the last nine
+  days is a self-identifying crawler.** 8 distinct devices in 7 days. CLAUDE.md records every
+  activation figure since 2026-09-07 as inflated by exactly this cohort until the device
+  classifier is fixed; **no activation rate may be quoted off this.**
+- [ ] **`silence_watch` reads FRESH at 12.2h, and it is a crawler's freshness for the seventh
+  groom running** (P2 · source:groom · no action) — the newest row is bitdiscovery's `app_open`.
+  The watch reads the newest row's **age** and claims only "is telemetry alive?", which is correct
+  and must not be read as traffic.
+- [ ] **`access_watch` reads TIGHT on its twenty-first night, 16/16** (P2 · source:groom · no
+  action) — unchanged rule for rule: `ical_subscriptions` RLS on with four `auth.uid() = user_id`
+  policies and `authenticated` the only role in its ACL, `user_data` owner-gated on all four
+  commands, `events`/`feedback` with no SELECT for either role, `ops_admins` at zero policies, five
+  `ops_*` functions still SECURITY DEFINER and not executable by `anon`. **Still not a probe** — it
+  reads the catalog and never connects as `anon`.
+- [ ] **The TRUNCATE grant is unchanged and still needs a dedicated session** (P2 · carried from
+  2026-11-13 · needs the owner) — `anon` still holds TRUNCATE on `events`, `feedback` and
+  `user_data`, visible in tonight's `access_watch` output, and TRUNCATE is the one verb RLS does
+  not cover. Not reachable over PostgREST, which is why this has stayed P2 for twenty nights
+  rather than becoming a P0, but it is a grant nothing needs. Revoking it is a migration, so it is
+  not nightly work.
+- [ ] **Courtney's 11-19 sync-plan row is still the newest sync evidence — fourteenth night**
+  (P2 · housekeeping) — her device `f184ffa5` last filed at **2026-11-19 18:13:57**, **13.6 days**
+  ago. `ics_import_done` **10** (last 2026-10-10), `ics_sync_result` **44**, `ics_sync_done`
+  **29** — all three identical for thirteen grooms. `ics_autosync_pref` and `ics_autosync_off` both
+  **zero rows from any device, ever** — still expected: she met the stepper's opt-out on 11-19 and
+  took neither it nor the plan.
+- [ ] **`feedback` is unchanged for the FORTY-FOURTH groom** (housekeeping, re-read at the END of
+  the run with every column as the 10-14 item requires) — the whole table including `contact` and
+  `user_id`: **18 rows**, 1 device, 17 carrying a `user_id`, 18 carrying a `contact`, kinds
+  `broken, other, wish`, oldest 2026-07-19, newest still Courtney's **2026-10-15 12:30** ("Stop
+  auto syncing with nurse grid"), now **48.8 days** old. `paystub_failed` has **still never fired
+  for any reason**, so the 10-13 item's "read a second device" bar is still not met — do not build
+  a worker mitigation.
+- [ ] **The 11-03 `client_error` fix is 28-for-28** (P2 · source:groom · no action) —
+  `client_error` is **30**, newest `2026-11-03 04:04:11`, unchanged for the twenty-eighth groom.
+  Two more crawler loads since the last groom and neither filed a row.
+- [ ] **CABINET MISSED fires for the TWENTY-FOURTH night, and the brief is now 31.8 days old** (P2
+  · housekeeping · needs the owner) — `docs/cos/brief.md` is still `400272a`, committed
+  **2026-11-01 12:54:09 UTC**, against an 8-day switch. `scripts/cos_check.mjs` still passes,
+  because the switch is **not** in the gate and the notify line is the whole mechanism — filed for
+  Pat for the **thirty-first** time: **gate the build on an over-age brief, or retire the
+  dead-man's-switch claim.** Tonight is the night to say this more sharply: the run just spent
+  itself making that very file's caps falsifiable, and **the caps it holds are all about SIZE,
+  never about AGE** — a 33-line brief from a month ago passes every one of them. That is not an
+  oversight to fix autonomously; the 8-day switch is the committee's charter and changing it is
+  Pat's. But the asymmetry is now written into the file: the thing that can be counted is checked
+  thirteen ways, and the thing that actually went stale is checked nowhere.
+- [ ] **Last night's prediction HELD for the TWENTY-SEVENTH time** (housekeeping) —
+  `deploy_watch` reads **LIVE** with `index.html` still serving **`a09cabe` (2026-11-16)**,
+  exactly as the 12-02 band staked out: that merge (#236) touched `tests/core.test.mjs`,
+  `CLAUDE.md`, `BACKLOG.md`, `.claude/skills/wage-core/SKILL.md` and `docs/cos/inbox.md` — no
+  publish-set file. `privacy.html`, `ops.html` and `pdf.worker.min.js` all print the truncation
+  sentence, boundary **`cf75064`** tonight (was `830352c`) — the figure drifts with clone depth,
+  which is why #210 stopped printing it as a deploy fact.
+  **Tonight's prediction:** tonight's merge touches `scripts/cos_check.mjs`,
+  `scripts/hooks/session_start_cos.mjs`, `scripts/check_build.mjs`,
+  `scripts/test_check_build.mjs`, `tests/smoke.mjs`, `docs/leadership.md`, `CLAUDE.md`,
+  `BACKLOG.md` and `docs/cos/inbox.md` but **no publish-set file**, so tomorrow's watch should
+  still name **`a09cabe`**, and all three of the others should still read `[ok]` with the
+  truncation sentence.
+- [ ] **The gate meta-test is STILL not in CI — twenty-ninth night** (P2 · `harness:unscoped` ·
+  needs the owner) — the suite is **242** assertions tonight (was 236). Three of tonight's five
+  new rows are in it and therefore behind the half that is not in CI; the **sixteen** that carry
+  the actual caps went into `tests/smoke.mjs` §63, which CI **does** run, for exactly this reason.
+  The ask is unchanged and still Pat's, still after the existing `Deploy-watch classifier suite`
+  step: `- name: Gate meta-test` / `run: node scripts/test_check_build.mjs`, and
+  `- name: Dashboard-snapshot inventory suite` / `run: node scripts/test_dashboard_snapshot.mjs`
+  (44, <2s). Still **three** one-line workflow edits waiting on one visit, counting #209's
+  `cp terms.html _site/`.
+- [ ] **PR #209 is still open, and tonight did NOT branch over it — TWENTY-SEVENTH night** (P1 ·
+  needs the owner) — head unchanged at `ceacb5f`, open since 2026-11-06 01:45, now **27.3 days**.
+  Tonight branched to `claude/great-feynman-92gp5x`, so #209's head is untouched for the
+  twenty-seventh run running. The loop prompt's step 3 still says `git checkout -B
+  claude/clause-md-review-9tqlj8 origin/…` followed by `--force-with-lease`, and a run that
+  follows it literally still destroys Pat's pending legal review — **that prompt is the one
+  artefact no agent can edit**, so the standing answer is: owner-tier work gets its own branch,
+  and #209 should be merged or closed. Its CI is red on purpose since #214 (the published-link
+  check names `terms.html`), which is the check working. `docs/cos/now.md` goes un-updated for the
+  TWENTY-EIGHTH night for the same reason (#209 rewrites T2's whole block); tonight's line went to
+  `docs/cos/inbox.md`. **The one page Pat is meant to read still says "Updated 2026-11-02" —
+  thirty-one days.**
+
 ### P1 (new, cabinet 2026-11-01)
 - [x] ~~**"Clear all data" leaves the calendar-feed link in the database**~~ — **SHIPPED 2026-11-02**,
   tonight's build (see the 11-02 band and the Done log). Original note below. (P1 · source:cabinet (Risk
@@ -7661,6 +7821,91 @@ _Within each priority, **`drivable` items come first** — they are the ones the
 <!-- GROOM_SEED:END -->
 
 ## Done (log)
+
+- 2026-12-03 — **The operating committee's caps were two marker-family regexes, so a seat queue
+  normalized from `1. ` to `- ` scored ZERO and could hold any number of items — and the cap and
+  the SessionStart hook kept two different definitions of what a thread IS, disagreeing in both
+  directions. One definition now, shared; items counted structurally; the gate prints what it
+  resolved instead of the caps read back.** Fifteenth consecutive night of the 11-14 question
+  ("does this check's claim have teeth?"), pointed at the last gate check that had never been
+  asked it: `[cos]` held **thirteen** clauses behind **one** deliberate break, against CLAUDE.md's
+  own rule that *"a check holding several clauses gets one break per clause, because a group of
+  `must()`s broken as a group only proves that one of them has teeth."*
+  **Why this one and not the two items the 12-02 band named.** Both named items are out of scope
+  by their own entries: the 8/80 dead-data fix is one sentence of wage core and therefore
+  Invariant 3, Pat's tier, dedicated session; the other five suites' `ok()` guard says of itself
+  that it is *"thin on its own… a regression guard with no measured exposure"* and to take it
+  *"when something else takes you into those files"*. `## Queue` held nothing else unblocked —
+  which is itself tonight's most useful finding and is filed as a P1 (the queue is functionally
+  empty for the nightly; the loop's own design says a persona pass replenishes it, and that is a
+  run of its own).
+  **The claim audited.** `docs/leadership.md`: *"All three caps are enforced by
+  `scripts/cos_check.mjs`, which `check_build.mjs` runs, so a fourth thread fails CI."* Measured
+  before anything was written, **four realistic edits left the gate printing `All 21 mechanical
+  checks passed`**, and the fail-open half was unbounded rather than merely loose:
+  * **a seat queue normalized to `- ` bullets and grown to NINE items.** The cap was
+    `(q.match(/^\d+\. /gm)||[]).length`, so a bullet list counts **zero** — the cap is gone, not
+    weakened. The likeliest of the four by some distance: `now.md`'s decision list is bulleted and
+    the seat queues are numbered, so the two halves of `docs/cos/` already disagree, and anyone
+    normalizing one to the other silently deletes a cap.
+  * **`## Needs Pat` renumbered to `1. ` and grown to SEVEN decisions** — the mirror image, since
+    that cap was `/^- /gm`.
+  * the same queue written `1)` instead of `1.`, nine items. `1)` is an ordinary ordered list.
+  * **a fourth REAL thread parked under `## Parked`.** The cap sections `now.md` first and never
+    saw it, while `scripts/hooks/session_start_cos.mjs` scans the whole file and printed
+    **"Operating committee … The 4 live threads:"** into every new session. So the cap reported a
+    3-thread committee that the hook was announcing as 4 — the cap failing open on the one page
+    Pat is meant to read, contradicted by the mechanism whose whole job is to announce threads.
+  **And wrong in the OTHER direction, which is the half that gets a check weakened by whoever
+  meets it.** Three, all measured: a `### How to read this` note under `## Threads` turned the
+  gate **RED** reading `now.md has 4 threads (cap 3) — park one or propose a swap`, about a file
+  with three threads and a note; a **fenced numbered list** in a seat queue fired the cap (that
+  one was found by a GREEN row rather than predicted, which is the argument for having GREENS);
+  and **T3's em-dash written as a plain hyphen** — one keystroke — left the cap green while the
+  hook, which required `—`, **silently dropped `personas`** and told every session there were
+  **two** live threads. That is precisely the failure the hook's own header says it exists to
+  prevent: *"what this prevents is the work vanishing from the plan — the MCP gateway sat for
+  weeks because nothing connected the sessions that touched it to anything Pat reads."*
+  **The fix is one definition, not a wider regex.** `threadsIn()` is exported by `cos_check.mjs`
+  and imported by the hook, so the thing that caps threads and the thing that announces them
+  cannot drift apart again; the dash may be em, en or hyphen. List caps count items structurally —
+  both marker families (`-`/`*`/`+` and `N.`/`N)`), **top level only** so a decision with
+  sub-bullets stays one decision, fenced blocks stripped first so an example of the format is not
+  the format. Two new clauses, each named for what it is rather than miscounted: a thread-shaped
+  heading **outside** `## Threads` fails ("the hook prints it but the cap cannot count it"), and a
+  `### ` heading **inside** it that is not thread-shaped fails ("the hook will skip it", so no
+  session ever hears about it). Plus an **anti-vacuity floor** — every cap is an *upper* bound, so
+  a counter that resolves nothing passes all thirteen at once; zero threads **and** zero
+  seat-queue items now fails. `## Needs Pat` is deliberately outside that floor: "Nothing open."
+  is its correct state and is the live one.
+  **The gate's label was fixed in the same commit, because it was the same defect.** `[cos]`
+  printed `≤3 threads, ≤3 decisions, ≤5 per seat queue, brief ≤40 lines` — the caps read back,
+  true whatever the files hold. It now prints what was resolved: `3/3 threads (one definition,
+  shared with the SessionStart hook), 0/3 decisions, 10 seat-queue items across 4 seats, brief
+  33/40 lines`.
+  **No cap was actually being exceeded**, measured before and after, and the hook's output is
+  byte-identical today (verified by running it against this very session's SessionStart text). So
+  this is a regression guard like §54 and §62, not a fix for an observed break.
+  **Where the assertions live, and why it is split.** Sixteen deliberate breaks and ten GREENS in
+  **`tests/smoke.mjs` §63** — pure logic, no browser, no network, placed with §59/§60/§62 because
+  the `smoke` job is a required check while `scripts/test_check_build.mjs` has waited twenty-nine
+  nights on a one-line workflow edit no agent session in this sandbox can make. Three rows went
+  into the meta-test anyway as the **wiring** half, proving the *gate* consults the caps (two of
+  them on cases the old regexes could not see), and both of its GREENS carry a predicate over the
+  gate's **output** rather than only a green exit, because a check that passes while printing a
+  count nothing reads is the thing being fixed. That two-halves split is §58's condition-guard
+  pattern: pure rows prove the classifier, a wiring row proves the caller calls it.
+  **Falsifiable in both directions, both measured.** Neuter `cosViolations` to `return []` and
+  **all sixteen breaks go red while all ten GREENS stay green** (39 passed / 16 failed). Restore
+  the old regexes and the clean tree is **still green** (`✓ operating-committee caps hold`, exit
+  0 — so nothing else in this repo could ever have seen any of it), **four of the sixteen** breaks
+  pass a deliberately broken tree, the misdiagnosis pair goes red printing the old clause's own
+  false accusation verbatim, and **exactly two** GREENS go red: the hook row (reporting `2`, the
+  thread that vanishes) and the fenced-list row (46 passed / 9 failed).
+  Suites: smoke 1,027 → **1,056** (0 failed), roster 61 → **62** — which costs **two** lines, not
+  one, because §58's full-run floor is a separate literal from `SECTIONS`, and the first full run
+  failed on exactly that, as designed. Gate 21/21 unchanged, meta-test 236 → **242** / 0, core
+  207/0, groom-seed 33/0, silence 39/0, deploy-watch 121/0.
 
 - 2026-12-02 — **The wage-math suite had never been asked whether its own assertions can FAIL, and
   the one time anything asked was by hand fourteen months of commits ago. A mutation band at the

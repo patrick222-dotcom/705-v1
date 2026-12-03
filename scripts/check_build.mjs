@@ -27,7 +27,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { createRequire } from 'node:module';
 import { buildCore, OUT as CORE_OUT } from './extract_core.mjs';
-import { cosViolations } from './cos_check.mjs';
+import { cosViolations, cosFacts, CAPS as COS_CAPS } from './cos_check.mjs';
 import { trackCallSites } from './dashboard_snapshot.mjs';
 
 const require = createRequire(import.meta.url);
@@ -3234,7 +3234,16 @@ check(13, 'iCal feed URL: out of the blob, the log and the parser', () => {
 check('cos', 'Operating-committee caps', () => {
   const v = cosViolations(ROOT);
   if (v.length) throw new Error(v.join('; '));
-  return '≤3 threads, ≤3 decisions, ≤5 per seat queue, brief ≤40 lines';
+  /* Print what was RESOLVED, not the caps read back. This check's label used to be
+     `≤3 threads, ≤3 decisions, ≤5 per seat queue, brief ≤40 lines`, which is true whatever is in
+     the files — and the counting underneath it was two marker-family regexes that scored a
+     nine-item bullet list as zero (see cos_check.mjs's header for the six measured cases). A
+     figure that moves when the committee moves is the difference between a measurement and a
+     restatement. */
+  const f = cosFacts(ROOT);
+  return `${f.threads}/${COS_CAPS.threads} threads (one definition, shared with the SessionStart `
+    + `hook), ${f.decisions}/${COS_CAPS.decisions} decisions, ${f.seatItems} seat-queue items `
+    + `across ${4} seats, brief ${f.briefLines}/${COS_CAPS.briefLines} lines`;
 });
 
 /* ---- the gate's own roster ---------------------------------------------------------------

@@ -11,7 +11,8 @@
 import { chromium, devices } from 'playwright-core';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { rmSync, readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { rmSync, readFileSync, writeFileSync, mkdirSync, existsSync, mkdtempSync, cpSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { createHash } from 'node:crypto';
 import { buildScratch, serve, isExpectedNetwork, makeMinimalPdf, SEEDED_STATE, STORAGE_KEY, findChromium, chromiumLaunch, CDN_MAP } from './harness.mjs';
 /* Section 59 drives the access watch's classifier with no browser and no network. The watch
@@ -20,6 +21,12 @@ import {
   classify as classifyAccess, parseAclItem, effectivePrivs as effectiveAccessPrivs,
   exprIsOwnerGated, policyIsOwnerGated,
 } from '../scripts/access_watch.mjs';
+/* Section 63 drives the operating committee's caps the same way, and for the same reason: both
+   are pure functions over text, and the `smoke` job is a required check while the suite that
+   would be their natural home (`scripts/test_check_build.mjs`) has waited twenty-eight nights on
+   a one-line workflow edit no agent session in this sandbox can make. `cos_check.mjs` runs
+   `main()` only when it IS the entry point, so importing it is inert. */
+import { cosViolations, threadsIn, CAPS as COS_CAPS, SEATS as COS_SEATS } from '../scripts/cos_check.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SCRATCH = join(ROOT, '.harness-scratch');
@@ -114,6 +121,7 @@ const SECTIONS = [
   [60, 'the SRI hash is compared to the bytes, not counted'],
   [61, 'the sync row says how big the PLAN is, not just the feed'],
   [62, 'the SIXTH script: the worker\u2019s BYTES are the pinned build\u2019s'],
+  [63, 'the committee\u2019s caps count ITEMS, and one definition of a thread'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -727,6 +735,209 @@ const run = async () => {
       mutantDigest !== shippedDigest && mutantDigest !== vendoredDigest,
       mutantDigest.slice(0, 16) + '… vs ' + (shippedDigest || '?').slice(0, 16) + '…');
   }
+
+  /* ---- 63. the committee's caps count ITEMS, and there is ONE definition of a thread --------
+     Pure logic, no browser and no network, placed with §59, §60 and §62 for §53's reason: a
+     section that needs no browser should not be hostage to one.
+
+     `docs/leadership.md` states the property this holds: "All three caps are enforced by
+     `scripts/cos_check.mjs`, which `check_build.mjs` runs, so a fourth thread fails CI." Measured
+     2026-12-03 against the implementation that sentence described, it was wrong in BOTH
+     directions, and the fail-open half was unbounded rather than merely loose:
+
+       - the seat-queue cap was `(q.match(/^\d+\. /gm) || []).length`, so a queue normalized to
+         `- ` bullets counted ZERO and could hold any number of items;
+       - the decision cap was the mirror image, `/^- /gm`, so `## Needs Pat` renumbered to `1. `
+         counted ZERO. The live files disagree with each other today — seats use `1. `, decisions
+         use `- ` — so normalizing either one silently removes a cap;
+       - the thread cap sectioned the file first, so a fourth REAL thread parked under
+         `## Parked` was invisible to it while the SessionStart hook, which scans the whole file,
+         printed `The 4 live threads:` into every session;
+       - the hook kept a SECOND copy of the thread pattern and required an em-dash, so T3 written
+         with a plain hyphen — one character — dropped `personas` out of every session's context
+         with the cap still green. That is the exact failure the hook's own header says it exists
+         to prevent;
+       - and a `### How to read this` note under `## Threads` turned the gate RED claiming
+         `4 threads (cap 3)` about a file with three.
+
+     So the fix is not a wider regex. `threadsIn()` is THE definition, imported by both readers,
+     and the list caps count items structurally. Every row below is one of those measurements.
+
+     What this section cannot do: it drives `cosViolations()` directly, so it proves the caps
+     have teeth and NOT that the gate consults them. That half is `check_build.mjs`'s `[cos]`
+     check plus its one deliberate break in `scripts/test_check_build.mjs` — the same two-halves
+     split §58's condition guard uses, where pure rows prove the classifier and a wiring row
+     proves the caller calls it. */
+  if (want(63)) {
+    const cosRoot = (edits = {}) => {
+      const d = mkdtempSync(join(tmpdir(), 'smoke-cos-'));
+      mkdirSync(join(d, 'docs'), { recursive: true });
+      cpSync(join(ROOT, 'docs/cos'), join(d, 'docs/cos'), { recursive: true });
+      for (const [rel, fn] of Object.entries(edits)) {
+        const f = join(d, rel);
+        writeFileSync(f, fn(readFileSync(f, 'utf8')));
+      }
+      return d;
+    };
+    const capsOn = (edits) => { const d = cosRoot(edits); const v = cosViolations(d); rmSync(d, { recursive: true, force: true }); return v; };
+    const NOW = 'docs/cos/now.md';
+    const CTO = 'docs/cos/seats/cto.md';
+
+    /* The baseline. Every row below is a one-edit mutation of a real tree, not of an invented
+       one, so a row that goes the wrong way is a statement about this repo's own files. */
+    ok('63 cos: the committee’s live files pass every cap', capsOn({}).length === 0,
+      capsOn({}).join('; '));
+
+    /* ---- the fail-open half: a cap really exceeded must be RED ---------------------------- */
+
+    /* (a) The likeliest of all of them. Nine items is not a loosened cap, it is no cap: the old
+       pattern matched the marker family, so a bullet list scored zero however long it got. */
+    const bulletQueue = {
+      [CTO]: (s) => s.replace(/^(\d+)\. /gm, '- ')
+        .replace(/^## Last report/m, '- five\n- six\n- seven\n- eight\n- nine\n\n## Last report'),
+    };
+    ok('63 cos: a seat queue of NINE "- " bullets breaks the cap',
+      capsOn(bulletQueue).some((v) => /cto\.md queue has 9 items/.test(v)), capsOn(bulletQueue).join('; '));
+
+    /* (b) The mirror: decisions renumbered the way the seat queues are already written. */
+    const numberedDecisions = {
+      [NOW]: (s) => s.replace(/^## Needs Pat\s*$[\s\S]*?(?=^## Parked)/m,
+        '## Needs Pat\n\n' + Array.from({ length: 7 }, (_, i) => `${i + 1}. decision ${i + 1}`).join('\n') + '\n\n'),
+    };
+    ok('63 cos: SEVEN decisions written as a numbered list break the cap',
+      capsOn(numberedDecisions).some((v) => /7 open decisions/.test(v)), capsOn(numberedDecisions).join('; '));
+
+    /* (c) `1)` is the other ordinary way to write an ordered list, and it also scored zero. */
+    const parenQueue = {
+      [CTO]: (s) => s.replace(/^(\d+)\. /gm, '$1) ')
+        .replace(/^## Last report/m, '5) five\n6) six\n7) seven\n8) eight\n9) nine\n\n## Last report'),
+    };
+    ok('63 cos: a seat queue numbered "1)" instead of "1." still counts',
+      capsOn(parenQueue).some((v) => /cto\.md queue has 9 items/.test(v)), capsOn(parenQueue).join('; '));
+
+    /* (d) The cap and the hook contradicting each other on the artefact Pat reads. */
+    const parkedThread = {
+      [NOW]: (s) => s.replace(/^## Parked/m, '### T4 `siri` — the Siri shortcut\n- **Seat:** CTO\n\n## Parked'),
+    };
+    ok('63 cos: a fourth REAL thread outside "## Threads" is caught, not sectioned away',
+      capsOn(parkedThread).some((v) => /T4 `siri` sits outside/.test(v)), capsOn(parkedThread).join('; '));
+
+    /* The same tree, read by the OTHER mechanism. This is the row that states the divergence as
+       a fact rather than as a story: the hook announces four live threads, so a green cap here
+       would be the two readers disagreeing in production. */
+    const parkedDir = cosRoot(parkedThread);
+    ok('63 cos: …and the hook’s own reader sees that fourth thread, which is why it must fail',
+      threadsIn(readFileSync(join(parkedDir, NOW), 'utf8')).length === 4,
+      String(threadsIn(readFileSync(join(parkedDir, NOW), 'utf8')).length));
+    rmSync(parkedDir, { recursive: true, force: true });
+
+    /* (e) A fourth thread in the ordinary place must still fail — the one case the old clause
+       did catch, kept so the rewrite cannot trade it away. */
+    const fourthThread = {
+      [NOW]: (s) => s.replace(/^## Needs Pat/m, '### T4 `siri` — the Siri shortcut\n- **Seat:** CTO\n\n## Needs Pat'),
+    };
+    ok('63 cos: a fourth thread inside "## Threads" breaks the cap',
+      capsOn(fourthThread).some((v) => /has 4 threads \(cap 3\)/.test(v)), capsOn(fourthThread).join('; '));
+
+    /* (f) The misdiagnosis, repaired rather than silenced: this heading IS a fault, because the
+       hook matches on shape and will never print it, but the message must name THAT and not
+       claim a fourth thread. Both halves are asserted — red, and red for the right reason. */
+    const noteHeading = {
+      [NOW]: (s) => s.replace(/^## Threads\s*$/m, '## Threads\n\n### How to read this\n\nSeat / Where / Next.\n'),
+    };
+    const noteV = capsOn(noteHeading);
+    ok('63 cos: a non-thread "### " heading under ## Threads is named for what it is',
+      noteV.some((v) => /is under ## Threads but is not a thread/.test(v)), noteV.join('; '));
+    ok('63 cos: …and is NOT reported as a fourth thread, which is what it used to say',
+      !noteV.some((v) => /has 4 threads/.test(v)), noteV.join('; '));
+
+    /* (g) The remaining presence clauses, each its own row: a group of them broken as a group
+       only ever proves that ONE has teeth (CLAUDE.md's rule for the gate, applied here). */
+    ok('63 cos: a missing now.md fails',
+      capsOn({ [NOW]: () => '' }).length > 0);
+    ok('63 cos: a renamed "## Threads" heading fails rather than counting zero threads',
+      capsOn({ [NOW]: (s) => s.replace(/^## Threads\s*$/m, '## Live threads') })
+        .some((v) => /no "## Threads" section/.test(v)));
+    ok('63 cos: a renamed "## Needs Pat" heading fails',
+      capsOn({ [NOW]: (s) => s.replace(/^## Needs Pat\s*$/m, '## Decisions') })
+        .some((v) => /no "## Needs Pat" section/.test(v)));
+    ok('63 cos: a seat file whose "## Queue (max 5)" heading moved to "(max 8)" fails',
+      capsOn({ [CTO]: (s) => s.replace('## Queue (max 5)', '## Queue (max 8)') })
+        .some((v) => /cto\.md has no "## Queue \(max 5\)" section/.test(v)));
+    for (const seat of COS_SEATS) {
+      ok(`63 cos: a missing ${seat}.md is caught by name`,
+        capsOn({ [`docs/cos/seats/${seat}.md`]: () => '' })
+          .some((v) => new RegExp(`${seat}\\.md has no`).test(v)));
+    }
+    ok('63 cos: a brief longer than the cap fails',
+      capsOn({ 'docs/cos/brief.md': (s) => s + '\n' + 'filler\n'.repeat(COS_CAPS.briefLines) })
+        .some((v) => /brief\.md is \d+ lines/.test(v)));
+
+    /* (h) Anti-vacuity. Every cap is an UPPER bound, so a counter that resolves nothing passes
+       all of them at once — which is how an empty or unreadable tree would read as healthy. */
+    const emptied = {
+      [NOW]: () => '# Now\n\n## Threads\n\n## Needs Pat\n\n## Parked\n',
+      [CTO]: (s) => s.replace(/^## Queue \(max 5\)\s*$[\s\S]*?(?=^## Last report)/m, '## Queue (max 5)\n\n'),
+      'docs/cos/seats/coo.md': (s) => s.replace(/^## Queue \(max 5\)\s*$[\s\S]*?(?=^## Last report)/m, '## Queue (max 5)\n\n'),
+      'docs/cos/seats/risk.md': (s) => s.replace(/^## Queue \(max 5\)\s*$[\s\S]*?(?=^## Last report)/m, '## Queue (max 5)\n\n'),
+      'docs/cos/seats/cfo.md': (s) => s.replace(/^## Queue \(max 5\)\s*$[\s\S]*?(?=^## Last report)/m, '## Queue (max 5)\n\n'),
+    };
+    ok('63 cos: a tree that resolves ZERO threads and ZERO queue items fails vacuously-green',
+      capsOn(emptied).some((v) => /passes vacuously/.test(v)), capsOn(emptied).join('; '));
+
+    /* ---- the GREEN half: behaviour-neutral edits must stay green -------------------------
+       This is the direction that gets a check weakened by whoever meets it. The old clause's
+       false accusation was measured, so these are not hypotheticals. */
+
+    /* The repair for the hook's dropped thread. One keystroke used to cost a thread's visibility
+       in every session; it must now cost nothing, and the cap must not start complaining either. */
+    const hyphenThread = { [NOW]: (s) => s.replace('### T3 `personas` — beyond nurses', '### T3 `personas` - beyond nurses') };
+    ok('63 cos: GREEN — T3 with a plain hyphen stays three threads for the cap',
+      capsOn(hyphenThread).length === 0, capsOn(hyphenThread).join('; '));
+    const hyphenDir = cosRoot(hyphenThread);
+    ok('63 cos: GREEN — …and the hook still sees all THREE, where it used to see two',
+      threadsIn(readFileSync(join(hyphenDir, NOW), 'utf8')).length === 3,
+      String(threadsIn(readFileSync(join(hyphenDir, NOW), 'utf8')).length));
+    rmSync(hyphenDir, { recursive: true, force: true });
+
+    /* Normalizing one list family to the other is the edit that used to delete a cap. It must
+       now be free in BOTH directions and must not change any count. */
+    ok('63 cos: GREEN — the cto queue rewritten as "- " bullets keeps its four items',
+      capsOn({ [CTO]: (s) => s.replace(/^(\d+)\. /gm, '- ') }).length === 0);
+    ok('63 cos: GREEN — a decision list of exactly three bullets is within the cap',
+      capsOn({ [NOW]: (s) => s.replace(/^## Needs Pat\s*$[\s\S]*?(?=^## Parked)/m,
+        '## Needs Pat\n\n- one\n- two\n- three\n\n') }).length === 0);
+
+    /* A decision with sub-bullets is ONE decision. Counting indented markers would make the
+       cap fire on ordinary formatting, and three nested lists is the realistic shape of it. */
+    ok('63 cos: GREEN — three decisions with indented sub-bullets are three, not nine',
+      capsOn({ [NOW]: (s) => s.replace(/^## Needs Pat\s*$[\s\S]*?(?=^## Parked)/m,
+        '## Needs Pat\n\n' + ['one', 'two', 'three'].map((d) => `- ${d}\n  - why\n  - what it blocks`).join('\n') + '\n\n') })
+        .length === 0);
+
+    /* A fenced example is prose about the format, not the format. now.md is allowed to show the
+       shape of a thread, and a fenced `## Heading` must not cut a section short either. */
+    ok('63 cos: GREEN — a fenced example containing "### T9" and "## Fake" is not a thread',
+      capsOn({ [NOW]: (s) => s.replace(/^## Parked/m, 'The shape:\n\n```md\n## Fake\n### T9 `x` — like this\n```\n\n## Parked') })
+        .length === 0);
+    ok('63 cos: GREEN — a fenced numbered list in a seat queue is not five more items',
+      capsOn({ [CTO]: (s) => s.replace(/^## Last report/m, '```\n5. five\n6. six\n7. seven\n8. eight\n9. nine\n```\n\n## Last report') })
+        .length === 0);
+
+    /* Ordinary editing: reordering, renaming and renumbering must all be free. */
+    ok('63 cos: GREEN — a seat queue item renumbered out of sequence is still one item',
+      capsOn({ [CTO]: (s) => s.replace('1. Gate check', '9. Gate check') }).length === 0);
+    ok('63 cos: GREEN — renaming a thread does not change the count',
+      capsOn({ [NOW]: (s) => s.replace('`gateway`', '`mcp-gateway`') }).length === 0);
+
+    /* And the one case that must stay green for a reason worth writing down: a thread body is
+       made of `- ` bullets (`- **Seat:** CTO`), so bullets can NEVER be counted as threads.
+       Threads are `### ` headings and that is structural, not a marker preference. */
+    ok('63 cos: GREEN — "- T4 `x` — y" under ## Threads is a bullet, not a fourth thread',
+      capsOn({ [NOW]: (s) => s.replace(/^## Needs Pat/m, '- T4 `siri` — the Siri shortcut\n\n## Needs Pat') })
+        .length === 0);
+  }
+
 
   rmSync(SCRATCH, { recursive: true, force: true });
   buildScratch(ROOT, SCRATCH);
@@ -8213,8 +8424,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 61 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 61,
+    ok('roll-call: a full run means all 62 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 62,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58
