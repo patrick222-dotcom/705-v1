@@ -122,6 +122,7 @@ const SECTIONS = [
   [61, 'the sync row says how big the PLAN is, not just the feed'],
   [62, 'the SIXTH script: the worker\u2019s BYTES are the pinned build\u2019s'],
   [63, 'the committee\u2019s caps count ITEMS, and one definition of a thread'],
+  [64, 'the jargon glosses onboarding v2 dropped, back where the jargon is'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -6132,8 +6133,14 @@ const run = async () => {
       ok('health: the Breakdown shows a retirement row and a separate health row',
         has(/^Pre-tax · retirement\s*–\$150$/) && has(/^Pre-tax · health, dental, vision\s*–\$100$/), JSON.stringify(m.rows));
       ok('health: the old combined label is gone', !m.rows.some((r) => /401k, health/.test(r)), JSON.stringify(m.rows));
+      /* The FICA row carries a plain-language gloss between its label and its figure since
+         2026-12-04 (§64), the same shape Gross pay has had since 2026-08-20 -- which is why the
+         gross row above is matched on its PREFIX and this one now is too. Both FIGURES stay
+         pinned exactly; what is allowed in is text between the label and the amount, and nothing
+         else, because each `r` is one row. The gloss not spreading to the other deduction rows is
+         §64's own CONTROL row, so loosening here does not go unguarded. */
       ok('health: FICA is on gross minus the premium ($84), federal on gross minus both ($95)',
-        has(/^FICA\s*–\$84$/) && has(/^Federal income tax\s*–\$95$/), JSON.stringify(m.rows));
+        has(/^FICA[^$]*–\$84$/) && has(/^Federal income tax\s*–\$95$/), JSON.stringify(m.rows));
       const ded = m.rows.filter((r) => /–\$/.test(r)).reduce((a, r) => a + Number(r.split('–$')[1].replace(/,/g, '')), 0);
       const gross = m.rows.find((r) => /^Gross pay/.test(r)) || '';
       ok('health: gross − every row = take-home ($1,200 − $429 = $771)',
@@ -8302,6 +8309,113 @@ const run = async () => {
     await ctx.close();
   }
 
+
+  /* ======================= 64: the glosses onboarding v2 dropped ============================
+   *
+   * On 2026-08-20 a persona pass shipped three plain-language glosses for a first-year nurse
+   * (Done log, 2026-08-20): the onboarding differentials step gained "are called **differentials**
+   * -- the word you'll see on your paystub", the onboarding FICA row gained "Social Security +
+   * Medicare -- required, same for everyone", and the Breakdown's Gross pay gained "before taxes
+   * & take-outs".
+   *
+   * Onboarding v2 (#167, 2026-10-10) then rewrote the funnel. Its own spec records what happened
+   * to the two screens those glosses lived on -- `docs/onboarding-funnel-spec.md`: step 3 taxes
+   * "**Dropped** from the funnel", step 2 differentials "**Replaced** by screen 6's persona-scoped
+   * toggles". The STRUCTURE migrated and the copy did not, so two of the three glosses left the
+   * app with the screens that carried them, and the third survived only because it was never on
+   * the funnel at all. Measured 2026-12-04: `grep -c "required, same for everyone" index.html` and
+   * `grep -c "the word you'll see" index.html` were both ZERO, while "FICA" was still printed to
+   * her in the Breakdown and in Settings and "differentials" in four shipped strings.
+   *
+   * Nothing in this repo could have said so, and that is the part worth keeping. BACKLOG.md's
+   * 2026-09-12 entry still asserts "every persona complaint is already served (... new-grad jargon
+   * + FICA/differential glosses ...)" -- false for 55 days. A gloss is copy, and copy that is not
+   * asserted off the rendered DOM is deleted by the next rewrite with nothing to notice: §26 pins
+   * NurseGrid's walkthrough labels for exactly this reason ("the labels are the feature"), and
+   * these had no equivalent pin. This section is that pin.
+   *
+   * Scope: labels only. No wage-core name is touched -- `calc.fica` is read, never computed here,
+   * and the row's third slot is a string the filter and the bar scale do not see (both read index
+   * 1). Row D is the control for that: it asserts the gloss landed on FICA and NOWHERE else, so a
+   * future blanket note over every deduction row fails here rather than passing as "still glossed".
+   * Row C is the control for the shared-style tidy that came with it -- the Gross pay sub-line now
+   * reads its style off the same const, so if that refactor changed anything, the one surviving
+   * gloss is where it shows. */
+  if (want(64)) {
+    /* A seed whose shifts land in the viewed period, because a $0 gross filters every deduction
+       row out of the Breakdown and rows A-D would then be asserting about an empty sheet. FICA
+       is left at its default rather than zeroed for the same reason -- it is the row under test. */
+    const dk64 = (n) => { const d = new Date(); d.setDate(d.getDate() + n);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+    const seed64 = { setupComplete: true, baseRate: 48, payPeriodStart: dk64(-6),
+      differentials: { base: { name: 'Day', amount: 0, type: 'dollar', active: true } },
+      shifts: { [dk64(-1)]: [{ id: 1, shiftType: 'base', hours: 12, bonusType: 'none', customBonus: 0, isOvertime: false }] } };
+    const { ctx, page, errors } = await newPage(browser, url, { seed: seed64 });
+    await page.goto(url, { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('.hero', { timeout: 20000 });
+    await page.locator('.hero button:has-text("See the full breakdown")').click();
+    await page.waitForSelector('.modal[aria-label="Your paycheck math"]', { timeout: 8000 });
+
+    /* Read each row as its own text, so every assertion below is about the row it names and not
+       about the sheet having the words loose somewhere inside it. */
+    const bdRows = await page.evaluate(() => [...document.querySelectorAll('.modal[aria-label="Your paycheck math"] .bd-row')]
+      .map((r) => r.innerText.replace(/\s+/g, ' ').trim()));
+    const rowFor = (re) => bdRows.find((t) => re.test(t)) || '';
+    const fica = rowFor(/^FICA/);
+
+    ok('64 gloss: the Breakdown still has a FICA row to gloss',
+      fica !== '', bdRows.join(' || '));
+    ok('64 gloss: the FICA row expands the acronym -- Social Security + Medicare',
+      /Social Security/.test(fica) && /Medicare/.test(fica), fica);
+    ok('64 gloss: and says it is not a choice she made, which is the other half of her question',
+      /required, same for everyone/.test(fica), fica);
+    /* C -- the control on the shared-style tidy. */
+    ok('64 gloss: CONTROL -- Gross pay keeps the one gloss that survived v2',
+      /before taxes & take-outs/.test(rowFor(/^Gross pay/)), rowFor(/^Gross pay/));
+    /* D -- the control on targeting. A gloss on every deduction row is noise, and it would also
+       make row B pass for the wrong reason. */
+    const glossed = bdRows.filter((t) => /required, same for everyone/.test(t));
+    ok('64 gloss: CONTROL -- exactly one row carries it, and it is FICA',
+      glossed.length === 1 && /^FICA/.test(glossed[0]), `${glossed.length}: ${glossed.join(' || ')}`);
+    await ctx.close();
+
+    /* The differentials half, on the screen that replaced the one it was lost with. A fresh
+       context with no seeded blob, so the funnel runs. */
+    const ob = await browser.newContext({ ...devices['iPhone 13'] });
+    const obPage = await ob.newPage();
+    if (STEP_TIMEOUT) { obPage.setDefaultTimeout(STEP_TIMEOUT); obPage.setDefaultNavigationTimeout(30000); }
+    const obErrors = [];
+    obPage.on('pageerror', (e) => obErrors.push(e.message));
+    await obPage.route('**/rest/v1/events*', (route) => route.fulfill({ status: 201, contentType: 'application/json', body: '' }));
+    await obPage.goto(url, { waitUntil: 'domcontentloaded' });
+    await obPage.waitForSelector('.ob', { timeout: 20000 });
+    const obTap = (re) => obPage.getByRole('button', { name: re }).first().click();
+    await obTap(/see my next paycheck/i);
+    await obTap(/^healthcare/i);
+    await obTap(/^12 hours/i);
+    await obTap(/^full-time/i);
+    await obTap(/^not sure/i);
+    await obPage.fill('#ob-pay', '65.15');
+    await obTap(/^continue$/i);
+    await obPage.waitForSelector('.ob-x', { timeout: 8000 });
+    const extrasText = (await obPage.locator('.ob').innerText()).replace(/\s+/g, ' ');
+
+    ok('64 gloss: screen 6 really is the extras screen, so the next two rows are about it',
+      /What else shows up on your check\?/.test(extrasText) && (await obPage.locator('.ob-x').count()) > 0,
+      extrasText.slice(0, 120));
+    ok('64 gloss: it names the word her pay stub uses for what it is asking her to switch on',
+      /differentials/i.test(extrasText), extrasText.slice(0, 220));
+    /* The word alone is not the gloss -- it was already on this screen, in EXTRA_LABEL's
+       "Night & weekend differentials", which is what made the loss invisible. The gloss is the
+       sentence that says it is the word she will SEE, so that is what is asserted. */
+    ok('64 gloss: and defines it rather than only using it',
+      /the word you'll see on your pay stub/i.test(extrasText), extrasText.slice(0, 220));
+
+    const real64 = [...errors, ...obErrors].filter((e) => !isExpectedNetwork(e));
+    ok('64 gloss: no page errors across section 64', real64.length === 0, real64[0] || '');
+    await ob.close();
+  }
+
   await browser.close();
   server.close();
   rmSync(SCRATCH, { recursive: true, force: true });
@@ -8424,8 +8538,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 62 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 62,
+    ok('roll-call: a full run means all 63 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 63,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58

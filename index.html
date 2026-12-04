@@ -6347,21 +6347,29 @@ function Breakdown({calc,embedded}){
   const rule = calc.otRule;
   const otLabel = calc.otWorkPeriod==='8-80' ? '8 in a day or 80 in the period'
     : (rule && rule.id==='custom' ? `${rule.hours} in ${rule.days} days` : '40 in a week');
+  /* The third slot is a plain-language gloss for a row whose LABEL is jargon, rendered in the
+     same shape as the Gross pay sub-line below. Only FICA needs one: it is the one deduction
+     named by an acronym the app never expands, and it is usually the largest line here that a
+     first-year nurse cannot account for. Shipped 2026-08-20 on the onboarding taxes step,
+     dropped with that step by onboarding v2 (#167) -- re-homed 2026-12-04 to the surface that
+     actually asks "where did it go". A label, never a figure: the filter and the bar scale
+     still read index 1. */
   const rows=[
     ['Pre-tax · retirement', calc.pre],
     ['Pre-tax · health, dental, vision', calc.health||0],
     ['Federal income tax', calc.fed],
-    ['FICA', calc.fica],
+    ['FICA', calc.fica, 'Social Security + Medicare — required, same for everyone'],
     ['State tax', calc.st],
     ['Post-tax · union dues', calc.post],
     ['Other withholdings', calc.cw],
   ].filter(r=>r[1]>0.005);
   const maxDed = Math.max(...rows.map(r=>r[1]),1);
+  const subStyle = {display:'block',fontSize:11,fontWeight:400,color:'var(--muted-2)',marginTop:2};
   return (
     <div className={embedded?'card':''}>
       {embedded && <h3>Where it goes</h3>}
       <div className="bd-row">
-        <div className="lh"><span className="nm g">Gross pay<span style={{display:'block',fontSize:11,fontWeight:400,color:'var(--muted-2)',marginTop:2}}>before taxes &amp; take-outs</span></span><span className="vv g num">{fmt(g)}</span></div>
+        <div className="lh"><span className="nm g">Gross pay<span style={subStyle}>before taxes &amp; take-outs</span></span><span className="vv g num">{fmt(g)}</span></div>
         <div className="bar gross"></div>
       </div>
       {/* A period that straddles a raise says which rate priced which shifts -- periodPaycheck's own
@@ -6415,9 +6423,9 @@ function Breakdown({calc,embedded}){
         <div className="bd-note">
           Overtime is counted only on shifts you mark as overtime — your setting in Settings → Overtime.
         </div>}
-      {rows.map(([nm,v])=>(
+      {rows.map(([nm,v,sub])=>(
         <div className="bd-row" key={nm}>
-          <div className="lh"><span className="nm">{nm}</span><span className="vv num">–{fmt(v)}</span></div>
+          <div className="lh"><span className="nm">{nm}{sub && <span style={subStyle}>{sub}</span>}</span><span className="vv num">–{fmt(v)}</span></div>
           <div className="bar" style={{width:Math.max(6, v/maxDed*100)+'%'}}></div>
         </div>
       ))}
@@ -8808,7 +8816,10 @@ function Onboarding(props){
       {head}
       <div className="eyebrow">YOUR CHECK</div>
       <h1 className="q">What else shows up on your check?</h1>
-      <div className="help">Turn on what applies. Amounts are typical starting points — fine-tune them in Settings.</div>
+      {/* "differentials" is the word her pay stub uses and the word Settings uses, so the screen
+          that asks her to switch them on is where it gets defined. Shipped 2026-08-20 on the old
+          step 2, lost when v2 replaced that step with these toggles -- re-homed 2026-12-04. */}
+      <div className="help">These extras are called <b>differentials</b> — the word you'll see on your pay stub. Turn on what applies. Amounts are typical starting points — fine-tune them in Settings.</div>
       <div style={{marginTop:18}}>
         {P.extras.map(x=>(
           <div className={'drow ob-x'+(on[x]?'':' off')} key={x}>
