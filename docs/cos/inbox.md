@@ -7,6 +7,21 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-04 · nightly · **The persona pass the last two runs kept deferring, and the one
+  regression it found.** `## Queue` was functionally empty, so six personas ran as subagents and
+  came back with 17 findings, 14 of them NEW — the queue is replenished for the first time since
+  2026-10-14. Built the only one that is a regression rather than a wish: onboarding v2 (#167)
+  dropped the taxes screen and replaced the differentials screen, and **two shipped plain-language
+  glosses went with them** — `FICA` was printed to a first-year nurse with no expansion anywhere in
+  the app, and screen 6 asked her to switch on "differentials" without defining the word. Both
+  re-homed to where the jargon is actually shown, pinned by `tests/smoke.mjs` §64 (nine assertions,
+  five measured breaks). → **no thread**: not T3 `personas`, which is the persona *presets*
+  (Healthcare / Law enforcement / Fire & EMS), a different thing from the Reddit persona testers.
+  **The standing item for the committee:** copy has no regression guard by default. These two were
+  lost for 55 days with `BACKLOG.md` recording them as served, and the only reason the pin exists
+  now is that a persona happened to look. Worth deciding whether shipped copy gets a DOM assertion
+  as a rule, the way §26 did for the NurseGrid labels.
+
 - 2026-12-03 · nightly · **The caps on THIS directory were two marker-family regexes, and the
   thread cap and the SessionStart hook kept two different definitions of what a thread is.**
   Measured before anything was written: a seat queue normalized from `1. ` to `- ` and grown to

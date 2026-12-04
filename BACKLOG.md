@@ -3790,6 +3790,288 @@ merge conflict on a legal-text review. Placed below, every diff applies cleanly.
   `docs/cos/inbox.md`. **The one page Pat is meant to read still says "Updated 2026-11-02" —
   thirty-one days.**
 
+### P1 (new, groom 2026-12-04 — PERSONA PASS)
+
+**Why this band sits BELOW the 11-06 through 12-03 bands instead of at the top of `## Queue`:**
+unchanged for the twenty-eighth run — PR #209 (the `terms.html` draft, open for Pat since
+2026-11-06) inserts its own `### P1` band at line 29, and another insert at that hunk hands him a
+merge conflict on a legal-text review. Placed below, every diff applies cleanly.
+
+**This run was the persona pass the 12-02 and 12-03 bands both called for.** Both said in as many
+words that `## Queue` was functionally empty for the nightly, that three consecutive nights had
+gone on "can this check fail?", and that the honest next step was a persona pass — "a run of its
+own, not a tail-end task" (CLAUDE.md → nightly step 1: *when the queue runs dry, a persona pass
+replenishes it*). Six personas from `docs/reddit_personas.json` were driven as subagents against
+the shipped `index.html`, each required to grep CLAUDE.md and BACKLOG.md for every finding before
+reporting it and to classify it NEW / ALREADY-SHIPPED / DEFERRED / NEEDS-DEDICATED-SESSION.
+**Seventeen findings came back, fourteen of them NEW**, and the dedupe discipline is what makes
+that number worth anything: the reports also name 23 things they checked and did **not** report
+because this repo had already shipped or already deferred them. The queue below is replenished for
+the first time since 2026-10-14.
+
+- [x] ~~**Onboarding v2 deleted two shipped plain-language glosses, and the backlog still recorded
+  them as served**~~ — **SHIPPED 2026-12-04**, tonight's build (see Done log). (P1 ·
+  source:persona (new-grad-nia), corroborated by seed `take-home-vs-gross` · `harness:drivable`)
+  **Taken because it is the only finding in the whole pass that is a REGRESSION rather than a
+  wish, and because it was falsifiable in thirty seconds.** On 2026-08-20 a persona pass shipped
+  three glosses for a first-year nurse (Done log, that date): the onboarding differentials step
+  gained *"are called **differentials** — the word you'll see on your paystub"*, the onboarding
+  FICA row gained *"Social Security + Medicare — required, same for everyone"*, and the
+  Breakdown's Gross pay gained *"before taxes & take-outs"*.
+  **Onboarding v2 (#167, 2026-10-10) then rewrote the funnel, and its own spec records the cause
+  without noticing it**: `docs/onboarding-funnel-spec.md` says step 3 taxes was *"**Dropped** from
+  the funnel"* and step 2 differentials *"**Replaced** by screen 6's persona-scoped toggles"*. The
+  structure migrated; the copy went with the screens. Measured before anything was written:
+  `grep -c "required, same for everyone" index.html` → **0** and
+  `grep -c "the word you'll see" index.html` → **0**, while `FICA` was still printed to her in the
+  Breakdown and in Settings and `differentials` in four shipped strings. The third gloss survived
+  for one reason only — it was never on the funnel.
+  **Nothing in this repo could have said so, and that is the half worth keeping.** This file's own
+  2026-09-12 entry still asserts *"every persona complaint is already served (… new-grad jargon +
+  FICA/differential glosses …)"* — **false for 55 days**, and the fourth confident-doc-claim-turned-
+  false this repo has caught. Copy that is not asserted off the rendered DOM is deleted by the next
+  rewrite with nothing to notice; §26 pins NurseGrid's walkthrough labels for exactly this reason
+  (*"the labels are the feature"*) and these had no equivalent pin.
+  Re-homed where the jargon is shown **today**, not onto screens that no longer exist: the FICA
+  gloss onto the Breakdown's FICA row (the sheet that exists to answer *where did it go*), the
+  differentials definition onto screen 6's `help` line (the screen that asks her to switch them
+  on). Labels only — `calc.fica` is read and never computed, and the row's new third slot is a
+  string the `.filter(r=>r[1]>0.005)` and the bar scale do not see, both of which read index 1, so
+  no displayed figure moves and the equality check is not in play. Nine assertions in
+  `tests/smoke.mjs` §64, **five measured breaks**, and the sharpest is break 3: reverting screen
+  6's line leaves *"names the word"* **green** and turns only *"defines it"* **red** — because
+  `EXTRA_LABEL`'s own *"Night & weekend differentials"* already contains the word, which is
+  precisely what made the loss invisible. A single row matching `/differential/i` would have been
+  permanently green, §58's condition-guard lesson arriving in copy. Smoke 1,056 → **1,065**,
+  roster 62 → **63**.
+
+#### The pass's other findings, prioritized
+
+- [ ] **"Not now" on the 20+ hour repair card is a DEAD END — it mutes the only route to the
+  sheet, permanently and device-wide** (P1 · source:persona (veteran-charge-val) ·
+  `harness:drivable`) — `setShowLongReview(true)` has **exactly one call site** (`index.html`:5672,
+  the card), and `index.html`:5663–5677 writes `scrubpay_ics_longreview_dismissed` on "Not now", so
+  the card never returns. Nothing in `SettingsSheet` (7320–7605) reaches `IcsLongReviewSheet`
+  (8496). A later sync that adds new phantom 24h entries can then never surface them, and the only
+  recovery is **Clear all data**. **CLAUDE.md → Invariant 5 currently classifies this key as
+  cosmetic** — *"renaming one re-shows a card she dismissed — real, but not this invariant's blast
+  radius"* — and that is right for the NurseGrid connect card, which CLAUDE.md says Settings keeps
+  reachable, and **wrong for this one**, which has no second route. The per-suspect intent is
+  already served by `onDismissOne` (5060), so the card-level flag is a global mute nobody argued
+  for. §32 asserts "Not now" hides the card and changes no shift; it never re-checks after new
+  suspects arrive. Blast radius is the 312-phantom-hour case the card was built for.
+- [ ] **The Breakdown prints Federal and State tax as definite figures, and 12% / 2.5% are
+  defaults she never entered** (P1 · source:persona (new-grad-nia), corroborated by seed
+  `take-home-vs-gross` · `harness:drivable`) — `index.html`:6353/6355 render
+  `['Federal income tax', calc.fed]` and `['State tax', calc.st]` identically to FICA and to her
+  real deductions, off `federalTaxRate:12, stateTaxRate:2.5` (2548). The only disclosure is the
+  **dismissible** hero banner (5700) — tap *Got it* and nothing in the app says so again. The
+  precedent is in the same component: the overtime note already says *"Employers calculate this
+  differently — check it against your stub"* (6401). **This is the natural follow-on to tonight's
+  build** — same sheet, same class of defect, and tonight's third row slot is the mechanism it
+  would use. Copy only; no rate and no `computeNet`.
+- [ ] **Re-coding a synced shift detaches it from the feed FOREVER, and `icsIgnored` is
+  write-only** (P1 · source:persona (swap-savvy-sam) · `harness:drivable`) — there is no in-place
+  row edit, so the only way to re-code a mis-inferred shift is Remove + re-add;
+  `forgetRemovedIcsUids` (`index.html`:4746) then writes that `icsUid` into `icsIgnored`, and
+  `icsPlanFromExisting` drops it from every future plan (`if(ev.uid && ignoredUids[ev.uid]) return;`
+  at 3126). The hand-added copy carries no `icsUid`, so it can never be removed either. No UI lists
+  or clears `icsIgnored` — `setIcsIgnored` at 4752/5068/5158, reset only in `clearAll` (4076). The
+  SHIPPED entry for `forgetRemovedIcsUids` (this file, ~10052) reasons that *"recording the uid
+  there is the point"* and says nothing about the orphaning consequence, so this is the other half
+  of a decision already taken rather than a reversal of it. Phantom-shift direction of error: the
+  shift keeps being priced while drifting out of sync, with nothing on screen saying so.
+- [ ] **A feed that moves a shift to a different day keeps the pay type she picked, and the confirm
+  card does not say so** (P1 · source:persona (swap-savvy-sam) · `harness:drivable`) —
+  `shiftType:match.shift.shiftType` (`index.html`:3139) is re-applied verbatim, so a weekend shift
+  traded onto a weekday stays priced at the weekend differential and vice versa; the before → after
+  line (`fmtShiftUpdate`, 6081; `kindClauses`, 6134) shows date, hours and start **only**. Trading
+  a weekend for a weekday is the commonest trade there is. **Split deliberately:** re-pricing the
+  moved shift moves a displayed figure and is a dedicated wage-core session; **naming it on the
+  confirm card is display-only and is the nightly-safe half**, and it is the 2026-10-09 update-
+  disclosure item's own argument applied to the one field that disclosure omits.
+- [ ] **Settings never says shift types are mutually exclusive, so a stub with two differential
+  lines gets typed into two rows and one of them stops applying** (P1 · source:persona
+  (night-shift-nadia), corroborated by seed `differential-stacking-confusion` ·
+  `harness:drivable`) — the `SHIFT DIFFERENTIALS` section (`index.html`:7378) has **no explanatory
+  copy at all**, unlike the OVERTIME section directly below it (7397). A stub lists *Night Diff*
+  and *Weekend Diff* as two lines; a nurse types each into the row whose name matches, and because
+  one shift carries exactly one type, "Weekend night" must hold night **and** weekend combined.
+  Getting that wrong silently drops the night differential from every weekend night shift. Copy
+  only — the rule it states is already how `hourlyRateCents` works.
+- [ ] **The import stepper offers no overtime answer, so on "only the shifts I mark as overtime"
+  a picked-up shift can never be marked** (P1 · source:persona (swap-savvy-sam) ·
+  `harness:unscoped`) — `CHIP_OPTS` (`index.html`:6107–6111) is Day / Night / Weekend day /
+  Weekend night / Holiday / Not a shift / Ignore these, so every feed shift lands
+  `isOvertime:false`; with `otMethod='flagged'` (7418) the only hours source is
+  `if(s.isOvertime===true) flaggedHours += h;` (2063), so the app reports **zero** premium hours
+  for every shift that arrived through NurseGrid. Distinct from this file's ~7034 (*an iCal UPDATE
+  drops `isOvertime`*, deferred): that one loses a flag she set, this one is that she can never set
+  it. Marked `unscoped` because the chip row is single-select by design and an overtime answer is a
+  second axis — that is a design call, not a chip.
+- [ ] **A paystub row named plainly "Weekend Differential" is shown to her as "Not a differential
+  — ignored" while the weekend defaults stay** (P1 · source:persona (night-shift-nadia) ·
+  `harness:drivable`) — `classifyPaystubRow` (`index.html`:1489) needs `weekend` **and** one of
+  eve/evening/night/nights (or `weekend` and `day`), so an unqualified weekend row classifies as
+  nothing and `PaystubReview` labels it `'Not a differential — ignored'` (5991) — while
+  `weekend-day` and `weekend-eve` silently keep the factory $11.50 and $16.50/hr (941–942). The
+  SHIPPED copy for the **zero**-rows case does not cover this, which is *partial* detection.
+  **Split:** widening the classifier changes what amount is written into a differential and
+  therefore moves figures — wage-core, dedicated session; **saying on the review sheet which
+  differentials were left at a default is copy** and is the nightly-safe half.
+- [ ] **A percent-type differential is priced and sanitized but no UI can create one, and one in
+  the blob renders as `+$12`** (P2 · source:persona (float-pool-frank) · `harness:drivable`) —
+  `addDiff` hardcodes `type:'dollar'` (`index.html`:7311) and the Settings row has only two
+  branches, multiplier `×` else `+$` (7384), while the capability is fully present: the sanitizer
+  accepts `'percent'` (1643), `hourlyRateCents` prices `base × (1 + amt/100)` (2143) and the funnel
+  label already renders `+N%` (8805). So `12% night` displays as `+$12`, and a one-character amount
+  edit then reprices every shift of that type by ~100×. The **row-renderer half is pure display**;
+  adding a type picker writes an already-sanitized value. Float-pool and contract differentials are
+  commonly quoted as a percentage.
+- [ ] **`.whatif` is the only banner family with no 44px floor, and its two "Not now" buttons
+  override to ~23px** (P2 · source:persona (veteran-charge-val) · `harness:drivable`) —
+  `index.html`:162 carries no `min-height`, unlike `.est-banner button` (175), `.sync-banner
+  button` (183) and `.load-banner button` (201), all of which have `min-height:44px`; the two
+  overrides at 5653 and 5675 set `minHeight:0` with `padding:4px 0`, text-width wide, 6px under a
+  ~33px primary button. §30's sweep measures `.est-banner button`, `.pp-chip`, `.drow`, `.chip-sel`
+  and `.pl-cell`; it **clicks** a `.whatif` button (2044) and never measures one. Compounds the
+  dead-end item above: at 5675 the mis-tap is the irreversible one.
+- [ ] **Editing a differential's amount reprices history silently, while the base rate got
+  effective dating for exactly that reason** (P2 · source:persona (float-pool-frank) ·
+  `harness:drivable`) — `upd` (`index.html`:7308) rewrites the amount with no date, against the
+  `rateChanges` block at 7325–7345; the asymmetry is visible at 2108 and 4534, where the base rate
+  goes through `rateOn(job.baseRate, job.rateChanges, k)` and the differential is read as
+  `differentials[s.shiftType]` with no date at all. `docs/effective-dated-rates-spec.md` scopes
+  itself to base rate and says nothing about differentials. **Dating differentials is Invariant 3
+  and wants the same spec treatment the raise got; a hint that says history will move is the
+  nightly-safe half.**
+- [ ] **Nothing in the day sheet prices a named candidate, and tapping a template COMMITS it**
+  (P2 · source:persona (per-diem-priya), corroborated by seed `pickup-worth-decision` ·
+  `harness:drivable`) — template rows show `⚡ {t.name} ×{t.hours}h` with no figure
+  (`index.html`:6675–6683), `ON THIS DAY` rows show hours, an OT tag and a bonus label and no
+  dollars (6687–6701), and the preview reads only `draft`, never `list` (6792–6794). So pricing a
+  saved template means tapping it — which `applyTemplateTap` (6631) pushes straight into `list` and
+  marks dirty, and `dismiss` (6627) saves whenever dirty, so **browsing a template can leave a
+  shift on her calendar**. The commit-on-browse half is a bug and is the part to take first.
+- [ ] **She answers "PRN / per diem" and the app never reads it again** (P3 · source:persona
+  (per-diem-priya) · `harness:drivable`) — `obSeedOpts` (`index.html`:2584) is the only reader of
+  `workStatus`, and the PTO chip (6801–6805), its *"Paid at your base rate"* caption (6813) and the
+  Retirement / Health fields (7492–7493) all render unconditionally. Filed with its own honest
+  counterweight, which the persona supplied: **no figure is wrong for her** — both pre-tax presets
+  are 0 (2548) and the Breakdown filters $0 rows (6347) — so this is tidiness, not a defect, and it
+  is P3 for that reason.
+
+#### Sent to `## Needs a dedicated session` by the pass, with the reason
+
+- [ ] **The Add-Shift preview prices a pickup with NO work-period context, so it disagrees with the
+  paycheck** (P1 · source:persona (per-diem-priya) · **needs a dedicated wage-core session**) —
+  `previewGross = shiftGross(...)`, `previewNet = previewGross*keepRatio` (`index.html`:6586–6588)
+  rendered as *"This shift adds"* / *"≈ $X/hr take-home — compare pickups at a glance"*
+  (6792–6794); same root in the calendar day cell's `~$X` (6298). With 36h already logged, a 4th
+  12h pickup is 4 straight + 8 at time-and-a-half, and the preview quotes **flat straight time** —
+  so the one figure she compares two offers on is systematically low exactly when the pickup is
+  worth most, and the hero disagrees with it minutes later. #168's work-period session fixed
+  `overtimePremiumCents` and the Breakdown note and left this preview on the pre-#168 per-shift
+  path; `index.html`:1954–1957 states the old defect in its own words. **Highest-value finding of
+  the whole pass and explicitly not nightly work:** the fix is inside the names Invariant 3
+  protects, so it is the `wage-core` protocol, the equality check against the deployed build, and
+  Pat's tier. Reported here as a **disagreement between two surfaces**, not as a prescription for
+  the math.
+- [ ] **One differential + one bonus from a hardcoded four-item list, and the custom bonus is a
+  flat dollar total** (P1 · source:persona (float-pool-frank) · **needs a dedicated wage-core
+  session**) — `BONUS`/`BONUS_LABEL` (`index.html`:997–998), the single-select SHIFT TYPE chips
+  (6704–6711) and the one `Custom bonus per shift` $ input (6783–6789) mean a float or assignment
+  add-on cannot stack onto night or weekend at all, and `Charge +$3/hr` is a constant rather than
+  his contract. CLAUDE.md records *"custom bonus is flat"* as a **settled** wage-core decision and
+  `shiftGrossCents` (2186–2188) is where perHr and flat split, so any fix here is Invariant 3.
+  Nadia reported the same wall from the other side: charge pay is hardcoded at $3/hr with no way to
+  enter a real per-hour charge rate, and a custom differential is no escape because shift types are
+  mutually exclusive. **Two of six personas hit this independently**, which is the strongest
+  single signal in the pass and the reason it is filed rather than merely noted.
+
+#### Housekeeping — tonight's groom reads
+
+- [ ] **ZERO new `events` rows since the 12-03 groom, and every device for eleven days is a
+  self-identifying crawler** (P2 · source:groom · no action) — `events` is **1,855**, unchanged,
+  newest still bitdiscovery's `app_open` at **2026-12-02 19:51:28** (36.2h). The last ten days hold
+  eight devices and every one of them names itself: `bitdiscovery` ×3, `Dataprovider.com`,
+  `360Spider` ×3, `WCAGRepairBot`, plus two Googlebots on 11-24. All the same three-row landing
+  shape (`ob_step 0` + `app_open {fresh:true}` + `ob_view {screen:'landing'}`); none reached screen
+  1, none filed a `session_end`. CLAUDE.md records every activation figure since 2026-09-07 as
+  inflated by exactly this cohort until the device classifier is fixed; **no activation rate may be
+  quoted off this.**
+- [ ] **`silence_watch` reads FRESH at 36.2h — against a 48h window, which is the closest it has
+  come to SILENT** (P2 · source:groom · no action) — eighth consecutive groom where the freshness
+  is a crawler's. The watch reads the newest row's **age** and claims only *is telemetry alive?*,
+  which is correct and must not be read as traffic. Worth a note because another quiet day tips it
+  to `SILENT_BUT_HEALTHY`, and that will be the watch working, not a fault.
+- [ ] **`access_watch` reads TIGHT on its twenty-second night, 16/16** (P2 · source:groom · no
+  action) — unchanged rule for rule: `ical_subscriptions` RLS on with four `auth.uid() = user_id`
+  policies and `authenticated` the only role in its ACL, `user_data` owner-gated on all four
+  commands, `events`/`feedback` with no SELECT for either role, `ops_admins` at zero policies, five
+  `ops_*` functions still SECURITY DEFINER and not executable by `anon`. **Still not a probe.**
+- [ ] **The TRUNCATE grant is unchanged and still needs a dedicated session** (P2 · carried from
+  2026-11-13 · needs the owner) — `anon` still holds TRUNCATE on `events`, `feedback` and
+  `user_data`, visible in tonight's `access_watch` output; TRUNCATE is the one verb RLS does not
+  cover. Not reachable over PostgREST, which is why it has stayed P2 for twenty-one nights rather
+  than becoming a P0. Revoking it is a migration, so it is not nightly work.
+- [ ] **Courtney's 11-19 sync-plan row is still the newest sync evidence — fifteenth night** (P2 ·
+  housekeeping) — her device `f184ffa5` last filed at **2026-11-19 18:13:57**, **14.6 days** ago.
+  `ics_import_done` **10** (last 2026-10-10), `ics_sync_result` **44**, `ics_sync_done` **29** —
+  all three identical for fourteen grooms. `ics_autosync_pref` and `ics_autosync_off` both **zero
+  rows from any device, ever**, still expected: she met the stepper's opt-out on 11-19 and took
+  neither it nor the plan.
+- [ ] **`feedback` is unchanged for the FORTY-FIFTH groom** (housekeeping, re-read at the END of the
+  run with every column as the 10-14 item requires) — the whole table including `contact` and
+  `user_id`: **18 rows**, newest still Courtney's **2026-10-15 12:30** ("Stop auto syncing with
+  nurse grid"), now **49.8 days** old. `paystub_failed` has **still never fired for any reason**,
+  so the 10-13 item's "read a second device" bar is still not met — do not build a worker
+  mitigation.
+- [ ] **The 11-03 `client_error` fix is 29-for-29** (P2 · source:groom · no action) —
+  `client_error` is **30**, newest `2026-11-03 04:04:11`, unchanged for the twenty-ninth groom. No
+  new rows at all since the last groom, crawler or otherwise.
+- [ ] **The inline Babel block is 513,667 bytes, still permanently over the 500,000 threshold**
+  (P2 · source:build · no action) — up from 511,887 at the 11-30 reading. The §57 filter stays
+  load-bearing and is not temporary; shrinking back under the limit is not a goal.
+- [ ] **CABINET MISSED fires for the TWENTY-FIFTH night, and the brief is now 32.8 days old** (P2 ·
+  housekeeping · needs the owner) — `docs/cos/brief.md` is still `400272a`, committed **2026-11-01
+  12:54:09 UTC**, against an 8-day switch. `scripts/cos_check.mjs` still **passes**, because the
+  switch is not in the gate and the notify line is the whole mechanism — filed for Pat for the
+  **thirty-second** time: **gate the build on an over-age brief, or retire the dead-man's-switch
+  claim.** The 12-03 band's sharper framing stands and is worth repeating exactly once: the caps on
+  that directory are all about **SIZE**, never **AGE**, so a 33-line brief from a month ago passes
+  all thirteen of them. Changing the 8-day switch is the committee's charter and therefore Pat's.
+- [ ] **Last night's prediction HELD for the TWENTY-EIGHTH time** (housekeeping) — `deploy_watch`
+  reads **LIVE** with `index.html` still serving **`a09cabe` (2026-11-16)**, exactly as the 12-03
+  band staked out: #237 touched `scripts/`, `tests/`, `docs/` and the two memory files and no
+  publish-set file. `privacy.html`, `ops.html` and `pdf.worker.min.js` all print the truncation
+  sentence, boundary **`6000f72`** tonight (was `cf75064`) — the figure drifts with clone depth,
+  which is why #210 stopped printing it as a deploy fact.
+  **Tonight's prediction:** tonight's merge **changes `index.html`**, which breaks a
+  twenty-eight-night streak of not touching the publish set, so tomorrow's `deploy_watch` should
+  name **tonight's merge commit** rather than `a09cabe`, and the other three should still read
+  `[ok]` with the truncation sentence.
+- [ ] **The gate meta-test is STILL not in CI — thirtieth night** (P2 · `harness:unscoped` · needs
+  the owner) — the suite is **242** assertions, unchanged tonight: §64 is a runtime assertion in
+  the Playwright suite, which CI **does** run, so tonight's five measured breaks sit behind the
+  binding gate rather than behind the half that is not in it. The ask is unchanged and still Pat's,
+  still after the existing `Deploy-watch classifier suite` step: `- name: Gate meta-test` /
+  `run: node scripts/test_check_build.mjs`, and `- name: Dashboard-snapshot inventory suite` /
+  `run: node scripts/test_dashboard_snapshot.mjs` (44, <2s). Still **three** one-line workflow
+  edits waiting on one visit, counting #209's `cp terms.html _site/`.
+- [ ] **PR #209 is still open, and tonight did NOT branch over it — TWENTY-EIGHTH night** (P1 ·
+  needs the owner) — head unchanged at `ceacb5f`, open since 2026-11-06 01:45, now **28.3 days**.
+  Tonight branched to `claude/great-feynman-5kgbks`, so #209's head is untouched for the
+  twenty-eighth run running. The loop prompt's step 3 still says `git checkout -B
+  claude/clause-md-review-9tqlj8 origin/…` followed by `--force-with-lease`, and **that branch is
+  #209's head** — a run that follows the prompt literally still destroys Pat's pending legal
+  review. That prompt is the one artefact no agent can edit, so the standing answer is unchanged:
+  owner-tier work gets its own branch, and #209 should be merged or closed. Its CI is red on
+  purpose since #214 (the published-link check names `terms.html`), which is the check working.
+  `docs/cos/now.md` goes un-updated for the TWENTY-NINTH night for the same reason (#209 rewrites
+  T2's whole block); tonight's line went to `docs/cos/inbox.md`. **The one page Pat is meant to
+  read still says "Updated 2026-11-02" — thirty-two days.**
+
 ### P1 (new, cabinet 2026-11-01)
 - [x] ~~**"Clear all data" leaves the calendar-feed link in the database**~~ — **SHIPPED 2026-11-02**,
   tonight's build (see the 11-02 band and the Done log). Original note below. (P1 · source:cabinet (Risk
@@ -7821,6 +8103,53 @@ _Within each priority, **`drivable` items come first** — they are the ones the
 <!-- GROOM_SEED:END -->
 
 ## Done (log)
+
+- 2026-12-04 — **Onboarding v2 silently deleted two shipped plain-language glosses, and this file
+  recorded them as served for 55 days.** The run the 12-02 and 12-03 bands both called for: `## Queue`
+  was functionally empty for the nightly, so **six personas from `docs/reddit_personas.json` were
+  driven as subagents** (CLAUDE.md → nightly step 1, *when the queue runs dry, a persona pass
+  replenishes it*) — **seventeen findings, fourteen NEW**, each required to grep both memory files
+  and classify itself before reporting, and the reports name 23 further things they checked and did
+  not report because this repo had already shipped or deferred them. `## Queue` is replenished for
+  the first time since 2026-10-14. **Built the one finding that is a REGRESSION rather than a
+  wish.** On 2026-08-20 a persona pass shipped three glosses for a first-year nurse; onboarding v2
+  (#167, 2026-10-10) then rewrote the funnel, and `docs/onboarding-funnel-spec.md` records the cause
+  without noticing it — step 3 taxes *"**Dropped** from the funnel"*, step 2 differentials
+  *"**Replaced** by screen 6's persona-scoped toggles"*. The structure migrated and the copy went
+  with the screens. Measured before anything was written: `grep -c "required, same for everyone"` →
+  **0** and `grep -c "the word you'll see"` → **0**, while `FICA` was still printed to her in the
+  Breakdown and in Settings and `differentials` in four shipped strings; the third gloss survived
+  only because it was never on the funnel. **Nothing in this repo could have said so** — the
+  2026-09-12 entry below still asserts *"every persona complaint is already served (… new-grad
+  jargon + FICA/differential glosses …)"*, the fourth confident doc claim here to turn out false,
+  and copy that is not asserted off the rendered DOM is deleted by the next rewrite with nothing to
+  notice (§26 pins NurseGrid's labels for exactly this reason; these had no equivalent pin).
+  Re-homed where the jargon is shown **today**: the FICA gloss onto the Breakdown's FICA row via a
+  third slot in `rows` (the sheet that exists to answer *where did it go*), the differentials
+  definition onto screen 6's `help` line (the screen that asks her to switch them on). **Labels
+  only** — `calc.fica` is read and never computed, and the new slot is a string that
+  `.filter(r=>r[1]>0.005)` and the bar scale cannot see, both reading index 1, so no displayed
+  figure moves and the equality check is not in play; the Gross pay sub-line now reads the same
+  shared style const, which is what its CONTROL row exists to prove. **Nine assertions in
+  `tests/smoke.mjs` §64, five measured breaks**, and break 3 is the one worth keeping: reverting
+  screen 6's line leaves *"names the word"* **green** and turns only *"defines it"* **red**, because
+  `EXTRA_LABEL`'s own *"Night & weekend differentials"* already contains the word — which is
+  precisely what made the loss invisible, and a single row matching `/differential/i` would have
+  been permanently green (§58's condition-guard lesson, arriving in copy). **One existing
+  assertion had to be loosened, which is the direction this repo gets burned in, so it was
+  negative-tested rather than argued for:** §40 pinned the FICA row's text as
+  `/^FICA\s*–\$84$/`, and the gloss sits between the label and the figure, so it is now
+  `/^FICA[^$]*–\$84$/` — the same prefix shape the Gross pay row above it has used since
+  2026-08-20, with the FIGURE still pinned exactly and nothing but non-`$` text let in. Measured
+  in the scratch copy: remove the premium's FICA exemption (`ficaBase = taxable`) and the row goes
+  **red** at $92, along with the sum check and the hero, so the loosening cost nothing. The gloss
+  not spreading to the other deduction rows is §64's own CONTROL row, so the band is guarded from
+  both ends. Smoke 1,056 → **1,065**, roster 62 → **63**; gate 21/21, core 207, groom-seed 33. GROOM: **zero** new `events` rows since
+  the last groom (1,855; newest 12-02 19:51:28, 36.2h — the closest `silence_watch` has come to
+  SILENT at a 48h window) and every one of the last ten days' eight devices is a self-identifying
+  crawler; `feedback` unchanged for the 45th groom (18 rows); `access_watch` **TIGHT** 16/16 on
+  night 22; `deploy_watch` **LIVE**, 12-03's prediction held for the 28th time. CABINET MISSED
+  fires for the 25th night (brief 32.8 days old).
 
 - 2026-12-03 — **The operating committee's caps were two marker-family regexes, so a seat queue
   normalized from `1. ` to `- ` scored ZERO and could hold any number of items — and the cap and
