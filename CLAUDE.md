@@ -1403,6 +1403,18 @@ classifier is fixed — re-baseline before quoting one. Exclude Playwright's `iP
   different door** — everything merged after that point sits unshipped while looking merged. Treat
   every merge as unshipped until a live check against badgebudget.com says otherwise; that step,
   not the green check, is what caught this.
+  **A failed deploy whose UPLOAD succeeded is an artifact-metadata race — recover with
+  `workflow_dispatch`, never with `rerun-failed-jobs`** (2026-12-05). Run 47500050076 uploaded
+  `github-pages` at 08:37:27.5 and `deploy-pages@v4` read its metadata 280ms later and found
+  **zero**; the artifact was present and unexpired the whole time, and the action's own message
+  names a GitHub-side issue. `rerun-failed-jobs` re-runs the job *including the upload*, so attempt
+  2 produced a second artifact of that name and the step then failed with *"Multiple artifacts named
+  `github-pages`"* — a state every further re-run makes worse, which turns a retryable failure into
+  a permanent one. `deploy.yml` carries `workflow_dispatch`, so
+  `gh api -X POST repos/{owner}/{repo}/actions/workflows/deploy.yml/dispatches -f ref=claude/migrate-to-github-deploy-3F5RD`
+  starts a clean run on the branch tip: one artifact, no deletions, no empty commit, no history
+  rewritten. That shipped `bd0fe42` and cost one cycle. This is the **fourth** way this path has
+  failed with every check green, so it is written here rather than in `BACKLOG.md`.
   **Since 2026-10-08 that check is one command: `node scripts/deploy_watch.mjs`.** It replaces the
   per-change `curl … | grep -c <marker>` ritual, which only ever worked when you already knew which
   string was new, said nothing at all on a night that shipped no new string, and "passed" against

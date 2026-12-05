@@ -4115,6 +4115,34 @@ merge conflict on a legal-text review. Placed below, every diff applies cleanly.
 
 #### Housekeeping — tonight's groom reads
 
+- [ ] **The Pages deploy FAILED tonight on a GitHub artifact-metadata race, and
+  `rerun-failed-jobs` made that run permanently undeployable** (P2 · source:build · **read this
+  before re-running a failed deploy**) — run `47500050076` (`bd0fe42`, tonight's merge) staged and
+  uploaded fine — *"Artifact github-pages has been successfully uploaded! … Artifact ID
+  15924158117"* at **08:37:27.5** — and `actions/deploy-pages@v4` then asked for that artifact's
+  metadata **280ms later**, at 08:37:27.78, and got `Found 0 artifact(s)`. The artifact was there
+  the whole time and is still listed unexpired on the run. A read-after-write race on GitHub's
+  side, and its own error text says so: *"Is githubstatus.com reporting issues… Please re-run the
+  deployment at a later time."*
+  **The re-run is the trap.** `rerun-failed-jobs` re-runs the whole `deploy` job, upload included,
+  so attempt 2 added a SECOND artifact named `github-pages` (ID 15924612539) and the deploy step
+  failed with *"Multiple artifacts named `github-pages` were unexpectedly found… Artifact count is
+  2."* That is not transient — the run now holds two and **every future re-run of it adds another**,
+  so the one obvious recovery converts a retryable failure into a permanent one. Recovering from
+  there would mean deleting both artifacts before another re-run.
+  **What worked, and what to reach for next time: `workflow_dispatch`.** `deploy.yml` carries it
+  beside the push triggers, so
+  `gh api -X POST repos/patrick222-dotcom/705-v1/actions/workflows/deploy.yml/dispatches -f ref=claude/migrate-to-github-deploy-3F5RD`
+  starts a CLEAN run on the branch tip — one artifact, no deletions, no empty commit, no history
+  touched. Run `47501047650` succeeded and `deploy_watch` reads **LIVE** at `bd0fe42`. Cost tonight:
+  one cycle, ~12 minutes, nothing lost.
+  **Why this is a note and not a queue item:** nothing in this repo can prevent a race in GitHub's
+  artifact API, and `cancel-in-progress: true` already bounds the blast radius — the next merge
+  deploys itself rather than queueing behind this. What was missing was the *recovery order*, which
+  is now written down. It is also the fourth distinct way this deploy path has failed while every
+  check was green (orphaned pending deployment 10-06, the stuck concurrency group, the 10-11
+  `history[0]` misread, this), and the standing rule earned itself again: **a merge is not a deploy
+  until `deploy_watch` says LIVE.** A green CI run said nothing about any of it.
 - [ ] **`silence_watch` has tipped to SILENT_BUT_HEALTHY, exactly as last night predicted** (P2 ·
   source:groom · no action) — `events` is **1,855**, unchanged for the second consecutive groom,
   newest still bitdiscovery's `app_open` at **2026-12-02 19:51:28**, now **60.2h** old against a
