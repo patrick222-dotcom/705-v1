@@ -7,6 +7,18 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-05 · nightly · **A "Not now" that muted the only door to a repair sheet, with no recovery
+  in the app at all.** Top item of the band the 12-04 persona pass replenished. `setShowLongReview`
+  has one call site — the 20+ hour card — and "Not now" wrote a flag the card read, so one tap made
+  the sheet unreachable; `clearAll` never touched that key, so the persona's assumed recovery
+  (*Clear all data*) did not exist. It now parks the **uids she waved off**, which is the re-sync
+  banner's own *"not this, never stop asking"* rule applied one surface over, with the old flag
+  migrated so an upgrading device is not re-nagged. Thread: none — it is a `T3 personas` finding
+  only in the sense that the persona pass surfaced it; the work is calendar-sync correctness.
+  **For Pat:** nothing to decide. The two standing asks are unchanged and both still his — the
+  brief is 33.8 days old against an 8-day switch (thirty-third filing), and #209 has been open 29.3
+  days, which is also why `now.md` still reads "Updated 2026-11-02".
+
 - 2026-12-04 · nightly · **The persona pass the last two runs kept deferring, and the one
   regression it found.** `## Queue` was functionally empty, so six personas ran as subagents and
   came back with 17 findings, 14 of them NEW — the queue is replenished for the first time since
