@@ -4525,6 +4525,24 @@ const run = async () => {
      import -- the same 20-hour floor icsLooksOff uses, scoped to `icsUid`-bearing shifts so a long
      day she typed in herself is left alone. */
   if (want(32)) {
+    /* Shared by the dismissal rows below: a bounded wait that SWALLOWS its timeout, so an absent
+       card reaches the assertion as '' instead of killing the run. */
+    const longCardText = (pg) => pg.evaluate(() => {
+      const c = [...document.querySelectorAll('.whatif')].find((e) => /20\+ hour shift/.test(e.textContent));
+      return c ? c.textContent : '';
+    });
+    const waitLongCard = async (pg) => {
+      await pg.waitForFunction(() => !!document.querySelector('.wrap'), null, { timeout: 20000 });
+      await pg.waitForFunction(() => [...document.querySelectorAll('.whatif')]
+        .some((e) => /20\+ hour shift/.test(e.textContent)), null, { timeout: 8000 }).catch(() => {});
+    };
+    const clickLongCard = (pg, re) => pg.evaluate((src) => {
+      const c = [...document.querySelectorAll('.whatif')].find((e) => /20\+ hour shift/.test(e.textContent));
+      if (!c) return false;
+      const b = [...c.querySelectorAll('button')].find((x) => new RegExp(src).test(x.textContent));
+      if (!b) return false;
+      b.click(); return true;
+    }, re.source);
     const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     const t = new Date();
     const day = (n) => iso(new Date(t.getFullYear(), t.getMonth(), t.getDate() + n));
@@ -4635,23 +4653,126 @@ const run = async () => {
     ok('longreview: with nothing left to fix the card is gone', (await cardText()) === '', await cardText());
 
     /* --- "Not now" is for the nurse who really does keep a 20h+ entry: it parks the card on this
-           device only, with the same cosmetic-localStorage contract the connect card uses. */
+           device only, with the same per-device localStorage contract the connect card uses.
+           It parks THOSE ENTRIES, though, and not the card -- `setShowLongReview(true)` has
+           exactly one call site, so a blanket flag muted the only route to the repair sheet for
+           good and `clearAll` does not touch this key, which left no recovery in the app at all.
+           A later sync importing fresh 24-hour time-off entries could then never surface them:
+           the 312-phantom-hour case the card exists for, silently unreachable. */
     const ctx2 = await newPage(browser, url, { seed });
     await ctx2.page.goto(url, { waitUntil: 'domcontentloaded' });
-    await ctx2.page.waitForSelector('.whatif', { timeout: 20000 });
-    await ctx2.page.evaluate(() => {
-      const c = [...document.querySelectorAll('.whatif')].find((e) => /20\+ hour shift/.test(e.textContent));
-      [...c.querySelectorAll('button')].find((b) => /Not now/.test(b.textContent)).click();
-    });
+    await waitLongCard(ctx2.page);
+    await clickLongCard(ctx2.page, /Not now/);
     const parked = await ctx2.page.evaluate(() => ({
       gone: ![...document.querySelectorAll('.whatif')].some((e) => /20\+ hour shift/.test(e.textContent)),
       key: localStorage.getItem('scrubpay_ics_longreview_dismissed'),
       shifts: Object.keys(JSON.parse(localStorage.getItem('nursingWagePlannerData') || '{}').shifts || {}).length,
     }));
+    const parkedUids = (() => {
+      try { const a = JSON.parse(parked.key); return Array.isArray(a) ? a.slice().sort().join(',') : `not an array: ${parked.key}`; }
+      catch (_) { return `unparseable: ${parked.key}`; }
+    })();
     ok('longreview: "Not now" hides the card', parked.gone, JSON.stringify(parked));
-    ok('longreview: and parks it per-device, outside the synced blob', parked.key === '1', String(parked.key));
+    ok('longreview: and parks it per-device, outside the synced blob', typeof parked.key === 'string', String(parked.key));
+    ok('longreview: what it parks is the UIDS she saw, never a blanket flag',
+      parkedUids === 'ng-vac-a@nursegrid,ng-vac-b@nursegrid', parkedUids);
     ok('longreview: "Not now" changes no shift', parked.shifts === 4, String(parked.shifts));
+
+    /* It is still a dismissal: a reload with the same suspects must not ask again. */
+    await ctx2.page.goto(url, { waitUntil: 'domcontentloaded' });
+    await waitLongCard(ctx2.page);
+    const reloaded2 = await longCardText(ctx2.page);
+    ok('longreview: the dismissal survives a reload', reloaded2 === '', reloaded2);
+
     await ctx2.ctx.close();
+
+    /* --- And the half the blanket flag made impossible: a later sync imports a THIRD 20+h entry
+           on a device that has already waved off the first two. The card must come back.
+           A fresh context rather than an injected blob, because newPage's addInitScript re-seeds
+           STORAGE_KEY on EVERY navigation (see §24's note) -- so this device is exactly one that
+           parked [vac_a, vac_b] and then synced vac_c. */
+    const seed3 = { ...seed, shifts: { ...seed.shifts,
+      [day(5)]: [sh('vac_c', 24, { icsUid: 'ng-vac-c@nursegrid' })] } };
+    const ctx5 = await newPage(browser, url, { seed: seed3 });
+    await ctx5.page.addInitScript(([k, v]) => {
+      try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {}
+    }, ['scrubpay_ics_longreview_dismissed', ['ng-vac-a@nursegrid', 'ng-vac-b@nursegrid']]);
+    await ctx5.page.goto(url, { waitUntil: 'domcontentloaded' });
+    /* The card going MISSING is the regression these rows exist for, so it must read as a FAIL and
+       not as a 30s locator timeout -- §50 and §51 each shipped a first draft that aborted instead,
+       and an aborted run is not a failed assertion. Everything below tolerates an absent card. */
+    await waitLongCard(ctx5.page);
+    const card5 = await longCardText(ctx5.page);
+    ok('longreview: a NEW suspect raises the card again — "Not now" meant "not these", not "stop asking"',
+      /3 synced days are logged as 20\+ hour shifts/.test(card5), card5);
+    const opened5 = await clickLongCard(ctx5.page, /Review/);
+    if (opened5) await ctx5.page.waitForSelector('.sheet .longrev-row', { timeout: 15000 }).catch(() => {});
+    const rows5 = await ctx5.page.evaluate(() => document.querySelectorAll('.sheet .longrev-row').length);
+    ok('longreview: and the sheet still lists the entries she kept, so the total is honest',
+      rows5 === 3, `${rows5} row(s), card opened: ${opened5}`);
+    if (opened5) {
+      await ctx5.page.evaluate(() => {
+        const b = [...document.querySelectorAll('.sheet button')].find((x) => /^Done$/.test(x.textContent.trim()));
+        if (b) b.click();
+      });
+      await ctx5.page.waitForSelector('.sheet', { state: 'detached', timeout: 15000 }).catch(() => {});
+    }
+    await clickLongCard(ctx5.page, /Not now/);
+    const parked5 = await ctx5.page.evaluate(() => localStorage.getItem('scrubpay_ics_longreview_dismissed'));
+    ok('longreview: waving off the new one parks all three, not just it',
+      (() => { try { return JSON.parse(parked5).slice().sort().join(',')
+        === 'ng-vac-a@nursegrid,ng-vac-b@nursegrid,ng-vac-c@nursegrid'; } catch (_) { return false; } })(),
+      String(parked5));
+    await ctx5.ctx.close();
+
+    /* --- the device that dismissed the card BEFORE this shipped carries the old '1'. It must not
+           be re-nagged about the entries it chose to keep, and it must not stay muted either:
+           the flag is absorbed into the uid set the first time its suspects are known. */
+    const ctx4 = await newPage(browser, url, { seed });
+    await ctx4.page.goto(url, { waitUntil: 'domcontentloaded' });
+    await ctx4.page.waitForFunction(() => !!document.querySelector('.wrap'), null, { timeout: 20000 });
+    await ctx4.page.evaluate(() => localStorage.setItem('scrubpay_ics_longreview_dismissed', '1'));
+    await ctx4.page.goto(url, { waitUntil: 'domcontentloaded' });
+    await ctx4.page.waitForFunction(() => !!document.querySelector('.wrap'), null, { timeout: 20000 });
+    const legacy = await ctx4.page.evaluate(() => ({
+      card: [...document.querySelectorAll('.whatif')].some((e) => /20\+ hour shift/.test(e.textContent)),
+      key: localStorage.getItem('scrubpay_ics_longreview_dismissed'),
+    }));
+    ok('longreview: a device carrying the old flag is not re-nagged about what it kept',
+      legacy.card === false, JSON.stringify(legacy));
+    ok('longreview: and the old flag is migrated to those uids, so it is no longer a blanket mute',
+      (() => { try { return JSON.parse(legacy.key).slice().sort().join(',')
+        === 'ng-vac-a@nursegrid,ng-vac-b@nursegrid'; } catch (_) { return false; } })(), String(legacy.key));
+    /* Registered after newPage's own seeding script, so it wins: the next load is the same
+       upgraded device with a third suspect freshly synced. */
+    await ctx4.page.addInitScript(([k, v]) => {
+      try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {}
+    }, [STORAGE_KEY, seed3]);
+    await ctx4.page.goto(url, { waitUntil: 'domcontentloaded' });
+    await waitLongCard(ctx4.page);
+    const legacyNew = await longCardText(ctx4.page);
+    ok('longreview: and a new suspect reaches it too — the upgraded device is no longer a dead end',
+      /3 synced days are logged as 20\+ hour shifts/.test(legacyNew), legacyNew);
+    await ctx4.ctx.close();
+
+    /* --- the migration is deliberately guarded on KNOWING her suspects. A signed-in `shifts` is
+           empty until the cloud blob lands, and absorbing {} there consumes the flag, so her real
+           suspects arrive as "new" and the card she waved off comes back on every load until she
+           dismisses it again. Driven here in the one shape this anonymous harness can show it:
+           a legacy device with nothing to review must still be carrying its flag afterwards. */
+    const ctx7 = await newPage(browser, url, { seed: { ...SEEDED_STATE, shifts: {} } });
+    await ctx7.page.addInitScript(() => {
+      try { localStorage.setItem('scrubpay_ics_longreview_dismissed', '1'); } catch (_) {}
+    });
+    await ctx7.page.goto(url, { waitUntil: 'domcontentloaded' });
+    await ctx7.page.waitForFunction(() => !!document.querySelector('.wrap'), null, { timeout: 20000 });
+    const empty7 = await ctx7.page.evaluate(() => ({
+      key: localStorage.getItem('scrubpay_ics_longreview_dismissed'),
+      card: [...document.querySelectorAll('.whatif')].some((e) => /20\+ hour shift/.test(e.textContent)),
+    }));
+    ok('longreview: the migration waits until there is something to migrate, so it cannot consume the flag early',
+      empty7.key === '1' && empty7.card === false, JSON.stringify(empty7));
+    await ctx7.ctx.close();
 
     const real32 = errors.filter((e) => !isExpectedNetwork(e));
     ok('longreview: no page errors driving the review', real32.length === 0, real32.join(' | '));

@@ -4072,6 +4072,125 @@ the first time since 2026-10-14.
   T2's whole block); tonight's line went to `docs/cos/inbox.md`. **The one page Pat is meant to
   read still says "Updated 2026-11-02" — thirty-two days.**
 
+### P1 (new, groom 2026-12-05)
+
+**Why this band sits BELOW the 11-06 through 12-04 bands instead of at the top of `## Queue`:**
+unchanged for the twenty-ninth run — PR #209 (the `terms.html` draft, open for Pat since
+2026-11-06) inserts its own `### P1` band at line 29, and another insert at that hunk hands him a
+merge conflict on a legal-text review. Placed below, every diff applies cleanly.
+
+- [x] ~~**"Not now" on the 20+ hour repair card was a permanent, device-wide mute of the ONLY
+  route to the repair sheet**~~ — **SHIPPED 2026-12-05**, tonight's build (see Done log). (P1 ·
+  source:persona (veteran-charge-val), 12-04 pass · `harness:drivable`) **Taken because it is the
+  top item of the newly replenished band and the only one of the five P1 drivables that is a live
+  dead end rather than missing copy.** The 12-04 pass filed it first within its own band; the four
+  behind it are disclosure items (the Breakdown's default tax rates, the kept pay type on a moved
+  shift, the mutually-exclusive shift types, the default-differential notice), all real and none of
+  them a trap she cannot get out of.
+  **The finding verified, and it is worse than reported.** `setShowLongReview(true)` has exactly
+  one call site, the card. The card's condition read a boolean off `scrubpay_ics_longreview_dismissed`,
+  which "Not now" set to `'1'`. The persona report said the only recovery was **Clear all data**;
+  measured, `clearAll` removes `STORE_KEY` and the per-user backup and **never touches this key**
+  (`grep -n removeItem index.html` — nine sites, none of them this one), so there was no recovery
+  in the app at all. A later sync importing fresh 24-hour time-off entries could then never be
+  surfaced, and that is the 312-phantom-hour case the card was built for.
+  **The fix is the rule one surface over, not a new affordance.** The re-sync banner already
+  distinguishes *"not this plan"* from *"stop asking"* via `icsPlanFingerprint`, and CLAUDE.md's own
+  note on it says **never widen that into a mute**. The key holds **the uids she waved off** now;
+  `longUnseen` raises the card, the copy still reports the true total and the sheet still lists
+  every suspect, because a kept 24h entry is hers to keep and should never hide a new one. No new
+  storage key (Invariant 5's derived set charges for one, and a rename orphans nothing here), no
+  Settings route added — a second door would have been more code for a worse answer, since the card
+  is the thing that knows there is something to review.
+  **The old `'1'` is migrated**, on the first load that KNOWS her suspects, so an upgrading device
+  is not re-nagged about entries it already chose to keep. The guard on that is load-bearing and
+  **measured, not reasoned**: `shifts` is empty on the first render — the blob is applied in an
+  effect, the local one included — so dropping the guard re-nags the harness's own anonymous
+  device. Its cost is the mirror case, written into the code: a legacy device with no suspects left
+  keeps the flag, so the next batch is absorbed silently and the card returns on the batch after.
+  Nine assertions in `tests/smoke.mjs` §32, **six measured breaks**, no aborts — and break 3 earned
+  its place by finding a defect in the fix's own first draft: `longUnseen` ignored the legacy flag,
+  so an upgrading device **flashed the card** between boot and the migration. Smoke 1,065 →
+  **1,074**; roster unchanged at 63, because this is an existing section.
+
+#### Housekeeping — tonight's groom reads
+
+- [ ] **`silence_watch` has tipped to SILENT_BUT_HEALTHY, exactly as last night predicted** (P2 ·
+  source:groom · no action) — `events` is **1,855**, unchanged for the second consecutive groom,
+  newest still bitdiscovery's `app_open` at **2026-12-02 19:51:28**, now **60.2h** old against a
+  48h window. The watch says so in as many words: *"quiet, not broken"* — 200 from
+  badgebudget.com, 579,727 characters, 5 SRI scripts, the `events` insert policy intact. **This is
+  the watch working**, and the 12-04 band staked it out: *"another quiet day tips it to
+  `SILENT_BUT_HEALTHY`, and that will be the watch working, not a fault."* Nothing to build.
+- [ ] **TWELVE days with no human load, and every device in the last eleven is a self-identifying
+  crawler** (P2 · source:groom · no action) — 8 distinct devices in 7 days, the last ten days
+  holding `bitdiscovery` ×3, `Dataprovider.com`, `360Spider` ×3, `WCAGRepairBot` and two
+  Googlebots, every one of them the same three-row landing shape and none past screen 1. CLAUDE.md
+  records every activation figure since 2026-09-07 as inflated by exactly this cohort until the
+  device classifier is fixed; **no activation rate may be quoted off this.**
+- [ ] **`access_watch` reads TIGHT on its twenty-third night, 16/16** (P2 · source:groom · no
+  action) — unchanged rule for rule: `ical_subscriptions` RLS on with four `auth.uid() = user_id`
+  policies and `authenticated` the only role in its ACL, `user_data` owner-gated on all four
+  commands, `events`/`feedback` with no SELECT for either role, `ops_admins` at zero policies, five
+  `ops_*` functions still SECURITY DEFINER and not executable by `anon`. **Still not a probe** — it
+  reads the catalog and never connects as `anon`.
+- [ ] **The TRUNCATE grant is unchanged and still needs a dedicated session** (P2 · carried from
+  2026-11-13 · needs the owner) — `anon` still holds TRUNCATE on `events`, `feedback` and
+  `user_data`, visible in tonight's `access_watch` output; TRUNCATE is the one verb RLS does not
+  cover. Not reachable over PostgREST, which is why it has stayed P2 for twenty-two nights rather
+  than becoming a P0. Revoking it is a migration, so it is not nightly work.
+- [ ] **Courtney's 11-19 sync-plan row is still the newest sync evidence — sixteenth night** (P2 ·
+  housekeeping) — her device `f184ffa5` last filed at **2026-11-19 18:13:57**, **15.8 days** ago.
+  `ics_import_done` **10** (last 2026-10-10), `ics_sync_result` **44**, `ics_sync_done` **29** — all
+  three identical for fifteen grooms. `ics_autosync_pref` and `ics_autosync_off` both **zero rows
+  from any device, ever**, still expected: she met the stepper's opt-out on 11-19 and took neither
+  it nor the plan. **Tonight's build is for her specifically** — her first sync priced 13 time-off
+  blocks as 312 phantom hours, and the card that repairs them was one tap from unreachable.
+- [ ] **`feedback` is unchanged for the FORTY-SIXTH groom** (housekeeping, re-read at the END of the
+  run with every column as the 10-14 item requires) — the whole table including `contact` and
+  `user_id`: **18 rows**, newest still Courtney's **2026-10-15 12:30** ("Stop auto syncing with
+  nurse grid"), now **50.8 days** old. `paystub_failed` has **still never fired for any reason**, so
+  the 10-13 item's "read a second device" bar is still not met — do not build a worker mitigation.
+- [ ] **The 11-03 `client_error` fix is 30-for-30** (P2 · source:groom · no action) —
+  `client_error` is **30**, newest `2026-11-03 04:04:11`, unchanged for the thirtieth groom. No new
+  rows at all since the last groom, crawler or otherwise.
+- [ ] **CABINET MISSED fires for the TWENTY-SIXTH night, and the brief is now 33.8 days old** (P2 ·
+  housekeeping · needs the owner) — `docs/cos/brief.md` is still `400272a`, committed **2026-11-01
+  12:54:09 UTC**, against an 8-day switch. `scripts/cos_check.mjs` still **passes**, because the
+  switch is not in the gate and the notify line is the whole mechanism — filed for Pat for the
+  **thirty-third** time: **gate the build on an over-age brief, or retire the dead-man's-switch
+  claim.** The caps on that directory are all about SIZE, never AGE, so a 33-line brief from a month
+  ago passes all thirteen of them.
+- [ ] **Last night's prediction HELD for the TWENTY-NINTH time** (housekeeping) — `deploy_watch`
+  reads **LIVE** with `index.html` serving **`9ba2e69` (2026-12-04)**, tonight's predecessor #238,
+  exactly as the 12-04 band staked out when it broke a twenty-eight-night streak of not touching the
+  publish set. `privacy.html`, `ops.html` and `pdf.worker.min.js` all print the truncation sentence,
+  boundary **`f9a368a`** tonight — the figure drifts with clone depth, which is why #210 stopped
+  printing it as a deploy fact.
+  **Tonight's prediction:** tonight's merge **changes `index.html`**, so tomorrow's `deploy_watch`
+  should name tonight's merge commit rather than `9ba2e69`, and the other three should still read
+  `[ok]` with the truncation sentence.
+- [ ] **The gate meta-test is STILL not in CI — thirty-first night** (P2 · `harness:unscoped` ·
+  needs the owner) — the suite is **242** assertions, unchanged tonight: §32 is a runtime assertion
+  in the Playwright suite, which CI **does** run, so tonight's six measured breaks sit behind the
+  binding gate rather than behind the half that is not in it. The ask is unchanged and still Pat's,
+  still after the existing `Deploy-watch classifier suite` step: `- name: Gate meta-test` /
+  `run: node scripts/test_check_build.mjs`, and `- name: Dashboard-snapshot inventory suite` /
+  `run: node scripts/test_dashboard_snapshot.mjs` (44, <2s). Still **three** one-line workflow edits
+  waiting on one visit, counting #209's `cp terms.html _site/`.
+- [ ] **PR #209 is still open, and tonight did NOT branch over it — TWENTY-NINTH night** (P1 ·
+  needs the owner) — head unchanged at `ceacb5f`, open since 2026-11-06 01:45, now **29.3 days**.
+  Tonight branched to `claude/great-feynman-mfh5xv`, so #209's head is untouched for the
+  twenty-ninth run running. The loop prompt's step 3 still says `git checkout -B
+  claude/clause-md-review-9tqlj8 origin/…` followed by `--force-with-lease`, and **that branch is
+  #209's head** — a run that follows the prompt literally still destroys Pat's pending legal review.
+  That prompt is the one artefact no agent can edit, so the standing answer is unchanged: owner-tier
+  work gets its own branch, and #209 should be merged or closed. Its CI is red on purpose since #214
+  (the published-link check names `terms.html`), which is the check working. `docs/cos/now.md` goes
+  un-updated for the THIRTIETH night for the same reason (#209 rewrites T2's whole block); tonight's
+  line went to `docs/cos/inbox.md`. **The one page Pat is meant to read still says "Updated
+  2026-11-02" — thirty-three days.**
+
 ### P1 (new, cabinet 2026-11-01)
 - [x] ~~**"Clear all data" leaves the calendar-feed link in the database**~~ — **SHIPPED 2026-11-02**,
   tonight's build (see the 11-02 band and the Done log). Original note below. (P1 · source:cabinet (Risk
@@ -8087,7 +8206,6 @@ _Within each priority, **`drivable` items come first** — they are the ones the
 
 **P2**
 - [ ] **Managers change posted schedules with little notice** (P2 · source:reddit-seed · manager-conflicts · drivable) — Posted schedules get changed on short notice, breaking plans; nurses want to keep their own source-of-truth record of shifts and notes. Maps to `shift-logging` (harness:drivable — verifiable end-to-end in the iPhone-13 sandbox). Auto-surfaced from the curated Reddit seed corpus; groom to confirm priority/scope before build.
-- [ ] **Confusion about when OT kicks in and how it interacts with differentials** (P2 · source:reddit-seed · pay-differentials · drivable) — Nurses are unsure whether OT is 1.5x of base or of the differential-inclusive rate, and when daily vs. weekly OT applies. Maps to `overtime-flag` (harness:drivable — verifiable end-to-end in the iPhone-13 sandbox). Auto-surfaced from the curated Reddit seed corpus; groom to confirm priority/scope before build.
 - [ ] **Automatic unpaid-break deductions take pay for breaks that were never taken** (P2 · source:reddit-owner · pay-differentials · drivable) — Timekeeping systems auto-deduct one or two unpaid breaks per 12-hour shift regardless of whether staff actually got them, pushing the burden onto nurses to file a manual missed-lunch form to reclaim the pay. Several report employers quietly ceasing to honor those forms, turning it into an ongoing unpaid-wage dispute rather than a one-off gripe. Maps to `shift-logging` (harness:drivable — verifiable end-to-end in the iPhone-13 sandbox). Auto-surfaced from owner-gathered Reddit signal (observed: 5+ distinct r/nursing threads over ~1 year); groom to confirm priority/scope before build.
 - [ ] **Pure self-scheduling with no fixed recurring day makes childcare and life planning impossible** (P2 · source:reddit-owner · self-scheduling · drivable) — Distinct from general self-schedule fairness: nurses need a locked, recurring anchor day or a cyclic block pattern to coordinate childcare and appointments. Commenters consistently rate fixed or cyclic patterns as far more livable than pure self-schedule systems, where nothing repeats week to week. Maps to `shift-logging` (harness:drivable — verifiable end-to-end in the iPhone-13 sandbox). Auto-surfaced from owner-gathered Reddit signal (observed: 1 major r/nursing thread (~5d old, 194 up / 112 comments), dozens of independent corroborating commenters); groom to confirm priority/scope before build.
 - [ ] **Manager sign-off delays or blocks agreed swaps** (P2 · source:reddit-seed · shift-swapping · needs-live-auth) — Even after two nurses agree to a trade, manager approval stalls or denies it, so nurses want the agreement locked in and easy to present. Maps to `swap-board` (harness:needs-live-auth — the sandbox cannot reach an authenticated board; verify by the swap-UI standard instead). Auto-surfaced from the curated Reddit seed corpus; groom to confirm priority/scope before build.
@@ -8103,6 +8221,36 @@ _Within each priority, **`drivable` items come first** — they are the ones the
 <!-- GROOM_SEED:END -->
 
 ## Done (log)
+
+- 2026-12-05 — **"Not now" on the 20+ hour repair card was a permanent, device-wide mute of the
+  ONLY route to the repair sheet — and not even "Clear all data" undid it.** Top item of the band
+  the 12-04 persona pass replenished (source: veteran-charge-val). `setShowLongReview(true)` has
+  exactly one call site, the card itself, and the card's condition read a boolean off
+  `scrubpay_ics_longreview_dismissed`, which "Not now" set to `'1'`. The persona report assumed
+  Clear all data recovered it; measured, `clearAll` removes `STORE_KEY` and the per-user backup and
+  touches none of the nine `removeItem` sites to this key, so there was **no recovery in the app at
+  all**. A later sync importing fresh 24-hour time-off entries could then never be surfaced — the
+  312-phantom-hour case the card exists for, silently unreachable, on the one device class that has
+  already hit it. **Fixed with the rule one surface over rather than a new affordance:** the key
+  holds **the uids she waved off**, `longUnseen` raises the card, and the copy still reports the
+  true total while the sheet still lists every suspect, because a kept 24h entry is hers to keep and
+  should never hide a new one. That is `icsPlanFingerprint`'s *"not this, never stop asking"* applied
+  to the surface whose own CLAUDE.md note says **never widen it into a mute**. No new storage key
+  (Invariant 5's derived set charges for one; a rename orphans nothing here) and no Settings route —
+  a second door is more code for a worse answer, since the card is the thing that knows there is
+  something to review. The old `'1'` is **migrated** on the first load that KNOWS her suspects, so
+  an upgrading device is not re-nagged about what it kept; that guard is measured, not reasoned —
+  `shifts` is empty on the first render because the blob is applied in an effect, the local one
+  included, so dropping it re-nags the harness's own anonymous device. Its cost is written into the
+  code: a legacy device with no suspects left keeps the flag, so the next batch is absorbed silently
+  and the card returns on the batch after — one missed prompt against a nag on every load, both
+  strictly better than a mute. Nine assertions in `tests/smoke.mjs` §32, **six measured breaks**,
+  no aborts (the new rows swallow their waits so a missing card is a FAIL and not a 30s timeout —
+  §50 and §51 each shipped a first draft that aborted instead). **Break 3 found a defect in the
+  fix's own first draft:** `longUnseen` ignored the legacy flag, so an upgrading device flashed the
+  card between boot and the migration. Gate 21/21, groom-seed 33, core 207, smoke 1,065 → **1,074**
+  / 0 failed. Does not touch wage core: no figure moves, `longSyncedShifts` is unchanged, and the
+  only writes are the dismissal set and the two `skip` writes that already existed.
 
 - 2026-12-04 — **Onboarding v2 silently deleted two shipped plain-language glosses, and this file
   recorded them as served for 55 days.** The run the 12-02 and 12-03 bands both called for: `## Queue`

@@ -1069,9 +1069,39 @@ const ICAL_RESYNC_MIN_MS = 10*60*1000;
    of the keys (Invariant 5), but is not load-bearing -- losing it re-offers the card, which is
    the harmless direction. */
 const ICAL_CTA_KEY = 'scrubpay_ical_cta_dismissed';
-/* Same contract as ICAL_CTA_KEY above: cosmetic, per-device, deliberately NOT in the synced blob.
-   Losing it re-offers the review, which is the harmless direction. */
+/* Per-device like ICAL_CTA_KEY above, deliberately NOT in the synced blob, and losing it
+   re-offers the review -- still the harmless direction. It is NOT the same contract, though,
+   and the difference is the whole of #239: the connect card has a second route (Settings keeps
+   the walkthrough reachable), while `setShowLongReview(true)` has exactly ONE call site -- the
+   card itself. So while this key held the single flag '1' it was a permanent, device-wide mute
+   of the only door to the repair sheet, and nothing in the app reopened it: `clearAll` removes
+   STORE_KEY and the per-user backup and never touches this, so even "Clear all data" was not a
+   recovery. A later sync that imported fresh 24-hour time-off entries could then never surface
+   them, and those are the 312 phantom hours the card exists for.
+   It holds the UIDS she waved off instead, so a NEW suspect raises the card again while the
+   entries she means to keep stay quiet -- the rule icsResyncDismissed already applies to the
+   re-sync banner ("not this", never "stop asking"). Same key name on purpose: a rename orphans
+   nothing here, but Invariant 5's derived key set is the one thing a new key costs. */
 const ICS_LONG_REVIEW_KEY = 'scrubpay_ics_longreview_dismissed';
+/* Reads that key into {legacy, uids}. `legacy:true` is a device still carrying the old '1' --
+   absorbed into the uid set the first time suspects are known (see the effect in App), so an
+   upgrading nurse is never re-nagged about entries she already chose to keep. Anything
+   unparseable reads as "nothing dismissed": re-offering the card is the harmless direction. */
+function readLongReviewSeen(){
+  try{
+    const raw = localStorage.getItem(ICS_LONG_REVIEW_KEY);
+    if(!raw) return {legacy:false, uids:{}};
+    if(raw === '1') return {legacy:true, uids:{}};
+    const arr = JSON.parse(raw);
+    if(!Array.isArray(arr)) return {legacy:false, uids:{}};
+    const uids = {};
+    arr.forEach(u=>{ if(typeof u === 'string' && u) uids[u] = true; });
+    return {legacy:false, uids};
+  }catch(_){ return {legacy:false, uids:{}}; }
+}
+function writeLongReviewSeen(uids){
+  try{ localStorage.setItem(ICS_LONG_REVIEW_KEY, JSON.stringify(Object.keys(uids||{}))); }catch(_){}
+}
 
 /* Unfold RFC 5545 §3.1 folded lines: a CRLF|LF immediately followed by a space or tab is
    a continuation of the previous logical line, not a line break. */
@@ -3949,9 +3979,9 @@ function App(){
     try{ return localStorage.getItem(ICAL_CTA_KEY)==='1'; }catch(_){ return false; }
   });
   const [showLongReview,setShowLongReview] = useState(false);  // the "is this really a shift?" sheet
-  const [longReviewOff,setLongReviewOff] = useState(()=>{
-    try{ return localStorage.getItem(ICS_LONG_REVIEW_KEY)==='1'; }catch(_){ return false; }
-  });
+  /* {legacy, uids} -- the suspects she has already waved off with "Not now" on this device.
+     Never a single flag: see ICS_LONG_REVIEW_KEY for why that muted the only route to the sheet. */
+  const [longReviewSeen,setLongReviewSeen] = useState(readLongReviewSeen);
   const lastIcalSyncAt = useRef(0);                  // ms of the last sync ATTEMPT — throttles the foreground re-sync
   /* icsPlanFingerprint of the plan she last waved off with "Not now". A quiet re-sync whose plan
      is byte-identical to it stays silent; anything that differs by one field raises the banner
@@ -5051,6 +5081,33 @@ function App(){
      Derived, never stored: the moment she removes one it drops out of the list by itself, so
      there is no "reviewed" flag to keep in sync with the blob. */
   const longSuspects = useMemo(()=> longSyncedShifts(shifts), [shifts]);
+  /* The suspects she has NOT already waved off. This, not longSuspects, is what raises the card:
+     "Not now" means "not these", so a sync that imports a fresh 24-hour time-off entry gets the
+     card back. The copy still reports the true total, and the sheet still lists every suspect --
+     a kept 24h entry is hers to keep, but it should never hide a new one. */
+  const longUnseen = useMemo(
+    ()=> longReviewSeen.legacy ? [] : longSuspects.filter(r=> !longReviewSeen.uids[r.icsUid]),
+    [longSuspects, longReviewSeen]);
+  /* One-way migration off the old '1' flag: the first render that knows her suspects records
+     exactly those uids, so the card she dismissed before this shipped stays dismissed for them
+     and nothing else. Until it runs, `longUnseen` above reads the flag as "all parked", so the
+     card never flashes on the way through.
+     Guarded on a NON-EMPTY list because `shifts` is empty on the first render -- the blob is
+     applied in an effect, local one included, which is MEASURED and not assumed: drop the guard
+     and the harness's own anonymous device is re-nagged (smoke §32). Absorbing {} there consumes
+     the flag, and her real suspects then arrive as "new" and raise the card she had already waved
+     off -- the re-nag Courtney asked us to stop, twice in 28 hours.
+     The cost of the guard is the mirror case: a legacy device with no suspects left keeps the flag,
+     so the next batch that arrives is absorbed silently and the card returns only on the batch
+     after. One missed prompt for a nurse who had already dismissed it, against a nag on every load
+     for every signed-in nurse -- and both are strictly better than the mute this replaces. */
+  useEffect(()=>{
+    if(!longReviewSeen.legacy || longSuspects.length === 0) return;
+    const uids = {};
+    longSuspects.forEach(r=>{ uids[r.icsUid] = true; });
+    writeLongReviewSeen(uids);
+    setLongReviewSeen({legacy:false, uids});
+  },[longReviewSeen, longSuspects]);
   const longFixedCount = useRef(0);
 
   /* "Not a shift" on one row. Deliberately the SAME two writes the stepper's `skip` answer makes
@@ -5660,7 +5717,7 @@ function App(){
             wrong and offers to fix it -- and it only ever exists while there is something to fix.
             "Not now" parks it on this device for the nurse who really does have a 24-hour entry
             she means to keep. */}
-        {longSuspects.length > 0 && !longReviewOff && (
+        {longUnseen.length > 0 && (
           <div className="whatif" style={{marginBottom:14}}>
             <div style={{flex:1}}>
               <div className="t">{longSuspects.length === 1
@@ -5670,8 +5727,9 @@ function App(){
             </div>
             <div style={{display:'flex',flexDirection:'column',gap:6,flex:'0 0 auto'}}>
               <button onClick={()=>{ track('ics_longreview_opened',{n:longSuspects.length},user&&user.id); setShowLongReview(true); }}>Review</button>
-              <button onClick={()=>{ try{ localStorage.setItem(ICS_LONG_REVIEW_KEY,'1'); }catch(_){}
-                                     setLongReviewOff(true); track('ics_longreview_dismissed',null,user&&user.id); }}
+              <button onClick={()=>{ const uids={}; longSuspects.forEach(r=>{ uids[r.icsUid]=true; });
+                                     writeLongReviewSeen(uids); setLongReviewSeen({legacy:false, uids});
+                                     track('ics_longreview_dismissed',{n:longSuspects.length},user&&user.id); }}
                       style={{background:'transparent',color:'var(--sage-ink)',fontWeight:500,padding:'4px 0',minHeight:0}}>Not now</button>
             </div>
           </div>
