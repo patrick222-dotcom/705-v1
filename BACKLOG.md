@@ -3860,9 +3860,13 @@ the first time since 2026-10-14.
   already served by `onDismissOne` (5060), so the card-level flag is a global mute nobody argued
   for. §32 asserts "Not now" hides the card and changes no shift; it never re-checks after new
   suspects arrive. Blast radius is the 312-phantom-hour case the card was built for.
-- [ ] **The Breakdown prints Federal and State tax as definite figures, and 12% / 2.5% are
-  defaults she never entered** (P1 · source:persona (new-grad-nia), corroborated by seed
-  `take-home-vs-gross` · `harness:drivable`) — `index.html`:6353/6355 render
+- [x] ~~**The Breakdown prints Federal and State tax as definite figures, and 12% / 2.5% are
+  defaults she never entered**~~ — **SHIPPED 2026-12-06**, tonight's build (see Done log). (P1 ·
+  source:persona (new-grad-nia), corroborated by seed
+  `take-home-vs-gross` · `harness:drivable`) **Taken because it is the top remaining P1 drivable in
+  the 12-04 band and the item's own entry named it the natural follow-on to last night's FICA
+  gloss** — same sheet, same mechanism, and nothing about it needed a design call. Original note
+  below. — `index.html`:6353/6355 render
   `['Federal income tax', calc.fed]` and `['State tax', calc.st]` identically to FICA and to her
   real deductions, off `federalTaxRate:12, stateTaxRate:2.5` (2548). The only disclosure is the
   **dismissible** hero banner (5700) — tap *Got it* and nothing in the app says so again. The
@@ -4218,6 +4222,124 @@ merge conflict on a legal-text review. Placed below, every diff applies cleanly.
   un-updated for the THIRTIETH night for the same reason (#209 rewrites T2's whole block); tonight's
   line went to `docs/cos/inbox.md`. **The one page Pat is meant to read still says "Updated
   2026-11-02" — thirty-three days.**
+
+### P1 (new, groom 2026-12-06)
+
+**Why this band sits BELOW the 11-06 through 12-05 bands instead of at the top of `## Queue`:**
+unchanged for the thirtieth run — PR #209 (the `terms.html` draft, open for Pat since 2026-11-06)
+inserts its own `### P1` band at line 29, and another insert at that hunk hands him a merge conflict
+on a legal-text review. Placed below, every diff applies cleanly.
+
+#### Housekeeping — tonight's groom reads
+
+- [ ] **29 new `events` rows after two flat grooms, and NOT ONE of the eight devices names itself —
+  which falsifies the shape the last eleven nights of notes assumed** (P1 · source:groom ·
+  `harness:unscoped` · sharpens the device-classifier item, does not replace it) — `events` is
+  **1,884**, up from 1,855 for two grooms, newest `2026-12-05 11:29:21`. All 29 rows arrived in
+  **eleven minutes**, 11:18:38 → 11:29:21 UTC, from **eight distinct `anon_id`s**, every one a plain
+  uuid with `app_open {fresh:true}`, and every one on Chrome/131 — six on `Windows NT 10.0`, two on
+  `Intel Mac OS X 10_15_7`. Seven filed the full four-row landing shape (`app_open` + `ob_view
+  {screen:'landing'}` + `ob_step {step:0}` + `session_end`); the eighth (`80ddeb85`) filed
+  **`session_end` and nothing else**, which is the keepalive asymmetry CLAUDE.md recorded on 11-25
+  arriving again — the beacon lands when the ordinary `track()` fetches are cancelled with the
+  document.
+  **The finding is the user-agent, not the count.** Split by UA over the last 7 days: **14 devices,
+  of which 6 self-identify** (`bitdiscovery`, `360Spider`, `Dataprovider.com`, `WCAGRepairBot`,
+  Googlebot — 18 rows) **and 8 do not** (29 rows, this burst). The 12-04 and 12-05 bands both read
+  the cohort as *"every device in the last eleven is a self-identifying crawler"*, which was true of
+  what was in the table then and is **not a property of the traffic** — these eight are
+  indistinguishable from a human by UA alone. What gives them away is behavioural and it is in the
+  rows already: every `session_end` reports **`secs:0` or `secs:1`** with `shifts:0` and `ob:0`, and
+  eight freshly-minted ids landed inside one eleven-minute window. **Why this matters for the
+  classifier:** the obvious implementation is a UA deny-list, and a UA deny-list passes all eight of
+  these through **as activations**. CLAUDE.md's standing rule holds unchanged and now has a second
+  reason — no activation figure may be quoted off this table — but the *fix* needs a dwell-time or
+  burst rule, not a longer list of bot names. Still `harness:unscoped`: this is a measurement
+  decision about what counts as a visit, not a surface to build.
+- [ ] **`silence_watch` is back to FRESH, and the freshness is still nobody's** (P2 · source:groom ·
+  no action) — **FRESH**, newest row **20.6h** old against the 48h window, where last night it read
+  `SILENT_BUT_HEALTHY` at 60.2h. The watch is doing exactly its job in both directions: it answers
+  *is telemetry alive?* and it has now said so while the newest row is a crawler's (12-04), while
+  nothing came at all (12-05), and while a bot burst refreshed it (tonight). **None of the three is
+  a traffic reading**, and the swing from SILENT back to FRESH on 29 bot rows is the clearest
+  demonstration yet of why the two questions have to stay separate.
+- [ ] **`access_watch` reads TIGHT on its twenty-fourth night, 16/16** (P2 · source:groom · no
+  action) — unchanged rule for rule: `ical_subscriptions` RLS on with four `auth.uid() = user_id`
+  policies and `authenticated` the only role in its ACL, `user_data` owner-gated on all four
+  commands, `events`/`feedback` with no SELECT for either role, `ops_admins` at zero policies, five
+  `ops_*` functions still SECURITY DEFINER and not executable by `anon`. **Still not a probe** — it
+  reads the catalog and never connects as `anon`.
+- [ ] **The TRUNCATE grant is unchanged and still needs a dedicated session** (P2 · carried from
+  2026-11-13 · needs the owner) — `anon` still holds TRUNCATE on `events`, `feedback` and
+  `user_data`, visible in tonight's `access_watch` output; TRUNCATE is the one verb RLS does not
+  cover. Not reachable over PostgREST, which is why it has stayed P2 for twenty-three nights rather
+  than becoming a P0. Revoking it is a migration, so it is not nightly work.
+- [ ] **Courtney's 11-19 sync-plan row is still the newest sync evidence — seventeenth night** (P2 ·
+  housekeeping) — her device `f184ffa5-4cce-40ec-ac4c-fee9f0cc3c22` last filed at **2026-11-19
+  18:13:57**, **16.6 days** ago, 186 rows all told. `ics_import_done` **10** (last 2026-10-10),
+  `ics_sync_result` **44**, `ics_sync_done` **29** — all three identical for sixteen grooms.
+  `ics_autosync_pref` and `ics_autosync_off` both **zero rows from any device, ever**, still
+  expected: she met the stepper's opt-out on 11-19 and took neither it nor the plan. Tonight's build
+  is a disclosure she would meet on the sheet she opens to ask where her money went, so like 12-05's
+  it is field-unverified until she opens the app.
+- [ ] **`feedback` is unchanged for the FORTY-SEVENTH groom** (housekeeping, re-read at the END of
+  the run with every column as the 10-14 item requires) — the whole table including `contact` and
+  `user_id`: **18 rows**, 3 distinct `kind`s, 18 with `contact`, 17 with `user_id`, newest still
+  Courtney's **2026-10-15 12:30** ("Stop auto syncing with nurse grid"), now **51.8 days** old.
+  `paystub_failed` has **still never fired for any reason**, so the 10-13 item's "read a second
+  device" bar is still not met — do not build a worker mitigation.
+- [ ] **The 11-03 `client_error` fix is 31-for-31** (P2 · source:groom · no action) —
+  `client_error` is **30**, newest `2026-11-03 04:04:11`, unchanged for the thirty-first groom. The
+  29-row burst above filed none, which is worth one line: eight loads of the live build on two
+  desktop platforms produced zero errors.
+- [ ] **CABINET MISSED fires for the TWENTY-SEVENTH night, and the brief is now 34.8 days old** (P2 ·
+  housekeeping · needs the owner) — `docs/cos/brief.md` is still `400272a`, committed **2026-11-01
+  12:54:09 UTC**, against an 8-day switch. `scripts/cos_check.mjs` still **passes**, because the
+  switch is not in the gate and the notify line is the whole mechanism — filed for Pat for the
+  **thirty-fourth** time: **gate the build on an over-age brief, or retire the dead-man's-switch
+  claim.** The caps on that directory are all about SIZE, never AGE, so a 33-line brief from a month
+  ago passes every one of them.
+- [ ] **Last night's prediction HELD for the THIRTIETH time** (housekeeping) — `deploy_watch` reads
+  **LIVE** with `index.html` serving **`bd0fe42` (2026-12-05)**, tonight's predecessor #239, exactly
+  as the 12-05 band staked out. #240 (the deploy-recovery note) touched only `BACKLOG.md` and
+  `CLAUDE.md`, so it moved no published file. `privacy.html`, `ops.html` and `pdf.worker.min.js` all
+  print the truncation sentence, boundary **`a103682`** tonight — the figure drifts with clone depth,
+  which is why #210 stopped printing it as a deploy fact.
+  **Tonight's prediction:** tonight's merge **changes `index.html`**, so tomorrow's `deploy_watch`
+  should name tonight's merge commit rather than `bd0fe42`, and the other three should still read
+  `[ok]` with the truncation sentence.
+- [ ] **The gate meta-test is STILL not in CI — thirty-second night** (P2 · `harness:unscoped` ·
+  needs the owner) — the suite is **242** assertions and was **not re-run tonight**, deliberately:
+  `scripts/check_build.mjs` is untouched by this build, and the suite costs ~22 minutes in this
+  container. §65 is a runtime assertion in the Playwright suite, which CI **does** run, so tonight's
+  seven measured breaks sit behind the binding gate rather than behind the half that is not in it.
+  The ask is unchanged and still Pat's, still after the existing `Deploy-watch classifier suite`
+  step: `- name: Gate meta-test` / `run: node scripts/test_check_build.mjs`, and
+  `- name: Dashboard-snapshot inventory suite` / `run: node scripts/test_dashboard_snapshot.mjs`
+  (44, <2s). Still **three** one-line workflow edits waiting on one visit, counting #209's
+  `cp terms.html _site/`.
+- [ ] **PR #209 is still open, and tonight did NOT branch over it — THIRTIETH night** (P1 · needs
+  the owner) — head unchanged at `ceacb5f`, open since 2026-11-06 01:45, now **30.3 days**. Tonight
+  branched to `claude/great-feynman-l79wcc`, so #209's head is untouched for the thirtieth run
+  running. The loop prompt's step 3 still says `git checkout -B claude/clause-md-review-9tqlj8
+  origin/…` followed by `--force-with-lease`, and **that branch is #209's head** — a run that
+  follows the prompt literally still destroys Pat's pending legal review. That prompt is the one
+  artefact no agent can edit, so the standing answer is unchanged: owner-tier work gets its own
+  branch, and #209 should be merged or closed. Its CI is red on purpose since #214 (the
+  published-link check names `terms.html`), which is the check working. `docs/cos/now.md` goes
+  un-updated for the THIRTY-FIRST night for the same reason (#209 rewrites T2's whole block);
+  tonight's line went to `docs/cos/inbox.md`. **The one page Pat is meant to read still says
+  "Updated 2026-11-02" — thirty-four days.**
+
+#### What the 12-04 band leaves next
+
+- [ ] **Three P1 drivables remain in the 12-04 persona band, all disclosure work** (P1 ·
+  source:groom · reading, no action) — in the order the pass filed them: the kept pay type on a
+  shift the feed moves to a different day (swap-savvy-sam, the nightly-safe half of a split), the
+  mutually-exclusive shift types Settings never explains (night-shift-nadia), and which
+  differentials the paystub reader left at a factory default (night-shift-nadia, the other half of
+  a split). `icsIgnored` being write-only is also still open and is the one of the four that is a
+  mechanism rather than copy. Nothing in the band is blocked and nothing in it needs Pat.
 
 ### P1 (new, cabinet 2026-11-01)
 - [x] ~~**"Clear all data" leaves the calendar-feed link in the database**~~ — **SHIPPED 2026-11-02**,
@@ -8249,6 +8371,40 @@ _Within each priority, **`drivable` items come first** — they are the ones the
 <!-- GROOM_SEED:END -->
 
 ## Done (log)
+
+- 2026-12-06 — **The Breakdown printed Federal and State income tax as definite figures off a flat
+  12% / 2.5% she may never have entered.** Top remaining P1 drivable in the band the 12-04 persona
+  pass replenished (source: new-grad-nia, corroborated by seed `take-home-vs-gross`), and the item's
+  own entry called it *"the natural follow-on"* to 12-05's FICA gloss: same sheet, same class of
+  defect, same third-row-slot mechanism. `['Federal income tax', calc.fed]` and `['State tax',
+  calc.st]` rendered in exactly the shape the app uses for FICA and for her own pre-tax deductions,
+  off `federalTaxRate:12` / `stateTaxRate:2.5` — numbers that come from the persona preset. Every
+  other row on that sheet is either a figure she typed or a statutory one; these two were a flat-rate
+  guess wearing the same clothes, and the only disclosure was the hero's estimate banner, which is
+  **dismissible** — tap *Got it* and nothing in the app said so again. Fixed as a gloss on each row:
+  `a flat 18% estimate from Settings — your real withholding will differ`. **Unconditional on
+  purpose:** a flat rate is not withholding whoever picked the number, so a gloss that hid itself the
+  moment she typed 18% would disclose least to the reader most likely to trust the figure. **The rate
+  is named rather than described**, which is the overtime note's own argument for naming its
+  threshold — it is what makes a gap against her real stub diagnosable instead of merely wrong — and
+  it is also what the test pins hardest, because the default *is* 12, so a hardcoded literal is green
+  on every ordinary fixture (§65's context A runs at 18% / 4.25%, neither a default and the second
+  carrying two decimals). Copy only, so no figure moves and the equality check is not in play:
+  `calc.fed` and `calc.st` are read and never computed, and the third array slot is a string that
+  neither the `.filter(r=>r[1]>0.005)` nor the bar scale can see, both of which read index 1. Wage
+  core untouched — `computeNet` returns no rates, so the two settings are passed to `Breakdown` as
+  props from `App` rather than added to the core's return value. Eleven assertions in
+  `tests/smoke.mjs` §65, **seven measured breaks** (rate hardcoded to the default, the "will differ"
+  clause dropped, State left unglossed, both reverted, the disclosure spread over every deduction row
+  including FICA, the rounding tidied so 4.25% prints as 4%, and the whole thing written as a
+  `bd-note` beside the rows). **One of the seven found a false claim in this work's own comment
+  before it shipped:** the note-beside-the-rows break passed the 0%-rate row, which that comment
+  said it caught — so the row now compares the sheet-wide count of the disclosure to the in-row
+  count, because a note carrying the sentence once looks exactly like a row carrying it once. One
+  pre-existing assertion was loosened, in the direction §64 had already loosened its neighbour:
+  §38's `/^Federal income tax\s*–\$95$/` became `[^$]*`, which still pins the figure exactly
+  (`[^$]*` cannot cross into a second amount — measured both ways) and leaves *which* rows may carry
+  a gloss to §64's and §65's control rows. Smoke 1,074 → **1,085**; roster 63 → **64**.
 
 - 2026-12-05 — **"Not now" on the 20+ hour repair card was a permanent, device-wide mute of the
   ONLY route to the repair sheet — and not even "Clear all data" undid it.** Top item of the band

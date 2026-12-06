@@ -7,6 +7,22 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-06 · nightly · **The sheet that exists to answer "where did my money go" was showing two
+  of its biggest lines as facts the app cannot know.** Federal and State income tax rendered in the
+  same shape as FICA and as her own deductions, off a flat 12% / 2.5% that comes from the persona
+  preset rather than from her — and the only disclosure was the hero's **dismissible** estimate
+  banner. Each row now names its own rate and says the real withholding will differ, which is the
+  overtime note's argument (name the rate and a gap against her stub becomes diagnosable) applied to
+  the two rows that had none. Copy only, no figure moves, wage core untouched. Thread: none — same
+  class as 12-04/12-05, a `T3 personas` finding only in that the persona pass surfaced it.
+  **For Pat:** nothing to decide on the build. One groom read is worth his eye though — the eight
+  devices that hit the app yesterday all carry **ordinary Chrome user-agents**, so the "every
+  visitor is a self-identifying crawler" line from the last two nights is not a property of the
+  traffic, and a UA deny-list would count all eight as activations. The two standing asks are
+  unchanged and both still his: the brief is 34.8 days old against an 8-day switch (thirty-fourth
+  filing), and #209 has been open 30.3 days, which is also why `now.md` still reads
+  "Updated 2026-11-02".
+
 - 2026-12-05 · nightly · **A "Not now" that muted the only door to a repair sheet, with no recovery
   in the app at all.** Top item of the band the 12-04 persona pass replenished. `setShowLongReview`
   has one call site — the 20+ hour card — and "Not now" wrote a flag the card read, so one tap made
