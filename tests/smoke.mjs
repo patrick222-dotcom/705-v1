@@ -123,6 +123,7 @@ const SECTIONS = [
   [62, 'the SIXTH script: the worker\u2019s BYTES are the pinned build\u2019s'],
   [63, 'the committee\u2019s caps count ITEMS, and one definition of a thread'],
   [64, 'the jargon glosses onboarding v2 dropped, back where the jargon is'],
+  [65, 'Federal and State tax are an ESTIMATE at a rate she may never have entered'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -6255,13 +6256,14 @@ const run = async () => {
         has(/^Pre-tax · retirement\s*–\$150$/) && has(/^Pre-tax · health, dental, vision\s*–\$100$/), JSON.stringify(m.rows));
       ok('health: the old combined label is gone', !m.rows.some((r) => /401k, health/.test(r)), JSON.stringify(m.rows));
       /* The FICA row carries a plain-language gloss between its label and its figure since
-         2026-12-04 (§64), the same shape Gross pay has had since 2026-08-20 -- which is why the
-         gross row above is matched on its PREFIX and this one now is too. Both FIGURES stay
-         pinned exactly; what is allowed in is text between the label and the amount, and nothing
-         else, because each `r` is one row. The gloss not spreading to the other deduction rows is
-         §64's own CONTROL row, so loosening here does not go unguarded. */
+         2026-12-04 (§64), and the Federal row since 2026-12-06 (§65), the same shape Gross pay
+         has had since 2026-08-20 -- which is why the gross row above is matched on its PREFIX and
+         these two now are too. Both FIGURES stay pinned exactly; what is allowed in is text
+         between the label and the amount, and nothing else, because each `r` is one row and
+         `[^$]*` cannot cross into a second amount. Which rows may carry a gloss is pinned by
+         §64's and §65's own CONTROL rows, so loosening here does not go unguarded. */
       ok('health: FICA is on gross minus the premium ($84), federal on gross minus both ($95)',
-        has(/^FICA[^$]*–\$84$/) && has(/^Federal income tax\s*–\$95$/), JSON.stringify(m.rows));
+        has(/^FICA[^$]*–\$84$/) && has(/^Federal income tax[^$]*–\$95$/), JSON.stringify(m.rows));
       const ded = m.rows.filter((r) => /–\$/.test(r)).reduce((a, r) => a + Number(r.split('–$')[1].replace(/,/g, '')), 0);
       const gross = m.rows.find((r) => /^Gross pay/.test(r)) || '';
       ok('health: gross − every row = take-home ($1,200 − $429 = $771)',
@@ -8537,6 +8539,115 @@ const run = async () => {
     await ob.close();
   }
 
+  /* ======================= 65: Federal and State tax are an ESTIMATE ======================
+   *
+   * The Breakdown renders ['Federal income tax', calc.fed] and ['State tax', calc.st] in exactly
+   * the shape it renders FICA and her own pre-tax deductions, off `federalTaxRate:12` and
+   * `stateTaxRate:2.5` -- numbers that come from the persona preset, not from her. Every other
+   * row on this sheet is either a figure she typed or a statutory one; these two are a flat-rate
+   * guess wearing the same clothes. The only disclosure was the hero's estimate banner, which is
+   * DISMISSIBLE, so after one tap of "Got it" nothing in the app said so again. Found by the
+   * 2026-12-04 persona pass (new-grad-nia), corroborated by seed `take-home-vs-gross`.
+   *
+   * Why the rate is asserted and not just the words: a gloss that prints a hardcoded "12%" would
+   * pass every wording row below while lying to the one nurse who went and changed the setting,
+   * and that is the realistic shape of the mistake -- the default IS 12, so a hardcoded literal
+   * is green on every ordinary fixture. Context A therefore runs at 18% / 4.25%, neither of them
+   * a default and the second carrying two decimals, so a `|0` or a `toFixed(1)` fails here too.
+   *
+   * Copy only. `calc.fed` and `calc.st` are read, never computed; the new third array slot is a
+   * string that neither the `.filter(r=>r[1]>0.005)` nor the bar scale can see, both of which
+   * read index 1. No displayed figure moves, so this is not Invariant 3 and the equality check
+   * is not in play -- the same argument #238 made for the FICA slot one night earlier.
+   *
+   * SEVEN measured breaks, each failing the rows it should and no others: the rate hardcoded to
+   * the 12%/2.5% default (4 red), the "will differ" clause dropped (4), the State row left
+   * unglossed (3), both glosses reverted (8), the disclosure spread over every deduction row
+   * including FICA (3), `Math.round(v*100)/100` tidied to `Math.round(v)` so 4.25% prints as 4%
+   * (2), and the whole thing written as a `bd-note` BESIDE the rows (8). Only the first row
+   * below is uncaught, and it is an anti-vacuity floor rather than a clause -- it exists so the
+   * ten rows after it cannot pass by asserting about an empty sheet. The last of the seven is
+   * also why that final row compares the sheet-wide count of the disclosure to the in-row count:
+   * measured, a check that reads the sheet alone passes the note implementation, because a note
+   * carrying the sentence once looks exactly like a row carrying it once.
+   */
+  if (want(65)) {
+    const dk65 = (n) => { const d = new Date(); d.setDate(d.getDate() + n);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+    /* Shifts inside the viewed period, because a $0 gross filters every deduction row out and the
+       rows below would then be asserting about an empty sheet -- section 64's lesson, reused. */
+    const base65 = { setupComplete: true, baseRate: 48, payPeriodStart: dk65(-6),
+      differentials: { base: { name: 'Day', amount: 0, type: 'dollar', active: true } },
+      shifts: { [dk65(-1)]: [{ id: 1, shiftType: 'base', hours: 12, bonusType: 'none', customBonus: 0, isOvertime: false }] } };
+    const openBd = async (seed) => {
+      const h = await newPage(browser, url, { seed });
+      await h.page.goto(url, { waitUntil: 'domcontentloaded' });
+      await h.page.waitForSelector('.hero', { timeout: 20000 });
+      await h.page.locator('.hero button:has-text("See the full breakdown")').click();
+      await h.page.waitForSelector('.modal[aria-label="Your paycheck math"]', { timeout: 8000 });
+      const rows = await h.page.evaluate(() => [...document.querySelectorAll('.modal[aria-label="Your paycheck math"] .bd-row')]
+        .map((r) => r.innerText.replace(/\s+/g, ' ').trim()));
+      const sheet = (await h.page.locator('.modal[aria-label="Your paycheck math"]').innerText()).replace(/\s+/g, ' ');
+      return { ...h, rows, sheet };
+    };
+
+    /* ---- A. rates she chose herself, so the gloss has to read them rather than print 12 ---- */
+    const a65 = await openBd({ ...base65, federalTaxRate: 18, stateTaxRate: 4.25 });
+    const rowA = (re) => a65.rows.find((t) => re.test(t)) || '';
+    const fedA = rowA(/^Federal income tax/), stA = rowA(/^State tax/);
+
+    ok('65 tax-estimate: FLOOR -- the Breakdown still has both rows to gloss',
+      fedA !== '' && stA !== '', a65.rows.join(' || '));
+    ok('65 tax-estimate: the Federal gloss names HER rate, not the 12% default',
+      /\b18%/.test(fedA) && !/\b12%/.test(fedA), fedA);
+    ok('65 tax-estimate: and calls the figure a flat estimate from Settings, not a withholding',
+      /flat 18% estimate from Settings/i.test(fedA), fedA);
+    ok('65 tax-estimate: and says plainly that her real withholding will differ',
+      /real withholding will differ/i.test(fedA), fedA);
+    ok('65 tax-estimate: the State gloss names her rate too, two decimals intact',
+      /\b4\.25%/.test(stA) && !/\b2\.5%/.test(stA), stA);
+    ok('65 tax-estimate: and carries the same disclosure, so neither row is the odd one out',
+      /flat 4\.25% estimate from Settings/i.test(stA) && /real withholding will differ/i.test(stA), stA);
+    /* CONTROL -- the disclosure is TARGETED. A blanket note over every deduction row is noise,
+       and it would make all four wording rows above pass for the wrong reason. FICA is the
+       sharpest case: it is the row that already carries a gloss, and it is statutory, so "your
+       real withholding will differ" would be false on it. */
+    const flat65 = a65.rows.filter((t) => /real withholding will differ/i.test(t));
+    ok('65 tax-estimate: CONTROL -- exactly the two rate-driven rows carry it',
+      flat65.length === 2 && flat65.some((t) => /^Federal income tax/.test(t)) && flat65.some((t) => /^State tax/.test(t)),
+      `${flat65.length}: ${flat65.join(' || ')}`);
+    ok('65 tax-estimate: CONTROL -- FICA keeps its own gloss and is not called an estimate',
+      /required, same for everyone/.test(rowA(/^FICA/)) && !/will differ/i.test(rowA(/^FICA/)), rowA(/^FICA/));
+    await a65.ctx.close();
+
+    /* ---- B. the reported case (defaults she never entered), plus the placement guard ----
+       The obvious alternative implementation is the one this component already uses four times
+       over: a `bd-note` block above the rows ("Includes $X of overtime…", "Includes $X paid on a
+       set date…"). Written that way the disclosure is a sentence about the sheet rather than a
+       label on a row, and it then survives a rate of 0 -- `stateTaxRate: 0` makes calc.st 0, the
+       sheet's own filter drops the row, and a note beside the rows would go on claiming a flat
+       State estimate she is not being charged. So B asserts the gloss leaves WITH its row, and
+       counts the disclosure across the whole sheet rather than only inside the rows, which is
+       what makes that break visible here. */
+    const b65 = await openBd({ ...base65, stateTaxRate: 0 });
+    const rowB = (re) => b65.rows.find((t) => re.test(t)) || '';
+    ok('65 tax-estimate: an untouched install says 12% -- the number she never entered',
+      /flat 12% estimate from Settings/i.test(rowB(/^Federal income tax/)), rowB(/^Federal income tax/));
+    const differsB = (b65.sheet.match(/real withholding will differ/gi) || []).length;
+    const inRowsB = b65.rows.filter((t) => /real withholding will differ/i.test(t)).length;
+    /* Comparing the sheet-wide count to the in-row count is what distinguishes placement from
+       wording: a note beside the rows leaves the sheet count at 1 with the row count at 0, and a
+       row-slot gloss keeps them equal. Measured -- the note implementation passes a check that
+       reads the sheet alone. */
+    ok('65 tax-estimate: a 0% rate takes the gloss with it -- the disclosure is ON the row, not beside it',
+      rowB(/^State tax/) === '' && differsB === 1 && inRowsB === differsB && !/flat 0% estimate/i.test(b65.sheet),
+      `${differsB} across the sheet, ${inRowsB} of them on a row :: ${b65.sheet.slice(0, 200)}`);
+
+    const real65 = [...a65.errors, ...b65.errors].filter((e) => !isExpectedNetwork(e));
+    ok('65 tax-estimate: no page errors across section 65', real65.length === 0, real65[0] || '');
+    await b65.ctx.close();
+  }
+
   await browser.close();
   server.close();
   rmSync(SCRATCH, { recursive: true, force: true });
@@ -8659,8 +8770,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 63 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 63,
+    ok('roll-call: a full run means all 64 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 64,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58

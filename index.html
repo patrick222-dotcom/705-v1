@@ -5888,7 +5888,7 @@ function App(){
 
           {/* RIGHT */}
           <div className="col">
-            <Breakdown calc={calc} embedded />
+            <Breakdown calc={calc} embedded federalTaxRate={federalTaxRate} stateTaxRate={stateTaxRate} />
             {shiftCount===0 &&
               <div className="card" style={{textAlign:'center',padding:'26px 18px'}}>
                 <div style={{fontFamily:"'Bricolage Grotesque'",fontWeight:700,fontSize:17}}>No shifts yet</div>
@@ -5930,7 +5930,7 @@ function App(){
           <div className="modal" onClick={e=>e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Your paycheck math">
             <div className="sheet-h"><div className="t">Your paycheck math</div><button className="back" onClick={()=>setShowBreakdown(false)} aria-label="Close">{Ic.x}</button></div>
             <div className="sub" style={{fontSize:13,color:'var(--muted-2)',marginBottom:16}}>{periodLabel} · here's where it goes</div>
-            <Breakdown calc={calc} />
+            <Breakdown calc={calc} federalTaxRate={federalTaxRate} stateTaxRate={stateTaxRate} />
             <div className="disclaimer">Estimates for planning. Always verify against your real paystub.</div>
           </div>
         </div>}
@@ -6399,25 +6399,40 @@ function YearList({months,onPick}){
 }
 
 /* ---------- Breakdown ---------- */
-function Breakdown({calc,embedded}){
+function Breakdown({calc,embedded,federalTaxRate,stateTaxRate}){
   const g=calc.gross||0;
   const ot = calc.ot;
   const rule = calc.otRule;
   const otLabel = calc.otWorkPeriod==='8-80' ? '8 in a day or 80 in the period'
     : (rule && rule.id==='custom' ? `${rule.hours} in ${rule.days} days` : '40 in a week');
-  /* The third slot is a plain-language gloss for a row whose LABEL is jargon, rendered in the
-     same shape as the Gross pay sub-line below. Only FICA needs one: it is the one deduction
-     named by an acronym the app never expands, and it is usually the largest line here that a
-     first-year nurse cannot account for. Shipped 2026-08-20 on the onboarding taxes step,
-     dropped with that step by onboarding v2 (#167) -- re-homed 2026-12-04 to the surface that
-     actually asks "where did it go". A label, never a figure: the filter and the bar scale
-     still read index 1. */
+  /* The third slot is a plain-language gloss for a row the app shows as a definite figure and
+     cannot actually know, rendered in the same shape as the Gross pay sub-line below. Two kinds
+     earn one. FICA is jargon: the one deduction named by an acronym the app never expands, and
+     usually the largest line here a first-year nurse cannot account for (shipped 2026-08-20 on
+     the onboarding taxes step, dropped with that step by onboarding v2 (#167), re-homed
+     2026-12-04 to the surface that actually asks "where did it go"). Federal and State are an
+     ESTIMATE AT A RATE SHE MAY NEVER HAVE ENTERED: both default to a flat 12% / 2.5% from the
+     persona preset, and every other row here is either her own number or a statutory one, so
+     these two read as withholding and are not. The hero's estimate banner says so once and is
+     DISMISSIBLE, which left nothing in the app saying it again -- found by the 2026-12-04
+     persona pass. Unconditional on purpose: a flat rate is not withholding whoever picked the
+     number, so a gloss that hides itself the moment she types 18% would disclose least to the
+     reader most likely to trust the figure. Naming the rate is what makes a gap against her
+     real stub diagnosable rather than merely wrong, the same argument the overtime note below
+     makes for naming its threshold. A label, never a figure: the filter and the bar scale still
+     read index 1. */
+  const pctOf = n => { const v=Number(n); return isFinite(v) && v>0 ? String(Math.round(v*100)/100) : null; };
+  const fedPct = pctOf(federalTaxRate), stPct = pctOf(stateTaxRate);
+  /* A rate of 0 makes the figure 0, which the filter below drops, so an absent gloss is never a
+     row rendered bare. With a dated 'bonus' pay item in the period the Federal figure blends her
+     rate with the flat 22% supplemental rate; the items note above already spells that out, and
+     this line's "will differ" is true either way, so it is deliberately not branched. */
   const rows=[
     ['Pre-tax · retirement', calc.pre],
     ['Pre-tax · health, dental, vision', calc.health||0],
-    ['Federal income tax', calc.fed],
+    ['Federal income tax', calc.fed, fedPct && `a flat ${fedPct}% estimate from Settings — your real withholding will differ`],
     ['FICA', calc.fica, 'Social Security + Medicare — required, same for everyone'],
-    ['State tax', calc.st],
+    ['State tax', calc.st, stPct && `a flat ${stPct}% estimate from Settings — your real withholding will differ`],
     ['Post-tax · union dues', calc.post],
     ['Other withholdings', calc.cw],
   ].filter(r=>r[1]>0.005);
