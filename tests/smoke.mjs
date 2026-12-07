@@ -5368,7 +5368,7 @@ const run = async () => {
 
     /* --- the card itself. Mounted on its own (the JSX block compiles to a classic script, so its
            top-level components are globals -- the property §26 leans on for IcalHowToSheet). */
-    const render = async (toUpdate, extra) => page.evaluate(async ([ups, ex]) => {
+    const render = async (toUpdate, extra, diffs) => page.evaluate(async ([ups, ex, df]) => {
       /* One container, one root per render: unmount the previous root rather than blanking the
          container under it, which leaves React holding a detached tree and warns. */
       if (window.__updRoot) { window.__updRoot.unmount(); window.__updRoot = null; }
@@ -5380,12 +5380,14 @@ const run = async () => {
       root.render(React.createElement(IcsImportSheet, {
         state: Object.assign({ groups: [], toUpdate: ups, toRemove: [], toUpdateEvents: [],
           toRemoveEvents: [], answers: {}, stepIdx: 0, dropNotice: '' }, ex || {}),
-        differentials: {}, onAnswer: () => {}, onBack: () => {}, onNext: () => {},
+        differentials: df || {}, onAnswer: () => {}, onBack: () => {}, onNext: () => {},
         onConfirm: () => {}, onCancel: () => {}, onDismissNotices: () => {},
       }));
       await new Promise((r) => setTimeout(r, 160));
       const block = host.querySelector('.ics-updates');
+      const kept = host.querySelector('.ics-kept-type');
       return {
+        kept: kept ? kept.innerText.replace(/\s+/g, ' ').trim() : null,
         sentence: (host.querySelector('.sheet p') || {}).innerText || '',
         block: block ? block.innerText.replace(/\s+/g, ' ').trim() : null,
         all: host.innerText.replace(/\s+/g, ' ').trim(),
@@ -5397,7 +5399,7 @@ const run = async () => {
         blockW: block ? block.scrollWidth : 0,
         sheetW: host.querySelector('.sheet') ? host.querySelector('.sheet').clientWidth : 0,
       };
-    }, [toUpdate, extra]);
+    }, [toUpdate, extra, diffs]);
 
     /* The production shape: 3 moved days and 125 retimed, which is what 128 silent rewrites
        would have looked like had anyone been told. */
@@ -5459,6 +5461,77 @@ const run = async () => {
     ok('ics update: an update line does not displace the removal line',
       /Removing Oct 20/.test(both.all) && /1 moves to a different day/.test(both.block || ''),
       JSON.stringify(both.all.slice(0, 300)));
+
+    /* --- the pay type a MOVED shift keeps (2026-12-07). icsPlanFromExisting re-applies
+           `shiftType` verbatim, so a weekend shift traded onto a weekday stays priced at the
+           weekend differential and vice versa -- and fmtShiftUpdate names date, hours and start
+           only, so the one field the move does NOT change was the one field the card never
+           mentioned. Swapping a weekend for a weekday is the commonest trade there is.
+           Display only: re-pricing the moved shift is Invariant 3 and a dedicated session, so
+           what is asserted here is that she is TOLD, not what the shift is worth. */
+    const movedWeekend = [{ uid: 'mw', dateKey: '2026-10-19', prevDateKey: '2026-10-17',
+      hours: 12, prevHours: 12, start: '07:00', prevStart: '07:00', shiftType: 'weekend-eve' }];
+    const kept1 = await render(movedWeekend, null, { 'weekend-eve': { name: 'Weekend night' } });
+
+    ok('ics kept type: a moved shift says the pay type comes with it',
+      kept1.kept !== null && /keeps the pay type you picked/.test(kept1.kept || ''),
+      JSON.stringify(kept1.block));
+    ok('ics kept type: it NAMES the type rather than only alluding to one',
+      /Weekend night/.test(kept1.kept || ''), JSON.stringify(kept1.kept));
+    ok('ics kept type: and it says to check the type against the new day',
+      /check it still fits the new day/i.test(kept1.kept || ''), JSON.stringify(kept1.kept));
+    ok('ics kept type: one moved shift reads in the singular',
+      /^The moved shift keeps/.test(kept1.kept || ''), JSON.stringify(kept1.kept));
+    /* Ordering: the kind line stays first (it is the one line that is readable at 128 updates),
+       then this, then the spelled-out before -> after pairs. */
+    ok('ics kept type: it sits under the kind line, above the spelled-out changes',
+      (kept1.block || '').indexOf('1 moves to a different day') === 0
+      && (kept1.block || '').indexOf('keeps the pay type') < (kept1.block || '').indexOf('Oct 17'),
+      JSON.stringify(kept1.block));
+
+    /* HER name for the differential, not the chip's: she can rename it, and Settings and the
+       Breakdown show what she renamed it to. 'base' is the case where the two differ --
+       the chip says "Day", the differential says "Day (regular)". */
+    const kept2 = await render(
+      [{ uid: 'mb', dateKey: '2026-10-20', prevDateKey: '2026-10-18', hours: 12, prevHours: 12,
+        start: '07:00', prevStart: '07:00', shiftType: 'base' }],
+      null, { base: { name: 'Days on 4 West' } });
+    ok('ics kept type: her own name for the differential is what is printed',
+      /Days on 4 West/.test(kept2.kept || ''), JSON.stringify(kept2.kept));
+
+    /* ...and the stepper's own chip label is the fallback, for a pay type with no differential
+       row in the blob at all. Without it this line goes silent exactly when she has not set the
+       differential up -- which is the case where a wrong pay type is hardest to notice. */
+    const kept3 = await render(movedWeekend, null, {});
+    ok('ics kept type: with no differential row, the chip label she tapped carries it',
+      /Weekend night/.test(kept3.kept || ''), JSON.stringify(kept3.kept));
+
+    /* Several moved shifts: plural grammar, duplicates collapsed, capped. Three distinct types
+       among four moves, one of them repeated. */
+    const kept4 = await render([
+      { uid: 'a', dateKey: '2026-10-19', prevDateKey: '2026-10-17', hours: 12, prevHours: 12, start: '07:00', prevStart: '07:00', shiftType: 'weekend-eve' },
+      { uid: 'b', dateKey: '2026-10-21', prevDateKey: '2026-10-20', hours: 12, prevHours: 12, start: '07:00', prevStart: '07:00', shiftType: 'weekend-eve' },
+      { uid: 'c', dateKey: '2026-10-23', prevDateKey: '2026-10-22', hours: 12, prevHours: 12, start: '19:00', prevStart: '19:00', shiftType: 'night' },
+      { uid: 'd', dateKey: '2026-10-25', prevDateKey: '2026-10-24', hours: 12, prevHours: 12, start: '07:00', prevStart: '07:00', shiftType: 'holiday' },
+    ], null, {});
+    ok('ics kept type: several moved shifts read in the plural',
+      /^Moved shifts keep/.test(kept4.kept || ''), JSON.stringify(kept4.kept));
+    ok('ics kept type: a repeated pay type is named once, not once per shift',
+      (kept4.kept || '').split('Weekend night').length === 2, JSON.stringify(kept4.kept));
+    ok('ics kept type: every distinct type among the moves is named',
+      /Weekend night/.test(kept4.kept || '') && /Night/.test(kept4.kept || '')
+      && /Holiday/.test(kept4.kept || ''), JSON.stringify(kept4.kept));
+
+    /* CONTROL, and the one that matters most: a plan where nothing MOVED must not carry this
+       line. A retimed shift keeps its day, so the pay type it keeps is still the right one for
+       that day and the note would be noise on the commonest kind of update there is -- 125 of
+       the 128 in the 2026-10-08 sync. The obvious implementation (print it whenever there are
+       updates) is green on every other assertion in this band. */
+    ok('ics kept type: a retimed-only plan carries NO kept-type line',
+      one.kept === null, JSON.stringify(one.block));
+    /* CONTROL: and neither does the ordinary first import, where nothing is updated at all. */
+    ok('ics kept type: and neither does a card with no updates',
+      none.kept === null, JSON.stringify(none.all.slice(0, 200)));
 
     const real36 = errors.filter((e) => !isExpectedNetwork(e));
     ok('ics update: no page errors while driving the confirm card', real36.length === 0, real36.join(' | '));
