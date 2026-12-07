@@ -7,6 +7,22 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-07 · nightly · **A traded shift kept the pay type she picked, and the confirm card did
+  not say so.** When the feed moves a shift to another day the planner re-applies her `shiftType`
+  verbatim — the right default, since nothing should silently re-price logged work — but a weekend
+  shift traded onto a weekday then stays priced at the weekend differential, and the before → after
+  line named date, hours and start only. So the one field the move does *not* touch was the one
+  field nothing mentioned. One line on the confirm card now names the kept type and asks her to
+  check it fits the new day. Display only; **re-pricing** a moved shift is Invariant 3 and a
+  dedicated wage-core session, which the persona pass had already split out. Thread: none — calendar
+  sync, not T1/T2/T3.
+  **For Pat:** nothing to decide on the build. Two things of his are stacking up though, both one
+  visit: **#209** (the `terms.html` legal review) has been open **31 days** and its branch is the
+  one the nightly prompt still names, and `docs/cos/brief.md` is **35.8 days** old against an 8-day
+  switch — so CABINET MISSED has fired twenty-eight nights in a row with nothing in the gate behind
+  it. The standing ask is still to either gate the build on an over-age brief or retire the
+  dead-man's-switch claim.
+
 - 2026-12-06 · nightly · **The sheet that exists to answer "where did my money go" was showing two
   of its biggest lines as facts the app cannot know.** Federal and State income tax rendered in the
   same shape as FICA and as her own deductions, off a flat 12% / 2.5% that comes from the persona

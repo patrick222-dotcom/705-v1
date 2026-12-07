@@ -3885,8 +3885,11 @@ the first time since 2026-10-14.
   there is the point"* and says nothing about the orphaning consequence, so this is the other half
   of a decision already taken rather than a reversal of it. Phantom-shift direction of error: the
   shift keeps being priced while drifting out of sync, with nothing on screen saying so.
-- [ ] **A feed that moves a shift to a different day keeps the pay type she picked, and the confirm
-  card does not say so** (P1 · source:persona (swap-savvy-sam) · `harness:drivable`) —
+- [x] ~~**A feed that moves a shift to a different day keeps the pay type she picked, and the
+  confirm card does not say so**~~ — **SHIPPED 2026-12-07**, tonight's build (see Done log).
+  (P1 · source:persona (swap-savvy-sam) · `harness:drivable`) **Taken because it is the top
+  remaining P1 drivable in the band and the 12-06 band's own "what the 12-04 band leaves next"
+  listed it first.** Original note below. —
   `shiftType:match.shift.shiftType` (`index.html`:3139) is re-applied verbatim, so a weekend shift
   traded onto a weekday stays priced at the weekend differential and vice versa; the before → after
   line (`fmtShiftUpdate`, 6081; `kindClauses`, 6134) shows date, hours and start **only**. Trading
@@ -4340,6 +4343,114 @@ on a legal-text review. Placed below, every diff applies cleanly.
   differentials the paystub reader left at a factory default (night-shift-nadia, the other half of
   a split). `icsIgnored` being write-only is also still open and is the one of the four that is a
   mechanism rather than copy. Nothing in the band is blocked and nothing in it needs Pat.
+
+### P1 (new, groom 2026-12-07)
+
+**Why this band sits BELOW the 11-06 through 12-06 bands instead of at the top of `## Queue`:**
+unchanged for the thirty-first run — PR #209 (the `terms.html` draft, open for Pat since
+2026-11-06) inserts its own `### P1` band at line 29, and another insert at that hunk hands him a
+merge conflict on a legal-text review. Placed below, every diff applies cleanly.
+
+#### Housekeeping — tonight's groom reads
+
+- [ ] **ZERO new `events` rows since the 12-06 groom, and the eight-device burst that broke the
+  last band's reading has not repeated** (P2 · source:groom · no action) — `events` is **1,884**,
+  unchanged, newest still `2026-12-05 11:29:21`, now **44.6h** old. So the 29-row burst of 11:18→
+  11:29 on 12-05 was a single eleven-minute event and nothing has come since, crawler or otherwise.
+  The 12-06 band's finding stands and is the one to carry forward: those eight ids are plain uuids
+  on Chrome/131 with no self-identifying UA, every `session_end` reporting `secs:0` or `secs:1` with
+  `shifts:0` and `ob:0`, so **a user-agent deny-list would pass all eight through as activations**
+  and the device classifier needs a dwell-time or burst rule instead. CLAUDE.md's standing rule is
+  unchanged: no activation figure may be quoted off this table.
+- [ ] **`silence_watch` reads FRESH at 44.6h — 3.4h inside a 48h window, so the next groom tips it**
+  (P2 · source:groom · no action) — the same shape the 12-04 band called and the 12-05 groom then
+  saw: a quiet day moves this to `SILENT_BUT_HEALTHY`, and that is the watch working rather than a
+  fault. It answers *is telemetry alive?* and nothing else; the only row keeping it FRESH tonight
+  belongs to a two-day-old bot burst, which is exactly why the two questions stay separate.
+  **Falsifiable prediction:** absent any new row, tomorrow's groom reads `SILENT_BUT_HEALTHY`.
+- [ ] **`access_watch` reads TIGHT on its twenty-fifth night, 16/16** (P2 · source:groom · no
+  action) — unchanged rule for rule: `ical_subscriptions` RLS on with four `auth.uid() = user_id`
+  policies and `authenticated` the only role in its ACL, `user_data` owner-gated on all four
+  commands, `events`/`feedback` with no SELECT for either role, `ops_admins` at zero policies, five
+  `ops_*` functions still SECURITY DEFINER and not executable by `anon`. **Still not a probe** — it
+  reads the catalog and never connects as `anon`.
+- [ ] **The TRUNCATE grant is unchanged and still needs a dedicated session** (P2 · carried from
+  2026-11-13 · needs the owner) — `anon` still holds TRUNCATE on `events`, `feedback` and
+  `user_data`, visible in tonight's `access_watch` output; TRUNCATE is the one verb RLS does not
+  cover. Not reachable over PostgREST, which is why it has stayed P2 for twenty-four nights rather
+  than becoming a P0. Revoking it is a migration, so it is not nightly work.
+- [ ] **Courtney's 11-19 sync-plan row is still the newest sync evidence — eighteenth night** (P2 ·
+  housekeeping) — her device `f184ffa5-4cce-40ec-ac4c-fee9f0cc3c22` last filed at **2026-11-19
+  18:13:57**, **17.6 days** ago. `ics_import_done` **10** (last 2026-10-10), `ics_sync_result` **44**,
+  `ics_sync_done` **29** — all three identical for seventeen grooms. `ics_autosync_pref` and
+  `ics_autosync_off` both **zero rows from any device, ever**, still expected: she met the stepper's
+  opt-out on 11-19 and took neither it nor the plan. **Tonight's build is on the same sheet she met
+  that night** — the confirm card of the import stepper — so like the last three it is
+  field-unverified until she opens the app.
+- [ ] **`feedback` is unchanged for the FORTY-EIGHTH groom** (housekeeping, re-read at the END of the
+  run with every column as the 10-14 item requires) — the whole table including `contact` and
+  `user_id`: **18 rows**, 3 distinct `kind`s, 18 with `contact`, 17 with `user_id`, newest still
+  Courtney's **2026-10-15 12:30** ("Stop auto syncing with nurse grid"), now **52.8 days** old.
+  `paystub_failed` has **still never fired for any reason**, so the 10-13 item's "read a second
+  device" bar is still not met — do not build a worker mitigation.
+- [ ] **The 11-03 `client_error` fix is 32-for-32** (P2 · source:groom · no action) —
+  `client_error` is **30**, newest `2026-11-03 04:04:11`, unchanged for the thirty-second groom.
+- [ ] **The CLAUDE.md smoke figure lagged a night, and the line that says so is the only reason it
+  was caught** (P2 · source:build · no action) — CLAUDE.md read **1,074 assertions** going into
+  tonight while a clean full run reported **1,085**: #241 added eleven §65 rows last night and
+  moved the Done log but not either copy of the figure. Found by arithmetic, not by a check —
+  tonight's twelve rows should have landed on 1,086 and landed on 1,097. Both copies are regenerated
+  from a run now, and the roster figure (63 → 64 when §65 landed) with them. **Not worth gating:**
+  the figure is prose, `§58`'s roll-call already fails on a section that never ran or asserted
+  nothing, and the line's own closing instruction — *regenerate the figure from a run, don't trust
+  the line* — is the mechanism working as designed.
+- [ ] **CABINET MISSED fires for the TWENTY-EIGHTH night, and the brief is now 35.8 days old** (P2 ·
+  housekeeping · needs the owner) — `docs/cos/brief.md` is still `400272a`, committed **2026-11-01
+  12:54:09 UTC**, against an 8-day switch. `scripts/cos_check.mjs` still **passes**, because the
+  switch is not in the gate and the notify line is the whole mechanism — filed for Pat for the
+  **thirty-fifth** time: **gate the build on an over-age brief, or retire the dead-man's-switch
+  claim.** The caps on that directory are all about SIZE, never AGE, so a 33-line brief from a month
+  ago passes every one of them.
+- [ ] **Last night's prediction HELD for the THIRTY-FIRST time** (housekeeping) — `deploy_watch`
+  reads **LIVE** with `index.html` serving **`2773285` (2026-12-06)**, tonight's predecessor #241,
+  exactly as the 12-06 band staked out. `privacy.html`, `ops.html` and `pdf.worker.min.js` all print
+  the truncation sentence, boundary **`e8daa40`** tonight — the figure drifts with clone depth, which
+  is why #210 stopped printing it as a deploy fact.
+  **Tonight's prediction:** tonight's merge **changes `index.html`**, so tomorrow's `deploy_watch`
+  should name tonight's merge commit rather than `2773285`, and the other three should still read
+  `[ok]` with the truncation sentence.
+- [ ] **The gate meta-test is STILL not in CI — thirty-third night** (P2 · `harness:unscoped` ·
+  needs the owner) — the suite is **242** assertions and was **not re-run tonight**, deliberately:
+  `scripts/check_build.mjs` is untouched by this build, and the suite costs ~22 minutes in this
+  container. §36 is a runtime assertion in the Playwright suite, which CI **does** run, so tonight's
+  six measured breaks sit behind the binding gate rather than behind the half that is not in it.
+  The ask is unchanged and still Pat's, still after the existing `Deploy-watch classifier suite`
+  step: `- name: Gate meta-test` / `run: node scripts/test_check_build.mjs`, and
+  `- name: Dashboard-snapshot inventory suite` / `run: node scripts/test_dashboard_snapshot.mjs`
+  (44, <2s). Still **three** one-line workflow edits waiting on one visit, counting #209's
+  `cp terms.html _site/`.
+- [ ] **PR #209 is still open, and tonight did NOT branch over it — THIRTY-FIRST night** (P1 ·
+  needs the owner) — head unchanged at `ceacb5f`, open since 2026-11-06 01:45, now **31.3 days**.
+  Tonight branched to `claude/great-feynman-160ytl`, so #209's head is untouched for the
+  thirty-first run running. The loop prompt's step 3 still says `git checkout -B
+  claude/clause-md-review-9tqlj8 origin/…` followed by `--force-with-lease`, and **that branch is
+  #209's head** — a run that follows the prompt literally still destroys Pat's pending legal review.
+  That prompt is the one artefact no agent can edit, so the standing answer is unchanged: owner-tier
+  work gets its own branch, and #209 should be merged or closed. Its CI is red on purpose since #214
+  (the published-link check names `terms.html`), which is the check working. `docs/cos/now.md` goes
+  un-updated for the THIRTY-SECOND night for the same reason (#209 rewrites T2's whole block);
+  tonight's line went to `docs/cos/inbox.md`. **The one page Pat is meant to read still says
+  "Updated 2026-11-02" — thirty-five days.**
+
+#### What the 12-04 band leaves next
+
+- [ ] **Two P1 drivables remain in the 12-04 persona band, both disclosure copy** (P1 ·
+  source:groom · reading, no action) — in the order the pass filed them: the mutually-exclusive
+  shift types Settings never explains (night-shift-nadia), and which differentials the paystub
+  reader left at a factory default (night-shift-nadia, the other half of a split). `icsIgnored`
+  being write-only is also still open and is the one of the three that is a mechanism rather than
+  copy, which makes it the heavier of them. Nothing in the band is blocked and nothing in it needs
+  Pat.
 
 ### P1 (new, cabinet 2026-11-01)
 - [x] ~~**"Clear all data" leaves the calendar-feed link in the database**~~ — **SHIPPED 2026-11-02**,
@@ -8371,6 +8482,39 @@ _Within each priority, **`drivable` items come first** — they are the ones the
 <!-- GROOM_SEED:END -->
 
 ## Done (log)
+
+- 2026-12-07 — **A feed that moved a shift to a different day kept the pay type she picked, and the
+  confirm card never said so.** Top remaining P1 drivable in the band the 12-04 persona pass
+  replenished (source: swap-savvy-sam), and the 12-06 band's own *"what the 12-04 band leaves next"*
+  listed it first of three. `icsPlanFromExisting` re-applies `shiftType:match.shift.shiftType`
+  verbatim on every update. That default is **right** — nothing should silently re-price work she
+  has already logged — and it is wrong often enough to say out loud: a weekend shift traded onto a
+  weekday stays priced at the weekend differential, and traded the other way it loses the
+  differential she is actually owed. Swapping a weekend for a weekday is the commonest trade there
+  is. Meanwhile `fmtShiftUpdate` spells out date, hours and start — so **the one field the move does
+  not touch was the one field the card never mentioned**, which is the 2026-10-09 update-disclosure
+  item's own argument applied to its own omission. Fixed as one line under the kind note, only when
+  something actually moved: `Moved shifts keep the pay type you picked — Weekend night. Check it
+  still fits the new day.` **Her own differential name first**, because she can rename it and that is
+  what Settings and the Breakdown show her, with the stepper's own chip label as the fallback — which
+  is what carries a pay type that has no differential row at all, i.e. exactly the case where a wrong
+  pay type is hardest to notice. Types are deduped and capped at three. **The split is deliberate and
+  was recorded by the persona pass before this run:** re-pricing the moved shift moves a displayed
+  figure and is Invariant 3, so it is a dedicated wage-core session; telling her is display-only and
+  is the nightly-safe half, and it is worth having whichever way that session later decides — she
+  cannot object to something she is not told about. Twelve assertions in `tests/smoke.mjs` §36,
+  **six measured breaks** (the line not rendered, the guard dropped so it prints on every update,
+  the differential name dropped, the chip fallback dropped, singular/plural swapped, the dedupe
+  dropped), each failing the intended row with no aborts. **Two of the twelve are CONTROLS and they
+  are the reason the other ten are worth anything:** a retimed-only plan and a no-update card must
+  each carry no such line. The obvious implementation — print it whenever there are updates — is
+  green on all ten of the others, and it would have put this note on **125 of the 2026-10-08 sync's
+  128 updates**, where the shift keeps its day and the kept pay type is therefore still correct.
+  Wage core untouched: no dollar figure is read or computed here, `shiftType` was already on the
+  plan, and the equality check is not in play. Smoke 1,085 → **1,097**; roster unchanged at 64,
+  because §36 already existed. **The suite figure in CLAUDE.md read 1,074 going in** — #241 added
+  eleven §65 rows last night without moving the line — so both copies of it were regenerated from a
+  run tonight, which is what that line's own closing parenthesis instructs.
 
 - 2026-12-06 — **The Breakdown printed Federal and State income tax as definite figures off a flat
   12% / 2.5% she may never have entered.** Top remaining P1 drivable in the band the 12-04 persona

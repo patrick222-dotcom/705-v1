@@ -6192,6 +6192,32 @@ function IcsImportSheet({state,differentials,onAnswer,onBack,onNext,onConfirm,on
     if(movedDay>0) kindClauses.push(`${movedDay} ${movedDay===1?'moves':'move'} to a different day`);
     if(retimed>0) kindClauses.push(`${retimed} ${retimed===1?'changes':'change'} time or length`);
     const updateKindNote = kindClauses.join(', ').replace(/^./,c=>c.toUpperCase()) + '.';
+    /* A moved shift KEEPS the pay type she picked: icsPlanFromExisting re-applies `shiftType`
+       verbatim. That is the right default -- nothing should silently re-price work she has already
+       logged -- and it is wrong often enough to say out loud. Trading a weekend shift onto a
+       weekday leaves it priced at the weekend differential; trading the other way loses the
+       differential she is actually owed. Swapping a weekend for a weekday is the commonest trade
+       there is, and the before -> after line names date, hours and start only, so the one field
+       the move does NOT touch was the one field nothing mentioned.
+       Display only. RE-pricing a moved shift moves a displayed figure and is Invariant 3 (a
+       dedicated wage-core session), which is why this half ships on its own: she cannot object to
+       something she is not told about, whichever way that session later decides.
+       Her own differential name first -- it is what Settings and the Breakdown show her and she
+       can rename it -- with the stepper's own chip label as the fallback, which is what carries a
+       pay type that has no differential row. */
+    const movedTypes = [];
+    toUpdate.forEach(u=>{
+      if(!(u.prevDateKey && u.prevDateKey!==u.dateKey)) return;
+      const d = differentials && differentials[u.shiftType];
+      const chip = CHIP_OPTS.find(o=>o[0]===u.shiftType);
+      const lab = (d && d.name) || (chip && chip[1]) || null;
+      if(lab && movedTypes.indexOf(lab)<0) movedTypes.push(lab);
+    });
+    const movedTypeNote = movedDay===0 ? '' :
+      (movedDay===1 ? 'The moved shift keeps' : 'Moved shifts keep')
+      + ' the pay type you picked'
+      + (movedTypes.length ? ' \u2014 ' + movedTypes.slice(0,3).join(', ') + (movedTypes.length>3 ? ' and more' : '') : '')
+      + '. Check it still fits the new day.';
     const clauses = [];
     if(toAdd>0) clauses.push(`add ${toAdd} ${toAdd===1?'shift':'shifts'}`);
     if(toUpdate.length>0) clauses.push(`update ${toUpdate.length} that changed`);
@@ -6225,6 +6251,7 @@ function IcsImportSheet({state,differentials,onAnswer,onBack,onNext,onConfirm,on
           {toUpdate.length>0 &&
             <div className="ics-updates" style={{fontSize:12.5,color:'var(--muted-2)',lineHeight:1.5,margin:'0 0 20px'}}>
               <div>{updateKindNote}</div>
+              {movedTypeNote && <div className="ics-kept-type" style={{marginTop:4}}>{movedTypeNote}</div>}
               <div style={{marginTop:4}}>
                 {toUpdate.slice(0,4).map(fmtShiftUpdate).join('; ')}
                 {toUpdate.length>4 ? ` +${toUpdate.length-4} more` : ''}
