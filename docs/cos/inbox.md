@@ -7,6 +7,24 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-08 · nightly · **A hidden calendar entry had no way back, and nothing in the app said
+  how many there were.** Four places add a uid to the ignore set — the import stepper's two
+  "not a shift" answers, the long-review sheet, and deleting a synced shift — and nothing but
+  *Clear all data* ever removed one. The case that makes it a defect: correcting a mis-coded synced
+  shift means Remove + re-add by hand, which hides the feed's version of it **forever**, so her
+  hand-typed copy keeps being priced while the real shift moves, changes length or is cancelled with
+  none of it reaching her. Settings → DATA now names the count and offers one button to let them be
+  offered again; nothing lands on her calendar until she confirms it in the stepper, and the copy
+  says so, including the part where a shift she already re-added by hand would come back as a second
+  copy. A count and not a list because a uid is all that is stored. Thread: none — calendar sync,
+  not T1/T2/T3.
+  **For Pat:** nothing to decide on the build. The same two of his are still stacking, both one
+  visit: **#209** (the `terms.html` legal review) has been open **32 days** and its branch is the
+  one the nightly prompt still names, and `docs/cos/brief.md` is **36.8 days** old against an 8-day
+  switch — CABINET MISSED has now fired twenty-nine nights running with nothing in the gate behind
+  it. Standing ask unchanged: gate the build on an over-age brief, or retire the dead-man's-switch
+  claim.
+
 - 2026-12-07 · nightly · **A traded shift kept the pay type she picked, and the confirm card did
   not say so.** When the feed moves a shift to another day the planner re-applies her `shiftType`
   verbatim — the right default, since nothing should silently re-price logged work — but a weekend

@@ -124,6 +124,7 @@ const SECTIONS = [
   [63, 'the committee\u2019s caps count ITEMS, and one definition of a thread'],
   [64, 'the jargon glosses onboarding v2 dropped, back where the jargon is'],
   [65, 'Federal and State tax are an ESTIMATE at a rate she may never have entered'],
+  [66, 'the hidden calendar entries have a way back'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -8721,6 +8722,226 @@ const run = async () => {
     await b65.ctx.close();
   }
 
+  /* ---- 66. the hidden calendar entries have a way back ----------------------------------- */
+  if (want(66)) {
+    /* `icsIgnored` had four writers and no reader. The stepper's "Not a shift" and "Ignore
+       these", the long-review sheet's per-row dismissal and `forgetRemovedIcsUids` all add uids;
+       only `clearAll` ever removed one, so every answer was permanent and nothing in the app
+       would even say how many there were.
+       Part A is the Settings disclosure, read off the rendered DOM and the PERSISTED blob (§45
+       and §32's rule: the blob is what the next sync reads). Part B is the claim that actually
+       matters and the one a blob key cannot make on its own -- that a restored uid comes back
+       through the import stepper -- driven against the real sync handlers.
+       Driven SIGNED OUT in part A on purpose: the row sits in DATA rather than under CALENDAR
+       SYNC precisely because a nurse who imported an .ics FILE can fill this set with no feed and
+       no account, and the CALENDAR SYNC block is gated on `user`. If this ever moves under that
+       gate, part A stops finding the row at all. */
+    const openSettings66 = async (page) => {
+      await page.locator('.avatar').click();
+      await page.locator('button[role="menuitem"]:has-text("Settings")').click();
+      await page.waitForSelector('.modal[aria-label="Settings"]', { timeout: 8000 });
+    };
+    /* Swallows its own wait so a missing row is a FAIL on the next line rather than a 30s
+       timeout that ABORTS the run -- §50 and §51 each shipped that mistake once. */
+    const hiddenRow = (page) => page.evaluate(() => {
+      const m = document.querySelector('.modal[aria-label="Settings"]');
+      if (!m) return null;
+      const d = [...m.querySelectorAll('div')].find((x) => /hidden calendar entr/i.test(x.textContent || '')
+        && !x.querySelector('div'));
+      const box = d ? d.parentElement : null;
+      return box ? { text: (box.innerText || '').replace(/\s+/g, ' ').trim(),
+        btn: [...box.querySelectorAll('button')].map((b) => (b.innerText || '').trim()).join('|') } : null;
+    });
+
+    /* ---- A. three hidden entries, signed out: say so, and offer the way out ---- */
+    const UIDS = ['ng-hidden-a@nursegrid', 'ng-hidden-b@nursegrid', 'ng-hidden-c@nursegrid'];
+    const seedA = { ...SEEDED_STATE, icsIgnored: Object.fromEntries(UIDS.map((u) => [u, true])) };
+    const a66 = await newPage(browser, url, { seed: seedA });
+    const trackedA = [];
+    await a66.page.route('**/rest/v1/events*', async (r) => {
+      try { trackedA.push(JSON.parse(r.request().postData() || 'null')); } catch (_) {}
+      await r.fulfill({ status: 201, contentType: 'application/json', body: '[]' });
+    });
+    await a66.page.goto(url, { waitUntil: 'domcontentloaded' });
+    await a66.page.waitForSelector('.hero', { timeout: 20000 });
+    await openSettings66(a66.page);
+    const rowA66 = await hiddenRow(a66.page);
+
+    ok('66 hidden: FLOOR -- a signed-out nurse with hidden entries is told so in Settings',
+      rowA66 !== null, String(rowA66));
+    ok('66 hidden: the count is the three uids in the blob, not a guess',
+      !!rowA66 && /\b3 hidden calendar entries\b/.test(rowA66.text), rowA66 ? rowA66.text : '');
+    ok('66 hidden: it says what they ARE, in her words rather than "icsIgnored"',
+      !!rowA66 && /not a shift/i.test(rowA66.text) && /deleted after syncing/i.test(rowA66.text)
+      && !/icsIgnored|uid/i.test(rowA66.text), rowA66 ? rowA66.text : '');
+    ok('66 hidden: and that nothing will re-offer them -- which is the defect, stated',
+      !!rowA66 && /(won|will not).{0,3}t? offer them again/i.test(rowA66.text), rowA66 ? rowA66.text : '');
+    ok('66 hidden: there is exactly one way out, and it is a button',
+      !!rowA66 && rowA66.btn === 'Offer them again', rowA66 ? rowA66.btn : '');
+
+    /* Swallowed, like `hiddenRow` above: the break that deletes this button is the regression
+       this section exists to catch, and a bare `.click()` on a locator matching nothing times
+       out and ABORTS the run -- which reads as "every assertion after it was never reached"
+       rather than as a failure. §50 and §51 each learned this the hard way. */
+    const tapRestore = async (page) => {
+      const b = page.locator('.modal[aria-label="Settings"] button:has-text("Offer them again")');
+      if ((await b.count()) === 0) return false;
+      await b.first().click({ timeout: 5000 }).catch(() => {});
+      return true;
+    };
+    ok('66 hidden: the way out is tappable, not just rendered', await tapRestore(a66.page), 'no button');
+    /* Fixed wait, never waitForFunction -- the predicate that never comes true is the broken
+       build, and an abort is not a failed assertion. */
+    const storedA = await a66.page.evaluate((k) => new Promise((r) => setTimeout(() => {
+      const b = JSON.parse(localStorage.getItem(k) || '{}');
+      r(Object.keys(b.icsIgnored || {}).sort().join(','));
+    }, 900)), STORAGE_KEY);
+    ok('66 hidden: the tap clears every hidden uid from the blob the next sync reads',
+      storedA === '', storedA);
+
+    const rowAfter = await hiddenRow(a66.page);
+    ok('66 hidden: the row acknowledges itself IN PLACE instead of vanishing with no answer',
+      !!rowAfter && /3 hidden calendar entries are back/i.test(rowAfter.text), rowAfter ? rowAfter.text : '');
+    ok('66 hidden: and the button is gone, so there is no second tap to make',
+      !!rowAfter && rowAfter.btn === '', rowAfter ? rowAfter.btn : '');
+    /* The honest half of the copy. Remove + re-add is HOW a mis-coded synced shift gets corrected
+       (there is no in-place row edit), and her hand-typed copy carries no uid -- so the restored
+       feed event comes back as something NEW and confirming it leaves her holding two. */
+    ok('66 hidden: it warns that a shift she already re-added by hand would come back as a second copy',
+      !!rowAfter && /end up with two/i.test(rowAfter.text) && /until you confirm/i.test(rowAfter.text),
+      rowAfter ? rowAfter.text : '');
+
+    const restoreRows = trackedA.flatMap((b) => (Array.isArray(b) ? b : b ? [b] : []))
+      .filter((r) => r && r.name === 'ics_ignored_restored');
+    ok('66 hidden: tracked exactly once, a count and nothing else -- no uid, no date, no figure',
+      restoreRows.length === 1 && restoreRows[0].props && restoreRows[0].props.n === 3
+      && Object.keys(restoreRows[0].props).join(',') === 'n',
+      JSON.stringify(restoreRows.map((r) => r.props)));
+    await a66.ctx.close();
+
+    /* ---- A2. CONTROLS. Without these, a build that renders the row unconditionally, or one
+             that hardcodes the plural, passes every assertion above. ---- */
+    const b66 = await newPage(browser, url, { seed: { ...SEEDED_STATE } });
+    await b66.page.goto(url, { waitUntil: 'domcontentloaded' });
+    await b66.page.waitForSelector('.hero', { timeout: 20000 });
+    await openSettings66(b66.page);
+    ok('66 hidden: CONTROL -- nothing hidden, so Settings says nothing about hidden entries',
+      (await hiddenRow(b66.page)) === null, JSON.stringify(await hiddenRow(b66.page)));
+    await b66.ctx.close();
+
+    const c66 = await newPage(browser, url, { seed: { ...SEEDED_STATE, icsIgnored: { 'ng-one@nursegrid': true } } });
+    await c66.page.goto(url, { waitUntil: 'domcontentloaded' });
+    await c66.page.waitForSelector('.hero', { timeout: 20000 });
+    await openSettings66(c66.page);
+    const rowC = await hiddenRow(c66.page);
+    /* Scoped to the HEADING, not the whole box: the sentence under it says "Calendar entries you
+       answered..." in every state, so a `!/entries/` over the box would fail a correct build. */
+    ok('66 hidden: CONTROL -- one entry reads "1 hidden calendar entry", singular',
+      !!rowC && /\b1 hidden calendar entry\b/.test(rowC.text) && !/1 hidden calendar entries/i.test(rowC.text),
+      rowC ? rowC.text : '');
+    await c66.ctx.close();
+
+    /* ---- B. the end to end: a restored uid reaches the stepper again ---------------------
+       The blob clear above is the mechanism (`buildIcsImportPlan` passes `ignoredUids:icsIgnored`
+       straight to `icsPlanFromExisting`), but asserting a key went away is not the same claim as
+       "she can get the entry back". Both syncs here are MANUAL, with `syncManualOnly` on, so the
+       only two fetches of the feed are the two taps -- nothing automatic can muddy which sync
+       produced which outcome. Same stub shape as §46. */
+    const FEED_UID = 'ng-restore-me@nursegrid';
+    const dOut = (n) => { const d = new Date(); d.setDate(d.getDate() + n);
+      return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; };
+    const FEED66 = ['BEGIN:VCALENDAR', 'VERSION:2.0',
+      'BEGIN:VEVENT', `UID:${FEED_UID}`, `DTSTART:${dOut(6)}T190000Z`, `DTEND:${dOut(6)}T233000Z`,
+      'SUMMARY:ICU', 'END:VEVENT',
+      'END:VCALENDAR'].join('\r\n');
+    const FEED_URL66 = 'https://app.nursegrid.com/calendars/777/6f1c8e2a-0000-4a11-9c33-abcdef012345';
+
+    const ctxB = await browser.newContext({ ...devices['iPhone 13'] });
+    const pageB = await ctxB.newPage();
+    if (STEP_TIMEOUT) { pageB.setDefaultTimeout(STEP_TIMEOUT); pageB.setDefaultNavigationTimeout(30000); }
+    const errB = [];
+    pageB.on('pageerror', (e) => errB.push(e.message));
+    await pageB.addInitScript(([feed, feedUrl, blob]) => {
+      window.__ev = []; window.__invokes = 0;
+      const A = { user: { id: '11111111-1111-4111-8111-111111111111', email: 'a@example.com' },
+        access_token: 'a', refresh_token: 'a' };
+      let real;
+      Object.defineProperty(window, 'supabase', {
+        configurable: true,
+        get() { return real; },
+        set(v) {
+          if (v && v.createClient) {
+            const orig = v.createClient.bind(v);
+            v.createClient = (...a) => {
+              const c = orig(...a);
+              try {
+                c.auth.getSession = async () => ({ data: { session: A }, error: null });
+                c.auth.onAuthStateChange = () => ({ data: { subscription: { unsubscribe() {} } } });
+                c.from = (table) => {
+                  const q = { _op: 'select' };
+                  for (const m of ['select', 'eq', 'order', 'limit', 'maybeSingle', 'single', 'update', 'delete']) q[m] = () => q;
+                  q.insert = (row) => { q._op = 'insert'; if (table === 'events') window.__ev.push(row); return q; };
+                  q.upsert = () => { q._op = 'upsert'; return q; };
+                  q.then = (res, rej) => {
+                    if (q._op !== 'select') return Promise.resolve({ error: null }).then(res, rej);
+                    if (table === 'ical_subscriptions') {
+                      return Promise.resolve({ data: { ical_url: feedUrl, provider: 'nursegrid', last_synced: null }, error: null }).then(res, rej);
+                    }
+                    if (table === 'user_data') {
+                      return Promise.resolve({ data: { data: blob, updated_at: '2026-12-08T00:00:00.000Z' }, error: null }).then(res, rej);
+                    }
+                    return Promise.resolve({ data: null, error: { code: 'PGRST116', message: 'no row' } }).then(res, rej);
+                  };
+                  return q;
+                };
+                /* defineProperty, not assignment: `functions` is a setter-less accessor, so
+                   `c.functions = fx` silently writes nothing (§27's lesson; __invokes proves it). */
+                const fx = { invoke: async () => { window.__invokes++; return { data: feed, error: null }; } };
+                Object.defineProperty(c, 'functions', { value: fx, configurable: true });
+              } catch (_) {}
+              return c;
+            };
+          }
+          real = v;
+        },
+      });
+    }, [FEED66, FEED_URL66, { ...SEEDED_STATE, syncManualOnly: true, icsIgnored: { [FEED_UID]: true } }]);
+    await pageB.goto(url, { waitUntil: 'domcontentloaded' });
+    await pageB.waitForSelector('.avatar', { timeout: 20000 });
+    await pageB.waitForTimeout(2000);
+
+    const results66 = () => pageB.evaluate(() => (window.__ev || [])
+      .filter((r) => r && r.name === 'ics_sync_result').map((r) => r.props && r.props.result));
+    const sheetOpen = () => pageB.evaluate(() => !!document.querySelector('.sheet[aria-label="Classify imported shift"]'));
+
+    ok('66 restore: FLOOR -- no automatic sync fired, so both feed reads below are the taps',
+      (await pageB.evaluate(() => window.__invokes)) === 0,
+      String(await pageB.evaluate(() => window.__invokes)));
+
+    await openSettings66(pageB);
+    await pageB.locator('.modal[aria-label="Settings"] button:has-text("Sync now")').click();
+    await pageB.waitForTimeout(2500);
+    ok('66 restore: the hidden uid is suppressed -- the feed carries it and the stepper stays shut',
+      (await pageB.evaluate(() => window.__invokes)) === 1 && (await sheetOpen()) === false,
+      `invokes=${await pageB.evaluate(() => window.__invokes)} sheet=${await sheetOpen()}`);
+    ok('66 restore: and the sync reports up_to_date, so the plan really was empty',
+      (await results66()).join(',') === 'up_to_date', (await results66()).join(','));
+
+    ok('66 restore: the way out is offered on the signed-in sheet too', await tapRestore(pageB), 'no button');
+    await pageB.waitForTimeout(400);
+    await pageB.locator('.modal[aria-label="Settings"] button:has-text("Sync now")').click();
+    await pageB.waitForTimeout(2500);
+    ok('66 restore: THE CLAIM -- after the tap the same feed event reaches the stepper again',
+      (await sheetOpen()) === true,
+      `invokes=${await pageB.evaluate(() => window.__invokes)} sheet=${await sheetOpen()}`);
+    ok('66 restore: and this sync reports changes, where the one before it reported up_to_date',
+      (await results66()).join(',') === 'up_to_date,changes', (await results66()).join(','));
+
+    const realB = errB.filter((e) => !isExpectedNetwork(e));
+    ok('66 hidden: no page errors across section 66', realB.length === 0, realB[0] || '');
+    await ctxB.close();
+  }
+
   await browser.close();
   server.close();
   rmSync(SCRATCH, { recursive: true, force: true });
@@ -8843,8 +9064,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 64 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 64,
+    ok('roll-call: a full run means all 65 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 65,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58

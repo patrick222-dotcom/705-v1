@@ -3874,8 +3874,12 @@ the first time since 2026-10-14.
   differently — check it against your stub"* (6401). **This is the natural follow-on to tonight's
   build** — same sheet, same class of defect, and tonight's third row slot is the mechanism it
   would use. Copy only; no rate and no `computeNet`.
-- [ ] **Re-coding a synced shift detaches it from the feed FOREVER, and `icsIgnored` is
-  write-only** (P1 · source:persona (swap-savvy-sam) · `harness:drivable`) — there is no in-place
+- [x] ~~**Re-coding a synced shift detaches it from the feed FOREVER, and `icsIgnored` is
+  write-only**~~ — **SHIPPED 2026-12-08**, tonight's build (see Done log). (P1 · source:persona
+  (swap-savvy-sam) · `harness:drivable`) **Taken because it is the top remaining P1 drivable by
+  this band's own filing order, and because the 12-06 and 12-07 bands each listed it as open and
+  "the one that is a mechanism rather than copy" without taking it** — three consecutive nights of
+  disclosure copy had gone past it. Original note below. — there is no in-place
   row edit, so the only way to re-code a mis-inferred shift is Remove + re-add;
   `forgetRemovedIcsUids` (`index.html`:4746) then writes that `icsUid` into `icsIgnored`, and
   `icsPlanFromExisting` drops it from every future plan (`if(ev.uid && ignoredUids[ev.uid]) return;`
@@ -4451,6 +4455,131 @@ merge conflict on a legal-text review. Placed below, every diff applies cleanly.
   being write-only is also still open and is the one of the three that is a mechanism rather than
   copy, which makes it the heavier of them. Nothing in the band is blocked and nothing in it needs
   Pat.
+
+### P1 (new, groom 2026-12-08)
+
+**Why this band sits BELOW the 11-06 through 12-07 bands instead of at the top of `## Queue`:**
+unchanged for the thirty-second run — PR #209 (the `terms.html` draft, open for Pat since
+2026-11-06) inserts its own `### P1` band at line 29, and another insert at that hunk hands him a
+merge conflict on a legal-text review. Placed below, every diff in `## Queue` applies cleanly.
+
+**MEASURED TONIGHT, and it retires half of the paragraph above: #209 ALREADY conflicts, and the
+band placement no longer prevents it** (P2 · source:build · needs the owner) — a trial merge
+(`git merge-tree` against the merge base `aa53aec`) reports **two conflicts between #209 and the
+deploy-branch tip with tonight's commit NOT in the tree at all**: `BACKLOG.md` at the head of
+`## Done (log)`, and `tests/smoke.mjs` where each night appends a section. Both are files every
+nightly touches by construction, so this has been true for some unknown number of the thirty-two
+runs that have each written a careful paragraph about avoiding it. What the convention still buys
+is real but smaller than it has been claiming: the `## Queue` hunk at line 29 stays clean, so the
+conflict Pat meets is in a changelog and a test file rather than in the queue he reads. **`index.html`
+merges cleanly** — tonight's lowest edit ends at line 7711 and #209's single hunk starts at 7768,
+57 lines clear, which is the loop prompt's "same region" test answered by measurement rather than
+by eye. Worth one line for the next run: keep placing bands at the bottom (it is free), but do not
+write that it is what keeps #209 mergeable, because it is not.
+
+#### What the 12-04 band leaves next
+
+- [ ] **Two P1 drivables remain in the 12-04 persona band, and BOTH are now disclosure copy** (P1 ·
+  source:groom · reading, no action) — in the order the pass filed them: the mutually-exclusive
+  shift types Settings never explains (night-shift-nadia), and which differentials the paystub
+  reader left at a factory default (night-shift-nadia, the other half of a split). Tonight took the
+  third, `icsIgnored` being write-only, which both the 12-06 and 12-07 bands had named as the one
+  mechanism among them and neither had taken — **three consecutive nights of copy had gone past a
+  mechanism defect those same two bands were calling heavier.** Worth one line for the next run:
+  when a band lists an item as "also still open and heavier", that is a reason to take it, not a
+  reason to keep describing it. Nothing left in the band is blocked and nothing in it needs Pat.
+- [ ] **The import stepper's missing overtime answer is the band's last `unscoped` item** (P1 ·
+  source:persona (swap-savvy-sam) · `harness:unscoped`) — carried unchanged: with
+  `otMethod='flagged'` every feed shift lands `isOvertime:false` and can never be marked, so the
+  app reports zero premium hours for everything that arrived through NurseGrid. Still a design call
+  (the chip row is single-select by design and overtime is a second axis), so still not nightly
+  work.
+
+#### Housekeeping — tonight's groom reads
+
+- [ ] **ZERO new `events` rows for the THIRD groom running — the 12-05 burst was a one-off** (P2 ·
+  source:groom · no action) — `events` is **1,884**, unchanged, newest still `2026-12-05 11:29:21`,
+  now **68.6h** old. Three consecutive grooms at the same row count, so the 29-row eleven-minute
+  burst of 12-05 has not repeated. The 12-06 finding stands and is the one to carry: those eight
+  ids are plain uuids on Chrome/131 with no self-identifying UA, every `session_end` reporting
+  `secs:0` or `secs:1` with `shifts:0` and `ob:0`, so **a user-agent deny-list would pass all eight
+  through as activations** and the device classifier needs a dwell-time or burst rule instead.
+  CLAUDE.md's standing rule is unchanged: no activation figure may be quoted off this table.
+- [ ] **`silence_watch` tipped to SILENT_BUT_HEALTHY, exactly as the 12-07 band predicted** (P2 ·
+  source:groom · no action) — newest row **68.6h** against a 48h window, and the health side is
+  intact: badgebudget.com serves 587,612 characters with 5 SRI scripts and the `events` insert
+  policy holds. **The falsifiable prediction the 12-07 band staked out came true on the nose** —
+  it said "absent any new row, tomorrow's groom reads `SILENT_BUT_HEALTHY`". This is the watch
+  working, not a fault: it answers *is telemetry alive?* and nothing else, and the only reason it
+  read FRESH for the eight grooms before this was a crawler's row.
+  **Falsifiable prediction:** absent any new row, tomorrow's groom reads `SILENT_BUT_HEALTHY` again
+  (the verdict has no further state to fall to — only a failed health check would make it
+  `SILENT_AND_UNHEALTHY`, and that is what would exit non-zero).
+- [ ] **`access_watch` reads TIGHT on its twenty-sixth night, 16/16** (P2 · source:groom · no
+  action) — unchanged rule for rule: `ical_subscriptions` RLS on with four `auth.uid() = user_id`
+  policies and `authenticated` the only role in its ACL, `user_data` owner-gated on all four
+  commands, `events`/`feedback` with no SELECT for either role, `ops_admins` at zero policies, five
+  `ops_*` functions still SECURITY DEFINER and not executable by `anon`. **Still not a probe** — it
+  reads the catalog and never connects as `anon`.
+- [ ] **The TRUNCATE grant is unchanged and still needs a dedicated session** (P2 · carried from
+  2026-11-13 · needs the owner) — `anon` still holds TRUNCATE on `events`, `feedback` and
+  `user_data`, visible in tonight's `access_watch` output; TRUNCATE is the one verb RLS does not
+  cover. Not reachable over PostgREST, which is why it has stayed P2 for twenty-five nights rather
+  than becoming a P0. Revoking it is a migration, so it is not nightly work.
+- [ ] **Courtney's 11-19 sync-plan row is still the newest sync evidence — nineteenth night** (P2 ·
+  housekeeping) — her device `f184ffa5-4cce-40ec-ac4c-fee9f0cc3c22` last filed at **2026-11-19
+  18:13:57**, **18.6 days** ago. `ics_import_done` **10** (last 2026-10-10), `ics_sync_result`
+  **44**, `ics_sync_done` **29** — all three identical for eighteen grooms. `ics_autosync_pref` and
+  `ics_autosync_off` both **zero rows from any device, ever**, still expected. Tonight's build adds
+  a **twelfth** `ics_*` name (`ics_ignored_restored`) that starts at zero rows, and the honest
+  reading of that zero is the same as the other two: it means the surface has not been met, not
+  that it does not work. `ics_longreview_dismissed` has exactly **1** row ever (2026-10-10), which
+  is the one real device that hit the dead end the 12-05 build fixed.
+- [ ] **`feedback` is unchanged for the FORTY-NINTH groom** (housekeeping, re-read at the END of the
+  run with every column as the 10-14 item requires) — the whole table including `contact` and
+  `user_id`: **18 rows**, newest still Courtney's **2026-10-15 12:30** ("Stop auto syncing with
+  nurse grid"), now **53.8 days** old. `paystub_failed` has **still never fired for any reason**,
+  so the 10-13 item's "read a second device" bar is still not met — do not build a worker
+  mitigation.
+- [ ] **The 11-03 `client_error` fix is 33-for-33** (P2 · source:groom · no action) —
+  `client_error` is **30**, newest `2026-11-03 04:04:11`, unchanged for the thirty-third groom.
+- [ ] **CABINET MISSED fires for the TWENTY-NINTH night, and the brief is now 36.8 days old** (P2 ·
+  housekeeping · needs the owner) — `docs/cos/brief.md` is still `400272a`, committed **2026-11-01
+  12:54:09 UTC**, against an 8-day switch. `scripts/cos_check.mjs` still **passes**, because the
+  switch is not in the gate and the notify line is the whole mechanism — filed for Pat for the
+  **thirty-sixth** time: **gate the build on an over-age brief, or retire the dead-man's-switch
+  claim.** The caps on that directory are all about SIZE, never AGE, so a 33-line brief from a month
+  ago passes every one of them.
+- [ ] **Last night's prediction HELD for the THIRTY-SECOND time** (housekeeping) — `deploy_watch`
+  reads **LIVE** with `index.html` serving **`393681c` (2026-12-07)**, tonight's predecessor #242,
+  exactly as the 12-07 band staked out. `privacy.html`, `ops.html` and `pdf.worker.min.js` all print
+  the truncation sentence, boundary **`d438d58`** tonight — the figure drifts with clone depth, which
+  is why #210 stopped printing it as a deploy fact.
+  **Tonight's prediction:** tonight's merge **changes `index.html`**, so tomorrow's `deploy_watch`
+  should name tonight's merge commit rather than `393681c`, and the other three should still read
+  `[ok]` with the truncation sentence.
+- [ ] **The gate meta-test is STILL not in CI — thirty-fourth night** (P2 · `harness:unscoped` ·
+  needs the owner) — the suite is **242** assertions and was **not re-run tonight**, deliberately:
+  `scripts/check_build.mjs` is untouched by this build, and the suite costs ~22 minutes in this
+  container. §66 is a runtime assertion in the Playwright suite, which CI **does** run, so tonight's
+  nine measured breaks sit behind the binding gate rather than behind the half that is not in it.
+  The ask is unchanged and still Pat's, still after the existing `Deploy-watch classifier suite`
+  step: `- name: Gate meta-test` / `run: node scripts/test_check_build.mjs`, and
+  `- name: Dashboard-snapshot inventory suite` / `run: node scripts/test_dashboard_snapshot.mjs`
+  (44, <2s). Still **three** one-line workflow edits waiting on one visit, counting #209's
+  `cp terms.html _site/`.
+- [ ] **PR #209 is still open, and tonight did NOT branch over it — THIRTY-SECOND night** (P1 ·
+  needs the owner) — head unchanged at `ceacb5f`, open since 2026-11-06 01:45, now **32.3 days**.
+  Tonight branched to `claude/great-feynman-z1wo90`, so #209's head is untouched for the
+  thirty-second run running. The loop prompt's step 3 still says `git checkout -B
+  claude/clause-md-review-9tqlj8 origin/…` followed by `--force-with-lease`, and **that branch is
+  #209's head** — a run that follows the prompt literally still destroys Pat's pending legal review.
+  That prompt is the one artefact no agent can edit, so the standing answer is unchanged: owner-tier
+  work gets its own branch, and #209 should be merged or closed. Its CI is red on purpose since #214
+  (the published-link check names `terms.html`), which is the check working. `docs/cos/now.md` goes
+  un-updated for the THIRTY-THIRD night for the same reason (#209 rewrites T2's whole block);
+  tonight's line went to `docs/cos/inbox.md`. **The one page Pat is meant to read still says
+  "Updated 2026-11-02" — thirty-six days.**
 
 ### P1 (new, cabinet 2026-11-01)
 - [x] ~~**"Clear all data" leaves the calendar-feed link in the database**~~ — **SHIPPED 2026-11-02**,
@@ -8482,6 +8611,59 @@ _Within each priority, **`drivable` items come first** — they are the ones the
 <!-- GROOM_SEED:END -->
 
 ## Done (log)
+
+- 2026-12-08 — **`icsIgnored` was write-only, so re-coding a synced shift detached it from the feed
+  forever.** Top remaining P1 drivable by the 12-04 persona band's own filing order (source:
+  swap-savvy-sam), and the one the 12-06 and 12-07 bands each listed as open and *"a mechanism
+  rather than copy"* without taking — three consecutive nights of disclosure copy had gone past it.
+  **Four writers, no reader.** The import stepper's *"Not a shift"* and *"Ignore these"* answers,
+  the long-review sheet's per-row dismissal and `forgetRemovedIcsUids` all add uids to
+  `icsIgnored`; nothing but `clearAll` ever took one out, and no surface in the app read the set at
+  all — not even to say how big it was. `icsPlanFromExisting` then drops those uids from **every
+  future plan**, which is what makes it a defect rather than a tidiness item: the day sheet has no
+  in-place row edit, so correcting a mis-coded synced shift means Remove + add it back by hand, the
+  remove records the uid, her hand-added copy carries no `icsUid` — and the feed's version of that
+  shift can now move, change length or be cancelled with none of it ever reaching her. Her copy
+  keeps being priced. That is the phantom-shift direction of error, and the only recovery was
+  **Clear all data**, the same dead end the 12-05 build closed one surface over.
+  **The other half of a decision already taken, not a reversal of it.** Recording the uid on delete
+  is still right — it is what stopped the re-propose loop Courtney reported on 2026-10-14 (*"it
+  keeps asking me to approve of the shifts that it's trying to sync"*) — and nothing about when or
+  whether it is written has changed. What shipped is the missing reverse: a row in Settings → DATA
+  that names the count and a single **Offer them again** button.
+  **A count and not a list, by construction**: `icsIgnored` is `{uid:true}` and nothing else — no
+  title (Invariant 13) and no date — so the only surface that could ever name these entries is the
+  import stepper, which is precisely the surface they never reach. Worth writing down so nobody
+  later reads the missing list as laziness.
+  **In DATA rather than under CALENDAR SYNC**, because that section is gated on `user` and a nurse
+  who imported an .ics **file** while signed out can fill this set with no feed and no account.
+  That placement is the single sharpest break of the nine: moving the row under the `user` gate
+  turns **twelve** of §66's part-A rows red while **all four** part-B rows stay green, which is
+  what proves the signed-out drive is the only thing holding the claim.
+  **Not the "remove all" the long-review sheet refuses:** that one would delete shifts off a list
+  she has not read, while this only un-hides, and every restored entry still comes back through the
+  stepper and has to be confirmed before one shift is written. The acknowledgement says the honest
+  part out loud — *"if you already added one back by hand, skip it there so you don't end up with
+  two"* — because a restored uid returns as something **new** and confirming it would leave her
+  holding both copies. One coarse row, `ics_ignored_restored {n}`: a count, no uid, no date, no
+  figure. The event inventory picked it up with no edit (63 → **64** names), which is the 11-09 AST
+  walk doing its job.
+  **Twenty assertions in `tests/smoke.mjs` §66, nine measured breaks**, and the section has two
+  independent halves because the cheap half cannot make the real claim: part A reads the row off the
+  DOM and the clear off the **persisted blob** (§45 and §32's rule — the blob is what the next sync
+  reads), while **part B drives the real sync handlers twice** and asserts that the same feed event
+  is suppressed before the tap (`up_to_date`, stepper shut) and reaches the stepper after it
+  (`changes`, *Classify imported shift* open). The break that neuters `restoreIgnoredIcs` to a
+  no-op is caught by the blob row **and both part-B rows**, which is what keeps part B from being
+  decorative. Two CONTROLS, both needed: an empty set must render **nothing** (otherwise a row that
+  always shows passes every copy assertion above it), and one entry must read *"1 hidden calendar
+  entry"* singular. Two lessons adopted rather than re-learned: §50/§51's — the restore tap is
+  swallowed through a `.count()` guard, so the break that deletes the button **fails fifteen rows
+  instead of aborting on a 30s timeout** (it aborted after five on the first measurement, which is
+  how the guard got written); and the singular control's own first draft was over-broad, failing a
+  correct build because the explanatory sentence legitimately reads *"Calendar entries you
+  answered…"* — scoped to the heading now. Smoke 1,097 → **1,117** (regenerated from the run: an earlier draft of this entry and of CLAUDE.md both said 1,109 off a miscount of the section's own rows, which is the exact failure the smoke-figure line warns about — *regenerate the figure from a run, don't trust the line*), roster 64 → **65**.
+  Gate 21/21, groom-seed 33/33, core 207/207, dashboard inventory 44/44.
 
 - 2026-12-07 — **A feed that moved a shift to a different day kept the pay type she picked, and the
   confirm card never said so.** Top remaining P1 drivable in the band the 12-04 persona pass

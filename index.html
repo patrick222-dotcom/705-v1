@@ -5132,6 +5132,33 @@ function App(){
     longFixedCount.current = 0;
   };
 
+  /* `icsIgnored` was WRITE-ONLY until here (2026-12-08). Four places add to it -- the stepper's
+     "Not a shift" and "Ignore these" answers, the long-review sheet's per-row dismissal, and
+     `forgetRemovedIcsUids` when she deletes a synced shift -- and nothing but `clearAll` ever
+     took anything out, so every one of those answers was permanent and invisible.
+     The case that makes it a defect rather than a tidiness item: the day sheet has no in-place
+     row edit, so correcting a mis-coded synced shift means Remove + add it back by hand. The
+     remove records the uid here, the hand-added copy carries no `icsUid`, and the feed's event
+     is then dropped from every future plan (`icsPlanFromExisting`). Her copy keeps being priced
+     while the feed's version of it moves, changes length or is cancelled, and nothing on screen
+     says the two have parted company. That is the phantom-shift direction of error.
+     This is the other half of a decision already taken, NOT a reversal of it: recording the uid
+     on delete is still right (it is what stopped the re-propose loop Courtney reported on
+     2026-10-14), and nothing here changes when or whether it is written.
+     All of them at once, and the count is all that can be shown: `icsIgnored` is `{uid:true}`
+     and nothing else. Titles are never stored (Invariant 13) and no date is kept either, so a
+     per-entry list is impossible from Settings by construction -- the only surface that could
+     name them is the import stepper, which is precisely the surface these uids never reach.
+     Don't read this as the "remove all" the long-review sheet refuses: that one would DELETE
+     shifts off a list she has not read, while this only un-hides, and every restored entry still
+     has to come back through the stepper and be confirmed before a single shift is written. */
+  const restoreIgnoredIcs = ()=>{
+    const n = Object.keys(icsIgnored).length;
+    if(!n) return;
+    setIcsIgnored({});
+    track('ics_ignored_restored', {n}, user&&user.id);
+  };
+
   const icsConfirmImport = ()=>{
     if(!icsImport) return;
     const { groups, toUpdate, answers } = icsImport;
@@ -5959,6 +5986,7 @@ function App(){
             onIcalHowTo: ()=>{ track('ical_howto_opened',{surface:'settings'},user&&user.id);
                                setShowSettings(false); setShowIcalHowTo(true); },
             onSaveIcalUrl, onRemoveIcalUrl, onSyncIcal:()=>runIcalSync({manual:true}),
+            icsIgnoredCount: Object.keys(icsIgnored).length, onRestoreIgnoredIcs: restoreIgnoredIcs,
             onFeedback:()=>{ setShowSettings(false); openFeedback('Settings'); },
             onShare:()=>{ setShowSettings(false); openShare('settings'); }}} />}
 
@@ -7353,6 +7381,7 @@ function Settings(props){
     goals,setGoals,keepRatio,
     exportData,exportICS,onImport,onPaystub,parsing,clearAll,onFeedback,onShare,onImportICS,
     user,icalUrl,setIcalUrl,icalSub,icalBusy,syncManualOnly,setSyncManualOnly,onSaveIcalUrl,onRemoveIcalUrl,onSyncIcal,onIcalHowTo,
+    icsIgnoredCount,onRestoreIgnoredIcs,
     workPeriod,setWorkPeriod,otMethod,setOtMethod,mealBreakMins,setMealMins,mealBreakMode,setMealMode,
     otPeriodHours,setOtPeriodHours,otPeriodDays,setOtPeriodDays,otPeriodStart,setOtPeriodStart,periodStartToday,
     rateChanges,setRateChanges,rateToday,nextPeriodStart,payItems,setPayItems}=props;
@@ -7361,6 +7390,10 @@ function Settings(props){
      Add button: nothing here commits on blur, so a tap straight from the field to Add can't lose it. */
   const [raiseFrom,setRaiseFrom]=useState(nextPeriodStart||todayISO());
   const [raiseRate,setRaiseRate]=useState('');
+  /* How many hidden entries the "Offer them again" tap released, kept locally because the prop it
+     is reporting on goes to 0 the instant the tap lands. 0 means "not tapped in this visit", which
+     is what the row below switches on -- so re-opening Settings shows the ordinary state again. */
+  const [icsRestored,setIcsRestored]=useState(0);
   const raises = rateChanges||[];
   const fmtFrom = k => parseISODate(k).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
   const addRaise=()=>{
@@ -7650,6 +7683,32 @@ function Settings(props){
         <div className="hint" style={{fontSize:11.5,color:'var(--muted-2)',marginTop:8}}>Scan paystub: PDF · read on your device, never uploaded.</div>
         <div className="hint" style={{fontSize:11.5,color:'var(--muted-2)',marginTop:4}}>Re-export after schedule changes — your calendar app updates the same events.</div>
         <div className="hint" style={{fontSize:11.5,color:'var(--muted-2)',marginTop:4}}>From NurseGrid: sync your schedule to your phone's calendar, export it as .ics, then import here.</div>
+
+        {/* The only read of `icsIgnored` anywhere in the UI, and the only way out of it short of
+            "Clear all data" -- see `restoreIgnoredIcs` for why that mattered. Sits in DATA rather
+            than under CALENDAR SYNC on purpose: that section is gated on `user`, and a nurse who
+            imported an .ics FILE while signed out can fill this set without ever having a feed.
+            A count and not a list, because a count is the whole of what is stored.
+            The second line of the restored state is load-bearing, not reassurance: if she
+            corrected a shift by Remove + re-add, her hand-typed copy has no uid, so the feed's
+            event comes back as something NEW and confirming it would leave her holding two. The
+            stepper is where that is decidable, so the copy points at it. */}
+        {(icsIgnoredCount>0 || icsRestored>0) &&
+          <div style={{marginTop:12,padding:'11px 13px',border:'1px solid var(--line)',borderRadius:14,background:'var(--sage-tint)'}}>
+            <div style={{fontWeight:600,fontSize:13.5}}>
+              {icsRestored>0
+                ? (icsRestored===1 ? '1 hidden calendar entry is back' : icsRestored+' hidden calendar entries are back')
+                : (icsIgnoredCount===1 ? '1 hidden calendar entry' : icsIgnoredCount+' hidden calendar entries')}
+            </div>
+            <div className="hint" style={{fontSize:11.5,color:'var(--muted-2)',marginTop:3,lineHeight:1.5}}>
+              {icsRestored>0
+                ? 'Your next sync will ask about them again. Nothing lands on your calendar until you confirm it — and if you already added one back by hand, skip it there so you don’t end up with two.'
+                : 'Calendar entries you answered “Not a shift” for, or deleted after syncing. BadgeBudget won’t offer them again.'}
+            </div>
+            {icsRestored===0 &&
+              <button className="btn btn-ghost btn-sm" style={{marginTop:9}}
+                onClick={()=>{ setIcsRestored(icsIgnoredCount); onRestoreIgnoredIcs(); }}>Offer them again</button>}
+          </div>}
 
         {user &&
           <div style={{marginTop:18}}>
