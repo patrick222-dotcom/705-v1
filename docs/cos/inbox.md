@@ -16,7 +16,12 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
   less. `patternCellShiftType` and `inferShiftType` both already know the weekend mapping; only
   the sheet did not. Shipped as a tappable hint and never a new default: re-seeding the draft
   moves a displayed figure and `firstActiveShiftType` is named in Invariant 3, so the tap is hers.
-  Four rules, each with a measured break; `tests/smoke.mjs` §68, 24 assertions, 8 breaks, 2 GREENS.
+  Six reasons to stay silent, each with a measured break; `tests/smoke.mjs` §68, 30 assertions,
+  13 breaks, 3 GREENS. **The blind eval scored the first build 6/10 against a predicted 8** and
+  bought three of those six: a counterpart paying LESS was still offered (a measured $140 loss on
+  one unit's numbers), a day that already holds a shift was pointed at money the tap cannot move,
+  and gating the offer on "has she picked a type" silenced the case worth most. Shipped as #247
+  (LIVE at `1bdd6f6`) plus a follow-up PR carrying the fixes.
   Thread: none — Add-a-shift UI, not T1/T2/T3.
   **For Pat:** nothing to decide on the build. **#209** (the `terms.html` legal review) is now open
   **34 days**, and `docs/cos/brief.md` is over a month old. · → needs outcome

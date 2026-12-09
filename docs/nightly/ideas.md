@@ -10,6 +10,14 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Open
 
+- [ ] **The weekend hint should read the START time, not just the lit chip** — per-diem-priya ·
+  a 7:00 AM Saturday with the default `Night` lit is offered *Weekend night*, which is the wrong
+  weekend differential for a day shift · V3/C5/E1 = 15 · added 2026-12-09 (blind eval of §68).
+  Measured: Saturday, start 07:00, type untouched → the hint says "price this as Weekend night",
+  inflating 12h by the weekend-night-over-weekend-day gap. `inferShiftType` already does this from
+  the start hour (`>=19 or <5` → night) and is the function to reuse. Hint copy only; the chip the
+  tap lights is still one she can change.
+
 - [ ] **Shift-type chips say what each one pays ("Night · +$10.00/hr")** — new-grad-nia · the
   overtime chip one row down already carries its rule, so the shift-type chips are the odd ones
   out, and the amounts are shown exactly once in onboarding · V4/C5/E1 = 20 · added 2026-12-09

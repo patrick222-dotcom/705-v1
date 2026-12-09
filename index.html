@@ -6696,7 +6696,10 @@ const withPayEvent = (o, src) => {
    so no dollar figure moves until she asks for it.
    The two pairs are the two the app's own painter maps. Anything else -- holiday,
    bonus-incentive, a differential she created herself -- gets NO hint, because nothing here
-   knows what its weekend equivalent would be, and guessing one would be worse than silence. */
+   knows what its weekend equivalent would be, and guessing one would be worse than silence.
+   Four reasons to stay silent, and every one of them is a measured defect of an earlier draft
+   rather than a hypothetical: no knowable counterpart, the counterpart switched off, the
+   counterpart paying no more than what is lit, and a lit type that is already a weekend one. */
 const WEEKEND_COUNTERPART = { night:'weekend-eve', base:'weekend-day' };
 function weekendSuggestion(dateKeyStr, shiftType, differentials){
   if(!dateKeyStr) return null;
@@ -6712,17 +6715,24 @@ function weekendSuggestion(dateKeyStr, shiftType, differentials){
   const cand = differentials && differentials[k];
   /* `active:false` means "don't offer me this" (Architecture), which is exactly what this is. */
   if(!cand || !cand.active) return null;
+  const cur = differentials[shiftType];
+  if(!cur) return null;
+  /* It must actually pay MORE, or this is advice that costs her money. Found by the blind eval
+     of the first build: on a unit where Night is +$20 and Weekend night is +$5 -- her numbers to
+     type, and some contracts really are that way round -- the hint read "tap to price this as
+     Weekend night" and the tap took a 12h Saturday from +$766 to +$626 take-home, a $140 LOSS.
+     The `active` check alone cannot see that; it only knows she is willing to be offered the chip.
+     Compared as two stored numbers of the same kind, never by pricing anything: a differential
+     carries a `type`, so a dollar amount and a multiplier are not comparable, and the honest
+     answer when they differ is SILENCE. That keeps this out of wage core -- nothing here computes
+     money, and the hint only ever gates whether a sentence renders. */
+  if(String(cand.type) !== String(cur.type)) return null;
+  if(!(Number(cand.amount) > Number(cur.amount))) return null;
   return { key:k, name:cand.name, day: dow===6 ? 'Saturday' : 'Sunday' };
 }
 function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents,existingNote,baseRate,keepRatio,templates,goals,onSaveTemplate,onDeleteTemplate,userId,onClose,onSave,job}){
   const [list,setList] = useState(existing.map(s=>({...s})));
   const [shiftType,setType] = useState(()=>firstActiveShiftType(differentials));
-  // True once she has picked a shift type on this sheet herself. The weekend hint below is about
-  // the DEFAULT being day-blind, so once she has chosen, the sheet is doing what she told it and
-  // the hint stands down -- that is what keeps it advice rather than a nag. Deliberately not
-  // `configDirtySinceAdd`, which also trips on hours/bonus/start, and deliberately not set by the
-  // re-seed effect below, which is the sync poll's doing and not hers.
-  const [typePicked,setTypePicked] = useState(false);
   const [hours,setHours] = useState(12);
   const [bonusType,setBonus] = useState('none');
   const [customBonus,setCustomBonus] = useState(0);
@@ -6767,7 +6777,20 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
   const dt = days.find(d=>keyOf(d)===dateKey);
   const dateLabel = dt ? dt.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})
                        : fmtDateShort(dateKey);
-  const wkHint = typePicked ? null : weekendSuggestion(dateKey, shiftType, differentials);
+  /* Two sheet-level gates, both from the blind eval of the first build.
+     `list.length`: on a day that already holds a shift, the hint pointed at money it cannot move
+     -- the tap re-types the blank DRAFT, her saved row keeps its own type, and the only way to
+     act on it is "+ Add to this day", which stages a SECOND shift (she ended up with Night ×12h
+     and Weekend night ×12h on one Saturday, 24 paid hours). There is no in-place row edit yet, so
+     the honest thing is to say nothing; editing a logged shift in place is its own open item.
+     `off`: never invite her to price a shift on a day she has marked as off.
+     Deliberately NOT gated on "has she picked a type yet". The first build was, and the eval
+     named the cost: picking `Day (regular)` on a Sunday is a choice about day vs night, not about
+     weekday vs weekend, and it is exactly the case where she is leaving the weekend differential
+     on the table -- so that is the moment the offer is worth most, and it was the moment it went
+     quiet. It still retires itself the instant the lit type IS a weekend type. */
+  const wkHint = (list.length>0 || events.some(e=>e.kind==='off'))
+    ? null : weekendSuggestion(dateKey, shiftType, differentials);
 
   /* The pay-event fields ride the draft only when set, so an untouched draft is the object it
      always was. minHours without a kind is never offered here (the chip opens the field). */
@@ -6899,16 +6922,17 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
         <div className="sec-lab">SHIFT TYPE</div>
         <div className="chips-grid" style={{marginBottom:16}}>
           {active.map(([k,d])=>(
-            <button key={k} className={'chip-sel'+(shiftType===k?' on':'')} aria-pressed={shiftType===k} onClick={()=>{ setType(k); setTypePicked(true); configDirtySinceAdd.current=true; }}>
+            <button key={k} className={'chip-sel'+(shiftType===k?' on':'')} aria-pressed={shiftType===k} onClick={()=>{ setType(k); configDirtySinceAdd.current=true; }}>
               <i style={{background:d.color||'#9A9082'}}></i>{d.name}
             </button>
           ))}
         </div>
-        {/* The day the sheet is for, said out loud, with the chip one tap away. Not a card and not
-            dismissible: it goes when she picks a type, so there is no "stop asking" to get wrong. */}
+        {/* The day the sheet is for, said out loud, with the chip one tap away. Not a card and
+            not dismissible: it goes when the lit type IS the weekend one, so there is no "stop
+            asking" to get wrong and no key to orphan. */}
         {wkHint &&
           <button className="wk-hint" style={{marginBottom:16}}
-            onClick={()=>{ setType(wkHint.key); setTypePicked(true); configDirtySinceAdd.current=true; track('shift_weekend_hint', null, userId); }}>
+            onClick={()=>{ setType(wkHint.key); configDirtySinceAdd.current=true; track('shift_weekend_hint', null, userId); }}>
             <b>It's a {wkHint.day}.</b> Tap to price this as {wkHint.name}.
           </button>}
 
