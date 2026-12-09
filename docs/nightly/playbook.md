@@ -84,3 +84,6 @@ the goals, the schedule, or the first five minutes. Gate-hardening, test-only an
   shipped twice. (seed 2026-12-09, from #239 and the re-sync banner)
 - Copy she reads is asserted off the rendered DOM, or the next rewrite deletes it.
   (seed 2026-12-09, from #238)
+- The blind eval is a second pair of eyes, not a score. Fix what it reports before the run ends,
+  and hit-test anything that overlays: nine green geometry rows missed a covered tap target.
+  (2026-12-09)
