@@ -7,6 +7,19 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-09 · nightly · **The one number the Add-a-shift sheet exists to produce opened 179px
+  below the fold.** Measured on an iPhone 13: the sheet is 611px tall over 1,272px of content in a
+  664px viewport and `.preview` sat at top 843, so tapping a shift-type chip moved it +$673 →
+  +$733 with the visible half of the screen unchanged — the line promises "compare pickups at a
+  glance" from a position that cannot be glanced at. One scoped CSS rule pins it to the sheet's
+  scrollport while its own slot is off-screen and releases it at the foot, so it is a follower and
+  not a bar over the primary button. Display only (Invariant 3): it re-positions figures the app
+  already computed and touches no arithmetic. Found by the 12-09 persona pass (per-diem-priya);
+  five of that pass's six ideas landed in this one component, which is the signal worth keeping.
+  Thread: none — Add-a-shift UI, not T1/T2/T3.
+  **For Pat:** nothing to decide on the build. **#209** (the `terms.html` legal review) is now open
+  **33 days**, and `docs/cos/brief.md` is over a month old. · → needs outcome
+
 - 2026-12-09 · pat · **The nightly becomes a self-improving enhancement flow** ("no one uses this, so let's have fun with it"): `docs/nightly/playbook.md` replaces the groom-and-queue loop, one user-visible enhancement a night, a blind eval and a retro that edits its own rules within a hash-pinned contract. The nightly CoS pass and CABINET MISSED are dropped from the loop. · → **park**: off-thread by design (not T1/T2/T3); the scorecard is where it reports.
 
 - 2026-12-08 · nightly · **A hidden calendar entry had no way back, and nothing in the app said
