@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = process.env.NIGHTLY_ROOT || join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIR = join(ROOT, 'docs', 'nightly');
 // sha256 of the text between the fixed markers. Changing the contract is a human edit to both.
-const FIXED_SHA256 = 'facd04a492d80a2e3b0678270e5e76fd39c76b9028918d20f7359572d5badd67';
+const FIXED_SHA256 = 'faaccbf6d2ef7548106ec6e2b74b351dd2c3d3eeac4b36cf7abe35cb704bec79';
 const CAPS = { playbookLines: 130, rules: 15, ruleLines: 3, openIdeas: 12, shippedLines: 30, rows: 60 };
 
 const fails = [];

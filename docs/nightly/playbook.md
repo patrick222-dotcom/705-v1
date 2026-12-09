@@ -25,7 +25,8 @@ the goals, the schedule, or the first five minutes. Gate-hardening, test-only an
 3. Swap board stays quiet: no new CTA, no "anonymous" copy (Positioning).
 4. Courtney's data is sacred. No storage-key, blob-shape or sync change that could lose or rewrite
    a saved shift. Additive fields only, with a sanitizer branch and a unit test.
-5. One enhancement per night. One PR. A gate that is not green means no deploy.
+5. One enhancement per run. One PR. A gate that is not green means no deploy. Never leave more
+   than one nightly PR open.
 6. The loop may edit: the *Rules learned* section, `ideas.md`, `scorecard.md`, `BACKLOG.md`, and
    app/test files for the night's build. It may **not** edit: this Fixed section,
    `scripts/nightly_check.mjs`, the Routine's prompt, or CLAUDE.md's Invariants section.
@@ -35,6 +36,11 @@ the goals, the schedule, or the first five minutes. Gate-hardening, test-only an
    of them is missing, stop and make that the whole report. `git fetch origin
    claude/migrate-to-github-deploy-3F5RD`; if the fetch fails, do not deploy, and lead the report
    with it.
+   **Then clean up before building.** If an earlier run's PR (`claude/nightly-*`) is still open, get
+   it green and merged, or close it with a one-line reason. If `deploy_watch` is not `LIVE`, or the
+   deploy branch's own CI is red, fixing that is this run's only work. That still gets a scorecard
+   row, with `—` for the scores. Pat is often away for weeks, so a fault left for the next run
+   compounds.
 1. **Pulse** (at most 10 minutes, no diary). Run `node scripts/silence_watch.mjs` and
    `node scripts/access_watch.mjs`, and query Supabase for new `feedback` rows and the last
    signed-in activity. `LOOSE` stops the run. A new feedback row becomes the top idea, scored

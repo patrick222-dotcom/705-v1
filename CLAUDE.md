@@ -1454,7 +1454,7 @@ classifier is fixed — re-baseline before quoting one. Exclude Playwright's `iP
 ## Autonomous nightly loop
 
 **Routine** `BadgeBudget nightly (fresh session, fail-loud)` — id `trig_016Q4eZdanDoaVWzydPcGKpZ`,
-cron `0 8 * * *` UTC (≈04:0x ET), model pinned to `claude-opus-5`, **rebuilt 2026-09-20**. It fires
+cron `37 7,19 * * *` UTC (twice daily since 2026-12-09, ≈02:37 and 14:37 ET; was `0 8 * * *`), model pinned to `claude-opus-5`, **rebuilt 2026-09-20**. It fires
 a **fresh session per run** and carries `notifications: {push, email}` at the Routine level. Its
 prompt says to read this file and then follow `docs/nightly/playbook.md`, so keep both self-sufficient.
 
