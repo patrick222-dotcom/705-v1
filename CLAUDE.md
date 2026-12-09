@@ -170,6 +170,7 @@ Applies to every session in this repo — nightly loop, council run, ad-hoc, sub
 | `docs/project-notes.md` | the mechanisms, history and figures moved out of this file on 2026-09-27 — Architecture detail, analytics event list, ops dashboard, nightly-loop history, Supabase, Testing, Open items |
 | `.claude/settings.json` + `scripts/hooks/pre_push_gate.mjs` | the harness hooks — see Harness hooks |
 | `BACKLOG.md` | the nightly loop's durable memory: queue, parked items, blocked, Done log |
+| `docs/nightly/` + `scripts/nightly_check.mjs` | the nightly loop since 2026-12-09: `playbook.md` (its instructions; a hash-pinned Fixed contract plus the *Rules learned* it edits), `ideas.md` (the scored enhancement pool, max 12), `scorecard.md` (one row per night: predicted vs blind-eval score, the heartbeat). The checker pins the contract and caps all three |
 | `docs/leadership.md` + `docs/cos/` | the operating committee: charter and approval tiers; `now.md` (the one page Pat reads), `brief.md` (weekly), `inbox.md` (ideas and off-plan work), `seats/` (one queue per seat, max 5). Caps held by `scripts/cos_check.mjs`, and **read rather than grepped since 2026-12-03** — the counting was two marker-family regexes, so a seat queue normalized from `1. ` to `- ` scored **zero** and could hold any number of items, and `## Needs Pat` renumbered the other way did the same; the two halves of `docs/cos/` disagree about markers today, so normalizing either one silently deleted a cap. The thread cap sectioned `now.md` first, so a fourth **real** thread parked under `## Parked` was invisible to it while the SessionStart hook, which scans the whole file, printed *"The 4 live threads"* into every session — and the hook kept a **second copy** of the thread pattern requiring an em-dash, so T3 written with a plain hyphen dropped `personas` out of every session's context with the cap still green. One definition now (`threadsIn()`, exported here and imported by the hook), so the two readers cannot drift; items counted structurally in both marker families, top level only, fences stripped; two new clauses (a thread outside `## Threads`, a non-thread `### ` heading inside it) and an anti-vacuity floor, because every cap is an **upper** bound and a counter resolving nothing passes all of them. Six measured cases, **wrong in both directions** — a `### How to read this` note turned the gate RED claiming `4 threads (cap 3)` about a file with three, and a fenced numbered list in a seat queue fired the cap. The gate prints what it resolved, not the caps read back. Sixteen breaks and ten GREENS in `tests/smoke.mjs` §63; three rows in `scripts/test_check_build.mjs` prove the **gate** consults them |
 | `supabase/migrations/` | `000_core.sql` (`user_data`/`feedback`/`events` + RLS, captured 2026-09-13), `001_swap_board.sql`, `002_ical_subscription.sql` (the iCal feed table), `003_feedback_kind.sql` (the feedback tile tag), `004_ops_console.sql` (the `ops_admins` allow-list + the admin-gated ops RPCs + the first indexes on `events`/`feedback`; applied 2026-09-13, gate probed 10/10), `005_feedback_anon_id.sql` (the device join key on `feedback`; applied 2026-09-14), `006_ops_device_trail.sql` (phase 3b — `ops_device_list()` + `ops_device()`, the per-device touch-point trail; applied 2026-09-16, gate probed 6/6 including over the real REST API with the public anon key), `007_feedback_inbox_anon_id.sql` (adds `anon_id` to `ops_feedback_inbox()` so a report links to that device's trail; applied 2026-09-16 — a DROP and recreate, because Postgres cannot add an OUT column with CREATE OR REPLACE, with the grants and the `anon` denial re-probed after). 000→004 in order stands up a fresh project; 000 is a snapshot of the schema *before* `kind`, so it is never back-edited |
 | `supabase/functions/ical-proxy/index.ts` | SSRF-guarded Edge Function that fetches a nurse's secret iCal feed (deployed, `verify_jwt` on) |
@@ -1455,7 +1456,7 @@ classifier is fixed — re-baseline before quoting one. Exclude Playwright's `iP
 **Routine** `BadgeBudget nightly (fresh session, fail-loud)` — id `trig_016Q4eZdanDoaVWzydPcGKpZ`,
 cron `0 8 * * *` UTC (≈04:0x ET), model pinned to `claude-opus-5`, **rebuilt 2026-09-20**. It fires
 a **fresh session per run** and carries `notifications: {push, email}` at the Routine level. Its
-prompt says to read this file and `BACKLOG.md` first, so keep both self-sufficient.
+prompt says to read this file and then follow `docs/nightly/playbook.md`, so keep both self-sufficient.
 
 The Routine was rebuilt after its predecessor sat silently disabled for three days; the design
 reasons (fresh session for Routine-level notifications, commit every night as the heartbeat, verify
@@ -1464,55 +1465,22 @@ nightly loop. It refuses wage core by name, never re-adds a swap-board CTA or "a
 skips a queue item that overlaps an open PR's region of `index.html`, and honours `DRY RUN` in the
 fire input by stopping after the gate.
 
-Each run is **groom → build → gate → deploy → notify**:
-
-1. **Groom.** Read `feedback` + `events` (Supabase MCP `execute_sql`, or the Management API fallback
-   below) and run `node scripts/silence_watch.mjs` — a gap in `events` is ambiguous between "no
-   visitors" and "telemetry broken", and the groom hand-ran that distinction three nights running
-   (09-23, 09-25, 09-26) before it was written down. Quote its verdict, not a guess.
-   **Then `node scripts/access_watch.mjs`** (since 2026-11-13) and quote that verdict too: a
-   loosened grant or policy on `ical_subscriptions`, `user_data`, `events`, `feedback` or the
-   `ops_*` functions is silent by construction, so the nightly read is the only thing that would
-   ever notice. `TIGHT` is one line; anything else stops the run and goes in the report. Review the app, add/reprioritize P0–P3 in `BACKLOG.md` with a one-line rationale, dedupe
-   against Done/Blocked. Run `node scripts/groom_seed.mjs --apply` to refresh the source-tagged
-   "Reddit-seeded candidates" managed block (`docs/reddit-persona-pipeline.md`): those are candidates
-   to promote with judgment, never auto-built. Seed sources: `seed` (curated 2026-08-13);
-   `reddit-owner` (the owner browsing Reddit via Claude in Chrome with `docs/reddit_intake_prompt.md`;
-   each theme carries an `observed` field — weight thin ones accordingly); `reddit-live` is
-   **unavailable** (Reddit closed self-serve API registration — don't send the owner to
-   reddit.com/prefs/apps). **Known dedupe defect:** coverage is keyword presence across CLAUDE.md +
-   BACKLOG.md, so a theme merely narrated as *deferred* counts as covered (`self-schedule-fairness`);
-   pinned by a test — don't "fix" it by trimming the Done log, that resurrects shipped themes. When
-   the queue runs dry, a persona pass (`docs/reddit_personas.json`, 6 personas driven as subagents)
-   replenishes it; a persona finding ships only if it reproduces in the harness or is corroborated by
-   a Reddit theme. **Then the chief-of-staff pass** (`cos` skill → *nightly*, since 2026-10-12):
-   the git and session capture nets, the seat triggers, `now.md`, and the dead-man's switch — a
-   `docs/cos/brief.md` older than 8 days puts **CABINET MISSED** in this run's notify line.
-2. **Build.** `git fetch origin claude/migrate-to-github-deploy-3F5RD && git checkout -B
-   claude/clause-md-review-9tqlj8 origin/claude/migrate-to-github-deploy-3F5RD`, then implement the
-   **single** highest-priority unblocked, gate-safe item from `## Queue`.
-3. **Gate** — all must pass: boot happy renders; `hang-getsession` still renders; `block-babel` shows
-   the boot error screen; zero non-network page errors; SRI intact (5); boot hardening + wage-core
-   untouched; wage-math probes pass; money surfaces legible on iPhone 13.
-4. **Deploy** only on green: commit with the dated Done-log line, push the work branch
-   (`--force-with-lease`), PR to the deploy branch, squash-merge, then confirm live with
-   `node scripts/deploy_watch.mjs` — a `LIVE` verdict, not a green check, is what counts as shipped.
-   If push is denied, put `git format-patch` output in the summary rather than losing the work.
-5. **Notify** — push + email fire from the Routine itself now; the run still ends with 1–2 lines
-   saying what shipped (or why not) and the live-confirmation result.
-
-**Queue shape.** `## Queue` holds only work one run can finish *and verify*. Anything needing a live
-repro, a design call, or delicate surgery lives under `## Needs a dedicated session (NOT for the
-nightly loop)` — don't pull from there, and move an item there with a one-line reason rather than
-re-deferring it nightly. Every open item carries a harness tag: `harness:drivable` (verifiable
-end-to-end in the iPhone-13 sandbox — every build since 2026-08-17), `harness:needs-live-auth`
-(authenticated swap board; verify by the swap-UI standard in `docs/swap-board.md` instead),
-`harness:unscoped` (no existing surface — a feature to design). Within a band, `drivable` first.
-
-**Rules.** Full autonomy, gate-limited. One build item per run. Risky or ambiguous → mark `deferred`
-with a note and take the next safe item or stop; never deploy a failing gate. `BACKLOG.md` is the
-durable memory — commit everything. Scheduled-run quirks: `BACKLOG.md` → Environment notes.
-
+**Since 2026-12-09 the loop is a self-improving enhancement flow, and its instructions live in
+`docs/nightly/playbook.md`, not here** (owner call: the app has one quiet user, and 34 straight
+nights of gate-hardening had shipped nothing she could see). Each run is
+**pulse → ideate → pick → build → gate → ship → blind eval → retro**: it ships one user-visible
+enhancement from `docs/nightly/ideas.md` (a scored pool, max 12), a fresh subagent that sees only
+the persona and a one-sentence bet scores it 1–10 in the harness, and the run appends a row to
+`docs/nightly/scorecard.md` (the heartbeat) and makes at most one edit to the playbook's
+*Rules learned*, citing the rows behind it. The playbook's **Fixed** section (the contract: every
+invariant above, no wage core, swap board quiet, no change that could lose a saved shift) is
+hash-pinned by `scripts/nightly_check.mjs`, which also caps every file the loop owns. Thirteen
+breaks were measured against it, and two of them were mis-aimed until re-run, so read its output
+rather than trusting it. The loop may not edit the Fixed section, the checker, the Routine's prompt
+or the Invariants section. The groom diary is retired: `BACKLOG.md` stays as the defect queue and
+the `## Needs a dedicated session` list, but the nightly no longer writes a dated groom block into
+it. The chief-of-staff nightly pass and its CABINET MISSED line are not part of the loop; `/cos`
+still works on demand.
 
 ## Harness hooks
 
