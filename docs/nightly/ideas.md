@@ -10,12 +10,6 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Open
 
-- [ ] **The Add-a-shift sheet lights a weekday type on a Saturday and never says so** —
-  per-diem-priya · the sheet is the only day-aware surface that is day-blind, so a weekend pickup
-  is priced as a weekday Night · V4/C5/E1 = 20 · added 2026-12-09 (12-09 persona pass). Measured:
-  Sat Dec 12 and Tue Dec 15 both open on `Night` with an identical `+$673` preview; tapping
-  `Weekend night` by hand is `+$733`. **Hint only** — changing the default `useState` seed moves a
-  displayed figure and is wage core.
 - [ ] **Shift-type chips say what each one pays ("Night · +$10.00/hr")** — new-grad-nia · the
   overtime chip one row down already carries its rule, so the shift-type chips are the odd ones
   out, and the amounts are shown exactly once in onboarding · V4/C5/E1 = 20 · added 2026-12-09
@@ -49,6 +43,13 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   confirm the nightly only offers a choice the Settings flow already offers.
 
 ## Shipped / dropped (newest first, max 30 lines)
+
+- [x] **The Add-a-shift sheet lights a weekday type on a Saturday and never says so** —
+  per-diem-priya · V4/C5/E1 = 20 · added and SHIPPED 2026-12-09 (#nightly).
+  **Bet:** *"It told me it was a Saturday, I tapped once, and the number went up sixty dollars."*
+  **Predicted eval: 8.** Measured before: Sat Sep 5 and Tue Sep 1 both opened on `Night` with an
+  identical `+$864 gross · about +$673 take-home`; the Saturday is `+$942` / `+$733`. Shipped as a
+  tappable hint, not a new default — re-seeding the draft is wage core (`firstActiveShiftType`).
 
 - [x] **Pin the "This shift adds" preview so it stays visible while she chooses** —
   per-diem-priya · V4/C5/E1 = 20 · added and SHIPPED 2026-12-09 (#nightly).

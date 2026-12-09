@@ -7,6 +7,20 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-09 · nightly · **The Add-a-shift sheet was the only day-aware surface that was
+  day-blind.** `firstActiveShiftType` prefers 'night' and never sees the date, so the one surface
+  handed a specific day opened a Saturday pickup lit on `Night`: measured on an iPhone 13, Sat
+  Sep 5 and Tue Sep 1 both opened on `+$864 gross · about +$673 take-home` while that Saturday's
+  `Weekend night` is `+$942` / `+$733`. $60 light on every weekend shift — and the previous
+  commit had just pinned that figure to the screen, which makes a wrong one more visible, not
+  less. `patternCellShiftType` and `inferShiftType` both already know the weekend mapping; only
+  the sheet did not. Shipped as a tappable hint and never a new default: re-seeding the draft
+  moves a displayed figure and `firstActiveShiftType` is named in Invariant 3, so the tap is hers.
+  Four rules, each with a measured break; `tests/smoke.mjs` §68, 24 assertions, 8 breaks, 2 GREENS.
+  Thread: none — Add-a-shift UI, not T1/T2/T3.
+  **For Pat:** nothing to decide on the build. **#209** (the `terms.html` legal review) is now open
+  **34 days**, and `docs/cos/brief.md` is over a month old. · → needs outcome
+
 - 2026-12-09 · nightly · **The one number the Add-a-shift sheet exists to produce opened 179px
   below the fold.** Measured on an iPhone 13: the sheet is 611px tall over 1,272px of content in a
   664px viewport and `.preview` sat at top 843, so tapping a shift-type chip moved it +$673 →
