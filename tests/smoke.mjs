@@ -8965,7 +8965,14 @@ const run = async () => {
    * (Invariant 3). Row G is why there is ONE node rather than a second compact copy — several
    * assertions above read `.sheet .preview .v`, and a duplicate would make them ambiguous.
    *
-   * FIVE measured breaks, every row but the FLOOR and the page-error row covered by at least one:
+   * Row H is here because the blind eval of this build found what the nine rows above it could
+   * not: a pinned card overlays the controls above it, and a thumb on the `8h` chip was landing
+   * on the money card. Six on-screen controls were unreachable, measured. It is hit-tested with
+   * `elementFromPoint` rather than asserted off the CSS, because what matters is where a finger
+   * lands, not which property produced it.
+   *
+   * SIX measured breaks, every row but the two FLOORs and the page-error row covered by at least
+   * one:
    *   1. the rule deleted ...................... A, B, C, D, F red
    *   2. the rule UNSCOPED (`.preview{…}`) ..... exactly F red — the naive repair, green on A–E
    *   3. the preview moved BELOW the primary
@@ -8973,6 +8980,8 @@ const run = async () => {
    *      the foot ............................. exactly E red — green on A–D, F, G
    *   4. `top:0` written for `bottom:0` ........ A, C, D red
    *   5. a second compact copy of the node ..... G red (and C, D incidentally)
+   *   6. `pointer-events:none` dropped — the
+   *      state the blind eval actually met .... exactly H red, naming the six blocked controls
    *
    * Two of these rows were rewritten because the first measurement disagreed with them, which is
    * the point of measuring. Row D first read `visible` alone and PASSED break 1: by 300px of
@@ -9066,6 +9075,34 @@ const run = async () => {
        wage-core rows above, which read it to price a shift. */
     ok('67 preview: still exactly one preview node, which is what the wage rows above read',
       g3.count === 1, String(g3.count));
+
+    /* H — the cost of pinning, hit-tested rather than reasoned about. A pinned card overlays the
+       controls above it, and the blind eval of this very build found a thumb on the `8h` chip
+       landing on the money card instead. Measured at the default scroll position: SIX on-screen
+       controls were unreachable — the meal-break toggle, all four HOURS chips and the hours field
+       — and hours is the second knob she turns. The card holds no button, link or field, so it
+       refuses hits and every tap and scroll gesture reaches the control underneath. Asserted off
+       `elementFromPoint` and not off the CSS, because what matters is where a finger lands. */
+    await page.evaluate(() => { document.querySelector('.sheet').scrollTop = 0; });
+    await page.waitForTimeout(350);
+    const hit = await page.evaluate(() => {
+      const p = document.querySelector('.sheet .preview');
+      const blocked = []; let reachable = 0;
+      for (const el of document.querySelectorAll('.sheet button, .sheet select, .sheet input')) {
+        const b = el.getBoundingClientRect();
+        /* Only controls actually on screen: one scrolled out of view is not a blocked tap. */
+        if (b.width === 0 || b.top < 0 || b.bottom > window.innerHeight) continue;
+        const el2 = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+        if (el2 && (el2 === p || p.contains(el2))) {
+          blocked.push((el.innerText || el.getAttribute('aria-label') || el.tagName).replace(/\s+/g, ' ').trim().slice(0, 20));
+        } else reachable += 1;
+      }
+      return { blocked, reachable, overlaps: blocked.length > 0 };
+    });
+    ok('67 preview: FLOOR — the sheet really does show controls to hit-test at this scroll position',
+      hit.reachable >= 8, `reachable=${hit.reachable}`);
+    ok('67 preview: pinning it costs her no tap — nothing on screen hides behind the money card',
+      hit.blocked.length === 0, `blocked: ${hit.blocked.join(', ') || 'none'} (reachable ${hit.reachable})`);
 
     const real67 = errors.filter((e) => !isExpectedNetwork(e));
     ok('67 preview: no page errors across section 67', real67.length === 0, real67[0] || '');

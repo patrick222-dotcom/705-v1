@@ -528,8 +528,16 @@
      Scoped to `.sheet` on purpose: the pattern lab's apply preview is a `.modal` and must not move.
      Display only -- it re-positions the figures `previewGross`/`previewNet` already computed and
      touches no arithmetic (Invariant 3). One node, not a second copy, because `.sheet .preview .v`
-     is what several smoke assertions read. */
-  .sheet .preview{position:sticky;bottom:0;z-index:3;box-shadow:0 -10px 18px -10px rgba(26,22,18,.28)}
+     is what several smoke assertions read.
+     `pointer-events:none` is LOAD-BEARING and was added after a hit test, not on principle: while
+     pinned the card overlays the controls above it, and `elementFromPoint` at the centre of SIX
+     on-screen controls -- the meal-break toggle, all four HOURS chips and the hours field --
+     returned the card instead of the control. Hours is the second knob she turns, so a thumb on
+     `8h` hit a figure. The card holds no button, link or field, only `.k`/`.v` text, so refusing
+     hits costs nothing but the ability to select that text and hands every tap and every scroll
+     gesture straight through to the control underneath. If this ever gains a control, this line
+     has to go and the overlap has to be solved another way. */
+  .sheet .preview{position:sticky;bottom:0;z-index:3;pointer-events:none;box-shadow:0 -10px 18px -10px rgba(26,22,18,.28)}
   .preview .k{font-weight:600;font-size:12px;color:var(--money-ink)}
   .preview .v{font-weight:700;font-size:14px;color:var(--money-ink);margin-top:2px}
   .row-item{display:flex;align-items:center;justify-content:space-between;padding:13px 14px;background:#fff;border:1px solid var(--line);border-radius:13px;margin-bottom:9px}
