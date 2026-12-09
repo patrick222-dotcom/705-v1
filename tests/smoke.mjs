@@ -9127,19 +9127,44 @@ const run = async () => {
    * the chip runs, so row D's +$60 is the app's existing arithmetic re-presented, never new math.
    *
    * Every "no hint" row below is a CONTROL, because the naive spelling of this feature — show a
-   * weekend banner on every weekend — is green on rows A, C, D and E and wrong four ways:
+   * weekend banner on every weekend — is green on the claim, the tap and the figure, and wrong
+   * SIX ways. Four are properties of the rule:
    *   F  a type whose weekend counterpart is unknowable (Holiday, Bonus incentive, one she made
    *      herself). Nothing here knows what "Holiday, but weekend" would be, and guessing is
    *      worse than silence.
-   *   G  a weekend type already lit, which would offer her the chip she is already on.
+   *   G  a weekend type already lit, which would offer her the chip she is already on. This is
+   *      also what retires the hint, which is why there is no dismissal key.
    *   J  a counterpart she switched OFF in Settings. `active:false` means "don't offer me this"
    *      (Architecture), and this is precisely an offer.
-   *   E  a type she picked HERSELF. The defect is the day-blind DEFAULT; once she has chosen, the
-   *      sheet is doing what she told it. This is what keeps the line advice and not a nag, and
-   *      it is why there is no dismissal key and no "stop asking" to get wrong (Rules learned).
-   * F, G and J are reached by SEEDING the differentials rather than by tapping, and that is
-   * forced rather than chosen: a tap sets `typePicked`, which retires the hint by itself, so
-   * every one of them would pass for the wrong reason if driven through the chips.
+   *   K  a counterpart that does not pay MORE. `active` only says she is willing to be offered
+   *      the chip; on a unit where Night is +$20 and Weekend night is +$5 — her numbers to type —
+   *      the first build offered her a $140 LOSS on a 12h Saturday, measured. Two stored numbers
+   *      of the same `type` are compared and nothing is priced, so this stays out of wage core;
+   *      two different kinds are not comparable and the honest answer is silence.
+   * And two are properties of the sheet, which the pure rule cannot see:
+   *   L  a day that already holds a shift. The tap re-types the blank DRAFT, her saved row keeps
+   *      its own type, and the only way to act on the hint there is "+ Add to this day", which
+   *      stages a SECOND shift — 24 paid hours on one Saturday, measured. There is no in-place
+   *      row edit yet, so saying nothing is the honest option.
+   *   M  a day she has marked OFF, where pricing a pickup is not what she came for.
+   * K, L and M were all bought by the blind eval of the first build, which scored it 6/10 and is
+   * the reason this section has thirty rows rather than twenty-four.
+   *
+   * What is deliberately NOT a reason to stay silent: she has already picked a type. The first
+   * build gated on exactly that and it reads reasonable — "once she has chosen, the sheet is
+   * doing what she told it" — but it cost the case worth most. Picking `Day (regular)` on a
+   * Sunday is a choice about day vs night, not about weekday vs weekend, and it is precisely when
+   * she is leaving the differential on the table: measured at +$579 against +$687 for Weekend
+   * day, with the hint gone. Row E asserts the offer survives that pick and switches to the right
+   * counterpart; the row after it asserts it retires on the weekend chip, which is clause G doing
+   * the no-nag work the flag was supposed to do.
+   *
+   * F, G, J and K are reached by driving `weekendSuggestion` directly, and that is FORCED rather
+   * than chosen: `applyData` rebuilds differentials as `{...DIFF_DEFAULTS}`, so key order is
+   * always the defaults' order and `firstActiveShiftType` returns the first ACTIVE key — any seed
+   * that lights Holiday has already had to switch both weekend types off. Measured: a break
+   * widening the counterpart map to a default of `weekend-day` PASSED the seeded Holiday row
+   * 41/0, because the `active` check masked the map.
    *
    * The context pins `America/New_York` on purpose, the same reason §22 and §25 do: an ISO
    * date-only string parses as UTC MIDNIGHT per ECMA-262, so `new Date(dateKey).getDay()` names
@@ -9147,33 +9172,53 @@ const run = async () => {
    * and stay silent on Saturdays. On a UTC runner that break is invisible, so without the pin
    * row A would pass a build carrying it.
    *
-   * EIGHT measured breaks, and TWO GREENS. Two of the rows below were written or rewritten
-   * because the first measurement disagreed with them, which is the whole point of measuring:
-   *   1. the hint deleted ........................ 7 rows red (the claim, the tap, the figure,
-   *      the re-open floor, on-screen, hit-test, BUTTON)
-   *   2. the weekday guard dropped, so every day
-   *      carries it ............................... exactly 2 red — the weekday CONTROL in both
-   *      halves; green on the claim, the tap and the figure
-   *   3. `new Date(dateKeyStr)` for split-and-build  11 red, and GREEN on a UTC runner, which is
-   *      the whole reason this context pins New York
-   *   4. the counterpart map widened to a default
-   *      of 'weekend-day' ......................... exactly 2 red, both in PART A
-   *   5. the `active` check dropped ............... exactly 2 red, one per half
-   *   6. `typePicked` never set by the chips ...... exactly 1 red — the no-nag CONTROL alone
-   *   7. the tap files no event ................... exactly 1 red — the telemetry row alone
-   *   8. the hint rendered as a <div> ............. exactly 1 red — the BUTTON row alone
-   *   G1. the weekday guard written `dow>0 && dow<6` .... stays GREEN, 51/0
-   *   G2. the map frozen and its two keys reordered ..... stays GREEN, 51/0
+   * THIRTEEN measured breaks and THREE GREENS, every one of them re-measured after the blind
+   * eval's fixes landed, because the fixes changed which rows a break reaches:
+   *   1.  the hint deleted ........................ 9 red
+   *   2.  the weekday guard dropped, so every day
+   *       carries it .............................. exactly 2 red — the weekday CONTROL in both
+   *       halves; green on the claim, the tap and the figure
+   *   3.  `new Date(dateKeyStr)` for split-and-build  13 red, and GREEN on a UTC runner, which is
+   *       the whole reason this context pins New York
+   *   4.  the counterpart map widened to a default
+   *       of 'weekend-day' ....................... exactly 1 red
+   *   5.  the `active` check dropped .............. exactly 2 red, one per half
+   *   6.  the pays-more comparison dropped ........ exactly 2 red — the $140 loss restored
+   *   6b. the comparison written `>=` ............. exactly 1 red — an equal counterpart is not
+   *       an improvement, and this is the off-by-one anyone would write
+   *   6c. the same-`type` check dropped ........... exactly 1 red
+   *   6d. the existing-shift gate dropped ......... exactly 1 red
+   *   6e. the marked-off gate dropped ............. exactly 1 red
+   *   6f. offered only on the UNTOUCHED default,
+   *       which is the first build, faithfully .... exactly 1 red — row E alone
+   *   7.  the tap files no event .................. exactly 1 red — the telemetry row alone
+   *   8.  the hint rendered as a <div> ............ exactly 1 red — the BUTTON row alone
+   *   G1. the weekday guard written `dow>0 && dow<6` ......... GREEN, 57/0
+   *   G2. the map frozen and its two keys reordered .......... GREEN, 57/0
+   *   G3. the type and amount guards merged into one `if` .... GREEN, 57/0
    *
-   * The first measurement corrected two things. Break 1 ABORTED the run after one FAIL, because
-   * a locator matching nothing times out at 30s — §50 and §51's lesson, so the tap is swallowed
-   * through a `.count()` guard and the break now fails seven rows instead of one. And the
-   * hit-test row read `hit68.reachable` bare, which is `undefined` when the hint is gone: §58's
-   * condition guard correctly called that a row that can never pass, so it is `=== true` now.
-   * A ninth break was dropped rather than kept as decoration: removing `setTypePicked(true)` from
-   * the HINT's own tap changes nothing, because the lit type becomes a weekend type and PART A's
-   * sibling clause retires the hint by itself. The line stays for intent; it is not load-bearing,
-   * and claiming a break for it would have been a break that cannot fail. */
+   * Break 4 is the row worth reading twice. It was 2 red before the eval's fixes and **0 red
+   * after them**: with Holiday at its default +$20, every weekend counterpart pays less than it,
+   * so the new pays-more clause refused the widened map for the wrong reason and the map clause
+   * stopped being falsifiable at all. The `satHolidayCheap` probe (Holiday at +$5) is what holds
+   * it now. That is the SECOND time a clause here was masked by a sibling — the first was the
+   * seeded Holiday row at 41/0 — so the lesson is the pattern and not either instance: a new
+   * guard can silently retire an older one's only test, and the only way to know is to re-run
+   * every break after every change.
+   *
+   * Three rows were corrected by a first measurement that disagreed with them. Break 1 ABORTED
+   * the run after one FAIL, because a locator matching nothing times out at 30s — §50 and §51's
+   * lesson, so the tap is swallowed through a `.count()` guard. The hit-test row read
+   * `hit68.reachable` bare, which is `undefined` when the hint is gone: §58's condition guard
+   * correctly called that a row that can never pass, so it is `=== true` now. And the
+   * existing-shift CONTROL first seeded `shifts` as an ARRAY of `{dateKey}` objects and PASSED a
+   * build with the gate in place, for the wrong reason — the app keys `shifts` by dateKey
+   * (`shifts[sheetDate]`), so the seed put nothing on the day at all.
+   *
+   * A break was also dropped rather than kept as decoration: removing the hint's own
+   * `setTypePicked(true)` changed nothing even in the first build, because the lit type becomes a
+   * weekend type and clause G retires the hint by itself. That flag is gone now, and clause G was
+   * always what did the work. */
   if (want(68)) {
     const ctx68 = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York' });
     const page68 = await ctx68.newPage();
@@ -9256,11 +9301,32 @@ const run = async () => {
         satHoliday: r('2026-09-05', 'holiday'),
         satBonus: r('2026-09-05', 'bonus-incentive'),
         satCustom: r('2026-09-05', 'my-own-diff'),
+        /* A CHEAP unknowable type, so the map clause is not masked by the pays-more clause one
+           line down. With Holiday at the default +$20 every weekend counterpart pays less than it
+           and so is refused for the wrong reason: measured, the break that widens the map to a
+           default of `weekend-day` went from 2 red to 0 red when the pays-more check shipped. At
+           +$5 a widened map really would fire, so this row is what still holds it. */
+        satHolidayCheap: r('2026-09-05', 'holiday', D({
+          holiday: { name: 'Holiday', amount: 5, type: 'dollar', active: true } })),
         satAlreadyEve: r('2026-09-05', 'weekend-eve'),
         satAlreadyDay: r('2026-09-05', 'weekend-day'),
         satEveOff: r('2026-09-05', 'night', D({ 'weekend-eve': { name: 'Weekend night', amount: 16.5, type: 'dollar', active: false } })),
         satDayOff: r('2026-09-05', 'base', D({ 'weekend-day': { name: 'Weekend day', amount: 11.5, type: 'dollar', active: false } })),
         satEveMissing: r('2026-09-05', 'night', { night: { name: 'Night', amount: 10, type: 'dollar', active: true } }),
+        /* The counterpart must pay MORE. Her numbers to type, and the eval found a unit where
+           Night is the bigger premium — the first build offered a $140 loss. */
+        satEveWorse: r('2026-09-05', 'night', D({
+          night: { name: 'Night', amount: 20, type: 'dollar', active: true },
+          'weekend-eve': { name: 'Weekend night', amount: 5, type: 'dollar', active: true } })),
+        satEveEqual: r('2026-09-05', 'night', D({
+          'weekend-eve': { name: 'Weekend night', amount: 10, type: 'dollar', active: true } })),
+        satEveZero: r('2026-09-05', 'night', D({
+          'weekend-eve': { name: 'Weekend night', amount: 0, type: 'dollar', active: true } })),
+        /* Different kinds are not comparable, so the answer is silence, not a guess. */
+        satEveOtherType: r('2026-09-05', 'night', D({
+          'weekend-eve': { name: 'Weekend night', amount: 99, type: 'multiplier', active: true } })),
+        satDayWorse: r('2026-09-05', 'base', D({
+          base: { name: 'Day (regular)', amount: 12, type: 'dollar', active: true } })),
         empty: r('', 'night'),
         junk: r('not-a-date', 'night'),
       };
@@ -9280,8 +9346,10 @@ const run = async () => {
     /* The clause the seeded sheet cannot reach. Guessing "Holiday, but weekend" would be worse
        than silence, and a default in the map is the obvious way to get it wrong. */
     ok('68 rule: CONTROL — a type with no knowable weekend counterpart maps to NOTHING',
-      unit.satHoliday === null && unit.satBonus === null && unit.satCustom === null,
-      JSON.stringify({ holiday: unit.satHoliday, bonus: unit.satBonus, custom: unit.satCustom }));
+      unit.satHoliday === null && unit.satBonus === null && unit.satCustom === null
+      && unit.satHolidayCheap === null,
+      JSON.stringify({ holiday: unit.satHoliday, bonus: unit.satBonus, custom: unit.satCustom,
+        cheap: unit.satHolidayCheap }));
     ok('68 rule: CONTROL — a weekend type never suggests itself or its sibling',
       unit.satAlreadyEve === null && unit.satAlreadyDay === null,
       JSON.stringify({ eve: unit.satAlreadyEve, day: unit.satAlreadyDay }));
@@ -9290,6 +9358,16 @@ const run = async () => {
       JSON.stringify({ eve: unit.satEveOff, day: unit.satDayOff }));
     ok('68 rule: CONTROL — a counterpart that is absent entirely is not invented',
       unit.satEveMissing === null, String(unit.satEveMissing));
+    /* The clause the blind eval bought. `active` only says she is willing to be OFFERED the
+       chip; it cannot say the chip is worth taking, and on her own numbers it may not be. */
+    ok('68 rule: CONTROL — a counterpart that pays LESS is never offered (the $140 loss)',
+      unit.satEveWorse === null && unit.satDayWorse === null,
+      JSON.stringify({ eve: unit.satEveWorse, day: unit.satDayWorse }));
+    ok('68 rule: CONTROL — nor one that pays the SAME, or nothing at all',
+      unit.satEveEqual === null && unit.satEveZero === null,
+      JSON.stringify({ equal: unit.satEveEqual, zero: unit.satEveZero }));
+    ok('68 rule: CONTROL — two different KINDS of differential are not compared, they are silent',
+      unit.satEveOtherType === null, String(unit.satEveOtherType));
     ok('68 rule: a missing or unparseable date key is null, never a thrown sheet',
       unit.empty === null && unit.junk === null, JSON.stringify({ empty: unit.empty, junk: unit.junk }));
 
@@ -9345,21 +9423,31 @@ const run = async () => {
       gWed.up && gWed.hint === null, JSON.stringify(gWed));
     await shut(page68);
 
-    /* E — CONTROL. She picked the weekday type herself, so the sheet stops offering: the defect
-       is the DEFAULT being day-blind, not her choice being wrong. This is the no-nag clause, and
-       it is why this feature needs no dismissal key. */
+    /* E — it keeps offering after she picks a WEEKDAY type by hand, and retires only when the
+       lit type IS a weekend one. The first build gated this on "has she touched the chips", which
+       reads reasonable and cost the case worth most: picking `Day (regular)` on a weekend is a
+       choice about day vs night, not about weekday vs weekend, and it is exactly when she is
+       leaving the differential on the table. Found by the blind eval, which measured Sunday with
+       `Day (regular)` lit at +$579 against +$687 for Weekend day, with the hint gone. */
     const gSat2 = await readDay(page68, sat.k);
-    ok('68 weekend: FLOOR — back on the Saturday the hint is up again, so E tests a removal',
+    ok('68 weekend: FLOOR — back on the Saturday the hint is up again, so E tests a change',
       gSat2.hint !== null, JSON.stringify(gSat2.hint));
-    await page68.locator('.sheet .chips-grid .chip-sel', { hasText: /^Night$/ }).first().click();
+    await page68.locator('.sheet .chips-grid .chip-sel', { hasText: /Day \(regular\)/ }).first().click();
     await page68.waitForTimeout(350);
     const gOwn = await page68.evaluate(() => {
       const sh = document.querySelector('.sheet[aria-label="Add a shift"]');
+      const h = sh.querySelector('.wk-hint');
       return { lit: [...sh.querySelectorAll('.chips-grid .chip-sel.on')].map((b) => b.innerText.trim()),
-        hint: !!sh.querySelector('.wk-hint') };
+        hint: h ? (h.innerText || '').replace(/\s+/g, ' ').trim() : null };
     });
-    ok('68 weekend: CONTROL — she chose Night on the Saturday herself, so it stops offering',
-      gOwn.hint === false && gOwn.lit[0] === 'Night', JSON.stringify(gOwn));
+    ok('68 weekend: she picked Day (regular) on the Saturday, and it now offers Weekend DAY',
+      gOwn.lit[0] === 'Day (regular)' && gOwn.hint !== null && /Weekend day/.test(gOwn.hint),
+      JSON.stringify(gOwn));
+    await page68.locator('.sheet .chips-grid .chip-sel', { hasText: /Weekend day/ }).first().click();
+    await page68.waitForTimeout(350);
+    const gTook = await page68.evaluate(() => !!document.querySelector('.sheet .wk-hint'));
+    ok('68 weekend: CONTROL — and it retires when the lit type IS a weekend one, so it cannot nag',
+      gTook === false, String(gTook));
 
     /* I — the cost of §67's pinned money card, hit-tested. A hint she cannot tap is not a hint,
        and this sheet is the one place in the app with a bar floating over its controls. */
@@ -9433,6 +9521,19 @@ const run = async () => {
       'weekend-eve': { name: 'Weekend night', amount: 16.5, type: 'dollar', active: false, color: '#8C4A38' } }));
     ok('68 weekend: CONTROL — a counterpart she switched OFF in Settings is never offered',
       gOff.up && gOff.lit[0] === 'Night' && gOff.hint === null, JSON.stringify(gOff));
+
+    /* Two sheet-level gates the pure rule cannot see, both bought by the blind eval. A day that
+       already holds a shift: the tap re-types the blank DRAFT, her saved row keeps its own type,
+       and "+ Add to this day" stages a SECOND shift — 24 paid hours on one Saturday. And a day
+       she has marked off, where pricing a pickup is not what she came for. */
+    const withShift = await seeded({ setupComplete: true, baseRate: 62,
+      shifts: { [sat.k]: [{ id: 1, shiftType: 'night', hours: 12, bonusType: 'none' }] } });
+    ok('68 weekend: CONTROL — a day that already holds a shift gets NO hint, having no row to edit',
+      withShift.up && withShift.hint === null, JSON.stringify(withShift));
+    const markedOff = await seeded({ setupComplete: true, baseRate: 62,
+      dayEvents: { [sat.k]: [{ id: 1, kind: 'off' }] } });
+    ok('68 weekend: CONTROL — a day she marked off is not offered a shift to price',
+      markedOff.up && markedOff.hint === null, JSON.stringify(markedOff));
 
     const real68 = err68.filter((e) => !isExpectedNetwork(e));
     ok('68 weekend: no page errors across section 68', real68.length === 0, real68[0] || '');
