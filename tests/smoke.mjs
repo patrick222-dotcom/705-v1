@@ -125,6 +125,7 @@ const SECTIONS = [
   [64, 'the jargon glosses onboarding v2 dropped, back where the jargon is'],
   [65, 'Federal and State tax are an ESTIMATE at a rate she may never have entered'],
   [66, 'the hidden calendar entries have a way back'],
+  [67, 'the take-home figure is on screen while she picks the shift type'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -8942,6 +8943,135 @@ const run = async () => {
     await ctxB.close();
   }
 
+  /* ======== 67: the take-home figure is on screen while she picks the shift type ============
+   *
+   * `.preview` is the one number the Add-a-shift sheet exists to produce, and it opened BELOW
+   * the fold. Measured on the iPhone 13 profile before the fix: the sheet is 611px tall over
+   * 1,272px of content inside a 664px viewport, and `.preview` sat at top 843 — 179px past the
+   * bottom of the screen. Tapping the `Weekend night` chip moved it from `+$673 take-home` to
+   * `+$733` and the visible half of the screen was pixel-identical apart from the chip tint, so
+   * the +$60 was found and never shown. The line even promises "compare pickups at a glance"
+   * from a position that cannot be glanced at. Between her and it sit six sections she may never
+   * touch (OVERTIME, MINIMUM PAY, MEAL BREAK, HOURS, STARTS, BONUS).
+   *
+   * `position:sticky;bottom:0` pins it to the sheet's scrollport while its own slot is off-screen
+   * and RELEASES it once she scrolls that far, which is why row E is a control and not a nicety:
+   * a bar pinned forever would cover the primary button, and every other row here would still
+   * pass. Row F is the other control — the naive spelling of this fix is an unscoped
+   * `.preview{position:sticky}`, which is green on rows A–E and silently moves the pattern lab's
+   * apply preview too (a `.modal`, a different scroll container, a different component).
+   *
+   * Display only: it re-positions figures the app already computed, so no dollar figure moves
+   * (Invariant 3). Row G is why there is ONE node rather than a second compact copy — several
+   * assertions above read `.sheet .preview .v`, and a duplicate would make them ambiguous.
+   *
+   * FIVE measured breaks, every row but the FLOOR and the page-error row covered by at least one:
+   *   1. the rule deleted ...................... A, B, C, D, F red
+   *   2. the rule UNSCOPED (`.preview{…}`) ..... exactly F red — the naive repair, green on A–E
+   *   3. the preview moved BELOW the primary
+   *      button, so its sticky slot is always
+   *      the foot ............................. exactly E red — green on A–D, F, G
+   *   4. `top:0` written for `bottom:0` ........ A, C, D red
+   *   5. a second compact copy of the node ..... G red (and C, D incidentally)
+   *
+   * Two of these rows were rewritten because the first measurement disagreed with them, which is
+   * the point of measuring. Row D first read `visible` alone and PASSED break 1: by 300px of
+   * scroll the old static node had risen into view by itself, so the row proved nothing about
+   * pinning. It compares the viewport top across two scroll positions now, which only a pinned
+   * node holds. And break 3 was first written as `position:fixed`, which does NOT construct the
+   * bar row E guards — `.sheet` carries `backdrop-filter`, so it becomes the containing block and
+   * the node ends up at top -18 at the foot, caught by B/D/F while E stayed green. The break that
+   * actually builds a bar which never releases is moving the node past the button. */
+  if (want(67)) {
+    const seed67 = { ...SEEDED_STATE, baseRate: 62, goals: [{ id: 1, name: 'Hawaii', target: 4000 }] };
+    const { ctx, page, errors } = await newPage(browser, url, { seed: seed67 });
+    await page.goto(url, { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('.avatar', { timeout: 20000 });
+    await page.getByRole('button', { name: /Log a shift/i }).first().click();
+    await page.waitForSelector('.sheet .preview', { timeout: 8000 });
+    await page.waitForTimeout(400);
+
+    /* Everything below reads from one evaluate so a geometry row can never be compared against a
+       different scroll position than the one it names. */
+    const geo = () => page.evaluate(() => {
+      const sheet = document.querySelector('.sheet');
+      const p = document.querySelector('.sheet .preview');
+      if (!sheet || !p) return null;
+      const r = p.getBoundingClientRect();
+      const btn = [...sheet.querySelectorAll('button')]
+        .filter((b) => /^(Add shift|Save day|Save changes)$/i.test((b.innerText || '').trim())).pop();
+      const br = btn ? btn.getBoundingClientRect() : null;
+      return {
+        scrollTop: Math.round(sheet.scrollTop),
+        maxScroll: Math.round(sheet.scrollHeight - sheet.clientHeight),
+        top: Math.round(r.top), bottom: Math.round(r.bottom),
+        /* "On screen" is the viewport, not the sheet: the sheet is what scrolls, the phone is
+           what she looks at. */
+        visible: r.top < window.innerHeight && r.bottom > 0 && r.height > 0,
+        position: getComputedStyle(p).position,
+        btnTop: br ? Math.round(br.top) : null,
+        btnVisible: br ? (br.top < window.innerHeight && br.bottom > 0) : false,
+        money: ((p.innerText || '').match(/\+\$[\d,]+ gross · about \+\$[\d,]+ take-home/) || [''])[0],
+        count: document.querySelectorAll('.sheet .preview').length,
+      };
+    });
+
+    const g0 = await geo();
+    ok('67 preview: FLOOR — the sheet opened and really does scroll, so "below the fold" is a claim',
+      !!g0 && g0.maxScroll > 200, JSON.stringify(g0));
+    /* A — the claim. Before the fix this was top 843 in a 664px viewport. */
+    ok('67 preview: THE CLAIM — the take-home figure is on screen the moment the sheet opens',
+      g0.visible && g0.scrollTop === 0, JSON.stringify(g0));
+    /* B — names the mechanism, so "it happened to fit this once" cannot pass for the fix. */
+    ok('67 preview: and it is pinned there, not merely short enough to fit today',
+      g0.position === 'sticky', `position=${g0.position}`);
+
+    await page.locator('.sheet .chip-sel', { hasText: /Weekend night/ }).first().click();
+    await page.waitForTimeout(400);
+    const g1 = await geo();
+    /* C — the whole point: the number she is deciding on moved WHILE she could see it. Asserting
+       the change and the visibility together is deliberate; either alone passed the old build. */
+    ok('67 preview: tapping a shift type changes the figure AND she is looking at it when it does',
+      g1.visible && g1.money !== '' && g1.money !== g0.money, `${g0.money} -> ${g1.money}`);
+    /* D — it stays with her through the middle of the sheet, where HOURS and STARTS live. The
+       second clause is what gives this row teeth: `visible` alone PASSES the unfixed build at
+       this scroll position, because by 300px the old static node had simply scrolled up into
+       view on its own (measured). Holding the same viewport top across two scroll positions is
+       the thing only a pinned node does. */
+    await page.evaluate(() => { document.querySelector('.sheet').scrollTop = 300; });
+    await page.waitForTimeout(350);
+    const g2 = await geo();
+    ok('67 preview: it follows her down past the sections she never touches, instead of riding them',
+      g2.visible && g2.scrollTop === 300 && g2.top === g0.top, `${g0.top} -> ${g2.top} ${JSON.stringify(g2)}`);
+    /* E — CONTROL. A bar pinned forever passes A–D and covers the button she has to tap. */
+    await page.evaluate(() => { const s = document.querySelector('.sheet'); s.scrollTop = s.scrollHeight; });
+    await page.waitForTimeout(400);
+    const g3 = await geo();
+    ok('67 preview: CONTROL — at the foot of the sheet it RELEASES, so it is a follower not a bar',
+      g3.btnVisible && g3.bottom <= g3.btnTop, JSON.stringify(g3));
+
+    /* F — CONTROL. Read through the real cascade rather than off the stylesheet text: a probe
+       `.modal > .preview` is what the pattern lab's apply preview is, and an unscoped rule makes
+       it sticky too. It proves the SELECTOR discriminates; it does not drive the lab itself,
+       which §34's apply-preview rows already do. */
+    const scoped = await page.evaluate(() => {
+      const mk = (outer) => { const a = document.createElement('div'); a.className = outer;
+        const b = document.createElement('div'); b.className = 'preview'; a.appendChild(b);
+        document.body.appendChild(a); const pos = getComputedStyle(b).position; a.remove(); return pos; };
+      return { inSheet: mk('sheet'), inModal: mk('modal') };
+    });
+    ok('67 preview: CONTROL — the rule is scoped to the sheet, so the pattern lab preview cannot move',
+      scoped.inSheet === 'sticky' && scoped.inModal === 'static', JSON.stringify(scoped));
+    /* G — one node. A second compact copy would make `.sheet .preview .v` ambiguous for the
+       wage-core rows above, which read it to price a shift. */
+    ok('67 preview: still exactly one preview node, which is what the wage rows above read',
+      g3.count === 1, String(g3.count));
+
+    const real67 = errors.filter((e) => !isExpectedNetwork(e));
+    ok('67 preview: no page errors across section 67', real67.length === 0, real67[0] || '');
+    await ctx.close();
+  }
+
   await browser.close();
   server.close();
   rmSync(SCRATCH, { recursive: true, force: true });
@@ -9064,8 +9194,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 65 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 65,
+    ok('roll-call: a full run means all 66 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 66,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58
