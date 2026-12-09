@@ -7,6 +7,8 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-09 · pat · **The nightly becomes a self-improving enhancement flow** ("no one uses this, so let's have fun with it"): `docs/nightly/playbook.md` replaces the groom-and-queue loop, one user-visible enhancement a night, a blind eval and a retro that edits its own rules within a hash-pinned contract. The nightly CoS pass and CABINET MISSED are dropped from the loop. · → **park**: off-thread by design (not T1/T2/T3); the scorecard is where it reports.
+
 - 2026-12-08 · nightly · **A hidden calendar entry had no way back, and nothing in the app said
   how many there were.** Four places add a uid to the ignore set — the import stepper's two
   "not a shift" answers, the long-review sheet, and deleting a synced shift — and nothing but
