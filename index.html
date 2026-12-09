@@ -392,6 +392,8 @@
   .chip-sel i{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
   .chip-sel.on{background:var(--sage);border-color:var(--sage);color:#fff}
   .chip-sel.on i{background:#fff!important}
+  .wk-hint{display:block;width:100%;min-height:44px;background:var(--wheat-soft);border:1.5px solid #F0DCAE;border-radius:14px;padding:11px 13px;font-weight:500;font-size:12.5px;line-height:1.45;color:var(--wheat-ink);text-align:left;font-family:inherit}
+  .wk-hint b{font-weight:700}
   .hrs{display:flex;flex-wrap:wrap;gap:8px}
   .hrs .hc{flex:1;border:1.5px solid var(--line);border-radius:12px;padding:11px;text-align:center;font-weight:700;font-size:14px;color:var(--muted);background:#fff}
   .hrs .hc.on{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -6681,9 +6683,46 @@ const withPayEvent = (o, src) => {
   if(src && src.payEvent) o.payEvent = src.payEvent;
   return o;
 };
+/* The weekend counterpart of a weekday differential, for the hint under SHIFT TYPE.
+   `firstActiveShiftType` prefers 'night' and knows nothing about the date, so the sheet -- the
+   one surface that is handed a specific day -- opened a Saturday pickup lit on `Night`: measured
+   2026-12-09, Sat Sep 5 and Tue Sep 1 both opened on Night with an identical `+$673 take-home`,
+   while `Weekend night` on that Saturday is `+$733`. Every other day-aware surface already knows:
+   the rotation painter maps a weekend night to weekend-eve and a weekend day to weekend-day
+   (`patternCellShiftType`), and the .ics import classifier does the same (`inferShiftType`).
+   DISPLAY ONLY, and deliberately so: re-seeding the draft would move a figure the sheet shows
+   before she touches anything, and `firstActiveShiftType` is named in Invariant 3. This offers
+   her the chip instead -- the tap is hers, and it runs the same `setType` the chip itself runs,
+   so no dollar figure moves until she asks for it.
+   The two pairs are the two the app's own painter maps. Anything else -- holiday,
+   bonus-incentive, a differential she created herself -- gets NO hint, because nothing here
+   knows what its weekend equivalent would be, and guessing one would be worse than silence. */
+const WEEKEND_COUNTERPART = { night:'weekend-eve', base:'weekend-day' };
+function weekendSuggestion(dateKeyStr, shiftType, differentials){
+  if(!dateKeyStr) return null;
+  /* Split-and-build, never `new Date(dateKeyStr)`: an ISO date-only string parses as UTC
+     MIDNIGHT per ECMA-262, so west of Greenwich `getDay()` would name the day before -- the
+     same trap the sheet's own `dateLabel` comment records from a real phone. */
+  const [y,m,d] = dateKeyStr.split('-').map(Number);
+  if(!y || !m || !d) return null;
+  const dow = new Date(y,m-1,d).getDay();
+  if(dow!==0 && dow!==6) return null;
+  const k = WEEKEND_COUNTERPART[shiftType];
+  if(!k || k===shiftType) return null;
+  const cand = differentials && differentials[k];
+  /* `active:false` means "don't offer me this" (Architecture), which is exactly what this is. */
+  if(!cand || !cand.active) return null;
+  return { key:k, name:cand.name, day: dow===6 ? 'Saturday' : 'Sunday' };
+}
 function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents,existingNote,baseRate,keepRatio,templates,goals,onSaveTemplate,onDeleteTemplate,userId,onClose,onSave,job}){
   const [list,setList] = useState(existing.map(s=>({...s})));
   const [shiftType,setType] = useState(()=>firstActiveShiftType(differentials));
+  // True once she has picked a shift type on this sheet herself. The weekend hint below is about
+  // the DEFAULT being day-blind, so once she has chosen, the sheet is doing what she told it and
+  // the hint stands down -- that is what keeps it advice rather than a nag. Deliberately not
+  // `configDirtySinceAdd`, which also trips on hours/bonus/start, and deliberately not set by the
+  // re-seed effect below, which is the sync poll's doing and not hers.
+  const [typePicked,setTypePicked] = useState(false);
   const [hours,setHours] = useState(12);
   const [bonusType,setBonus] = useState('none');
   const [customBonus,setCustomBonus] = useState(0);
@@ -6728,6 +6767,7 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
   const dt = days.find(d=>keyOf(d)===dateKey);
   const dateLabel = dt ? dt.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})
                        : fmtDateShort(dateKey);
+  const wkHint = typePicked ? null : weekendSuggestion(dateKey, shiftType, differentials);
 
   /* The pay-event fields ride the draft only when set, so an untouched draft is the object it
      always was. minHours without a kind is never offered here (the chip opens the field). */
@@ -6859,11 +6899,18 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
         <div className="sec-lab">SHIFT TYPE</div>
         <div className="chips-grid" style={{marginBottom:16}}>
           {active.map(([k,d])=>(
-            <button key={k} className={'chip-sel'+(shiftType===k?' on':'')} aria-pressed={shiftType===k} onClick={()=>{ setType(k); configDirtySinceAdd.current=true; }}>
+            <button key={k} className={'chip-sel'+(shiftType===k?' on':'')} aria-pressed={shiftType===k} onClick={()=>{ setType(k); setTypePicked(true); configDirtySinceAdd.current=true; }}>
               <i style={{background:d.color||'#9A9082'}}></i>{d.name}
             </button>
           ))}
         </div>
+        {/* The day the sheet is for, said out loud, with the chip one tap away. Not a card and not
+            dismissible: it goes when she picks a type, so there is no "stop asking" to get wrong. */}
+        {wkHint &&
+          <button className="wk-hint" style={{marginBottom:16}}
+            onClick={()=>{ setType(wkHint.key); setTypePicked(true); configDirtySinceAdd.current=true; track('shift_weekend_hint', null, userId); }}>
+            <b>It's a {wkHint.day}.</b> Tap to price this as {wkHint.name}.
+          </button>}
 
         <div className="sec-lab">OVERTIME</div>
         <button className={'chip-sel'+(isOvertime?' on':'')} aria-pressed={isOvertime}

@@ -126,6 +126,7 @@ const SECTIONS = [
   [65, 'Federal and State tax are an ESTIMATE at a rate she may never have entered'],
   [66, 'the hidden calendar entries have a way back'],
   [67, 'the take-home figure is on screen while she picks the shift type'],
+  [68, 'the Add-a-shift sheet knows it is a weekend'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -9109,6 +9110,336 @@ const run = async () => {
     await ctx.close();
   }
 
+  /* ======== 68: the Add-a-shift sheet knows it is a weekend ===============================
+   *
+   * The sheet is the only surface in this app that is handed ONE specific day, and it was the
+   * only day-aware surface that was day-blind. `firstActiveShiftType` prefers 'night' and never
+   * sees the date, so a Saturday pickup opened lit on `Night`. Measured on the iPhone 13 profile
+   * before the fix: Sat Sep 5 and Tue Sep 1 both opened on `Night` with an identical
+   * `+$864 gross · about +$673 take-home`, while `Weekend night` on that Saturday is `+$942` /
+   * `+$733`. So the one number the sheet exists to produce was $60 light on every weekend shift
+   * unless she noticed the chip herself — and §67 had just pinned that number to the screen,
+   * which makes a wrong one more visible, not less.
+   *
+   * The fix is a HINT, not a new default, and that is a hard line rather than a preference:
+   * re-seeding the draft would move a displayed figure before she touches anything, and
+   * `firstActiveShiftType` is named in Invariant 3. The tap is hers and runs the same `setType`
+   * the chip runs, so row D's +$60 is the app's existing arithmetic re-presented, never new math.
+   *
+   * Every "no hint" row below is a CONTROL, because the naive spelling of this feature — show a
+   * weekend banner on every weekend — is green on rows A, C, D and E and wrong four ways:
+   *   F  a type whose weekend counterpart is unknowable (Holiday, Bonus incentive, one she made
+   *      herself). Nothing here knows what "Holiday, but weekend" would be, and guessing is
+   *      worse than silence.
+   *   G  a weekend type already lit, which would offer her the chip she is already on.
+   *   J  a counterpart she switched OFF in Settings. `active:false` means "don't offer me this"
+   *      (Architecture), and this is precisely an offer.
+   *   E  a type she picked HERSELF. The defect is the day-blind DEFAULT; once she has chosen, the
+   *      sheet is doing what she told it. This is what keeps the line advice and not a nag, and
+   *      it is why there is no dismissal key and no "stop asking" to get wrong (Rules learned).
+   * F, G and J are reached by SEEDING the differentials rather than by tapping, and that is
+   * forced rather than chosen: a tap sets `typePicked`, which retires the hint by itself, so
+   * every one of them would pass for the wrong reason if driven through the chips.
+   *
+   * The context pins `America/New_York` on purpose, the same reason §22 and §25 do: an ISO
+   * date-only string parses as UTC MIDNIGHT per ECMA-262, so `new Date(dateKey).getDay()` names
+   * the day BEFORE anywhere west of Greenwich — it would offer the hint on Sundays and Fridays
+   * and stay silent on Saturdays. On a UTC runner that break is invisible, so without the pin
+   * row A would pass a build carrying it.
+   *
+   * EIGHT measured breaks, and TWO GREENS. Two of the rows below were written or rewritten
+   * because the first measurement disagreed with them, which is the whole point of measuring:
+   *   1. the hint deleted ........................ 7 rows red (the claim, the tap, the figure,
+   *      the re-open floor, on-screen, hit-test, BUTTON)
+   *   2. the weekday guard dropped, so every day
+   *      carries it ............................... exactly 2 red — the weekday CONTROL in both
+   *      halves; green on the claim, the tap and the figure
+   *   3. `new Date(dateKeyStr)` for split-and-build  11 red, and GREEN on a UTC runner, which is
+   *      the whole reason this context pins New York
+   *   4. the counterpart map widened to a default
+   *      of 'weekend-day' ......................... exactly 2 red, both in PART A
+   *   5. the `active` check dropped ............... exactly 2 red, one per half
+   *   6. `typePicked` never set by the chips ...... exactly 1 red — the no-nag CONTROL alone
+   *   7. the tap files no event ................... exactly 1 red — the telemetry row alone
+   *   8. the hint rendered as a <div> ............. exactly 1 red — the BUTTON row alone
+   *   G1. the weekday guard written `dow>0 && dow<6` .... stays GREEN, 51/0
+   *   G2. the map frozen and its two keys reordered ..... stays GREEN, 51/0
+   *
+   * The first measurement corrected two things. Break 1 ABORTED the run after one FAIL, because
+   * a locator matching nothing times out at 30s — §50 and §51's lesson, so the tap is swallowed
+   * through a `.count()` guard and the break now fails seven rows instead of one. And the
+   * hit-test row read `hit68.reachable` bare, which is `undefined` when the hint is gone: §58's
+   * condition guard correctly called that a row that can never pass, so it is `=== true` now.
+   * A ninth break was dropped rather than kept as decoration: removing `setTypePicked(true)` from
+   * the HINT's own tap changes nothing, because the lit type becomes a weekend type and PART A's
+   * sibling clause retires the hint by itself. The line stays for intent; it is not load-bearing,
+   * and claiming a break for it would have been a break that cannot fail. */
+  if (want(68)) {
+    const ctx68 = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York' });
+    const page68 = await ctx68.newPage();
+    if (STEP_TIMEOUT) { page68.setDefaultTimeout(STEP_TIMEOUT); page68.setDefaultNavigationTimeout(30000); }
+    const err68 = [], rows68 = [];
+    page68.on('pageerror', (e) => err68.push(e.message));
+    /* Captured off the real POST body, §13's rule rather than trusting the call site: this is the
+       only signal that would ever tell Pat whether she taps this, and the app has exactly one
+       quiet user, so a silent feature is indistinguishable from an unused one. */
+    await page68.route('**/rest/v1/events*', async (route) => {
+      try {
+        const body = JSON.parse(route.request().postData() || 'null');
+        (Array.isArray(body) ? body : [body]).forEach((r) => { if (r && r.name) rows68.push(r.name); });
+      } catch (_) {}
+      await route.fulfill({ status: 201, contentType: 'application/json', body: '' });
+    });
+
+    /* Opens one day and reads the sheet. The sheet is closed again by every caller, so a row can
+       never read a sheet left open by the row above it. `hint` is null when the node is absent,
+       which is the state four of these rows assert. */
+    const readDay = async (page, key) => {
+      await page.evaluate((k) => { const el = document.querySelector(`.cell[data-date="${k}"]`); if (el) el.click(); }, key);
+      const up = await page.waitForSelector('.sheet[aria-label="Add a shift"] .preview', { timeout: 8000 })
+        .then(() => true).catch(() => false);
+      if (!up) return { up: false };
+      await page.waitForTimeout(250);
+      return page.evaluate(() => {
+        const sh = document.querySelector('.sheet[aria-label="Add a shift"]');
+        const h = sh.querySelector('.wk-hint');
+        return {
+          up: true,
+          label: (sh.querySelector('.sheet-h .row-item').innerText || '').trim(),
+          lit: [...sh.querySelectorAll('.chips-grid .chip-sel.on')].map((b) => b.innerText.trim()),
+          hint: h ? (h.innerText || '').replace(/\s+/g, ' ').trim() : null,
+          hintTag: h ? h.tagName : null,
+          money: ((sh.querySelector('.preview').innerText || '')
+            .match(/\+\$[\d,]+ gross · about \+\$[\d,]+ take-home/) || [''])[0],
+        };
+      });
+    };
+    const shut = async (page) => {
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('.sheet[aria-label="Add a shift"]', { state: 'detached', timeout: 5000 }).catch(() => {});
+    };
+
+    /* One seeded boot serves both halves below. */
+    const seed68 = { ...SEEDED_STATE, baseRate: 62 };
+    await page68.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+      [STORAGE_KEY, seed68]);
+    await page68.goto(url, { waitUntil: 'domcontentloaded' });
+    await page68.waitForSelector('.avatar', { timeout: 20000 });
+
+    /* ---- PART A: the rule itself, driven directly ----------------------------------------
+       `weekendSuggestion` is a top-level declaration, so it is a global the harness can call.
+       This half exists because three of the clauses below CANNOT be reached through the sheet:
+       `applyData` rebuilds differentials as `{...DIFF_DEFAULTS}` and overwrites, so the key order
+       is always the defaults' order, and `firstActiveShiftType` returns the first ACTIVE key —
+       which means any seed that lights Holiday has already had to switch `weekend-day` and
+       `weekend-eve` off. Measured: the "no knowable counterpart" clause looked covered by the
+       seeded Holiday row below, and a break that widens the map to a default of `weekend-day`
+       passed it 41/0, because the `active` check masked the map. The driven half proves the rule
+       is WIRED; this half proves the rule. */
+    const unit = await page68.evaluate(() => {
+      const D = (over) => ({
+        base: { name: 'Day (regular)', amount: 0, type: 'dollar', active: true },
+        night: { name: 'Night', amount: 10, type: 'dollar', active: true },
+        'weekend-day': { name: 'Weekend day', amount: 11.5, type: 'dollar', active: true },
+        'weekend-eve': { name: 'Weekend night', amount: 16.5, type: 'dollar', active: true },
+        holiday: { name: 'Holiday', amount: 20, type: 'dollar', active: true },
+        'bonus-incentive': { name: 'Bonus incentive', amount: 30, type: 'dollar', active: true },
+        ...over });
+      const r = (k, t, d) => { const o = weekendSuggestion(k, t, d || D()); return o ? `${o.key}|${o.name}|${o.day}` : null; };
+      return {
+        satNight: r('2026-09-05', 'night'),
+        sunBase: r('2026-09-06', 'base'),
+        satBase: r('2026-09-05', 'base'),
+        wedNight: r('2026-09-02', 'night'),
+        monBase: r('2026-09-07', 'base'),
+        friNight: r('2026-09-04', 'night'),
+        satHoliday: r('2026-09-05', 'holiday'),
+        satBonus: r('2026-09-05', 'bonus-incentive'),
+        satCustom: r('2026-09-05', 'my-own-diff'),
+        satAlreadyEve: r('2026-09-05', 'weekend-eve'),
+        satAlreadyDay: r('2026-09-05', 'weekend-day'),
+        satEveOff: r('2026-09-05', 'night', D({ 'weekend-eve': { name: 'Weekend night', amount: 16.5, type: 'dollar', active: false } })),
+        satDayOff: r('2026-09-05', 'base', D({ 'weekend-day': { name: 'Weekend day', amount: 11.5, type: 'dollar', active: false } })),
+        satEveMissing: r('2026-09-05', 'night', { night: { name: 'Night', amount: 10, type: 'dollar', active: true } }),
+        empty: r('', 'night'),
+        junk: r('not-a-date', 'night'),
+      };
+    });
+    ok('68 rule: a Saturday night maps to Weekend night, named and dated',
+      unit.satNight === 'weekend-eve|Weekend night|Saturday', String(unit.satNight));
+    ok('68 rule: a Sunday day maps to Weekend day, and the day says Sunday',
+      unit.sunBase === 'weekend-day|Weekend day|Sunday', String(unit.sunBase));
+    ok('68 rule: both pairs hold on the same date — base and night are not the same answer',
+      unit.satBase === 'weekend-day|Weekend day|Saturday', String(unit.satBase));
+    /* The date is parsed as a LOCAL date, which this context's America/New_York pin makes
+       falsifiable: `new Date('2026-09-05')` is UTC midnight, i.e. Friday evening here, so a
+       build using it reads Saturday as Friday and Monday as Sunday. Invisible on a UTC runner. */
+    ok('68 rule: CONTROL — the three weekdays either side of a weekend get nothing',
+      unit.wedNight === null && unit.monBase === null && unit.friNight === null,
+      JSON.stringify({ wed: unit.wedNight, mon: unit.monBase, fri: unit.friNight }));
+    /* The clause the seeded sheet cannot reach. Guessing "Holiday, but weekend" would be worse
+       than silence, and a default in the map is the obvious way to get it wrong. */
+    ok('68 rule: CONTROL — a type with no knowable weekend counterpart maps to NOTHING',
+      unit.satHoliday === null && unit.satBonus === null && unit.satCustom === null,
+      JSON.stringify({ holiday: unit.satHoliday, bonus: unit.satBonus, custom: unit.satCustom }));
+    ok('68 rule: CONTROL — a weekend type never suggests itself or its sibling',
+      unit.satAlreadyEve === null && unit.satAlreadyDay === null,
+      JSON.stringify({ eve: unit.satAlreadyEve, day: unit.satAlreadyDay }));
+    ok('68 rule: CONTROL — active:false means "do not offer me this", for both pairs',
+      unit.satEveOff === null && unit.satDayOff === null,
+      JSON.stringify({ eve: unit.satEveOff, day: unit.satDayOff }));
+    ok('68 rule: CONTROL — a counterpart that is absent entirely is not invented',
+      unit.satEveMissing === null, String(unit.satEveMissing));
+    ok('68 rule: a missing or unparseable date key is null, never a thrown sheet',
+      unit.empty === null && unit.junk === null, JSON.stringify({ empty: unit.empty, junk: unit.junk }));
+
+    const dows = await page68.evaluate(() => [...document.querySelectorAll('.cell[data-date]')].map((c) => {
+      const k = c.getAttribute('data-date'); const [y, m, d] = k.split('-').map(Number);
+      return { k, dow: new Date(y, m - 1, d).getDay() };
+    }));
+    const sat = dows.find((c) => c.dow === 6), wed = dows.find((c) => c.dow === 3);
+    /* ---- PART B: and the rule is WIRED into the sheet she actually opens ------------------
+       A Saturday and a midweek day are picked out of the cells the calendar really rendered, so
+       this half does not depend on what day the suite happens to run. */
+    ok('68 weekend: FLOOR — the calendar rendered both a Saturday and a midweek day to compare',
+      !!sat && !!wed, `cells=${dows.length} sat=${sat && sat.k} wed=${wed && wed.k}`);
+
+    const gSat = await readDay(page68, sat.k);
+    /* A — the claim. Says the day out loud and names the chip, so "something yellow appeared"
+       cannot pass for it. */
+    ok('68 weekend: THE CLAIM — a Saturday says so, and offers the Weekend night chip by name',
+      gSat.up && gSat.hint !== null && /It.s a Saturday\./.test(gSat.hint) && /Weekend night/.test(gSat.hint),
+      JSON.stringify(gSat));
+    ok('68 weekend: and the sheet still opened on the day-blind default, which is what it is for',
+      gSat.lit.length === 1 && gSat.lit[0] === 'Night', JSON.stringify(gSat.lit));
+
+    /* C + D — one tap does the whole job, and the number she is deciding on moves while §67 has
+       it on screen. Asserted together: lighting the chip without retiring the hint, and retiring
+       it without lighting the chip, are both wrong and each passes half of this. */
+    const before = gSat.money;
+    /* Swallowed through a count guard, §50 and §51's lesson adopted rather than re-learned: a
+       locator matching nothing times out at 30s, and the break this row exists to catch is
+       exactly the one that removes the button — an aborted run is not a failed assertion. */
+    if (await page68.locator('.sheet .wk-hint').count()) await page68.locator('.sheet .wk-hint').click();
+    await page68.waitForTimeout(400);
+    const gTap = await page68.evaluate(() => {
+      const sh = document.querySelector('.sheet[aria-label="Add a shift"]');
+      return { lit: [...sh.querySelectorAll('.chips-grid .chip-sel.on')].map((b) => b.innerText.trim()),
+        hint: !!sh.querySelector('.wk-hint'),
+        money: ((sh.querySelector('.preview').innerText || '')
+          .match(/\+\$[\d,]+ gross · about \+\$[\d,]+ take-home/) || [''])[0] };
+    });
+    ok('68 weekend: tapping it lights Weekend night AND the hint stands down, having been answered',
+      gTap.lit.length === 1 && gTap.lit[0] === 'Weekend night' && gTap.hint === false, JSON.stringify(gTap));
+    ok('68 weekend: and the take-home figure she is looking at moves — the $60 the default hid',
+      gTap.money !== '' && gTap.money !== before, `${before} -> ${gTap.money}`);
+    await page68.waitForTimeout(300);
+    ok('68 weekend: the tap files one shift_weekend_hint row, so "did she ever use it" is answerable',
+      rows68.filter((n) => n === 'shift_weekend_hint').length === 1,
+      JSON.stringify(rows68.slice(-6)));
+    await shut(page68);
+
+    /* B — CONTROL. Without this, a hint that shows every day passes A, C, D and E. */
+    const gWed = await readDay(page68, wed.k);
+    ok('68 weekend: CONTROL — a midweek day carries no hint at all',
+      gWed.up && gWed.hint === null, JSON.stringify(gWed));
+    await shut(page68);
+
+    /* E — CONTROL. She picked the weekday type herself, so the sheet stops offering: the defect
+       is the DEFAULT being day-blind, not her choice being wrong. This is the no-nag clause, and
+       it is why this feature needs no dismissal key. */
+    const gSat2 = await readDay(page68, sat.k);
+    ok('68 weekend: FLOOR — back on the Saturday the hint is up again, so E tests a removal',
+      gSat2.hint !== null, JSON.stringify(gSat2.hint));
+    await page68.locator('.sheet .chips-grid .chip-sel', { hasText: /^Night$/ }).first().click();
+    await page68.waitForTimeout(350);
+    const gOwn = await page68.evaluate(() => {
+      const sh = document.querySelector('.sheet[aria-label="Add a shift"]');
+      return { lit: [...sh.querySelectorAll('.chips-grid .chip-sel.on')].map((b) => b.innerText.trim()),
+        hint: !!sh.querySelector('.wk-hint') };
+    });
+    ok('68 weekend: CONTROL — she chose Night on the Saturday herself, so it stops offering',
+      gOwn.hint === false && gOwn.lit[0] === 'Night', JSON.stringify(gOwn));
+
+    /* I — the cost of §67's pinned money card, hit-tested. A hint she cannot tap is not a hint,
+       and this sheet is the one place in the app with a bar floating over its controls. */
+    await page68.locator('.sheet .chips-grid .chip-sel', { hasText: /Weekend day/ }).first().click();
+    await shut(page68);
+    const gHit = await readDay(page68, sat.k);
+    const hit68 = await page68.evaluate(() => {
+      const h = document.querySelector('.sheet .wk-hint');
+      if (!h) return { found: false };
+      const r = h.getBoundingClientRect();
+      const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return { found: true, onScreen: r.top >= 0 && r.bottom <= window.innerHeight && r.height > 0,
+        reachable: !!el && (el === h || h.contains(el)),
+        hitBy: el ? (el.className || el.tagName).toString().slice(0, 40) : null };
+    });
+    ok('68 weekend: it is on screen without scrolling, where the shift type is chosen',
+      gHit.hint !== null && hit68.found && hit68.onScreen, JSON.stringify(hit68));
+    /* `=== true` and not a bare read: with the hint gone `reachable` is undefined, and §58's
+       condition guard rightly calls that a row that can never pass rather than a FAIL. */
+    ok('68 weekend: and a thumb on it reaches IT, not the pinned money card above the fold',
+      hit68.reachable === true, `hit by ${hit68.hitBy}`);
+    ok('68 weekend: it is a real button, so it is reachable by keyboard and screen reader too',
+      gHit.hintTag === 'BUTTON', String(gHit.hintTag));
+    await shut(page68);
+
+    /* F, G and J — seeded, because a tap would retire the hint for the wrong reason. Each page
+       gets its own context: newPage's init script re-seeds on every navigation, so one shared
+       context cannot hold three different blobs. */
+    const diffSeed = (over) => ({ setupComplete: true, baseRate: 62, differentials: {
+      base: { name: 'Day (regular)', amount: 0, type: 'dollar', active: true, color: '#8A93A6' },
+      night: { name: 'Night', amount: 10, type: 'dollar', active: true, color: '#5B4FE9' },
+      'weekend-day': { name: 'Weekend day', amount: 11.5, type: 'dollar', active: true, color: '#B65D45' },
+      'weekend-eve': { name: 'Weekend night', amount: 16.5, type: 'dollar', active: true, color: '#8C4A38' },
+      holiday: { name: 'Holiday', amount: 20, type: 'dollar', active: true, color: '#C98A2B' },
+      ...over } });
+    const seeded = async (blob) => {
+      const c = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York' });
+      const pg = await c.newPage();
+      if (STEP_TIMEOUT) { pg.setDefaultTimeout(STEP_TIMEOUT); pg.setDefaultNavigationTimeout(30000); }
+      pg.on('pageerror', (e) => err68.push(e.message));
+      await pg.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+        [STORAGE_KEY, blob]);
+      await pg.goto(url, { waitUntil: 'domcontentloaded' });
+      await pg.waitForSelector('.avatar', { timeout: 20000 });
+      const g = await readDay(pg, sat.k);
+      await c.close();
+      return g;
+    };
+
+    /* F — only `night` and `base` have a known weekend counterpart. With Night off, the seed
+       falls through to the first active type; here that is Holiday, and "Holiday, but weekend"
+       is not a thing this app can name. */
+    const gHol = await seeded(diffSeed({
+      base: { name: 'Day (regular)', amount: 0, type: 'dollar', active: false, color: '#8A93A6' },
+      night: { name: 'Night', amount: 10, type: 'dollar', active: false, color: '#5B4FE9' },
+      'weekend-day': { name: 'Weekend day', amount: 11.5, type: 'dollar', active: false, color: '#B65D45' },
+      'weekend-eve': { name: 'Weekend night', amount: 16.5, type: 'dollar', active: false, color: '#8C4A38' } }));
+    ok('68 weekend: CONTROL — a type with no knowable weekend counterpart gets NO hint (Holiday)',
+      gHol.up && gHol.lit[0] === 'Holiday' && gHol.hint === null, JSON.stringify(gHol));
+
+    /* G — a weekend type already lit must not offer itself, or anything else. */
+    const gWk = await seeded(diffSeed({
+      base: { name: 'Day (regular)', amount: 0, type: 'dollar', active: false, color: '#8A93A6' },
+      night: { name: 'Night', amount: 10, type: 'dollar', active: false, color: '#5B4FE9' },
+      holiday: { name: 'Holiday', amount: 20, type: 'dollar', active: false, color: '#C98A2B' } }));
+    ok('68 weekend: CONTROL — a weekend type already lit is not offered a weekend type',
+      gWk.up && /Weekend/.test(gWk.lit[0] || '') && gWk.hint === null, JSON.stringify(gWk));
+
+    /* J — `active:false` means "don't offer me this", and this is an offer. */
+    const gOff = await seeded(diffSeed({
+      'weekend-eve': { name: 'Weekend night', amount: 16.5, type: 'dollar', active: false, color: '#8C4A38' } }));
+    ok('68 weekend: CONTROL — a counterpart she switched OFF in Settings is never offered',
+      gOff.up && gOff.lit[0] === 'Night' && gOff.hint === null, JSON.stringify(gOff));
+
+    const real68 = err68.filter((e) => !isExpectedNetwork(e));
+    ok('68 weekend: no page errors across section 68', real68.length === 0, real68[0] || '');
+    await ctx68.close();
+  }
+
+
   await browser.close();
   server.close();
   rmSync(SCRATCH, { recursive: true, force: true });
@@ -9231,8 +9562,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 66 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 66,
+    ok('roll-call: a full run means all 67 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 67,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58

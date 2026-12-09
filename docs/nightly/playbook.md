@@ -87,3 +87,5 @@ the goals, the schedule, or the first five minutes. Gate-hardening, test-only an
 - The blind eval is a second pair of eyes, not a score. Fix what it reports before the run ends,
   and hit-test anything that overlays: nine green geometry rows missed a covered tap target.
   (2026-12-09)
+- A clause the UI cannot reach needs the rule driven directly as well: a seeded row looked like
+  coverage and a widened map passed it 41/0. (2026-12-09b)
