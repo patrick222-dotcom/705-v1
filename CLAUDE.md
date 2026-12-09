@@ -1439,6 +1439,19 @@ classifier is fixed — re-baseline before quoting one. Exclude Playwright's `iP
   starts a clean run on the branch tip: one artifact, no deletions, no empty commit, no history
   rewritten. That shipped `bd0fe42` and cost one cycle. This is the **fourth** way this path has
   failed with every check green, so it is written here rather than in `BACKLOG.md`.
+  **It recurred 2026-12-09 and cost THREE runs, not one, so do not read "one cycle" as the
+  expected price.** `7296de6` (#248) failed on the push trigger at 20:50:27 (upload finalized,
+  artifact ID 16333687281, 495,048 bytes; metadata read **324ms** later → `Found 0 artifact(s)`),
+  the first `workflow_dispatch` failed identically 55 seconds later (ID 16333356605, **211ms**),
+  and the second dispatch succeeded. githubstatus.com read *All Systems Operational* throughout,
+  so the status page is not the thing to check. **This is:** `gh api
+  repos/{owner}/{repo}/actions/runs/{run_id}/artifacts` — both failed runs returned
+  `total_count: 1` with `expired: false` **afterwards**, which is how the race is told apart from
+  a genuinely missing artifact and is the only cheap signal that re-dispatching is the right move
+  rather than a hunt. Each dispatch is its own run with its own artifact, so repeating it carries
+  none of the "Multiple artifacts named `github-pages`" hazard that `rerun-failed-jobs` creates —
+  that rule is unchanged and is still the one that matters. Keep dispatching; it is not a hunt and
+  it does not compound.
   **Since 2026-10-08 that check is one command: `node scripts/deploy_watch.mjs`.** It replaces the
   per-change `curl … | grep -c <marker>` ritual, which only ever worked when you already knew which
   string was new, said nothing at all on a night that shipped no new string, and "passed" against
