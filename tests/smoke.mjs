@@ -127,6 +127,7 @@ const SECTIONS = [
   [66, 'the hidden calendar entries have a way back'],
   [67, 'the take-home figure is on screen while she picks the shift type'],
   [68, 'the Add-a-shift sheet knows it is a weekend'],
+  [69, 'the sheet\u2019s last native wheel becomes a chip row'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -9541,6 +9542,212 @@ const run = async () => {
   }
 
 
+  /* ---- 69. BONUS: the sheet's last native wheel becomes a chip row ------------------------
+     Measured 2026-12-10, before the change: the Add-a-shift sheet held exactly ONE `<select>`,
+     and it was BONUS — charge, preceptor and on-call, the per-hour add-ons a charge nurse sets
+     on every shift — sitting at rel 699 in a 611px scroll window, 88px past the bottom, under
+     STARTS. So the one control in the sheet she could not see was also the only one that cost
+     three interactions (open the wheel, scroll it, confirm) instead of one, and the only one
+     whose options — and therefore the three rates — were invisible until opened.
+
+     The placement is measured, not chosen, and row E is what holds it. The block costs 136px:
+     above HOURS it puts BONUS on screen at rel 275 and pushes the HOURS chips from 551 to 687,
+     below the fold. Both defaults are right for most nurses and wrong for some (12 hours, no
+     bonus), but a wrong `hours` misprices the WHOLE shift where a missing charge differential
+     is ~5% of it, and HOURS is on screen TODAY — so that trade is a regression bought with an
+     improvement. After HOURS, nothing visible today leaves the screen and BONUS comes 91px
+     closer. Row E fails on the variant that reads better and costs more.
+
+     Display and control only: `BONUS`/`BONUS_LABEL` are named in Invariant 3 and neither is
+     touched, the chips print BONUS_LABEL verbatim (the bytes the logged-shift row already
+     prints), and the extracted core is byte-identical — `BONUS_CHIPS` is deliberately outside
+     the `differentials` core region. */
+  if (want(69)) {
+    const ctx69 = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York' });
+    const err69 = [];
+    const page69 = await ctx69.newPage();
+    if (STEP_TIMEOUT) { page69.setDefaultTimeout(STEP_TIMEOUT); page69.setDefaultNavigationTimeout(30000); }
+    page69.on('pageerror', (e) => err69.push(e.message));
+    await page69.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+      [STORAGE_KEY, { ...SEEDED_STATE, baseRate: 62 }]);
+    await page69.goto(url, { waitUntil: 'domcontentloaded' });
+    await page69.waitForSelector('.avatar', { timeout: 20000 });
+
+    /* The sheet is opened by clicking a calendar cell, the same route §67 and §68 take. Every
+       read below is guarded through `.count()`/a boolean rather than a locator wait, because a
+       break that REMOVES a chip must fail its row rather than abort the run on a 30s timeout —
+       §50 and §51 each learned that the expensive way, and the 12-09 retro made it a rule. */
+    const openSheet = async () => {
+      await page69.evaluate(() => { const el = document.querySelector('.cell[data-date]'); if (el) el.click(); });
+      const seen = await page69.waitForSelector('.sheet[aria-label="Add a shift"] .preview', { timeout: 8000 })
+        .then(() => true).catch(() => false);
+      /* `.sheet` slides up from translateY(40px) over .26s, so a geometry read taken the moment
+         `.preview` exists is 40px low and row E fails on a correct build — measured. §68's
+         readDay waits for the same reason. */
+      if (seen) await page69.waitForTimeout(350);
+      return seen;
+    };
+    const readSheet = () => page69.evaluate(() => {
+      const sh = document.querySelector('.sheet[aria-label="Add a shift"]');
+      if (!sh) return null;
+      const shr = sh.getBoundingClientRect();
+      const row = sh.querySelector('[role="group"][aria-label="Bonus"]');
+      const chip = (b) => {
+        const r = b.getBoundingClientRect();
+        return { t: (b.innerText || '').trim(), pressed: b.getAttribute('aria-pressed') === 'true',
+          lit: b.className.indexOf(' on') >= 0, h: Math.round(r.height),
+          rel: Math.round(r.top - shr.top) };
+      };
+      return {
+        selects: sh.querySelectorAll('select').length,
+        fold: sh.clientHeight, scrollH: sh.scrollHeight,
+        chips: row ? [...row.querySelectorAll('.chip-sel')].map(chip) : null,
+        /* The HOURS chips, as pixels rather than as a claim: `onScreen` is the whole of row E. */
+        hours: [...sh.querySelectorAll('.hrs .hc')].map((b) => {
+          const r = b.getBoundingClientRect();
+          return { t: (b.innerText || '').trim(), onScreen: r.bottom <= window.innerHeight && r.top >= 0 };
+        }),
+        custom: !!sh.querySelector('[aria-label="Custom bonus per shift"]'),
+        money: ((sh.querySelector('.preview').innerText || '')
+          .match(/\+\$[\d,]+ gross · about \+\$[\d,]+ take-home/) || [''])[0],
+      };
+    });
+    const tapBonus = async (label) => {
+      const n = await page69.evaluate((lab) => {
+        const row = document.querySelector('.sheet[aria-label="Add a shift"] [role="group"][aria-label="Bonus"]');
+        if (!row) return 0;
+        const b = [...row.querySelectorAll('.chip-sel')].find((x) => (x.innerText || '').trim() === lab);
+        if (!b) return 0;
+        b.click();
+        return 1;
+      }, label);
+      if (n) await page69.waitForTimeout(150);
+      return n === 1;
+    };
+
+    const up = await openSheet();
+    ok('69 bonus: FLOOR — the sheet opened, so every row below is about something', up);
+    const a = up ? await readSheet() : null;
+
+    /* A — the claim. The sheet held one `<select>` and now holds none. */
+    ok('69 bonus: the sheet has NO native picker left — the bonus wheel is gone',
+      !!a && a.selects === 0, a ? `selects=${a.selects}` : 'no sheet');
+
+    /* B — four chips, not five: nothing lit already means "no bonus", so a "None" chip would be
+       a second way to say it and a fifth key to keep lit. `BONUS_CHIPS` filters it out. */
+    ok('69 bonus: exactly the four real bonuses are chips, and "None" is NOT one of them',
+      !!a && !!a.chips && a.chips.length === 4 && !a.chips.some((c) => /^None$/i.test(c.t)),
+      a && a.chips ? a.chips.map((c) => c.t).join(' | ') : 'no row');
+
+    /* C — the rates are readable WITHOUT opening anything, which the wheel could not do. These
+       are BONUS_LABEL's own bytes; nothing here computes them. */
+    ok('69 bonus: each chip names what it pays, verbatim from BONUS_LABEL',
+      !!a && !!a.chips
+        && a.chips.map((c) => c.t).join('|') === 'Charge +$3/hr|Preceptor +$2/hr|On-call +$5/hr|Custom (per shift)',
+      a && a.chips ? a.chips.map((c) => c.t).join('|') : 'no row');
+
+    /* D — FLOOR for row E: "below the fold" is only a claim if the sheet really scrolls. */
+    ok('69 bonus: FLOOR — the sheet is taller than its window, so the fold is real',
+      !!a && a.scrollH > a.fold, a ? `${a.scrollH} > ${a.fold}` : 'no sheet');
+
+    /* E — the placement, as pixels. This is the row that fails on the variant that puts BONUS
+       up beside SHIFT TYPE: it reads better and costs the HOURS chips their place on screen. */
+    ok('69 bonus: CONTROL — the HOURS chips are still on screen when the sheet opens',
+      !!a && a.hours.length === 4 && a.hours.every((h) => h.onScreen),
+      a ? JSON.stringify(a.hours) : 'no sheet');
+
+    /* F — CONTROL on the geometry of the chips themselves. Two columns at 390px fit these four
+       labels on one line each (measured 169×44); a longer label wraps and the row grows, which
+       is the thing to notice before it ships rather than after. */
+    ok('69 bonus: CONTROL — no chip label wraps to a second line at iPhone 13 width',
+      !!a && !!a.chips && a.chips.every((c) => c.h <= 48),
+      a && a.chips ? a.chips.map((c) => `${c.t}=${c.h}`).join(' ') : 'no row');
+
+    /* G — one tap sets it, and the figure she is deciding on moves while she is looking at it
+       (§67 pinned that card). The DELTA is not asserted: that is wage core's business. */
+    const tapped = await tapBonus('Charge +$3/hr');
+    const b = tapped ? await readSheet() : null;
+    ok('69 bonus: ONE tap lights Charge, and says so to a screen reader',
+      tapped && !!b && !!b.chips && b.chips[0].lit && b.chips[0].pressed,
+      b && b.chips ? JSON.stringify(b.chips[0]) : `tapped=${tapped}`);
+    ok('69 bonus: and the take-home figure moved on that one tap',
+      !!a && !!b && !!a.money && !!b.money && a.money !== b.money,
+      `${a && a.money} -> ${b && b.money}`);
+
+    /* H — tapping the lit chip clears it, exactly as MINIMUM PAY above clears itself. Without
+       this there is no way back to "no bonus" at all, because there is no "None" chip. */
+    const untapped = await tapBonus('Charge +$3/hr');
+    const c = untapped ? await readSheet() : null;
+    ok('69 bonus: tapping the lit chip clears it back to no bonus — the only route there',
+      untapped && !!c && !!c.chips && !c.chips.some((x) => x.lit),
+      c && c.chips ? JSON.stringify(c.chips.map((x) => x.lit)) : `tapped=${untapped}`);
+    ok('69 bonus: and the figure returns to where it started',
+      !!c && !!a && c.money === a.money, `${a && a.money} -> ${c && c.money}`);
+
+    /* I — Custom still reveals its per-shift dollar field, and clearing the chip takes the
+       amount with it: a stale `customBonus` left behind by a cleared chip is money the next
+       Custom tap would silently inherit. */
+    const toCustom = await tapBonus('Custom (per shift)');
+    const d = toCustom ? await readSheet() : null;
+    ok('69 bonus: Custom reveals the per-shift dollar field',
+      toCustom && !!d && d.custom === true, `custom=${d && d.custom}`);
+    const AMT = '.sheet[aria-label="Add a shift"] [aria-label="Custom bonus per shift"]';
+    /* `fill()` rather than assigning `.value` and dispatching an event by hand: React caches the
+       last value it saw, so the hand-rolled version never reached `onCommit` and the row below
+       read '' whether or not the amount had been dropped. Measured — the break that removes
+       `setCustomBonus('')` passed that draft 42/0, which is an assertion that could only ever
+       pass. The floor row is what keeps it honest. */
+    let amountTook = false;
+    if (toCustom && await page69.locator(AMT).count()) {
+      await page69.fill(AMT, '75').catch(() => {});
+      await page69.locator(AMT).blur().catch(() => {});
+      await page69.waitForTimeout(250);
+      const g = await readSheet();
+      amountTook = !!g && !!g.money && g.money !== a.money;
+    }
+    ok('69 bonus: FLOOR — a custom amount really commits, so dropping it is a claim that can fail',
+      amountTook);
+    const cleared = await tapBonus('Custom (per shift)');
+    const e = cleared ? await readSheet() : null;
+    ok('69 bonus: clearing Custom hides the field AND drops the amount with it',
+      cleared && !!e && e.custom === false && !e.chips.some((x) => x.lit),
+      e ? `custom=${e.custom} lit=${JSON.stringify(e.chips.map((x) => x.lit))}` : `tapped=${cleared}`);
+    const reCustom = await tapBonus('Custom (per shift)');
+    const f = reCustom && await page69.locator(AMT).count()
+      ? await page69.inputValue(AMT).catch(() => null) : null;
+    ok('69 bonus: so the next Custom tap starts empty, not at the amount she cleared',
+      reCustom && (f === '' || f === '0'), `value=${JSON.stringify(f)}`);
+
+    /* J — the chip writes the field the REST of the app reads. Without this the rows above only
+       prove a button lights up: the logged-shift row renders BONUS_LABEL[s.bonusType], so a chip
+       wired to the wrong setter would light, move the preview and then save nothing. */
+    await tapBonus('Custom (per shift)');
+    await tapBonus('Preceptor +$2/hr');
+    const saved = await page69.evaluate(async () => {
+      const sh = document.querySelector('.sheet[aria-label="Add a shift"]');
+      const add = sh.querySelector('.btn-primary');
+      if (!add) return { err: 'no primary button', labels: [...sh.querySelectorAll('button')].map((b) => (b.innerText || '').trim()).slice(0, 14) };
+      const label = (add.innerText || '').trim();
+      add.click();
+      /* The write to localStorage is debounced 500ms (Architecture — Data), so 400 read an empty
+         blob on a working build. */
+      await new Promise((r) => setTimeout(r, 1200));
+      let blob = null;
+      try { blob = JSON.parse(localStorage.getItem('nursingWagePlannerData') || 'null'); } catch (_) {}
+      const types = blob && blob.shifts
+        ? Object.keys(blob.shifts).flatMap((k) => (blob.shifts[k] || []).map((s) => s.bonusType)) : [];
+      return { label, types };
+    });
+    ok('69 bonus: the chip writes `bonusType` on the saved shift, not just on the button',
+      !!saved && Array.isArray(saved.types) && saved.types.indexOf('preceptor') >= 0,
+      JSON.stringify(saved));
+
+    const real69 = err69.filter((e) => !isExpectedNetwork(e));
+    ok('69 bonus: no page errors across section 69', real69.length === 0, real69[0] || '');
+    await ctx69.close();
+  }
+
+
   await browser.close();
   server.close();
   rmSync(SCRATCH, { recursive: true, force: true });
@@ -9663,8 +9870,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 67 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 67,
+    ok('roll-call: a full run means all 68 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 68,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58
