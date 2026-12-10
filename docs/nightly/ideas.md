@@ -30,11 +30,6 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   the start hour (`>=19 or <5` → night) and is the function to reuse. Hint copy only; the chip the
   tap lights is still one she can change.
 
-- [ ] **Shift-type chips say what each one pays ("Night · +$10.00/hr")** — new-grad-nia · the
-  overtime chip one row down already carries its rule, so the shift-type chips are the odd ones
-  out, and the amounts are shown exactly once in onboarding · V4/C5/E1 = 20 · added 2026-12-09
-  (12-09 persona pass). Prints `differentials[k].amount` verbatim, the bytes Settings already
-  prints.
 - [ ] **Settings explains that a shift has one type, so two stub lines don't become two rows** —
   night-shift-nadia · today a stub with two differential lines gets typed into two rows and one of
   them silently stops applying · V4/C4/E1 = 16 · added 2026-12-09 (from the 12-04 persona pass,
@@ -62,6 +57,17 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   confirm the nightly only offers a choice the Settings flow already offers.
 
 ## Shipped / dropped (newest first, max 30 lines)
+
+- [x] **Shift-type chips say what each one pays** — new-grad-nia · V4/C5/E1 = 20 · added
+  2026-12-09, SHIPPED 2026-12-10 (#nightly) as a second line under each chip's name.
+  **Bet:** *"I could see what each type pays right on the chip — I picked Weekend night without
+  going to Settings to remember which one was the big one."* **Predicted eval: 7.**
+  Measured before: the six chips rendered bare names while OVERTIME one section below said
+  `pays 1.5× the hourly rate` and BONUS two below said `Charge +$3/hr`. **It cost zero height**
+  — `.chip-sel` wrapped 22px of padding around one 13px line under a `min-height:44px` that was
+  already doing the work, so dropping the padding to 6px paid for the second line out of slack:
+  scrollHeight 1317 before and after, every section label at the identical rel, chips 44px both
+  ways, HOURS still at 551. Pinned by `tests/smoke.mjs` §70, ten measured breaks.
 
 - [x] **BONUS becomes a chip row beside SHIFT TYPE** — veteran-charge-val · V4/C5/E1 = 20 ·
   added 2026-12-09, SHIPPED 2026-12-10 (#nightly) as a chip row after HOURS, **not** beside

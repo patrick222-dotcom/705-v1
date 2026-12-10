@@ -128,6 +128,7 @@ const SECTIONS = [
   [67, 'the take-home figure is on screen while she picks the shift type'],
   [68, 'the Add-a-shift sheet knows it is a weekend'],
   [69, 'the sheet\u2019s last native wheel becomes a chip row'],
+  [70, 'the shift-type chips say what each one pays'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -9252,7 +9253,12 @@ const run = async () => {
         return {
           up: true,
           label: (sh.querySelector('.sheet-h .row-item').innerText || '').trim(),
-          lit: [...sh.querySelectorAll('.chips-grid .chip-sel.on')].map((b) => b.innerText.trim()),
+          /* The chip's FIRST line. Since 2026-12-10 a shift-type chip is two lines -- its name
+             over what it pays (section 70) -- so the whole innerText is "Night\n+$10.00/hr".
+             These rows are about WHICH type is lit, so they read the name and stay exact
+             equalities; widening them to a substring test would have been the weakening. */
+          lit: [...sh.querySelectorAll('.chips-grid .chip-sel.on')]
+            .map((b) => (b.innerText || '').trim().split('\n')[0].trim()),
           hint: h ? (h.innerText || '').replace(/\s+/g, ' ').trim() : null,
           hintTag: h ? h.tagName : null,
           money: ((sh.querySelector('.preview').innerText || '')
@@ -9403,7 +9409,10 @@ const run = async () => {
     await page68.waitForTimeout(400);
     const gTap = await page68.evaluate(() => {
       const sh = document.querySelector('.sheet[aria-label="Add a shift"]');
-      return { lit: [...sh.querySelectorAll('.chips-grid .chip-sel.on')].map((b) => b.innerText.trim()),
+      /* The chip's FIRST line -- see the reader above: a shift-type chip has carried its rate
+         on a second line since §70 (2026-12-10). Still an exact equality on the NAME. */
+      return { lit: [...sh.querySelectorAll('.chips-grid .chip-sel.on')]
+        .map((b) => (b.innerText || '').trim().split('\n')[0].trim()),
         hint: !!sh.querySelector('.wk-hint'),
         money: ((sh.querySelector('.preview').innerText || '')
           .match(/\+\$[\d,]+ gross · about \+\$[\d,]+ take-home/) || [''])[0] };
@@ -9438,7 +9447,10 @@ const run = async () => {
     const gOwn = await page68.evaluate(() => {
       const sh = document.querySelector('.sheet[aria-label="Add a shift"]');
       const h = sh.querySelector('.wk-hint');
-      return { lit: [...sh.querySelectorAll('.chips-grid .chip-sel.on')].map((b) => b.innerText.trim()),
+      /* The chip's FIRST line -- see the reader above: a shift-type chip has carried its rate
+         on a second line since §70 (2026-12-10). Still an exact equality on the NAME. */
+      return { lit: [...sh.querySelectorAll('.chips-grid .chip-sel.on')]
+        .map((b) => (b.innerText || '').trim().split('\n')[0].trim()),
         hint: h ? (h.innerText || '').replace(/\s+/g, ' ').trim() : null };
     });
     ok('68 weekend: she picked Day (regular) on the Saturday, and it now offers Weekend DAY',
@@ -9747,6 +9759,228 @@ const run = async () => {
     await ctx69.close();
   }
 
+  /* ---- 70. the shift-type chips say what each one pays -------------------------------------
+   *
+   * The chips were the only rate-bearing control in the sheet that did not name its own rate.
+   * One section down, OVERTIME has said `pays 1.5× the hourly rate` since session 3; one section
+   * further, BONUS has said `Charge +$3/hr` since §69 shipped yesterday. SHIFT TYPE -- the
+   * control that carries the LARGEST per-hour difference on the sheet (Night +$10.00 against
+   * Weekend night +$16.50 on today's defaults) -- rendered six bare names, and the only place
+   * the amounts exist is Settings and the one onboarding screen she saw once.
+   *
+   * Display only, and that is load-bearing: `diffRateLabel` reads the `amount` and `type` she
+   * stored and prints them. Nothing here computes a figure, so this is not wage core -- the
+   * percent row and the base-62-against-124 row are what hold that claim, not this comment.
+   *
+   * The 12-10 rule ("moving a control above the fold pushed something else below it -- measure
+   * WHAT") is why the three pixel rows exist and why two are equalities. A second line
+   * normally costs ~8px a chip and ~42px over three rows, which would have pushed the BONUS
+   * chips §69 lifted to 608 straight back under the 611px fold -- a regression bought with an
+   * improvement, which §69's row E already refused once. It costs nothing here because
+   * `.chip-sel` had 22px of padding wrapped around ONE 13px line under a `min-height:44px` that
+   * was already doing the work: dropping the padding to 6px pays for the second line out of
+   * slack. Measured before and after on an iPhone 13 -- scrollHeight 1317 both ways, every
+   * section label at the identical rel, chips 44px both ways, HOURS still at 551.
+   * At 320px (first-gen SE) four of the six chips already wrapped their NAME before this, and
+   * the rate line costs them 4px each: 1359 -> 1368, HOURS 575 -> 584, both already below that
+   * fold. Recorded rather than asserted -- the suite's profile is the iPhone 13.
+   *
+   * TEN measured breaks, every non-floor row covered by at least one: the markup reverted to a
+   * bare name (8 red), the `.two-line` padding rule deleted so the second line costs height
+   * (3 red -- chips 54px, the HOURS chips OFF screen, BONUS back down to 662), the multiplier
+   * branch dropped so Holiday reads `+$1.50/hr` (1), a zero amount printed as `+$0.00/hr` (2),
+   * the percent branch dropped so 8% reads `+$8.00/hr` (1), the label turned into a COMPUTED
+   * `base + differential` figure (4), the `.sub` span dropped (8), the colour dot dropped (1),
+   * an inner `onClick={e=>e.stopPropagation()}` swallowing the tap (2) and the amount rounded
+   * to whole dollars (2).
+   *
+   * Two of those runs are findings about this file rather than about the app. The tap row's
+   * first draft clicked the BUTTON element, so the swallowed-tap break left the section at
+   * **43/0** -- an assertion that could only ever pass, because a finger lands on the text and
+   * the event has to travel from the span. And the multiplier break reported 0 red twice before
+   * it was real: the patch had silently not applied. A break that fails nothing is a claim about
+   * the test until the patch is proved to have landed -- `tests/core.test.mjs`'s mutation band
+   * makes an unapplied anchor a FAILURE for exactly this reason.
+   */
+  if (want(70)) {
+    const ctx70 = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York' });
+    const err70 = [];
+    const page70 = await ctx70.newPage();
+    if (STEP_TIMEOUT) { page70.setDefaultTimeout(STEP_TIMEOUT); page70.setDefaultNavigationTimeout(30000); }
+    page70.on('pageerror', (e) => err70.push(e.message));
+
+    /* Every read is guarded through `.count()`/a boolean rather than a locator wait: a break
+       that removes the rate line must FAIL its row, not abort the run on a 30s timeout. §50 and
+       §51 each learned that the expensive way and the 12-09 retro made it a rule. */
+    const openAt = async (state) => {
+      await page70.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+        [STORAGE_KEY, state]);
+      await page70.goto(url, { waitUntil: 'domcontentloaded' });
+      const booted = await page70.waitForSelector('.avatar', { timeout: 20000 }).then(() => true).catch(() => false);
+      if (!booted) return false;
+      await page70.evaluate(() => { const el = document.querySelector('.cell[data-date]'); if (el) el.click(); });
+      const seen = await page70.waitForSelector('.sheet[aria-label="Add a shift"] .preview', { timeout: 8000 })
+        .then(() => true).catch(() => false);
+      /* `.sheet` animates up from translateY(40px) over .26s — a geometry read taken the moment
+         `.preview` exists is 40px low. §68 and §69 wait for the same reason. */
+      if (seen) await page70.waitForTimeout(350);
+      return seen;
+    };
+    const readTypes = () => page70.evaluate(() => {
+      const sh = document.querySelector('.sheet[aria-label="Add a shift"]');
+      if (!sh) return null;
+      const shr = sh.getBoundingClientRect();
+      const grid = sh.querySelectorAll('.chips-grid')[0];
+      if (!grid) return null;
+      return {
+        scrollH: sh.scrollHeight,
+        chips: [...grid.querySelectorAll('.chip-sel')].map((b) => {
+          const r = b.getBoundingClientRect();
+          const sub = b.querySelector('.sub');
+          const lines = (b.innerText || '').trim().split('\n').map((x) => x.trim());
+          return {
+            name: lines[0] || '', sub: sub ? (sub.innerText || '').trim() : null,
+            lines: lines.length, h: Math.round(r.height), dot: !!b.querySelector('i'),
+            lit: b.className.indexOf(' on') >= 0, pressed: b.getAttribute('aria-pressed') === 'true',
+          };
+        }),
+        hours: [...sh.querySelectorAll('.hrs .hc')].map((b) => {
+          const r = b.getBoundingClientRect();
+          return { t: (b.innerText || '').trim(), onScreen: r.bottom <= window.innerHeight && r.top >= 0 };
+        }),
+        bonusRel: (() => { const n = sh.querySelector('[role="group"][aria-label="Bonus"]');
+          return n ? Math.round(n.getBoundingClientRect().top - shr.top) : null; })(),
+        money: ((sh.querySelector('.preview').innerText || '')
+          .match(/\+\$[\d,]+ gross · about \+\$[\d,]+ take-home/) || [''])[0],
+      };
+    });
+
+    /* Seed A — today's defaults, which is what she actually meets. */
+    const DEFAULTS70 = {
+      base: { name: 'Day (regular)', amount: 0, type: 'dollar', active: true, color: '#9A9082' },
+      night: { name: 'Night', amount: 10, type: 'dollar', active: true, color: '#34452A' },
+      'weekend-day': { name: 'Weekend day', amount: 11.5, type: 'dollar', active: true, color: '#B65D45' },
+      'weekend-eve': { name: 'Weekend night', amount: 16.5, type: 'dollar', active: true, color: '#8C4A38' },
+      holiday: { name: 'Holiday', amount: 1.5, type: 'multiplier', active: true, color: '#D9A33C' },
+    };
+    const upA = await openAt({ ...SEEDED_STATE, baseRate: 62, differentials: DEFAULTS70 });
+    ok('70 types: FLOOR — the sheet opened on the default differentials', upA);
+    const A = upA ? await readTypes() : null;
+
+    /* `applyData` rebuilds differentials as `{...DIFF_DEFAULTS, ...hers}` (CLAUDE.md, and §68
+       learned it the same way), so a seed never SHRINKS the set: the six active defaults minus
+       `overtime` are always chips. Rows below look a chip up by NAME rather than by index for
+       that reason. */
+    const byName = (r, n) => (r && r.chips.find((c) => c.name === n)) || null;
+
+    /* A — the claim, as exact strings. Every chip, a rate, no bare names left. */
+    ok('70 types: every shift-type chip names what it pays, under its own name',
+      !!A && A.chips.length === 6 && A.chips.every((c) => !!c.sub) && A.chips.every((c) => c.lines === 2),
+      A ? JSON.stringify(A.chips.map((c) => `${c.name}/${c.sub}`)) : 'no sheet');
+
+    /* B — the rates are the stored amounts, formatted. A dollar differential reads per hour. */
+    ok('70 types: a dollar differential reads as dollars per hour, from her own stored amount',
+      !!A && ['Day (regular)|base rate', 'Night|+$10.00/hr', 'Weekend day|+$11.50/hr', 'Weekend night|+$16.50/hr']
+        .every((want) => A.chips.some((c) => `${c.name}|${c.sub}` === want)),
+      A ? JSON.stringify(A.chips.map((c) => `${c.name}|${c.sub}`)) : 'no sheet');
+
+    /* C — a MULTIPLIER must read as a multiplier. This is the one way a formatter like this can
+       lie about money rather than merely look wrong: Holiday is 1.5× the whole rate, and
+       printing it as `+$1.50/hr` understates a $62 nurse's holiday differential by ~$29/hr. */
+    ok('70 types: a multiplier reads as a multiplier, never as a dollar amount',
+      !!byName(A, 'Holiday') && byName(A, 'Holiday').sub === '1.5× rate',
+      A ? JSON.stringify(byName(A, 'Holiday')) : 'no holiday chip');
+
+    /* D — a zero-amount differential says so in words. CONTROL: the obvious implementation
+       prints `+$0.00/hr` on Day (regular), which reads like a bug on the one chip whose honest
+       answer is "nothing extra". */
+    ok('70 types: CONTROL — a zero-amount differential says `base rate`, not `+$0.00/hr`',
+      !!byName(A, 'Day (regular)') && byName(A, 'Day (regular)').sub === 'base rate'
+        && !/\$0/.test(byName(A, 'Day (regular)').sub),
+      A ? JSON.stringify(byName(A, 'Day (regular)')) : 'no base chip');
+
+    /* E — the 12-10 rule, as pixels. The second line is paid for out of the chip's own padding,
+       so every chip is still exactly its 44px tap target and NOTHING below it moved. A build
+       that leaves `.chip-sel`'s 11px padding alone makes these 52px and fails here. */
+    ok('70 types: the rate line costs NO height — every chip is still exactly 44px',
+      !!A && A.chips.every((c) => c.h === 44), A ? A.chips.map((c) => c.h).join(',') : 'no sheet');
+    ok('70 types: CONTROL — so the HOURS chips §69 measured are still on screen',
+      !!A && A.hours.length === 4 && A.hours.every((h) => h.onScreen),
+      A ? JSON.stringify(A.hours) : 'no sheet');
+    /* The BONUS row §69 lifted from 699 to 632. An equality, not a bound: it is the exact pixel
+       a taller chip would spend, and 632 is what both builds measure. */
+    ok('70 types: CONTROL — and the BONUS chips §69 lifted have not been pushed back down',
+      !!A && A.bonusRel === 632, A ? `bonusRel=${A.bonusRel}` : 'no sheet');
+
+    /* F — the dot and the button survived the markup change: the chip went from a text node to
+       nested spans, so "it still lights on one tap" has to be re-proved rather than assumed. */
+    const litA = A ? A.chips.filter((c) => c.lit) : [];
+    ok('70 types: exactly one chip is lit, it carries its colour dot, and it says so to a reader',
+      litA.length === 1 && litA[0].pressed && A.chips.every((c) => c.dot),
+      JSON.stringify(litA));
+    /* The tap lands on the RATE LINE, not on the button. Clicking the button element directly
+       is what the first draft did, and it made this row unfalsifiable: a break that puts an
+       inner handler on the text wrapper (`onClick={e=>e.stopPropagation()}`, which is how a
+       nested span kills a React click) left the whole section at 43/0 — measured. A finger
+       lands on the text, so the event starts at the span and has to reach the button. That is
+       the 12-09 rule arriving one layer down, and the 12-10 one about a break that fails zero
+       rows being a finding about the assertion. */
+    const tapped70 = await page70.evaluate(() => {
+      const grid = document.querySelectorAll('.sheet[aria-label="Add a shift"] .chips-grid')[0];
+      if (!grid) return false;
+      const b = [...grid.querySelectorAll('.chip-sel')]
+        .find((x) => ((x.innerText || '').trim().split('\n')[0] || '').trim() === 'Weekend night');
+      const sub = b && b.querySelector('.sub');
+      if (!sub) return false;
+      sub.click();
+      return true;
+    });
+    if (tapped70) await page70.waitForTimeout(200);
+    const B = tapped70 ? await readTypes() : null;
+    ok('70 types: a tap ON THE RATE LINE lights that type — the nested span is not a dead zone',
+      tapped70 && !!byName(B, 'Weekend night') && byName(B, 'Weekend night').lit
+        && byName(B, 'Weekend night').pressed,
+      B ? JSON.stringify(byName(B, 'Weekend night')) : `tapped=${tapped70}`);
+    /* The DELTA is not asserted — what the type is worth is wage core's business (§1 and §68). */
+    ok('70 types: and the take-home figure moved on that tap',
+      !!A && !!B && !!A.money && !!B.money && A.money !== B.money, `${A && A.money} -> ${B && B.money}`);
+
+    /* G — a PERCENT differential, and the proof this prints bytes rather than computing one.
+       `sanitizeData` accepts type 'percent' and `hourlyRateCents` prices it, but nothing had
+       ever rendered one as text; an implementation that forgot the branch prints `+$8.00/hr`
+       for an 8% differential, which on a $62 base is wrong by $3.04/hr. */
+    const ODD = {
+      base: { name: 'Day (regular)', amount: 0, type: 'dollar', active: true, color: '#9A9082' },
+      night: { name: 'Night', amount: 7.25, type: 'dollar', active: true, color: '#34452A' },
+      'custom-pct': { name: 'Charge pct', amount: 8, type: 'percent', active: true, color: '#5F6C45' },
+    };
+    const upC = await openAt({ ...SEEDED_STATE, baseRate: 62, differentials: ODD });
+    ok('70 types: FLOOR — the sheet opened on a percent/odd-amount seed', upC);
+    const C = upC ? await readTypes() : null;
+    ok('70 types: a percent differential reads as a percent of the rate',
+      !!byName(C, 'Charge pct') && byName(C, 'Charge pct').sub === '+8% of rate',
+      C ? JSON.stringify(C.chips.map((c) => `${c.name}|${c.sub}`)) : 'no sheet');
+    ok('70 types: an odd stored amount is printed to the cent, exactly as she typed it',
+      !!byName(C, 'Night') && byName(C, 'Night').sub === '+$7.25/hr',
+      C ? JSON.stringify(byName(C, 'Night')) : 'no night chip');
+
+    /* H — the whole Invariant 3 claim in one row: the SAME differentials against a DIFFERENT
+       base rate print the SAME strings, while the preview below them moves. If any of these
+       labels were a computed hourly figure, doubling the base would move them. */
+    const upD = await openAt({ ...SEEDED_STATE, baseRate: 124, differentials: ODD });
+    const D = upD ? await readTypes() : null;
+    ok('70 types: the labels are her stored amounts, NOT a computed rate — base 62 vs 124, same text',
+      !!C && !!D && D.chips.map((c) => c.sub).join('|') === C.chips.map((c) => c.sub).join('|'),
+      `${C && C.chips.map((c) => c.sub).join('|')}  vs  ${D && D.chips.map((c) => c.sub).join('|')}`);
+    ok('70 types: FLOOR — and the preview DID move, so the two loads really differ',
+      !!C && !!D && !!C.money && !!D.money && C.money !== D.money, `${C && C.money} -> ${D && D.money}`);
+
+    const real70 = err70.filter((e) => !isExpectedNetwork(e));
+    ok('70 types: no page errors across section 70', real70.length === 0, real70[0] || '');
+    await ctx70.close();
+  }
+
+
 
   await browser.close();
   server.close();
@@ -9870,8 +10104,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 68 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 68,
+    ok('roll-call: a full run means all 69 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 69,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58

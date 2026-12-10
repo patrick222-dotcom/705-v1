@@ -7,6 +7,24 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-10b · nightly · **The control that carries the biggest per-hour difference was the
+  only one that never named its rate.** One section below SHIFT TYPE, OVERTIME has said
+  `pays 1.5× the hourly rate` since session 3; two below, BONUS has said `Charge +$3/hr` since
+  last night. SHIFT TYPE rendered six bare names, and on today's defaults the gap between them
+  is +$10.00/hr (Night) against +$16.50/hr (Weekend night) — her only route to those numbers was
+  Settings. Each chip now carries its own rate under its name. Display only (Invariant 3):
+  `diffRateLabel` prints the `amount` and `type` she stored, sits outside the `differentials`
+  core region, and the extracted core is byte-identical — two assertions load-bearing on that,
+  one rendering an 8% differential and one re-rendering the same differentials against double
+  the base rate and requiring identical text. **It cost zero height**, which is the 12-10 rule
+  applied rather than re-learned: `.chip-sel` wrapped 22px of padding around one 13px line under
+  a `min-height:44px` already doing the work, so the second line came out of slack — scrollHeight
+  1317 before and after, every section label at the identical rel, the BONUS chips §69 lifted
+  still at 632. `tests/smoke.mjs` §70, 14 assertions, 10 measured breaks.
+  Thread: none — Add-a-shift UI, not T1/T2/T3.
+  **For Pat:** nothing to decide on the build. **#209** (the `terms.html` legal review) is now
+  open **35 days** and is the T2 thread's only blocker. · → needs outcome
+
 - 2026-12-10 · nightly · **The Add-a-shift sheet's last native wheel.** Measured on an
   iPhone 13: the sheet held exactly one `<select>` and it was `BONUS` — charge, preceptor,
   on-call, the per-hour add-ons a charge nurse sets on every shift — sitting at rel 699 in a
