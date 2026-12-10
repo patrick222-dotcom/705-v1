@@ -1026,6 +1026,13 @@ const SHIFT_GLYPH = {
 };
 const glyphFor = (type) => SHIFT_GLYPH[type] || '●';
 
+/* The Add-a-shift sheet's BONUS chips: every bonus EXCEPT 'none', because nothing lit already
+   means none and tapping the lit chip clears it. Derived from BONUS_LABEL so a new bonus gets a
+   chip the day it is added, and so this can never name a key the label table has no text for.
+   Deliberately OUTSIDE the `differentials` core region above: a chip list is presentation, and
+   the core is the wage math the gateway shares (Architecture — the core is marked, not moved). */
+const BONUS_CHIPS = Object.keys(BONUS_LABEL).filter(k=>k!=='none');
+
 /* "Also on this day" life events (work-life calendar core). One entry per kind per day —
    the AddShiftSheet chips toggle, never stack. Only 'pto' (with hours) touches pay. */
 /* @core:begin day-events */
@@ -7000,19 +7007,40 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
           <div className="inp suf" style={{flex:1}}><NumInput value={hours} onCommit={v=>{ setHours(v); configDirtySinceAdd.current=true; }} step="0.5" min={0.1} max={24} ariaLabel="Hours" style={{padding:'11px 12px',textAlign:'center',fontWeight:700}}/></div>
         </div>
 
+        {/* Charge, preceptor and on-call, as chips like every other control in this sheet. The
+            `<select>` this replaces was the ONLY native picker here, and measured 2026-12-10 it
+            opened at rel 699 in a 611px scroll window — 88px past the bottom, so a charge nurse
+            could not see the control she sets on every shift, or what any of the three pay,
+            without opening a wheel.
+            It sits after HOURS and not up beside SHIFT TYPE, and that placement was measured
+            rather than chosen: the block costs 136px, so above HOURS it puts BONUS on screen at
+            rel 275 and pushes the HOURS chips from 551 to 687, below the fold. Both controls have
+            a default that is right for most nurses and wrong for some (12 hours, no bonus), but a
+            wrong `hours` misprices the WHOLE shift (12 vs 8 is 33% off) where a missing charge
+            differential is ~5% of it — and HOURS is visible today, so trading it away is a
+            regression to pay for an improvement. Here nothing that is on screen today leaves it
+            and BONUS comes 91px closer (699 → 608, its chips at 632). The sheet is 1317px in a
+            611px window with two RARE sections above HOURS, and re-ordering those is what would
+            get this above the fold for free — `docs/nightly/ideas.md`, not tonight.
+            Tapping the lit chip clears it back to 'none', exactly as MINIMUM PAY above clears
+            itself, so there is no "None" chip to tap and no fifth key to light. The labels are
+            BONUS_LABEL verbatim, the same bytes the logged-shift row already prints — nothing
+            here computes a figure (Invariant 3). */}
+        <div className="sec-lab">BONUS</div>
+        <div className="chips-grid" role="group" aria-label="Bonus" style={{marginBottom:bonusType==='custom'?10:16}}>
+          {BONUS_CHIPS.map(k=>(
+            <button key={k} className={'chip-sel'+(bonusType===k?' on':'')} aria-pressed={bonusType===k}
+              style={{justifyContent:'center',padding:'10px 6px',fontSize:12.5,minHeight:44}}
+              onClick={()=>{ setBonus(bonusType===k ? 'none' : k); if(bonusType===k) setCustomBonus(''); configDirtySinceAdd.current=true; }}>{BONUS_LABEL[k]}</button>
+          ))}
+        </div>
+        {bonusType==='custom' &&
+          <div className="inp pre" style={{marginBottom:16}}><span className="pfx">$</span><NumInput value={customBonus} onCommit={v=>{ setCustomBonus(v); configDirtySinceAdd.current=true; }} min={0} ariaLabel="Custom bonus per shift" placeholder="0.00"/></div>}
+
         <div className="sec-lab">STARTS (OPTIONAL)</div>
         <div className="inp" style={{marginBottom:16}}>
           <input type="time" value={start} onChange={e=>{ setStart(e.target.value); configDirtySinceAdd.current=true; }} aria-label="Shift start time" />
         </div>
-
-        <div className="sec-lab">BONUS</div>
-        <div className="inp" style={{marginBottom:bonusType==='custom'?10:16}}>
-          <select value={bonusType} onChange={e=>{ setBonus(e.target.value); configDirtySinceAdd.current=true; }}>
-            {Object.keys(BONUS_LABEL).map(k=><option key={k} value={k}>{BONUS_LABEL[k]}</option>)}
-          </select>
-        </div>
-        {bonusType==='custom' &&
-          <div className="inp pre" style={{marginBottom:16}}><span className="pfx">$</span><NumInput value={customBonus} onCommit={v=>{ setCustomBonus(v); configDirtySinceAdd.current=true; }} min={0} ariaLabel="Custom bonus per shift" placeholder="0.00"/></div>}
 
         <div className="preview" aria-live="polite" aria-atomic="true">
           <div className="k">This shift adds</div>

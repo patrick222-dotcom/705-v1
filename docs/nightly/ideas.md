@@ -10,6 +10,18 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Open
 
+- [ ] **Order the Add-a-shift sheet by how often she touches each control** —
+  veteran-charge-val · the sheet is 1317px in a 611px window and two RARE sections sit above the
+  universal ones: MINIMUM PAY (court/call-back) and MEAL BREAK are at rel 359 and 443 while HOURS
+  is at 527 and BONUS at 608 · V4/C5/E2 = 10 · added 2026-12-10 (measured while shipping §69).
+  This is what would put BONUS above the fold for free instead of trading HOURS for it — §69's
+  row E exists because that trade was refused. Move the two rare sections below STARTS and
+  everything a nurse sets on every shift fits above the fold. Pure JSX order, no state; re-check
+  §67's hit-test rows, which read controls at a scroll position. **The blind eval of #250 priced
+  the trade the same night**, scoring 7/10 and saying in as many words that BONUS *"is not up with
+  the shift type"* and *"I still had to scroll to find it"* — so this is the remaining half of
+  that build, not a nicety. C 4 → 5.
+
 - [ ] **The weekend hint should read the START time, not just the lit chip** — per-diem-priya ·
   a 7:00 AM Saturday with the default `Night` lit is offered *Weekend night*, which is the wrong
   weekend differential for a day shift · V3/C5/E1 = 15 · added 2026-12-09 (blind eval of §68).
@@ -23,10 +35,6 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   out, and the amounts are shown exactly once in onboarding · V4/C5/E1 = 20 · added 2026-12-09
   (12-09 persona pass). Prints `differentials[k].amount` verbatim, the bytes Settings already
   prints.
-- [ ] **BONUS becomes a chip row beside SHIFT TYPE** — veteran-charge-val · the two things a charge
-  nurse sets on every shift are shift type and charge pay; one is the first control and the other
-  is the sheet's only `<select>`, 699px down a 611px sheet · V4/C5/E1 = 20 · added 2026-12-09
-  (12-09 persona pass). Measured: four weekend charge shifts = 16 taps, 8 as chips.
 - [ ] **Settings explains that a shift has one type, so two stub lines don't become two rows** —
   night-shift-nadia · today a stub with two differential lines gets typed into two rows and one of
   them silently stops applying · V4/C4/E1 = 16 · added 2026-12-09 (from the 12-04 persona pass,
@@ -34,7 +42,10 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   directly below it carries three hints, and `hourlyRateCents` takes exactly one differential.
 - [ ] **Edit a logged shift in place, instead of Remove-and-retype** — veteran-charge-val ·
   correcting a shift costs a full re-entry and silently drops its `start` and `icsUid` · V5/C5/E2 =
-  12.5 · added 2026-12-09 (12-09 persona pass). Measured: a Remove + re-add of the same shift lost
+  12.5 · added 2026-12-09 (12-09 persona pass). **Independently re-found 2026-12-10** by the blind
+  eval of #250, unprompted and from the other end: *"to fix a mis-tap I have to delete the shift
+  and redo all four taps"* — the saved row shows `Weekend night ×12h / Charge +$3/hr` and offers
+  only **Remove**. Two of three persona passes now land on it; it is the highest-V open idea. Measured: a Remove + re-add of the same shift lost
   `start:'07:00'` and wrote the uid into `icsIgnored`, so the feed stops tracking it. Must not route
   through the removal path.
 - [ ] **Mark the starter schedule as examples, on the calendar and in the day sheet** —
@@ -51,6 +62,15 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   confirm the nightly only offers a choice the Settings flow already offers.
 
 ## Shipped / dropped (newest first, max 30 lines)
+
+- [x] **BONUS becomes a chip row beside SHIFT TYPE** — veteran-charge-val · V4/C5/E1 = 20 ·
+  added 2026-12-09, SHIPPED 2026-12-10 (#nightly) as a chip row after HOURS, **not** beside
+  SHIFT TYPE. **Bet:** *"Charge pay is up with the shift type now — one tap and I'm done, instead
+  of scrolling to the bottom and poking at a wheel."* **Predicted eval: 7.** Measured before: the
+  sheet held exactly one `<select>`, at rel 699 in a 611px window. The "beside SHIFT TYPE" half
+  was dropped on a measurement, not a preference — the block costs 136px, so above HOURS it puts
+  BONUS on screen at 275 and pushes the HOURS chips from 551 to 687, below the fold. Pinned by
+  `tests/smoke.mjs` §69, whose row E fails on exactly that variant.
 
 - [x] **The Add-a-shift sheet lights a weekday type on a Saturday and never says so** —
   per-diem-priya · V4/C5/E1 = 20 · added and SHIPPED 2026-12-09 (#nightly).

@@ -28,6 +28,23 @@ and the push P0 it pointed at was fixed the same day.
 
 ## Queue
 
+### P3 (found 2026-12-10 by the blind eval of #250 — both PRE-EXISTING, neither caused by that build)
+- [ ] **The custom-bonus field starts at `0`, so typing 36 reads "036"** (P3 ·
+  `harness:drivable`). `const [customBonus,setCustomBonus] = useState(0)` (`index.html`:6745), and
+  `NumInput`'s `display` is `String(value)` when unfocused, so the field is pre-filled with a
+  literal `0` that her first keystroke lands *after*. Measured by the eval: tapped Custom, typed
+  36, the field read **`036`** and the preview held at `+$673` until blur, then jumped to `+$701`.
+  It saves the right number (36), so this is display only — but it reads as "the app ignored me,
+  then took the wrong number", on a money field. Likely one line (`useState('')`, which the clear
+  path already writes since #250), but it is a dollar field, so check it against the `wage-core`
+  skill's display/compute line first and pin it off the rendered DOM.
+- [ ] **A bare value box sits at the end of the HOURS chip row and reads as a fifth chip** (P3 ·
+  `harness:drivable`). The row renders `4h / 8h / 12h / 16h` and then the free-entry `NumInput`,
+  which shows the current hours with **no placeholder** — so at 390px it reads `4h 8h 12h 16h 12`
+  with the lit `12h` chip duplicated by a plain `12`. The OVERTIME multiplier row one section up
+  has the same shape and does carry `placeholder="Other"`, which is the fix and the precedent.
+  Cosmetic, and in the sheet's most-used row.
+
 ### P1 (new, groom 2026-11-03)
 - [x] ~~**Every load files a `client_error` row, and it has since #191**~~ — **SHIPPED 2026-11-03**,
   tonight's build (see Done log). (P1 · source:groom · `harness:drivable`) Taken ahead of the
@@ -7641,6 +7658,20 @@ positioning (sync, paycheck) are failing her in them.
   question is whether the estimate card is a result or an obstacle, which is a design call.
 
 ## Needs a dedicated session (NOT for the nightly loop)
+
+- [ ] **Charge / preceptor / on-call pay what `BONUS` says, and she cannot change it** (P2 ·
+  wage-core · `harness:drivable`, found 2026-12-10 by the blind eval of #250). The chips now print
+  what each pays — `Charge +$3/hr`, `Preceptor +$2/hr`, `On-call +$5/hr` — which is what made the
+  gap visible: those three numbers are hard-coded in the `BONUS` table, while *every* other rate on
+  the screen (night, weekend, holiday, overtime multiplier, and "New differential") is editable in
+  Settings. Val's words: *"$3/hr is somebody else's number, and my only way around it is 'Custom
+  (per shift)', which makes me do the ×12 in my head."* So the one way out is the one that asks her
+  to multiply, on a per-shift basis, with nothing stored. **This is wage core and NOT a nightly
+  item**: `BONUS`/`BONUS_LABEL` are named in Invariant 3, the amounts feed `perHrCents` in
+  `shiftGrossCents`, and making them editable moves displayed dollar figures for anyone who changes
+  one. Needs the `wage-core` protocol: a `bonusRates` map on the job with a sanitizer branch and a
+  default of today's table (so nothing re-prices on upgrade), the labels derived from it rather than
+  from a constant, and the equality check against the deployed build.
 
 - [ ] **Paystub import still overwrites `baseRate` even when a raise is entered** (P2 · wage-core ·
   `harness:drivable`, found 2026-10-17). With "New rate from Oct 25" saved, importing a post-raise

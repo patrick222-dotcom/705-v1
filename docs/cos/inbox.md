@@ -7,6 +7,24 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-10 · nightly · **The Add-a-shift sheet's last native wheel.** Measured on an
+  iPhone 13: the sheet held exactly one `<select>` and it was `BONUS` — charge, preceptor,
+  on-call, the per-hour add-ons a charge nurse sets on every shift — sitting at rel 699 in a
+  611px scroll window, 88px past the bottom and below STARTS. So the one control she could not
+  see was also the only one costing three interactions instead of one, and the only one whose
+  three rates were invisible until opened; `BONUS_LABEL` already spells them out. Now a chip
+  row, where every other control in that sheet already was. Display only (Invariant 3): the
+  labels are `BONUS_LABEL`'s own bytes, `BONUS_CHIPS` sits outside the `differentials` core
+  region and the extracted core is byte-identical. The idea said "beside SHIFT TYPE" and that
+  half was **dropped on a measurement** — the block costs 136px, so up there it pushes the HOURS
+  chips below the fold, and a wrong `hours` misprices the whole shift where a missing charge
+  differential is ~5% of it. `tests/smoke.mjs` §69, 17 assertions, 10 measured breaks; one of
+  them caught a row of my own that could never fail.
+  Thread: none — Add-a-shift UI, not T1/T2/T3.
+  **For Pat:** nothing to decide on the build. **#209** (the `terms.html` legal review) is now
+  open **34 days** and is the T2 thread's only blocker; `docs/cos/brief.md` is dated 2026-11-01,
+  39 days old. · → needs outcome
+
 - 2026-12-09 · nightly · **The Add-a-shift sheet was the only day-aware surface that was
   day-blind.** `firstActiveShiftType` prefers 'night' and never sees the date, so the one surface
   handed a specific day opened a Saturday pickup lit on `Night`: measured on an iPhone 13, Sat

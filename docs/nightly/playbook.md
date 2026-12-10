@@ -89,3 +89,5 @@ the goals, the schedule, or the first five minutes. Gate-hardening, test-only an
   (2026-12-09)
 - Re-run EVERY break after every change, not just the new ones: a sibling guard silently took one
   break from 2 red to 0 red, and a seeded row looked like coverage at 41/0. (2026-12-09b)
+- Moving a control above the fold pushed something else below it — measure WHAT, and keep the one
+  whose default is more often wrong: BONUS on screen cost the HOURS chips their place. (2026-12-10)
