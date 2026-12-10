@@ -7659,6 +7659,22 @@ positioning (sync, paycheck) are failing her in them.
 
 ## Needs a dedicated session (NOT for the nightly loop)
 
+- [ ] **The multiplier chips cannot be compared with the dollar chips, and one of them is the
+  biggest payer** (P2 · wage-core · `harness:drivable`, found 2026-12-10 by the blind eval of
+  #252). The shift-type chips now print what each one pays, which is what made the gap visible:
+  five read `+$16.50/hr`-style and **Holiday reads `1.5× rate`**. Nia's words: *"Holiday is
+  actually the biggest payer on the sheet ($1,116 against Weekend night's $942) and it's the one
+  chip whose number I still can't compare at a glance, so the question the chips are answering is
+  answered wrong for the biggest one."* Measured on a $62 base over 12h, so the ranking the chips
+  invite is wrong for the top of it. **This is wage core and NOT a nightly item**: the fix is to
+  print the multiplier's per-hour value, which is `baseRate × (amount − 1)` — a new displayed
+  dollar figure computed in a UI component, which Invariant 3 names in as many words. It is also
+  the exact direction `tests/smoke.mjs` §70's sharpest break guards against (the label turned into
+  a computed `base + differential` figure), and the same incomparability §68's "pays MORE" clause
+  refuses to guess at. Needs the `wage-core` protocol, and a decision first: show both
+  (`1.5× rate · +$31.00/hr`), or leave it honest and silent as today. `diffRateLabel` is the one
+  place to change.
+
 - [ ] **Charge / preceptor / on-call pay what `BONUS` says, and she cannot change it** (P2 ·
   wage-core · `harness:drivable`, found 2026-12-10 by the blind eval of #250). The chips now print
   what each pays — `Charge +$3/hr`, `Preceptor +$2/hr`, `On-call +$5/hr` — which is what made the

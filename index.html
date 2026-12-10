@@ -392,6 +392,14 @@
   .chip-sel i{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
   .chip-sel.on{background:var(--sage);border-color:var(--sage);color:#fff}
   .chip-sel.on i{background:#fff!important}
+  /* Two-line chip (SHIFT TYPE: name over what it pays). The padding drops from 11px to 6px so
+     the second line is paid for out of the slack min-height:44px already held -- one 13px line
+     plus 22px of padding is 38px, so the chip was 6px taller than its content either way. The
+     tap target is still 44px and NOTHING below the chips moves: measured 2026-12-10, every
+     section label and the HOURS chips sit at the same rel as before (tests/smoke.mjs 70). */
+  .chip-sel.two-line{padding:6px 12px}
+  .chip-sel .lines{display:flex;flex-direction:column;gap:0;min-width:0;line-height:1.25}
+  .chip-sel .sub{font-size:11px;font-weight:600;opacity:.62;letter-spacing:.01em}
   .wk-hint{display:block;width:100%;min-height:44px;background:var(--wheat-soft);border:1.5px solid #F0DCAE;border-radius:14px;padding:11px 13px;font-weight:500;font-size:12.5px;line-height:1.45;color:var(--wheat-ink);text-align:left;font-family:inherit}
   .wk-hint b{font-weight:700}
   .hrs{display:flex;flex-wrap:wrap;gap:8px}
@@ -1032,6 +1040,23 @@ const glyphFor = (type) => SHIFT_GLYPH[type] || '●';
    Deliberately OUTSIDE the `differentials` core region above: a chip list is presentation, and
    the core is the wage math the gateway shares (Architecture — the core is marked, not moved). */
 const BONUS_CHIPS = Object.keys(BONUS_LABEL).filter(k=>k!=='none');
+
+/* What a shift-type chip prints under its name, so the rates can be compared without leaving the
+   sheet for Settings. Presentation only, and deliberately OUTSIDE the `differentials` core region
+   above for the same reason BONUS_CHIPS is: it reads the `amount` and `type` she already stored
+   and prints them, exactly as the Settings editor and onboarding screen 6 print the same two
+   fields. Nothing here computes a figure -- `hourlyRateCents` is still the only thing that prices
+   a shift (Invariant 3), and this string is never read back by anything.
+   A zero-amount dollar differential says `base rate` in words: `+$0.00/hr` on `Day (regular)`
+   reads like a bug, and the honest answer to "what does this one pay extra" is nothing. */
+function diffRateLabel(d){
+  if(!d) return '';
+  const a = Number(d.amount);
+  if(!isFinite(a)) return '';
+  if(d.type==='multiplier') return a+'\u00d7 rate';
+  if(d.type==='percent') return '+'+a+'% of rate';
+  return a>0 ? '+$'+a.toFixed(2)+'/hr' : 'base rate';
+}
 
 /* "Also on this day" life events (work-life calendar core). One entry per kind per day —
    the AddShiftSheet chips toggle, never stack. Only 'pto' (with hours) touches pay. */
@@ -6928,11 +6953,17 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
 
         <div className="sec-lab">SHIFT TYPE</div>
         <div className="chips-grid" style={{marginBottom:16}}>
-          {active.map(([k,d])=>(
-            <button key={k} className={'chip-sel'+(shiftType===k?' on':'')} aria-pressed={shiftType===k} onClick={()=>{ setType(k); configDirtySinceAdd.current=true; }}>
-              <i style={{background:d.color||'#9A9082'}}></i>{d.name}
+          {active.map(([k,d])=>{
+            /* The rate under the name. Her alternative was leaving the sheet for Settings, and
+               the OVERTIME chip one section down has carried its own rule since session 3, so
+               these were the odd ones out. Rendered as the stored bytes via diffRateLabel. */
+            const rate = diffRateLabel(d);
+            return (
+            <button key={k} className={'chip-sel'+(rate?' two-line':'')+(shiftType===k?' on':'')} aria-pressed={shiftType===k} onClick={()=>{ setType(k); configDirtySinceAdd.current=true; }}>
+              <i style={{background:d.color||'#9A9082'}}></i>
+              <span className="lines"><span>{d.name}</span>{rate && <span className="sub">{rate}</span>}</span>
             </button>
-          ))}
+          ); })}
         </div>
         {/* The day the sheet is for, said out loud, with the chip one tap away. Not a card and
             not dismissible: it goes when the lit type IS the weekend one, so there is no "stop
