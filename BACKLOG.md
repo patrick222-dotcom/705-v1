@@ -7659,6 +7659,29 @@ positioning (sync, paycheck) are failing her in them.
 
 ## Needs a dedicated session (NOT for the nightly loop)
 
+- [ ] **`inferShiftType` calls a 6:45 PM start a DAY shift, and the .ics import prices it that
+  way** (P1 · wage-core · `harness:drivable`, found 2026-12-11 by the blind eval of #257).
+  The rule is `hh >= 19 || hh < 5` → night, so **17:00–18:59 classifies as a day shift**. Priya's
+  words: *"a 6:45 PM start — the classic 12-hour night report time — is confidently offered as
+  'Weekend day', $5/hr light."* Measured on the shipped build: `weekendSuggestion` with `Night`
+  lit returns `Weekend day` for 17:00, 18:00, 18:30, 18:45 and 18:59, and `Weekend night` from
+  19:00 — and `inferShiftType({isWeekend:true, start:'18:45'})` is `weekend-day` at the source.
+  **The hint is the cheap half of this; the IMPORT is the expensive half and it is live today.**
+  `icsDefaultAnswer` → `inferShiftType`, so a NurseGrid event starting 18:45 on a weekday
+  pre-fills as **`base` (Day regular, +$0)** instead of `Night` (+$10/hr) — **$120 gross on a 12h
+  shift**, understated, on the one feature the positioning rests on. It has been that way since
+  the import shipped; nothing in `events` would say so, and the stepper only shows her a card she
+  is likely to accept. Not a nightly item: the threshold feeds `icsDefaultAnswer`, so moving it
+  changes what synced shifts are priced at — a displayed dollar figure, Invariant 3 in as many
+  words — and `patternCellShiftType` reads the same idea. Needs the `wage-core` protocol and a
+  decision first: a single earlier boundary (18:00? 17:00?), or a report-time grace window, or
+  asking her once. Whatever lands must stay ONE rule: §68's start override reuses this function
+  deliberately so the hint, the import and the rotation painter cannot drift apart, and the
+  measured break that writes a private `hh>=18` into the hint fails exactly the boundary row.
+  **Scope of the claim:** read off the code and the harness, on default differentials — no
+  production row has been shown to carry a start in that band, so how often it bites Courtney is
+  unknown and is the first thing to query.
+
 - [ ] **The multiplier chips cannot be compared with the dollar chips, and one of them is the
   biggest payer** (P2 · wage-core · `harness:drivable`, found 2026-12-10 by the blind eval of
   #252). The shift-type chips now print what each one pays, which is what made the gap visible:

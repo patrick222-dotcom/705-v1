@@ -10,6 +10,16 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Open
 
+- [ ] **The weekend hint fires where she cannot see it** — per-diem-priya · the hint changes
+  while she is in the STARTS field at the bottom of the sheet, ~236px above the viewport, and the
+  money card she IS looking at still shows the old number · V4/C5/E2 = 10 · added 2026-12-11
+  (blind eval of #257). Her words: *"the moment it fires I can't see it... I wish typing a start
+  time just pinned the suggestion next to the figure I'm already staring at, instead of changing
+  a line I have to scroll back up to find."* §67 pinned the `.preview` card to the bottom for
+  exactly this reason and the hint did not get the same treatment. Note the overlap with the
+  sheet-reorder idea below — if STARTS moves up, this may solve itself, so measure before
+  building. Hit-test anything that overlays (§67 row H, the 12-09 rule).
+
 - [ ] **Order the Add-a-shift sheet by how often she touches each control** —
   veteran-charge-val · the sheet is 1317px in a 611px window and two RARE sections sit above the
   universal ones: MINIMUM PAY (court/call-back) and MEAL BREAK are at rel 359 and 443 while HOURS
