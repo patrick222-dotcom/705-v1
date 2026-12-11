@@ -7613,6 +7613,21 @@ function Settings(props){
     if(!rate||rate==='base rate') return null;
     return {combined:we.name, night:ni.name, weekend:wd.name, rate};
   })();
+  /* The other half of "they do not stack", and it is the half the first build got wrong: the rule
+     above is true of THESE rows and false of the per-hour add-ons, because `shiftGrossCents` adds
+     `perHrCents` ON TOP of `hourlyRateCents`. A nurse whose stub carries three lines -- night,
+     weekend, charge -- reads a flat "never two added together" and has no way to tell which two
+     of her lines to combine and which to leave alone (found by the blind eval of #254, which
+     measured $62 + $9.25 + $3 reaching the gross together). Derived from `BONUS_LABEL` rather
+     than typed out, so a fourth add-on cannot leave this sentence naming three of four; the
+     labels' own rates are deliberately NOT repeated here, because §69's chips already carry them
+     on the sheet where she picks one. Names only -- nothing is computed (Invariant 3). */
+  const bonusNames=(()=>{
+    const n=Object.entries(BONUS_LABEL).filter(([k])=>k!=='none'&&k!=='custom')
+      .map(([,v])=>String(v).replace(/\s*[+(].*$/,'').trim().toLowerCase()).filter(Boolean);
+    if(!n.length) return '';
+    return n.length>1 ? n.slice(0,-1).join(', ')+' and '+n[n.length-1] : n[0];
+  })();
 
   return (
     <div className="scrim" onClick={onClose}>
@@ -7686,6 +7701,7 @@ function Settings(props){
         <div className="hint diff-note" style={{fontSize:11.5,color:'var(--muted-2)',marginTop:-4,marginBottom:10}}>
           Each shift is paid at <b>one</b> of these, never two added together &mdash; so an amount is the whole extra for that kind of shift.
           {diffCombo && <> A {diffCombo.combined} shift pays {diffCombo.rate} on its own, not {diffCombo.night} plus {diffCombo.weekend}.</>}
+          {bonusNames && <> Per-hour add-ons ({bonusNames}) are separate and <b>do</b> stack on top &mdash; you pick one on the shift itself.</>}
         </div>
         {Object.entries(differentials).map(([k,d])=>(
           <div className={'drow'+(d.active?'':' off')} key={k}>

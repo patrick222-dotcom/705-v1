@@ -62,7 +62,11 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   `hourlyRateCents` takes exactly one `diff`. The note names the rule and then prints her own
   combined row against the two she would otherwise add up, from her stored bytes through
   `diffRateLabel` — no figure is computed (Invariant 3), and the extracted core is byte-identical.
-  Pinned by `tests/smoke.mjs` §71, ten measured breaks.
+  Pinned by `tests/smoke.mjs` §71, fifteen measured breaks. **Blind eval 7/10 against a predicted
+  6**, and it found the sentence HALF TRUE: `shiftGrossCents` adds the per-hour add-ons ON TOP of
+  the differential, so "never two added together" is right about these rows and wrong about
+  charge/preceptor/on-call — the exact three-line stub this persona has. The other half shipped
+  the same night, names derived from `BONUS_LABEL`.
 
 - [x] **Shift-type chips say what each one pays** — new-grad-nia · V4/C5/E1 = 20 · added
   2026-12-09, SHIPPED 2026-12-10 (#nightly) as a second line under each chip's name.
@@ -74,12 +78,3 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   already doing the work, so dropping the padding to 6px paid for the second line out of slack:
   scrollHeight 1317 before and after, every section label at the identical rel, chips 44px both
   ways, HOURS still at 551. Pinned by `tests/smoke.mjs` §70, ten measured breaks.
-
-- [x] **BONUS becomes a chip row beside SHIFT TYPE** — veteran-charge-val · V4/C5/E1 = 20 ·
-  added 2026-12-09, SHIPPED 2026-12-10 (#nightly) as a chip row after HOURS, **not** beside
-  SHIFT TYPE. **Bet:** *"Charge pay is up with the shift type now — one tap and I'm done, instead
-  of scrolling to the bottom and poking at a wheel."* **Predicted eval: 7.** Measured before: the
-  sheet held exactly one `<select>`, at rel 699 in a 611px window. The "beside SHIFT TYPE" half
-  was dropped on a measurement, not a preference — the block costs 136px, so above HOURS it puts
-  BONUS on screen at 275 and pushes the HOURS chips from 551 to 687, below the fold. Pinned by
-  `tests/smoke.mjs` §69, whose row E fails on exactly that variant.
