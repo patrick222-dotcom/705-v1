@@ -22,14 +22,6 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   the shift type"* and *"I still had to scroll to find it"* — so this is the remaining half of
   that build, not a nicety. C 4 → 5.
 
-- [ ] **The weekend hint should read the START time, not just the lit chip** — per-diem-priya ·
-  a 7:00 AM Saturday with the default `Night` lit is offered *Weekend night*, which is the wrong
-  weekend differential for a day shift · V3/C5/E1 = 15 · added 2026-12-09 (blind eval of §68).
-  Measured: Saturday, start 07:00, type untouched → the hint says "price this as Weekend night",
-  inflating 12h by the weekend-night-over-weekend-day gap. `inferShiftType` already does this from
-  the start hour (`>=19 or <5` → night) and is the function to reuse. Hint copy only; the chip the
-  tap lights is still one she can change.
-
 - [ ] **Edit a logged shift in place, instead of Remove-and-retype** — veteran-charge-val ·
   correcting a shift costs a full re-entry and silently drops its `start` and `icsUid` · V5/C5/E2 =
   12.5 · added 2026-12-09 (12-09 persona pass). **Independently re-found 2026-12-10** by the blind
@@ -53,6 +45,21 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Shipped / dropped (newest first, max 30 lines)
 
+- [x] **The weekend hint reads the START time, not just the lit chip** — per-diem-priya ·
+  V3/C5/E1 = 15 · added 2026-12-09 (blind eval of §68), SHIPPED 2026-12-11 (#nightly).
+  **Bet:** *"I typed my 7 a.m. start and it switched the suggestion from Weekend night to Weekend
+  day — it knows a 7 a.m. Saturday is not a night shift."* **Predicted eval: 6** — the fix is
+  correct and narrow, and it is only visible to someone who types a start time on a weekend.
+  Measured before, on the iPhone 13 profile: Sat 2026-09-05, `Night` lit (the day-blind default
+  `firstActiveShiftType` gives every sheet), start 07:00 → *"Tap to price this as Weekend night"*,
+  +$16.50/hr, when the chip that shift earns is `Weekend day` at +$11.50. That is $5/hr too
+  generous and it is clause K's MIRROR: K refuses a counterpart that pays less because it costs
+  her money; this one cost her the number. The start hour is read through `inferShiftType` —
+  reused, never restated — so the hint now agrees with the .ics classifier and the rotation
+  painter instead of disagreeing with both. The sentence names the clock only when the start is
+  what chose the chip. Display only: nothing is repriced until she taps, and a row holds that.
+  Pinned by `tests/smoke.mjs` §68, **nine measured breaks**.
+
 - [x] **Settings explains that a shift has one type, so two stub lines don't become two rows** —
   night-shift-nadia · V4/C4/E1 = 16 · added 2026-12-09, SHIPPED 2026-12-11 (#nightly) as a note
   under the SHIFT DIFFERENTIALS label. **Bet:** *"I was about to type my night line and my weekend
@@ -63,18 +70,10 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   combined row against the two she would otherwise add up, from her stored bytes through
   `diffRateLabel` — no figure is computed (Invariant 3), and the extracted core is byte-identical.
   Pinned by `tests/smoke.mjs` §71, fifteen measured breaks. **Blind eval 7/10 against a predicted
-  6**, and it found the sentence HALF TRUE: `shiftGrossCents` adds the per-hour add-ons ON TOP of
-  the differential, so "never two added together" is right about these rows and wrong about
-  charge/preceptor/on-call — the exact three-line stub this persona has. The other half shipped
-  the same night, names derived from `BONUS_LABEL`.
+  6**, and it found the sentence HALF TRUE: the per-hour add-ons DO stack. Other half shipped the
+  same night; detail in the 2026-12-11 scorecard row.
 
-- [x] **Shift-type chips say what each one pays** — new-grad-nia · V4/C5/E1 = 20 · added
-  2026-12-09, SHIPPED 2026-12-10 (#nightly) as a second line under each chip's name.
-  **Bet:** *"I could see what each type pays right on the chip — I picked Weekend night without
-  going to Settings to remember which one was the big one."* **Predicted eval: 7.**
-  Measured before: the six chips rendered bare names while OVERTIME one section below said
-  `pays 1.5× the hourly rate` and BONUS two below said `Charge +$3/hr`. **It cost zero height**
-  — `.chip-sel` wrapped 22px of padding around one 13px line under a `min-height:44px` that was
-  already doing the work, so dropping the padding to 6px paid for the second line out of slack:
-  scrollHeight 1317 before and after, every section label at the identical rel, chips 44px both
-  ways, HOURS still at 551. Pinned by `tests/smoke.mjs` §70, ten measured breaks.
+- [x] **Shift-type chips say what each one pays** — new-grad-nia · V4/C5/E1 = 20 · SHIPPED
+  2026-12-10, eval **7** against a predicted 7. It cost ZERO height (`.chip-sel` had 22px of
+  padding under a `min-height:44px` already doing the work). §70, ten breaks; detail in
+  CLAUDE.md's §70 clause and the 2026-12-10b scorecard row.
