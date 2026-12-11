@@ -129,6 +129,7 @@ const SECTIONS = [
   [68, 'the Add-a-shift sheet knows it is a weekend'],
   [69, 'the sheet\u2019s last native wheel becomes a chip row'],
   [70, 'the shift-type chips say what each one pays'],
+  [71, 'SHIFT DIFFERENTIALS says the rows do not stack'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -9980,6 +9981,118 @@ const run = async () => {
     await ctx70.close();
   }
 
+  /* ---- 71. SHIFT DIFFERENTIALS says the rows do not STACK ----------------------------------
+     `hourlyRateCents` takes exactly ONE `diff`, so a shift is priced at one of these rows and
+     never at two of them added together. A paystub lists night and weekend as separate lines,
+     which is why a nurse types them as two rows and expects a Saturday night to pay both; the
+     section carried NO copy at all while OVERTIME directly below it carried three hints.
+     Everything here is display only — the note prints the NAME she typed and the `amount`/`type`
+     she stored, through `diffRateLabel`, which computes nothing (Invariant 3). Rows F and L are
+     what hold that rather than the comment: L re-renders the identical differentials against
+     DOUBLE the base rate and requires byte-identical text, so a `baseRate x (amount)` figure
+     creeping into this note fails here and not in review.
+     Every read is guarded through `.count()`/a boolean rather than a locator wait: a break that
+     deletes the note must FAIL its rows, not abort the run on a 30s timeout — §50 and §51 each
+     learned that the expensive way and the 12-09 retro made it a rule. */
+  if (want(71)) {
+    const ctx71 = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York' });
+    const err71 = [];
+    const page71 = await ctx71.newPage();
+    if (STEP_TIMEOUT) { page71.setDefaultTimeout(STEP_TIMEOUT); page71.setDefaultNavigationTimeout(30000); }
+    page71.on('pageerror', (e) => err71.push(e.message));
+
+    /* A partial `differentials` seed MERGES over DIFF_DEFAULTS (`applyData`), so each case below
+       changes one field of one row and leaves the rest of her setup alone. */
+    const readNote = async (diffs, rate) => {
+      const state = { setupComplete: true, baseRate: rate };
+      if (diffs) state.differentials = diffs;
+      await page71.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+        [STORAGE_KEY, state]);
+      await page71.goto(url, { waitUntil: 'domcontentloaded' });
+      const booted = await page71.waitForSelector('.avatar', { timeout: 20000 }).then(() => true).catch(() => false);
+      if (!booted) return null;
+      await page71.locator('.avatar').click();
+      await page71.locator('button[role="menuitem"]:has-text("Settings")').click();
+      const open = await page71.waitForSelector('.modal[aria-label="Settings"]', { timeout: 8000 })
+        .then(() => true).catch(() => false);
+      if (!open) return null;
+      return page71.evaluate(() => {
+        const m = document.querySelector('.modal[aria-label="Settings"]');
+        if (!m) return null;
+        const lab = [...m.querySelectorAll('.sec-lab')].find((e) => e.textContent.trim() === 'SHIFT DIFFERENTIALS') || null;
+        const notes = [...m.querySelectorAll('.diff-note')];
+        const note = notes[0] || null;
+        const isDiffRow = (e) => !!e && e.classList && e.classList.contains('drow') && !!e.querySelector('button.tg');
+        return {
+          hasLab: !!lab,
+          notes: notes.length,
+          text: note ? note.innerText.replace(/\s+/g, ' ').trim() : '',
+          afterLab: !!(lab && lab.nextElementSibling === note),
+          beforeRows: !!(note && isDiffRow(note.nextElementSibling)),
+        };
+      });
+    };
+
+    const A = await readNote(null, 62);
+    ok('71 diffs: SHIFT DIFFERENTIALS carries exactly one note',
+      !!A && A.hasLab && A.notes === 1, JSON.stringify(A));
+    /* B and C are the rule, in two halves: B is what is true, C is what she should DO about it.
+       A row matching only /one/ would be permanently green — the section is full of the word. */
+    ok('71 diffs: it says a shift is paid at ONE of these, never two added together',
+      !!A && /paid at one of these/i.test(A.text) && /never two added together/i.test(A.text), A && A.text);
+    ok('71 diffs: and that an amount is the WHOLE extra, which is the number she types',
+      !!A && /whole extra for that kind of shift/i.test(A.text), A && A.text);
+    /* D and E are the concrete half, which is what makes the rule land: her own combined row,
+       priced from her own stored bytes, against the two rows she would otherwise add up. */
+    ok('71 diffs: the example names her combined row and prints ITS stored rate',
+      !!A && /A Weekend night shift pays \+\$16\.50\/hr on its own/.test(A.text), A && A.text);
+    ok('71 diffs: and names the two rows she would otherwise add together',
+      !!A && /not Night plus Weekend day/.test(A.text), A && A.text);
+    ok('71 diffs: the note sits between the section label and the first row, where she reads it',
+      !!A && A.afterLab && A.beforeRows, JSON.stringify(A));
+
+    /* G/H — her bytes, not the defaults: a renamed row and a different amount must both come
+       through, and the default figure must be GONE. A hardcoded sentence passes D and fails here. */
+    const B = await readNote({ 'weekend-eve': { name: 'Sat/Sun nights', amount: 7.25 } }, 62);
+    ok('71 diffs: the example uses the NAME she typed, not the shipped default',
+      !!B && /A Sat\/Sun nights shift pays/.test(B.text) && !/Weekend night/.test(B.text), B && B.text);
+    ok('71 diffs: and the amount SHE stored, not the one the defaults ship',
+      !!B && /\+\$7\.25\/hr/.test(B.text) && !/16\.50/.test(B.text), B && B.text);
+
+    /* I — the stored TYPE as well as the amount, which is the other half of "her bytes". */
+    const C = await readNote({ 'weekend-eve': { type: 'multiplier', amount: 2 } }, 62);
+    ok('71 diffs: a multiplier row is printed as a multiplier, not as dollars',
+      !!C && /pays 2× rate on its own/.test(C.text) && !/\+\$/.test(C.text.split('pays')[1] || ''), C && C.text);
+
+    /* J/K — CONTROLS on the condition. The example names three rows; with the combined one
+       switched off it would be describing a setup she does not have, and the obvious
+       implementation (print it always) is green on every row above. The rule half must survive,
+       or turning a row off would silently take the whole explanation with it. */
+    /* The seed carries `amount`/`type` as well, so `active` is the ONLY field that differs from
+       the default. Without them `sanitizeData` coerces a missing amount to 0, `diffRateLabel`
+       returns `base rate`, and both controls below passed because the rate was unprintable
+       rather than because the guard held — measured: with the `active` checks deleted this
+       section still read 40/0. Same trap as the 12-09b seeded-Holiday row. */
+    const D = await readNote({ 'weekend-eve': { name: 'Weekend night', amount: 16.5, type: 'dollar', active: false } }, 62);
+    ok('71 diffs: CONTROL — with the combined row switched OFF the example is gone',
+      !!D && !/on its own/.test(D.text), D && D.text);
+    ok('71 diffs: CONTROL — and the rule itself still renders, so the section is never bare',
+      !!D && /never two added together/i.test(D.text) && /whole extra/i.test(D.text), D && D.text);
+
+    /* L — the Invariant 3 row. Same differentials, DOUBLE the base rate: a note that prints
+       anything derived from the hourly rate moves here, and nothing else in this section can
+       see it. Byte-identical, not "still matches" — a loosened comparison is the whole hole. */
+    const E = await readNote(null, 124);
+    ok('71 diffs: FLOOR — the double-rate load really rendered the note',
+      !!E && E.notes === 1 && E.text.length > 40, JSON.stringify(E));
+    ok('71 diffs: display only — DOUBLE the base rate leaves the note byte-identical',
+      !!A && !!E && A.text === E.text, `${A && A.text} || ${E && E.text}`);
+
+    const real71 = err71.filter((e) => !isExpectedNetwork(e));
+    ok('71 diffs: no page errors across section 71', real71.length === 0, real71[0] || '');
+    await ctx71.close();
+  }
+
 
 
   await browser.close();
@@ -10104,8 +10217,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 69 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 69,
+    ok('roll-call: a full run means all 70 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 70,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58
