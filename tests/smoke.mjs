@@ -9299,6 +9299,11 @@ const run = async () => {
         'bonus-incentive': { name: 'Bonus incentive', amount: 30, type: 'dollar', active: true },
         ...over });
       const r = (k, t, d) => { const o = weekendSuggestion(k, t, d || D()); return o ? `${o.key}|${o.name}|${o.day}` : null; };
+      /* The same probe with a START time, reading the key and whether the sentence names the
+         clock. A start is the better evidence once it exists, so it decides WHICH weekend chip
+         is offered; `-` means the start changed nothing and the sentence is the one that
+         shipped. */
+      const rs = (k, t, st, d) => { const o = weekendSuggestion(k, t, d || D(), st); return o ? `${o.key}|${o.name}|${o.startLabel || '-'}` : null; };
       return {
         satNight: r('2026-09-05', 'night'),
         sunBase: r('2026-09-06', 'base'),
@@ -9337,6 +9342,48 @@ const run = async () => {
           base: { name: 'Day (regular)', amount: 12, type: 'dollar', active: true } })),
         empty: r('', 'night'),
         junk: r('not-a-date', 'night'),
+        /* ---- the START decides which weekend chip, since 2026-12-11 --------------------
+           `firstActiveShiftType` lights `Night` on every sheet, so a 7:00 AM Saturday was
+           offered `Weekend night` (+$16.50/hr) for a shift that earns `Weekend day` (+$11.50)
+           -- $5/hr too generous, measured. That is clause K's mirror: K refuses a counterpart
+           that pays LESS because it costs her money; this cost her the NUMBER. */
+        satNight7am: rs('2026-09-05', 'night', '07:00'),
+        satBase10pm: rs('2026-09-05', 'base', '22:00'),
+        /* ...and when the start AGREES with the lit chip, the answer and the sentence are the
+           ones that shipped. Without these two the fix could simply have swapped the map. */
+        satNight7pm: rs('2026-09-05', 'night', '19:00'),
+        satBase9am: rs('2026-09-05', 'base', '09:00'),
+        /* The boundary is `inferShiftType`'s and is REUSED, never restated: >=19 or <5 is a
+           night. Reaching for a fresh threshold here is the edit these four rows refuse. */
+        satNight1900: rs('2026-09-05', 'base', '19:00'),
+        satNight1859: rs('2026-09-05', 'night', '18:59'),
+        satNight0459: rs('2026-09-05', 'base', '04:59'),
+        satNight0500: rs('2026-09-05', 'night', '05:00'),
+        /* No start, or one that does not parse, leaves the lit chip as the only evidence —
+           which is every row above this block, and must stay that way. */
+        satNoStart: rs('2026-09-05', 'night', ''),
+        satNullStart: rs('2026-09-05', 'night', null),
+        satJunkStart: rs('2026-09-05', 'night', 'lunchtime'),
+        satHourOut: rs('2026-09-05', 'night', '99:00'),
+        /* CONTROLS: the redirect must not let a start walk past any of the six silences. */
+        wedNight7am: rs('2026-09-02', 'night', '07:00'),
+        satHoliday7am: rs('2026-09-05', 'holiday', '07:00'),
+        satAlreadyEve7am: rs('2026-09-05', 'weekend-eve', '07:00'),
+        /* CHEAP, for the reason `satHolidayCheap` is cheap one block up, and measured the same
+           way: at the default +$20 Holiday every weekend chip pays less than it, so the break
+           that lets a start pick a chip for an UNKNOWABLE type is refused by the pays-more
+           clause instead and fails ZERO rows. These two are what still hold it — a third
+           instance of the same masking, so the probe is the pattern now and not the one case. */
+        satHolidayCheap7am: rs('2026-09-05', 'holiday', '07:00', D({
+          holiday: { name: 'Holiday', amount: 5, type: 'dollar', active: true } })),
+        satAlreadyEveCheap7am: rs('2026-09-05', 'weekend-eve', '07:00', D({
+          'weekend-eve': { name: 'Weekend night', amount: 5, type: 'dollar', active: true } })),
+        /* The two that matter most: the chip the START picks is still subject to K and to J.
+           On these numbers `weekend-day` is the right KIND of chip and still the wrong offer. */
+        satDayWorseViaStart: rs('2026-09-05', 'night', '07:00', D({
+          'weekend-day': { name: 'Weekend day', amount: 5, type: 'dollar', active: true } })),
+        satDayOffViaStart: rs('2026-09-05', 'night', '07:00', D({
+          'weekend-day': { name: 'Weekend day', amount: 11.5, type: 'dollar', active: false } })),
       };
     });
     ok('68 rule: a Saturday night maps to Weekend night, named and dated',
@@ -9378,6 +9425,50 @@ const run = async () => {
       unit.satEveOtherType === null, String(unit.satEveOtherType));
     ok('68 rule: a missing or unparseable date key is null, never a thrown sheet',
       unit.empty === null && unit.junk === null, JSON.stringify({ empty: unit.empty, junk: unit.junk }));
+
+    /* ---- the START picks the chip (2026-12-11) ------------------------------------------
+       The map answers from the lit chip, and the lit chip is `Night` on every sheet that has
+       not been touched. Measured before the fix: Sat 2026-09-05 with a 7:00 AM start offered
+       `Weekend night`, a differential the shift does not earn. */
+    ok('68 start: a 7:00 AM Saturday is offered Weekend DAY, and the sentence says why',
+      unit.satNight7am === 'weekend-day|Weekend day|7:00 AM', String(unit.satNight7am));
+    ok('68 start: and the mirror — Day (regular) lit on a 10:00 PM Saturday offers Weekend NIGHT',
+      unit.satBase10pm === 'weekend-eve|Weekend night|10:00 PM', String(unit.satBase10pm));
+    /* CONTROL. The fix is "read the start", not "swap the map": where the start agrees with the
+       lit chip the answer is unchanged AND the clock is left out of the sentence, because an
+       extra clause that explains nothing is noise. Swapping the map passes the two rows above
+       and fails both of these. */
+    ok('68 start: CONTROL — a start that AGREES with the lit chip changes neither chip nor copy',
+      unit.satNight7pm === 'weekend-eve|Weekend night|-' && unit.satBase9am === 'weekend-day|Weekend day|-',
+      JSON.stringify({ pm: unit.satNight7pm, am: unit.satBase9am }));
+    /* The threshold is `inferShiftType`'s, reused rather than restated, so a future change to
+       what counts as a night reaches this hint for free. These are its four edges. */
+    ok('68 start: the night boundary is inferShiftType\'s own — 19:00 and 04:59 are nights',
+      unit.satNight1900 === 'weekend-eve|Weekend night|7:00 PM'
+      && unit.satNight0459 === 'weekend-eve|Weekend night|4:59 AM',
+      JSON.stringify({ h19: unit.satNight1900, h0459: unit.satNight0459 }));
+    ok('68 start: and 18:59 and 05:00 are days',
+      unit.satNight1859 === 'weekend-day|Weekend day|6:59 PM'
+      && unit.satNight0500 === 'weekend-day|Weekend day|5:00 AM',
+      JSON.stringify({ h1859: unit.satNight1859, h0500: unit.satNight0500 }));
+    /* CONTROL — the fallback IS the shipped behaviour, so every row above this block depends on
+       it. A start that is absent, null, unparseable or out of range must change nothing. */
+    ok('68 start: CONTROL — no start, or one that cannot be read, falls back to the lit chip',
+      unit.satNoStart === 'weekend-eve|Weekend night|-' && unit.satNullStart === 'weekend-eve|Weekend night|-'
+      && unit.satJunkStart === 'weekend-eve|Weekend night|-' && unit.satHourOut === 'weekend-eve|Weekend night|-',
+      JSON.stringify({ none: unit.satNoStart, nul: unit.satNullStart, junk: unit.satJunkStart, out: unit.satHourOut }));
+    /* CONTROL — a start is evidence about WHICH chip, never a reason to speak at all. */
+    ok('68 start: CONTROL — a start never talks the hint past the weekday, Holiday or lit-weekend silences',
+      unit.wedNight7am === null && unit.satHoliday7am === null && unit.satAlreadyEve7am === null
+      && unit.satHolidayCheap7am === null && unit.satAlreadyEveCheap7am === null,
+      JSON.stringify({ wed: unit.wedNight7am, hol: unit.satHoliday7am, eve: unit.satAlreadyEve7am,
+        holCheap: unit.satHolidayCheap7am, eveCheap: unit.satAlreadyEveCheap7am }));
+    /* CONTROL — and the chip the start picks faces the same two tests the mapped one did. The
+       obvious implementation returns the start's answer and prices nothing: that passes every
+       row above and hands her a $5 LOSS on the first of these. */
+    ok('68 start: CONTROL — the chip the START picks still has to pay more, and still has to be ON',
+      unit.satDayWorseViaStart === null && unit.satDayOffViaStart === null,
+      JSON.stringify({ worse: unit.satDayWorseViaStart, off: unit.satDayOffViaStart }));
 
     const dows = await page68.evaluate(() => [...document.querySelectorAll('.cell[data-date]')].map((c) => {
       const k = c.getAttribute('data-date'); const [y, m, d] = k.split('-').map(Number);
@@ -9548,6 +9639,48 @@ const run = async () => {
       dayEvents: { [sat.k]: [{ id: 1, kind: 'off' }] } });
     ok('68 weekend: CONTROL — a day she marked off is not offered a shift to price',
       markedOff.up && markedOff.hint === null, JSON.stringify(markedOff));
+
+    /* ---- and the START rule is WIRED into the sheet she actually types into ---------------
+       Part A proves the rule; this proves the sheet passes its own `start` state to it. The
+       time input is the one control that feeds it, and `fill()` is used rather than a hand-set
+       `.value` for §69's reason: React caches the last value it saw, so a dispatched `input`
+       event never reaches the handler and the row is unfalsifiable. */
+    const gStart = await readDay(page68, sat.k);
+    ok('68 start: FLOOR — the Saturday sheet is open on Night with the shipped sentence, so this tests a change',
+      gStart.up && gStart.lit[0] === 'Night' && /Weekend night/.test(gStart.hint || ''),
+      JSON.stringify(gStart));
+    await page68.locator('.sheet[aria-label="Add a shift"] input[type="time"]').fill('07:00');
+    await page68.waitForTimeout(400);
+    const gAm = await page68.evaluate(() => {
+      const sh = document.querySelector('.sheet[aria-label="Add a shift"]');
+      const h = sh.querySelector('.wk-hint');
+      return { hint: h ? (h.innerText || '').replace(/\s+/g, ' ').trim() : null,
+        start: (sh.querySelector('input[type="time"]') || {}).value,
+        money: ((sh.querySelector('.preview').innerText || '')
+          .match(/\+\$[\d,]+ gross · about \+\$[\d,]+ take-home/) || [''])[0] };
+    });
+    ok('68 start: FLOOR — the start really committed, so the rows below are about the hint',
+      gAm.start === '07:00', String(gAm.start));
+    ok('68 start: typing 7:00 AM on the Saturday re-points the offer at Weekend day, and says why',
+      gAm.hint !== null && /Weekend day\.$/.test(gAm.hint) && /7:00 AM/.test(gAm.hint),
+      JSON.stringify(gAm.hint));
+    /* DISPLAY ONLY, and this row is what holds it: a start time is not a repricing. The draft
+       is still lit on `Night` and the figure §67 pinned to the screen has not moved — the tap
+       is hers, exactly as in row C. */
+    ok('68 start: CONTROL — and nothing is repriced by typing it; the figure waits for her tap',
+      gAm.money === gStart.money, `${gStart.money} -> ${gAm.money}`);
+    if (await page68.locator('.sheet .wk-hint').count()) await page68.locator('.sheet .wk-hint').click();
+    await page68.waitForTimeout(450);
+    const gAmTap = await page68.evaluate(() => {
+      const sh = document.querySelector('.sheet[aria-label="Add a shift"]');
+      return { lit: [...sh.querySelectorAll('.chips-grid .chip-sel.on')]
+        .map((b) => (b.innerText || '').trim().split('\n')[0].trim()),
+        hint: !!sh.querySelector('.wk-hint') };
+    });
+    ok('68 start: the tap lights Weekend DAY — the chip the start picked, not the one the map did',
+      gAmTap.lit.length === 1 && gAmTap.lit[0] === 'Weekend day' && gAmTap.hint === false,
+      JSON.stringify(gAmTap));
+    await shut(page68);
 
     const real68 = err68.filter((e) => !isExpectedNetwork(e));
     ok('68 weekend: no page errors across section 68', real68.length === 0, real68[0] || '');

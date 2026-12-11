@@ -6733,7 +6733,29 @@ const withPayEvent = (o, src) => {
    rather than a hypothetical: no knowable counterpart, the counterpart switched off, the
    counterpart paying no more than what is lit, and a lit type that is already a weekend one. */
 const WEEKEND_COUNTERPART = { night:'weekend-eve', base:'weekend-day' };
-function weekendSuggestion(dateKeyStr, shiftType, differentials){
+/* WHICH weekend chip to offer. The map above answers it from the lit chip alone, which is the
+   only evidence there is until she types a start time -- and once she has, it is the worse
+   evidence of the two. Measured 2026-12-11 on the iPhone 13 profile: a Saturday with `Night`
+   lit (the day-blind default) and a 7:00 AM start was offered `Weekend night` at +$16.50/hr
+   when the shift is a day shift and the chip it earns is `Weekend day` at +$11.50 -- $5/hr too
+   generous, which is clause K's mirror. K refuses a counterpart that pays LESS because that
+   costs her money; this one costs her the number, by promising a differential the shift does
+   not earn and letting the real check disagree.
+   The start hour is read through `inferShiftType`, which is the rule the .ics import classifier
+   and the rotation painter already use (>=19 or <5 is a night), so the hint now agrees with
+   every other day-aware surface in the app instead of disagreeing with all of them. That reuse
+   is the whole fix: no new threshold is invented here, and a future change to what counts as a
+   night reaches this hint for free.
+   A missing start, or one that does not parse, falls back to the map -- the behaviour this hint
+   shipped with, and the right answer whenever nothing better is known. */
+function weekendCounterpart(shiftType, startStr){
+  const mapped = WEEKEND_COUNTERPART[shiftType];
+  if(!mapped) return null;
+  const hh = startStr ? Number(String(startStr).split(':')[0]) : NaN;
+  if(!Number.isFinite(hh) || hh<0 || hh>23) return mapped;
+  return inferShiftType({ isWeekend:true, start:startStr });
+}
+function weekendSuggestion(dateKeyStr, shiftType, differentials, startStr){
   if(!dateKeyStr) return null;
   /* Split-and-build, never `new Date(dateKeyStr)`: an ISO date-only string parses as UTC
      MIDNIGHT per ECMA-262, so west of Greenwich `getDay()` would name the day before -- the
@@ -6742,7 +6764,7 @@ function weekendSuggestion(dateKeyStr, shiftType, differentials){
   if(!y || !m || !d) return null;
   const dow = new Date(y,m-1,d).getDay();
   if(dow!==0 && dow!==6) return null;
-  const k = WEEKEND_COUNTERPART[shiftType];
+  const k = weekendCounterpart(shiftType, startStr);
   if(!k || k===shiftType) return null;
   const cand = differentials && differentials[k];
   /* `active:false` means "don't offer me this" (Architecture), which is exactly what this is. */
@@ -6760,7 +6782,12 @@ function weekendSuggestion(dateKeyStr, shiftType, differentials){
      money, and the hint only ever gates whether a sentence renders. */
   if(String(cand.type) !== String(cur.type)) return null;
   if(!(Number(cand.amount) > Number(cur.amount))) return null;
-  return { key:k, name:cand.name, day: dow===6 ? 'Saturday' : 'Sunday' };
+  /* Named only when the START is what chose this chip, i.e. the answer differs from the one the
+     lit chip alone would have given. Offering `Weekend day` while `Night` is lit reads like a
+     downgrade until she sees the reason, and when the two agree the extra clause is noise -- so
+     the sentence grows exactly when it is doing work, and is byte-identical otherwise. */
+  const startLabel = k===WEEKEND_COUNTERPART[shiftType] ? null : fmtTime12(startStr);
+  return { key:k, name:cand.name, day: dow===6 ? 'Saturday' : 'Sunday', startLabel };
 }
 function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents,existingNote,baseRate,keepRatio,templates,goals,onSaveTemplate,onDeleteTemplate,userId,onClose,onSave,job}){
   const [list,setList] = useState(existing.map(s=>({...s})));
@@ -6822,7 +6849,7 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
      on the table -- so that is the moment the offer is worth most, and it was the moment it went
      quiet. It still retires itself the instant the lit type IS a weekend type. */
   const wkHint = (list.length>0 || events.some(e=>e.kind==='off'))
-    ? null : weekendSuggestion(dateKey, shiftType, differentials);
+    ? null : weekendSuggestion(dateKey, shiftType, differentials, start);
 
   /* The pay-event fields ride the draft only when set, so an untouched draft is the object it
      always was. minHours without a kind is never offered here (the chip opens the field). */
@@ -6970,8 +6997,14 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
             asking" to get wrong and no key to orphan. */}
         {wkHint &&
           <button className="wk-hint" style={{marginBottom:16}}
-            onClick={()=>{ setType(wkHint.key); configDirtySinceAdd.current=true; track('shift_weekend_hint', null, userId); }}>
-            <b>It's a {wkHint.day}.</b> Tap to price this as {wkHint.name}.
+            onClick={()=>{ setType(wkHint.key); configDirtySinceAdd.current=true;
+              /* `start:true` when the start time picked the chip, ABSENT otherwise -- never
+                 `false`, the same rule `app_open`'s `fresh` follows, because every row filed
+                 before today predates the distinction and a null has to keep meaning
+                 "not known". It is the only signal that would say whether this path ever runs. */
+              track('shift_weekend_hint', wkHint.startLabel ? {start:true} : null, userId); }}>
+            <b>{wkHint.startLabel ? `It's a ${wkHint.day} and you start at ${wkHint.startLabel}.`
+                                  : `It's a ${wkHint.day}.`}</b> Tap to price this as {wkHint.name}.
           </button>}
 
         <div className="sec-lab">OVERTIME</div>
