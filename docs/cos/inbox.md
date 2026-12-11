@@ -19,7 +19,12 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
   computed, the extracted core is byte-identical, and one assertion re-renders the identical
   differentials against DOUBLE the base rate and requires the text unchanged. The example is
   withheld when the combined row is switched off, because it would then describe a setup she
-  does not have. `tests/smoke.mjs` §71, 14 assertions, 10 measured breaks.
+  does not have. **The blind eval scored it 7/10 and then found the sentence half true** — the
+  rule holds for these rows and is false of the per-hour add-ons, because `shiftGrossCents` adds
+  `perHrCents` on top of `hourlyRateCents`, and this persona's own pay is *"stacks night + weekend
+  + charge"*. The other half shipped the same night: the note names the add-ons and says they DO
+  stack, derived from `BONUS_LABEL` so a fourth one cannot make the sentence a lie.
+  `tests/smoke.mjs` §71, 19 assertions, 15 measured breaks.
   Thread: none — Settings copy, not T1/T2/T3.
   **For Pat:** nothing to decide on the build. **#209** (the `terms.html` legal review) is still
   the only open PR and still waiting on you. · → outcome pending

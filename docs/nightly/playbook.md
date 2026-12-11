@@ -93,3 +93,5 @@ the goals, the schedule, or the first five minutes. Gate-hardening, test-only an
   whose default is more often wrong: BONUS on screen cost the HOURS chips their place. (2026-12-10)
 - A narrowed run hides what the change broke elsewhere, and a break that fails ZERO rows may be
   an unapplied patch: `SMOKE_ONLY=70` was green while two §68 rows read the text it changed. (2026-12-10b)
+- A seed that OMITS a field is not one that CHANGES a field: `sanitizeData` fills the gap, so a
+  control passes for the wrong reason — `{active:false}` alone read `base rate`, hiding a dead guard at 40/0. (2026-12-09b, 2026-12-11)

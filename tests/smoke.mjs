@@ -10079,6 +10079,32 @@ const run = async () => {
     ok('71 diffs: CONTROL — and the rule itself still renders, so the section is never bare',
       !!D && /never two added together/i.test(D.text) && /whole extra/i.test(D.text), D && D.text);
 
+    /* The OTHER half of "they do not stack", and the half the first build got wrong. The rule is
+       true of these rows and FALSE of the per-hour add-ons: `shiftGrossCents` adds `perHrCents`
+       on top of `hourlyRateCents`, so a nurse whose stub carries night + weekend + charge reads a
+       flat "never two added together" and cannot tell which two of her three lines to combine.
+       The names are derived from `BONUS_LABEL`, so the row below reads them from the SAME table
+       the Add-a-shift chips do rather than restating three words a future add-on would make a
+       lie of. `none` and `custom` are excluded because neither is a line on a paystub. */
+    const bonusNames = await page71.evaluate(() => Object.entries(BONUS_LABEL)
+      .filter(([k]) => k !== 'none' && k !== 'custom')
+      .map(([, v]) => String(v).replace(/\s*[+(].*$/, '').trim().toLowerCase()));
+    ok('71 diffs: FLOOR — BONUS_LABEL really yields several per-hour add-ons to name',
+      Array.isArray(bonusNames) && bonusNames.length >= 3 && bonusNames.every((n) => n.length > 2),
+      JSON.stringify(bonusNames));
+    ok('71 diffs: the note says the per-hour add-ons DO stack, which these rows do not',
+      !!A && /are separate and do stack on top/i.test(A.text), A && A.text);
+    ok('71 diffs: and names every one of them, from the same table the shift chips read',
+      !!A && Array.isArray(bonusNames) && bonusNames.every((n) => A.text.toLowerCase().includes(n)),
+      `${JSON.stringify(bonusNames)} || ${A && A.text}`);
+    /* CONTROL — neither of the two kinds that is not a paystub line may be named. `none` would
+       read as an add-on and `custom` is a per-shift amount, not a rate she can recognise. */
+    ok('71 diffs: CONTROL — "none" and "custom" are not offered as add-ons she would recognise',
+      !!A && !/\bnone\b/i.test(A.text) && !/\bcustom\b/i.test(A.text), A && A.text);
+    /* CONTROL — it says where to set them, or she looks for a row here that does not exist. */
+    ok('71 diffs: CONTROL — and says they are set on the shift, not in this list',
+      !!A && /on the shift itself/i.test(A.text), A && A.text);
+
     /* L — the Invariant 3 row. Same differentials, DOUBLE the base rate: a note that prints
        anything derived from the hourly rate moves here, and nothing else in this section can
        see it. Byte-identical, not "still matches" — a loosened comparison is the whole hole. */
