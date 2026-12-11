@@ -30,11 +30,6 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   the start hour (`>=19 or <5` → night) and is the function to reuse. Hint copy only; the chip the
   tap lights is still one she can change.
 
-- [ ] **Settings explains that a shift has one type, so two stub lines don't become two rows** —
-  night-shift-nadia · today a stub with two differential lines gets typed into two rows and one of
-  them silently stops applying · V4/C4/E1 = 16 · added 2026-12-09 (from the 12-04 persona pass,
-  `BACKLOG.md`). Verified 2026-12-09: `SHIFT DIFFERENTIALS` carries no copy at all while OVERTIME
-  directly below it carries three hints, and `hourlyRateCents` takes exactly one differential.
 - [ ] **Edit a logged shift in place, instead of Remove-and-retype** — veteran-charge-val ·
   correcting a shift costs a full re-entry and silently drops its `start` and `icsUid` · V5/C5/E2 =
   12.5 · added 2026-12-09 (12-09 persona pass). **Independently re-found 2026-12-10** by the blind
@@ -58,6 +53,17 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Shipped / dropped (newest first, max 30 lines)
 
+- [x] **Settings explains that a shift has one type, so two stub lines don't become two rows** —
+  night-shift-nadia · V4/C4/E1 = 16 · added 2026-12-09, SHIPPED 2026-12-11 (#nightly) as a note
+  under the SHIFT DIFFERENTIALS label. **Bet:** *"I was about to type my night line and my weekend
+  line as two rows — it told me a shift only gets one, so I put the total on Weekend night
+  instead."* **Predicted eval: 6.** Measured before: the section carried NO copy at all while
+  OVERTIME directly below it carried three hints and PAY ITEMS above it carried one, and
+  `hourlyRateCents` takes exactly one `diff`. The note names the rule and then prints her own
+  combined row against the two she would otherwise add up, from her stored bytes through
+  `diffRateLabel` — no figure is computed (Invariant 3), and the extracted core is byte-identical.
+  Pinned by `tests/smoke.mjs` §71, ten measured breaks.
+
 - [x] **Shift-type chips say what each one pays** — new-grad-nia · V4/C5/E1 = 20 · added
   2026-12-09, SHIPPED 2026-12-10 (#nightly) as a second line under each chip's name.
   **Bet:** *"I could see what each type pays right on the chip — I picked Weekend night without
@@ -77,17 +83,3 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   was dropped on a measurement, not a preference — the block costs 136px, so above HOURS it puts
   BONUS on screen at 275 and pushes the HOURS chips from 551 to 687, below the fold. Pinned by
   `tests/smoke.mjs` §69, whose row E fails on exactly that variant.
-
-- [x] **The Add-a-shift sheet lights a weekday type on a Saturday and never says so** —
-  per-diem-priya · V4/C5/E1 = 20 · added and SHIPPED 2026-12-09 (#nightly).
-  **Bet:** *"It told me it was a Saturday, I tapped once, and the number went up sixty dollars."*
-  **Predicted eval: 8.** Measured before: Sat Sep 5 and Tue Sep 1 both opened on `Night` with an
-  identical `+$864 gross · about +$673 take-home`; the Saturday is `+$942` / `+$733`. Shipped as a
-  tappable hint, not a new default — re-seeding the draft is wage core (`firstActiveShiftType`).
-
-- [x] **Pin the "This shift adds" preview so it stays visible while she chooses** —
-  per-diem-priya · V4/C5/E1 = 20 · added and SHIPPED 2026-12-09 (#nightly).
-  **Bet:** *"I tapped Weekend night and watched it jump sixty dollars — I didn't have to go
-  looking for the number."* **Predicted eval: 8.** Measured before: `.preview` opened at top 843
-  in a 664px viewport, 179px below the fold, and a chip tap moved it +$673 → +$733 with the
-  visible half of the screen unchanged.

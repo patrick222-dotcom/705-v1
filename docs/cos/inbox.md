@@ -7,6 +7,23 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-11 · nightly · **The one thing a nurse has to know about SHIFT DIFFERENTIALS is the
+  thing the rows cannot show: they do not stack.** `hourlyRateCents` takes exactly one `diff`, so
+  a shift is priced at one row and never at two added together — but a paystub lists night and
+  weekend as separate lines, so the mistake is to type them as two rows and expect a Saturday
+  night to pay both. Measured before: the section carried **no copy at all**, while OVERTIME
+  directly below it carried three hints and PAY ITEMS above it carried one. A note under the
+  label now states the rule and then shows it in her own setup — *"A Weekend night shift pays
+  +$16.50/hr on its own, not Night plus Weekend day"* — using the names she typed and the
+  `amount`/`type` she stored, through `diffRateLabel`. Display only (Invariant 3): nothing is
+  computed, the extracted core is byte-identical, and one assertion re-renders the identical
+  differentials against DOUBLE the base rate and requires the text unchanged. The example is
+  withheld when the combined row is switched off, because it would then describe a setup she
+  does not have. `tests/smoke.mjs` §71, 14 assertions, 10 measured breaks.
+  Thread: none — Settings copy, not T1/T2/T3.
+  **For Pat:** nothing to decide on the build. **#209** (the `terms.html` legal review) is still
+  the only open PR and still waiting on you. · → outcome pending
+
 - 2026-12-10b · nightly · **The control that carries the biggest per-hour difference was the
   only one that never named its rate.** One section below SHIFT TYPE, OVERTIME has said
   `pays 1.5× the hourly rate` since session 3; two below, BONUS has said `Charge +$3/hr` since

@@ -7599,6 +7599,20 @@ function Settings(props){
   const tog=k=>setDiff({...differentials,[k]:{...differentials[k],active:!differentials[k].active}});
   const del=async k=>{ if(!(await confirmAsync("Any shifts you've logged with this differential will be repriced at your base rate — this can't be undone.",{title:'Delete differential?',confirm:'Delete',danger:true}))) return; const n={...differentials}; delete n[k]; setDiff(n); };
   const addDiff=()=>{ if(newName.trim()){ setDiff({...differentials,['custom-'+Date.now()]:{name:newName,amount:parseFloat(newAmt)||0,type:'dollar',active:true,color:CUSTOM_DIFF_COLOR}}); setNewName(''); setNewAmt(0); } };
+  /* The concrete half of the SHIFT DIFFERENTIALS note below. A shift is priced at exactly ONE of
+     these rows -- `hourlyRateCents` takes a single `diff` -- and a paystub lists night and weekend
+     as separate lines, so the mistake is to type them as two rows and expect a Saturday night to
+     pay both. Named only when all three rows it mentions are hers and active, because otherwise
+     the sentence describes a setup she does not have. Display only: the names are the strings she
+     typed and the rate is her stored `amount`/`type` through `diffRateLabel`, which computes no
+     figure (Invariant 3). */
+  const diffCombo=(()=>{
+    const we=differentials&&differentials['weekend-eve'], ni=differentials&&differentials['night'], wd=differentials&&differentials['weekend-day'];
+    if(!we||!ni||!wd||!we.active||!ni.active||!wd.active) return null;
+    const rate=diffRateLabel(we);
+    if(!rate||rate==='base rate') return null;
+    return {combined:we.name, night:ni.name, weekend:wd.name, rate};
+  })();
 
   return (
     <div className="scrim" onClick={onClose}>
@@ -7666,6 +7680,13 @@ function Settings(props){
         </div>
 
         <div className="sec-lab" style={{marginTop:14}}>SHIFT DIFFERENTIALS</div>
+        {/* This section carried NO copy while OVERTIME directly below it carries three hints, and
+            the one thing a nurse has to know here is the thing the rows cannot show: they do not
+            stack. Shaped like the OVERTIME hint on purpose, so the two read as one screen. */}
+        <div className="hint diff-note" style={{fontSize:11.5,color:'var(--muted-2)',marginTop:-4,marginBottom:10}}>
+          Each shift is paid at <b>one</b> of these, never two added together &mdash; so an amount is the whole extra for that kind of shift.
+          {diffCombo && <> A {diffCombo.combined} shift pays {diffCombo.rate} on its own, not {diffCombo.night} plus {diffCombo.weekend}.</>}
+        </div>
         {Object.entries(differentials).map(([k,d])=>(
           <div className={'drow'+(d.active?'':' off')} key={k}>
             <button type="button" role="switch" aria-checked={d.active} aria-label={d.name} className={'tg'+(d.active?' on':'')} onClick={()=>tog(k)}><div className="knob"></div></button>
