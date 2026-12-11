@@ -7,6 +7,23 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-11b · nightly · **The Add-a-shift sheet's weekend hint mapped from the lit chip and
+  ignored the clock.** `firstActiveShiftType` lights `Night` on every sheet, so a Saturday with a
+  7:00 AM start was offered `Weekend night` (+$16.50/hr) for a shift earning `Weekend day`
+  (+$11.50) — $5/hr too generous, which is §68 clause K's mirror. The start hour is now read
+  through `inferShiftType`, reused rather than restated, so the hint agrees with the .ics
+  classifier and the rotation painter. Display only (Invariant 3); core byte-identical. #257,
+  LIVE at `ade5a0d`. Blind eval **6/10 against a predicted 6**. → **attach: none — but two
+  things for the next cabinet.** (1) The eval found a **P1 wage-core defect that is live in the
+  IMPORT**: `inferShiftType` is `hh>=19`, so a NurseGrid event starting 18:45 pre-fills as
+  `base` (+$0) instead of `Night` (+$10) — **$120 gross understated on a 12h shift**, since the
+  import shipped, on the feature the positioning rests on. Filed under
+  `## Needs a dedicated session`; how often it bites Courtney is **unknown** and is the first
+  thing to query. (2) The pulse's "fresh devices" figure has been **bot traffic read as human**:
+  7 of 7 over two nights were AhrefsBot, bitdiscovery and headless Chrome, and the 12-11 row
+  recorded them as a landing-screen funnel signal. Rule added to the playbook; this is the
+  device classifier in `BACKLOG.md` biting the loop's own pulse.
+
 - 2026-12-11 · nightly · **The one thing a nurse has to know about SHIFT DIFFERENTIALS is the
   thing the rows cannot show: they do not stack.** `hourlyRateCents` takes exactly one `diff`, so
   a shift is priced at one row and never at two added together — but a paystub lists night and
