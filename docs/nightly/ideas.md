@@ -32,14 +32,6 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   the shift type"* and *"I still had to scroll to find it"* — so this is the remaining half of
   that build, not a nicety. C 4 → 5.
 
-- [ ] **Edit a logged shift in place, instead of Remove-and-retype** — veteran-charge-val ·
-  correcting a shift costs a full re-entry and silently drops its `start` and `icsUid` · V5/C5/E2 =
-  12.5 · added 2026-12-09 (12-09 persona pass). **Independently re-found 2026-12-10** by the blind
-  eval of #250, unprompted and from the other end: *"to fix a mis-tap I have to delete the shift
-  and redo all four taps"* — the saved row shows `Weekend night ×12h / Charge +$3/hr` and offers
-  only **Remove**. Two of three persona passes now land on it; it is the highest-V open idea. Measured: a Remove + re-add of the same shift lost
-  `start:'07:00'` and wrote the uid into `icsIgnored`, so the feed stops tracking it. Must not route
-  through the removal path.
 - [ ] **Mark the starter schedule as examples, on the calendar and in the day sheet** —
   new-grad-nia · a seeded sample day and a real logged day render identically (`☾ ~$411`), so she
   neither trusts the schedule nor dares clear it · V4/C5/E2 = 10 · added 2026-12-09 (12-09 persona
@@ -54,6 +46,18 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   confirm the nightly only offers a choice the Settings flow already offers.
 
 ## Shipped / dropped (newest first, max 30 lines)
+
+- [x] **Edit a logged shift in place, instead of Remove-and-retype** — veteran-charge-val ·
+  V5/C5/E2 = 12.5 · added 2026-12-09 (12-09 persona pass), re-found 2026-12-10 by the blind eval
+  of #250, SHIPPED 2026-12-12 (#nightly). **Bet:** *"I tapped Edit on the shift, fixed the hours,
+  and it saved — I didn't have to delete it and type the whole thing in again."*
+  **Predicted eval: 8** — it is the highest-V idea in the pool, three independent passes asked for
+  it, and it is the first new *capability* in six nights rather than copy or layout. Measured
+  before: the saved row read `7:00 PM · Night ×12h  Charge +$3/hr` and carried exactly ONE button,
+  `Remove`. The row now STAYS in `list` while she corrects it, which is what keeps the edit off the
+  removal path — the saved shift keeps its `id` and `icsUid`, `icsIgnored` stays empty, and nothing
+  is written until she taps Save changes. Pinned by `tests/smoke.mjs` §72, seventeen assertions,
+  **fourteen measured breaks**.
 
 - [x] **The weekend hint reads the START time, not just the lit chip** — per-diem-priya ·
   V3/C5/E1 = 15 · added 2026-12-09 (blind eval of §68), SHIPPED 2026-12-11 (#nightly).
@@ -70,20 +74,7 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   what chose the chip. Display only: nothing is repriced until she taps, and a row holds that.
   Pinned by `tests/smoke.mjs` §68, **nine measured breaks**.
 
-- [x] **Settings explains that a shift has one type, so two stub lines don't become two rows** —
-  night-shift-nadia · V4/C4/E1 = 16 · added 2026-12-09, SHIPPED 2026-12-11 (#nightly) as a note
-  under the SHIFT DIFFERENTIALS label. **Bet:** *"I was about to type my night line and my weekend
-  line as two rows — it told me a shift only gets one, so I put the total on Weekend night
-  instead."* **Predicted eval: 6.** Measured before: the section carried NO copy at all while
-  OVERTIME directly below it carried three hints and PAY ITEMS above it carried one, and
-  `hourlyRateCents` takes exactly one `diff`. The note names the rule and then prints her own
-  combined row against the two she would otherwise add up, from her stored bytes through
-  `diffRateLabel` — no figure is computed (Invariant 3), and the extracted core is byte-identical.
-  Pinned by `tests/smoke.mjs` §71, fifteen measured breaks. **Blind eval 7/10 against a predicted
-  6**, and it found the sentence HALF TRUE: the per-hour add-ons DO stack. Other half shipped the
-  same night; detail in the 2026-12-11 scorecard row.
+- [x] **Settings explains that a shift has one type** — night-shift-nadia · V4/C4/E1 = 16 ·
+  SHIPPED 2026-12-11, eval **7** against a predicted 6; the eval found the sentence half true (the
+  per-hour add-ons DO stack) and the other half shipped the same night. §71, fifteen breaks.
 
-- [x] **Shift-type chips say what each one pays** — new-grad-nia · V4/C5/E1 = 20 · SHIPPED
-  2026-12-10, eval **7** against a predicted 7. It cost ZERO height (`.chip-sel` had 22px of
-  padding under a `min-height:44px` already doing the work). §70, ten breaks; detail in
-  CLAUDE.md's §70 clause and the 2026-12-10b scorecard row.

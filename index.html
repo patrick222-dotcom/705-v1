@@ -551,8 +551,14 @@
   .preview .k{font-weight:600;font-size:12px;color:var(--money-ink)}
   .preview .v{font-weight:700;font-size:14px;color:var(--money-ink);margin-top:2px}
   .row-item{display:flex;align-items:center;justify-content:space-between;padding:13px 14px;background:#fff;border:1px solid var(--line);border-radius:13px;margin-bottom:9px}
+  /* The saved row whose values are loaded into the controls below. Colour alone would not carry
+     it, so the row also says "Editing below" in words. */
+  .row-item.editing{border-color:var(--sage);box-shadow:0 0 0 2px rgba(122,143,122,.22)}
   .link{color:var(--sage);font-weight:600;font-size:13px}
   .danger-link{color:var(--danger);font-weight:600;font-size:12.5px;padding:14px 8px;margin:-14px -8px;min-height:44px;display:inline-flex;align-items:center}
+  /* Same 44px tap geometry as its neighbour: `.linklike` has no padding at all, which on a phone
+     is a ~16px target sitting next to a destructive one. */
+  .edit-link{color:var(--sage);font-weight:600;font-size:12.5px;padding:14px 8px;margin:-14px -8px;min-height:44px;display:inline-flex;align-items:center}
 
   /* swap matching: count badge on entry points + suggestion/plan cards */
   .count-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--danger);color:#fff;font-size:10.5px;font-weight:700;line-height:1;margin-left:6px;vertical-align:middle}
@@ -6805,6 +6811,12 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
   const [note,setNote] = useState(existingNote||'');
   const [dirty,setDirty] = useState(false);   // list/events/note changed vs incoming props — used to save-on-dismiss
   const [removedAny,setRemovedAny] = useState(false);   // she tapped Remove at least once in this sheet — see `commitDraft`
+  /* The id of the saved row she is correcting, or null. The row STAYS in `list` while she edits:
+     pulling it out into the draft would mean a scrim-dismiss, a back gesture or a dead battery
+     silently deletes a shift she only meant to fix, and `forgetRemovedIcsUids` would record its
+     `icsUid` in `icsIgnored` on the way out -- which is exactly the Remove + re-add damage this
+     affordance exists to stop (Courtney, 2026-10-14). Nothing is written until she commits. */
+  const [editingId,setEditingId] = useState(null);
   const [savingTpl,setSavingTpl] = useState(false);   // inline "save as template" name input open
   const [tplName,setTplName] = useState('');
   // True whenever shiftType/hours/bonusType/customBonus/start have been touched since the last
@@ -6868,7 +6880,39 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
   // A configured-but-not-yet-added shift, clamped to a legal hours range (no blocking alert).
   const draftShift = ()=>{ const o={id:Date.now()+Math.random(), shiftType, hours:Math.min(24,Math.max(0.1, hours||0.1)), bonusType, customBonus, isOvertime, ...payFields()}; if(start) o.start=start; if(noMeal) o.noMeal=true; return o; };
   const add = ()=>{ setList([...list, draftShift()]); setBonus('none'); setStart(''); setOvertime(false); setOtMult(1.5); setPayEvent(''); setMinHours(''); setNoMeal(false); setDirty(true); configDirtySinceAdd.current=false; };
-  const remove = id=>{ setList(list.filter(s=>s.id!==id)); setDirty(true); setRemovedAny(true); };
+  const remove = id=>{ setList(list.filter(s=>s.id!==id)); setDirty(true); setRemovedAny(true); if(id===editingId) setEditingId(null); };
+  const editing = editingId==null ? null : (list.find(s=>s.id===editingId) || null);
+  /* Exactly the fields the draft controls own. An edit must CLEAR the ones she cleared -- wiping a
+     start time has to actually drop `start`, not leave the old one behind -- so they are deleted
+     before the draft is overlaid, and everything else on the saved row (`id`, `icsUid`,
+     `templateId`, and any field a later version adds) survives untouched. */
+  const DRAFT_OWNED = ['shiftType','hours','bonusType','customBonus','isOvertime','otMult','payEvent','minHours','start','noMeal'];
+  const editedShift = (orig)=>{
+    const keep = {...orig};
+    DRAFT_OWNED.forEach(k=>{ delete keep[k]; });
+    return {...keep, ...draftShift(), id:orig.id};
+  };
+  // `list` with the pending edit applied -- the identity when she is not editing.
+  const listWithEdit = ()=> editing ? list.map(s=> s.id===editingId ? editedShift(s) : s) : list;
+  const startEdit = (s)=>{
+    setEditingId(s.id);
+    setType(s.shiftType); setHours(s.hours);
+    setBonus(s.bonusType||'none'); setCustomBonus(s.customBonus||0);
+    setStart(s.start||''); setOvertime(s.isOvertime===true); setOtMult(s.otMult||1.5);
+    setPayEvent(s.payEvent||''); setMinHours(s.minHours!=null ? String(s.minHours) : '');
+    setNoMeal(s.noMeal===true);
+    configDirtySinceAdd.current = true;   // the controls now describe a saved row, not a fresh draft
+    setSavingTpl(false);
+    track('shift_edit_open', null, userId);
+  };
+  // Leaves the saved row exactly as it was; only the draft controls are reset.
+  const cancelEdit = ()=>{
+    setEditingId(null);
+    setType(firstActiveShiftType(differentials)); setHours(12);
+    setBonus('none'); setCustomBonus(0); setStart(''); setOvertime(false); setOtMult(1.5);
+    setPayEvent(''); setMinHours(''); setNoMeal(false);
+    configDirtySinceAdd.current = true;
+  };
   // Day events (PTO/education/appt/off) toggle: one entry per kind, tap again to remove.
   const toggleEvent = (kind)=>{
     setEvents(prev=>{
@@ -6899,9 +6943,11 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
      (`dismiss` below); it is the button that disagreed. A *configured* draft still commits, so
      the real edit flow — Remove, pick new hours, tap — is untouched. */
   const commitDraft = !list.length && !hasOtherContent && !(removedAny && draftIsPristine);
-  const save = ()=> onSave(commitDraft ? [draftShift()] : list, events, note.trim());
-  // Scrim dismiss: never silently drop rows/events/note the user already set; a clean sheet just closes.
-  const dismiss = ()=> dirty ? onSave(list, events, note.trim()) : onClose();
+  const save = ()=> onSave(commitDraft ? [draftShift()] : listWithEdit(), events, note.trim());
+  /* Scrim dismiss: never silently drop rows/events/note the user already set; a clean sheet just
+     closes. A pending edit counts as something she set, so it rides out the same way -- the
+     alternative is a correction that looks applied on screen and is gone on reopen. */
+  const dismiss = ()=> (dirty || editing) ? onSave(listWithEdit(), events, note.trim()) : onClose();
   useEscape(dismiss);
 
   // One-tap template apply: adds that template's shift to this day instantly.
@@ -6946,7 +6992,7 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
           </div>
         </div>
 
-        {templates.length>0 &&
+        {templates.length>0 && !editing &&
           <div style={{marginBottom:16}}>
             <div className="sec-lab">QUICK ADD FROM TEMPLATE</div>
             <div style={{display:'flex',flexDirection:'column',gap:8}}>
@@ -6965,15 +7011,25 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
           <div style={{marginBottom:16}}>
             <div className="sec-lab">ON THIS DAY</div>
             {list.map(s=>(
-              <div className="row-item" key={s.id}>
-                <span style={{display:'flex',alignItems:'center',gap:9}}>
+              <div className={'row-item'+(s.id===editingId ? ' editing' : '')} key={s.id}>
+                <span style={{display:'flex',alignItems:'center',gap:9,flexWrap:'wrap'}}>
                   <i style={{width:9,height:9,borderRadius:'50%',background:differentials[s.shiftType]?.color||'#9A9082',display:'inline-block'}}></i>
                   <b style={{fontWeight:600,fontSize:13.5}}>{fmtTime12(s.start) ? fmtTime12(s.start)+' · ' : ''}{differentials[s.shiftType]?.name||s.shiftType} ×{s.hours}h</b>
                   {s.isOvertime && <span className="ot-tag" style={{fontSize:12,fontWeight:700,color:'var(--money-ink)'}}>{otTagOf(s)}</span>}
                   {minTagOf(s) && <span className="min-tag" style={{fontSize:12,fontWeight:700,color:'var(--money-ink)'}}>{minTagOf(s)}</span>}
                   {s.bonusType!=='none' && <span style={{fontSize:12,color:'var(--muted)'}}>{BONUS_LABEL[s.bonusType]}</span>}
+                  {s.id===editingId && <span className="edit-tag" style={{fontSize:11.5,fontWeight:700,color:'var(--sage)'}}>Editing below</span>}
                 </span>
-                <button className="danger-link" onClick={()=>remove(s.id)} aria-label={'Remove '+(differentials[s.shiftType]?.name||s.shiftType)+' ×'+s.hours+'h shift'}>Remove</button>
+                <span style={{display:'flex',alignItems:'center',gap:10,flex:'0 0 auto'}}>
+                  {/* Correcting a shift used to mean Remove + retype all four taps, which lost its
+                      start time and told the feed to stop tracking it. This loads the row into the
+                      controls below; the row itself is not touched until she saves. */}
+                  {s.id!==editingId &&
+                    <button className="edit-link"
+                      onClick={()=>startEdit(s)}
+                      aria-label={'Edit '+(differentials[s.shiftType]?.name||s.shiftType)+' ×'+s.hours+'h shift'}>Edit</button>}
+                  <button className="danger-link" onClick={()=>remove(s.id)} aria-label={'Remove '+(differentials[s.shiftType]?.name||s.shiftType)+' ×'+s.hours+'h shift'}>Remove</button>
+                </span>
               </div>
             ))}
           </div>}
@@ -7107,7 +7163,7 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
         </div>
 
         <div className="preview" aria-live="polite" aria-atomic="true">
-          <div className="k">This shift adds</div>
+          <div className="k">{editing ? 'This shift pays' : 'This shift adds'}</div>
           <div className="v">+{fmt(previewGross)} gross · about <b>+{fmt(previewNet)}</b> take-home{isOvertime && <span className="ot-tag" style={{fontWeight:700,color:'var(--money-ink)'}}> · incl. {otTagOf(draft)}</span>}{minHoursOf(draft)>0 && <span className="min-tag" style={{fontWeight:700,color:'var(--money-ink)'}}> · incl. {(PAY_EVENT_LABEL[draft.payEvent]||'').toLowerCase()} minimum ({minHoursOf(draft)}h)</span>}{noMeal && <span className="meal-tag" style={{fontWeight:700,color:'#8A5A05'}}> · incl. missed lunch</span>}</div>
           {hours>0 && <div className="k" style={{marginTop:6}}>≈ {fmt2(previewNet/hours)}/hr take-home — compare pickups at a glance</div>}
           {goals && goals.some(g=>g.target>0) && previewNet>0 &&
@@ -7150,11 +7206,17 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
               <button className="back" aria-label="Cancel save template" onClick={()=>setSavingTpl(false)}>{Ic.x}</button>
             </div>}
 
-        <button className="btn btn-ghost" style={{marginBottom:10}} onClick={add}>+ Add to this day</button>
+        {/* While she is correcting a row, the ghost button is the way OUT of the edit rather than
+            a second way in: "+ Add to this day" there would stage a duplicate of the shift she is
+            fixing. Cancel leaves the saved row exactly as it was. */}
+        {editing
+          ? <button className="btn btn-ghost" style={{marginBottom:10}} onClick={cancelEdit}>Cancel edit</button>
+          : <button className="btn btn-ghost" style={{marginBottom:10}} onClick={add}>+ Add to this day</button>}
         {/* "Save changes" once she has removed something: a tap that both drops the old row and
             commits whatever she configured to replace it is a save, not an add, and she said so
-            ("Instead of 'add shift' button, maybe put 'save changes'", 2026-10-14). */}
-        <button className="btn btn-primary" onClick={save}>{removedAny ? 'Save changes' : (commitDraft ? 'Add shift' : 'Save day')}</button>
+            ("Instead of 'add shift' button, maybe put 'save changes'", 2026-10-14). An edit is the
+            same kind of tap, so it reads the same. */}
+        <button className="btn btn-primary" onClick={save}>{(editing || removedAny) ? 'Save changes' : (commitDraft ? 'Add shift' : 'Save day')}</button>
       </div>
     </div>
   );
