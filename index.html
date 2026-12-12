@@ -554,6 +554,10 @@
   /* The saved row whose values are loaded into the controls below. Colour alone would not carry
      it, so the row also says "Editing below" in words. */
   .row-item.editing{border-color:var(--sage);box-shadow:0 0 0 2px rgba(122,143,122,.22)}
+  /* The whole saved row opens the correction, so it needs the cue a 40px link already had. The
+     blind eval of #259 tapped the row first and got nothing: measured on the iPhone 13 profile,
+     the description was a dead 233x41px span -- 5.4x the area of the only working target. */
+  .row-item.tappable{cursor:pointer}
   .link{color:var(--sage);font-weight:600;font-size:13px}
   .danger-link{color:var(--danger);font-weight:600;font-size:12.5px;padding:14px 8px;margin:-14px -8px;min-height:44px;display:inline-flex;align-items:center}
   /* Same 44px tap geometry as its neighbour: `.linklike` has no padding at all, which on a phone
@@ -6901,7 +6905,7 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
   };
   // `list` with the pending edit applied -- the identity when she is not editing.
   const listWithEdit = ()=> editing ? list.map(s=> s.id===editingId ? editedShift(s) : s) : list;
-  const startEdit = (s)=>{
+  const startEdit = (s,src)=>{
     setEditingId(s.id);
     setType(s.shiftType); setHours(s.hours);
     setBonus(s.bonusType||'none'); setCustomBonus(s.customBonus||0);
@@ -6910,7 +6914,9 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
     setNoMeal(s.noMeal===true);
     configDirtySinceAdd.current = true;   // the controls now describe a saved row, not a fresh draft
     setSavingTpl(false);
-    track('shift_edit_open', null, userId);
+    /* `src:'row'` only when the whole-row tap started it; a row with NO src came from the `Edit`
+       button, which is the same convention `ics_autosync_pref` uses for Settings vs the banner. */
+    track('shift_edit_open', src ? {src} : null, userId);
   };
   /* Back to the pristine draft `draftIsPristine` describes -- shared with `remove` above, which
      needs the same reset for a different reason. */
@@ -7037,7 +7043,19 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
           <div style={{marginBottom:16}}>
             <div className="sec-lab">ON THIS DAY</div>
             {list.map(s=>(
-              <div className={'row-item'+(s.id===editingId ? ' editing' : '')} key={s.id}>
+              /* Tapping the row IS the correction -- a 20-year nurse's first instinct, and until now
+                 a dead tap. Gated on no edit being in progress, and that gate is about her data,
+                 not tidiness: re-tapping the row she is ALREADY correcting would reload the stored
+                 values over her pending change, and the sheet looks identical before and after --
+                 same heading, same marked row, same "Save changes" -- so the loss would be
+                 invisible. Switching mid-edit by tapping a DIFFERENT row is the same loss, so row
+                 taps stand down for the duration; each other row still renders its own `Edit`,
+                 which keeps that switch explicit (and is behaviour this did not change).
+                 The add-draft case is deliberately NOT gated: it IS loud -- the heading, the row
+                 border and the primary button all change at once -- and only unsaved keystrokes
+                 are at stake, where the editing case silently rewrites a SAVED row. */
+              <div className={'row-item'+(s.id===editingId ? ' editing' : '')+(editingId==null ? ' tappable' : '')} key={s.id}
+                onClick={editingId==null ? ()=>startEdit(s,'row') : undefined}>
                 <span style={{display:'flex',alignItems:'center',gap:9,flexWrap:'wrap'}}>
                   <i style={{width:9,height:9,borderRadius:'50%',background:differentials[s.shiftType]?.color||'#9A9082',display:'inline-block'}}></i>
                   <b style={{fontWeight:600,fontSize:13.5}}>{fmtTime12(s.start) ? fmtTime12(s.start)+' · ' : ''}{differentials[s.shiftType]?.name||s.shiftType} ×{s.hours}h</b>
@@ -7052,9 +7070,16 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
                       controls below; the row itself is not touched until she saves. */}
                   {s.id!==editingId &&
                     <button className="edit-link"
-                      onClick={()=>startEdit(s)}
+                      onClick={e=>{ e.stopPropagation(); startEdit(s); }}
                       aria-label={'Edit '+(differentials[s.shiftType]?.name||s.shiftType)+' ×'+s.hours+'h shift'}>Edit</button>}
-                  <button className="danger-link" onClick={()=>remove(s.id)} aria-label={'Remove '+(differentials[s.shiftType]?.name||s.shiftType)+' ×'+s.hours+'h shift'}>Remove</button>
+                  {/* `stopPropagation` is load-bearing, not hygiene, and it was MEASURED: without it
+                      the tap bubbles to the row, `startEdit` runs on the shift just deleted, the
+                      draft is pre-filled with it, `draftIsPristine` goes false, `commitDraft` flips
+                      true -- and the next tap on the primary button writes that shift back as a NEW
+                      row with no `icsUid` and no `templateId`, while `forgetRemovedIcsUids` has
+                      already put the uid in `icsIgnored`. The undelete #260 fixed, by a new door and
+                      worse. Pinned by tests/smoke.mjs §72 row X, which reads the blob. */}
+                  <button className="danger-link" onClick={e=>{ e.stopPropagation(); remove(s.id); }} aria-label={'Remove '+(differentials[s.shiftType]?.name||s.shiftType)+' ×'+s.hours+'h shift'}>Remove</button>
                 </span>
               </div>
             ))}

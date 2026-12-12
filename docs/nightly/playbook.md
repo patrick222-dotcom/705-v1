@@ -91,8 +91,9 @@ the goals, the schedule, or the first five minutes. Gate-hardening, test-only an
   break from 2 red to 0 red, and a seeded row looked like coverage at 41/0. (2026-12-09b)
 - Moving a control above the fold pushed something else below it — measure WHAT, and keep the one
   whose default is more often wrong: BONUS on screen cost the HOURS chips their place. (2026-12-10)
-- A narrowed run hides what the change broke elsewhere, and a break that fails ZERO rows may be
-  an unapplied patch: `SMOKE_ONLY=70` was green while two §68 rows read the text it changed. (2026-12-10b)
+- A narrowed run hides what the change broke elsewhere, and a break that fails ZERO rows is a
+  FINDING, not a pass: an unapplied patch, a clause masked by a sibling, or an assertion reading a
+  surface the break cannot move — a focused `NumInput` shows `raw`, not state. (2026-12-10b, 2026-12-11b, 2026-12-12b)
 - The pulse's "fresh devices" are CRAWLERS until a user-agent says otherwise: 7 of 7 across two
   nights were AhrefsBot, bitdiscovery and headless Chrome, and a row had read them as a funnel
   signal. (2026-12-11, 2026-12-11b)
