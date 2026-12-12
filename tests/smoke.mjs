@@ -130,6 +130,7 @@ const SECTIONS = [
   [69, 'the sheet\u2019s last native wheel becomes a chip row'],
   [70, 'the shift-type chips say what each one pays'],
   [71, 'SHIFT DIFFERENTIALS says the rows do not stack'],
+  [72, 'a logged shift can be corrected in place'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -10252,6 +10253,275 @@ const run = async () => {
     await ctx71.close();
   }
 
+  /* ---- 72. a logged shift can be corrected in place ----------------------------------------
+     Measured before the build, on the iPhone 13 profile: a saved row read
+     `7:00 PM · Night ×12h  Charge +$3/hr` and carried exactly ONE button — `Remove`. So fixing a
+     mis-tap meant deleting the shift and retyping all four taps, and the re-entry is lossy in two
+     ways that nothing told her about: the hand-typed replacement carries no `start`, and the
+     delete runs `forgetRemovedIcsUids`, which writes the shift's `icsUid` into `icsIgnored` — so
+     the feed stops tracking that shift for good and a later move, retime or cancellation in
+     NurseGrid never reaches her while her copy keeps being priced. Courtney reported the
+     symptom on 2026-10-14; two persona passes and the blind eval of #250 re-found the ask
+     independently, the last of them unprompted (*"to fix a mis-tap I have to delete the shift and
+     redo all four taps"*).
+     The design decision that makes this safe is that the row STAYS in `list` while she edits.
+     Pulling it into the draft would mean a scrim-dismiss, a back gesture or a flat battery
+     silently deletes a shift she only meant to correct — and would route it through the very
+     removal path this exists to avoid. Row H is the one that holds that, and it is the headline:
+     the saved row keeps its `id` and its `icsUid`, the change lands, and `icsIgnored` stays
+     EMPTY.
+     Rows J and K are the other half of the merge: a field she CLEARS has to actually go, and a
+     field the draft does not own (`templateId`, and whatever a later version adds) has to
+     survive. The obvious implementation — spread the draft over the row — passes H and fails J.
+     Row N is a CONTROL: on a day with nothing on it the add flow is untouched, because an `Edit`
+     affordance leaking into a blank sheet is the regression this shape invites.
+     Nothing here computes a dollar figure (Invariant 3). `.preview` is the existing card pricing
+     the existing draft; the only change to it is the three words above the number, and row D
+     reads the figure rather than deriving one. Row I is what keeps the edit from being a write:
+     tapping `Edit` must leave the STORED blob alone, because nothing is agreed until she saves. */
+  if (want(72)) {
+    const ctx72 = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York' });
+    const err72 = [];
+    const page72 = await ctx72.newPage();
+    if (STEP_TIMEOUT) { page72.setDefaultTimeout(STEP_TIMEOUT); page72.setDefaultNavigationTimeout(30000); }
+    page72.on('pageerror', (e) => err72.push(e.message));
+
+    const DAY72 = '2026-09-10';
+    const BLANK72 = '2026-09-11';
+    const UID72 = 'ng-abc-123@nursegrid.com';
+    /* `templateId` is the provenance field row K watches: the draft controls do not own it, so a
+       merge that rebuilds the row from the draft alone drops it. */
+    const seed72 = {
+      setupComplete: true, baseRate: 62,
+      templates: [{ id: 9, name: 'Nights', shiftType: 'night', hours: 12, bonusType: 'none', customBonus: 0, isOvertime: false }],
+      shifts: { [DAY72]: [{ id: 11, shiftType: 'night', hours: 12, bonusType: 'charge', customBonus: 0,
+        isOvertime: false, start: '19:00', icsUid: UID72, templateId: 9 }] },
+    };
+    await page72.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+      [STORAGE_KEY, seed72]);
+
+    /* NOTE: `addInitScript` runs on EVERY navigation, so each `openDay` re-seeds the blob and the
+       day is back to the original 12h / 19:00 shift. Every sub-case below therefore starts from
+       the same known row rather than from the previous case's result — which is what makes the
+       Cancel row an equality on 12 and not on whatever ran before it. */
+    const openDay = async (key) => {
+      await page72.goto(url, { waitUntil: 'domcontentloaded' });
+      const booted = await page72.waitForSelector('.avatar', { timeout: 20000 }).then(() => true).catch(() => false);
+      if (!booted) return false;
+      await page72.evaluate((k) => { const el = document.querySelector(`.cell[data-date="${k}"]`); if (el) el.click(); }, key);
+      const open = await page72.waitForSelector('.sheet .preview', { timeout: 8000 }).then(() => true).catch(() => false);
+      if (!open) return false;
+      /* `.sheet` animates up from translateY(40px) over .26s, so a geometry read taken the moment
+         `.preview` exists is 40px low — §69 row E failed on a correct build for exactly this. */
+      await page72.waitForTimeout(450);
+      return true;
+    };
+    /* Every read goes through one evaluate so a geometry row can never be compared against a
+       different scroll position than the one it names, and so a missing node comes back as a
+       value rather than a 30s locator timeout (§50/§51, and the 12-09 rule). */
+    const readSheet = () => page72.evaluate(() => {
+      const sheet = document.querySelector('.sheet');
+      if (!sheet) return null;
+      const labs = [...sheet.querySelectorAll('.sec-lab')];
+      const lab = labs.find((e) => e.textContent.trim() === 'ON THIS DAY');
+      const block = lab ? lab.parentElement : null;
+      const rows = block ? [...block.querySelectorAll('.row-item')] : [];
+      const btnsOf = (r) => [...r.querySelectorAll('button')].map((b) => (b.innerText || '').trim());
+      const named = (re) => [...sheet.querySelectorAll('button')]
+        .filter((b) => re.test((b.innerText || '').trim())).pop() || null;
+      const edit = rows[0] ? [...rows[0].querySelectorAll('button')].find((b) => (b.innerText || '').trim() === 'Edit') : null;
+      const er = edit ? edit.getBoundingClientRect() : null;
+      const pv = sheet.querySelector('.preview');
+      const primary = named(/^(Add shift|Save day|Save changes)$/i);
+      const hoursInput = [...sheet.querySelectorAll('input')].find((i) => i.getAttribute('inputmode') === 'decimal') || null;
+      const startInput = [...sheet.querySelectorAll('input')].find((i) => i.type === 'time') || null;
+      const litChip = [...sheet.querySelectorAll('.chips-grid button.chip-sel.on')]
+        .map((b) => (b.innerText || '').split('\n')[0].trim());
+      return {
+        rows: rows.length,
+        rowTexts: rows.map((r) => (r.innerText || '').replace(/\s+/g, ' ').trim()),
+        rowBtns: rows.map(btnsOf),
+        rowH: rows[0] ? Math.round(rows[0].getBoundingClientRect().height) : null,
+        editingRows: rows.filter((r) => r.classList.contains('editing')).length,
+        /* Hit-tested, not read off the CSS: nine green geometry rows once missed a covered tap
+           target (§67 row H, the 12-09 rule). */
+        editBox: er ? { w: Math.round(er.width), h: Math.round(er.height) } : null,
+        editReachable: er
+          ? document.elementFromPoint(Math.round(er.left + er.width / 2), Math.round(er.top + er.height / 2)) === edit
+          : null,
+        previewK: pv ? (pv.querySelector('.k') || {}).textContent : null,
+        previewV: pv ? (pv.querySelector('.v').innerText || '').replace(/\s+/g, ' ').trim() : null,
+        primary: primary ? (primary.innerText || '').trim() : null,
+        hasAddToDay: !!named(/^\+ Add to this day$/),
+        hasCancelEdit: !!named(/^Cancel edit$/),
+        quickAdd: labs.some((e) => e.textContent.trim() === 'QUICK ADD FROM TEMPLATE'),
+        hours: hoursInput ? hoursInput.value : null,
+        start: startInput ? startInput.value : null,
+        litChip,
+        /* The 12-10 rule: a control added above the fold has to be measured against what it
+           pushes below it. The fold is the sheet's own client height. */
+        aboveFold: labs
+          .filter((e) => Math.round(e.getBoundingClientRect().top - sheet.getBoundingClientRect().top + sheet.scrollTop) < sheet.clientHeight)
+          .map((e) => e.textContent.trim()),
+        fold: sheet.clientHeight,
+        overflow: sheet.scrollWidth - sheet.clientWidth,
+      };
+    });
+    const blob72 = () => page72.evaluate((k) => { try { return JSON.parse(localStorage.getItem(k) || '{}'); } catch (_) { return {}; } }, STORAGE_KEY);
+    const dayShifts = async () => ((await blob72()).shifts || {})[DAY72] || [];
+    const tap = async (re) => page72.evaluate((src) => {
+      const sheet = document.querySelector('.sheet');
+      if (!sheet) return false;
+      const b = [...sheet.querySelectorAll('button')].filter((x) => new RegExp(src).test((x.innerText || '').trim())).pop();
+      if (!b) return false;
+      b.click(); return true;
+    }, re.source);
+
+    const opened = await openDay(DAY72);
+    const A = opened ? await readSheet() : null;
+    /* FLOOR — every row below is a claim about a day that really holds one saved shift. */
+    ok('72 edit: FLOOR — the day sheet opened on a day holding exactly one saved shift',
+      !!A && A.rows === 1 && /Night ×12h/.test(A.rowTexts[0]), JSON.stringify(A && A.rowTexts));
+    /* A — the defect. The row carried only `Remove` until tonight. */
+    ok('72 edit: the saved row offers Edit as well as Remove',
+      !!A && A.rowBtns[0].includes('Edit') && A.rowBtns[0].includes('Remove'), JSON.stringify(A && A.rowBtns));
+    /* B — it is a real target, hit-tested. `.linklike` ships with no padding at all, which next
+       to a destructive button is a ~16px tap zone. */
+    ok('72 edit: Edit is a 44px tap target and nothing covers it',
+      !!A && !!A.editBox && A.editBox.h >= 44 && A.editReachable === true, JSON.stringify(A && [A.editBox, A.editReachable]));
+    /* The 12-10 rule asks what a control added above the fold pushes below it, and the answer here
+       was MEASURED in both directions rather than argued: the row grows 45 → 69px, because a
+       second button makes the label wrap on a 390px phone (at 320px it already wrapped and the
+       cost is 7px), and the SAME FIVE section labels sit above the fold either way — QUICK ADD 87,
+       ON THIS DAY 171, SHIFT TYPE 256→280, OVERTIME 444→468, MINIMUM PAY 528→552 — with MEAL BREAK
+       already 1px past it at 612 before the change.
+       There is deliberately NO assertion on that, and the reason is worth keeping: it cannot fail.
+       MINIMUM PAY sits 58px above the fold, so the count survives every realistic edit here —
+       measured at rowH 70 (the controls stacked in a column, which the -14px margins collapse to
+       +1px), 69 (a styled button, a longer label) and even 118 (a 90px minimum on the control
+       group); and `nowrap` simply reflows to 45px with nothing clipped and no overflow, on either
+       build. A row that only ever passes is what this file exists to refuse, so the measurement
+       lives in this comment and the geometry that CAN fail is row B's hit test. */
+
+    const tapped = await tap(/^Edit$/);
+    await page72.waitForTimeout(350);
+    const B = tapped ? await readSheet() : null;
+    /* D — the controls now describe THAT shift, not a fresh 12-hour default. The lit chip, the
+       hours, the start and the bonus all come back, and the card prices the row: 12h at
+       $62 + $10 night + $3 charge = $900. The figure is READ, never derived here. */
+    ok('72 edit: tapping Edit loads that row into the controls, and the card prices it',
+      !!B && B.litChip.includes('Night') && B.hours === '12' && B.start === '19:00'
+        && /\+\$900 gross/.test(B.previewV), JSON.stringify(B && { litChip: B.litChip, hours: B.hours, start: B.start, previewV: B.previewV }));
+    /* E — and the row says so in words, not only in colour. */
+    ok('72 edit: the row being corrected is marked, and says "Editing below"',
+      !!B && B.editingRows === 1 && /Editing below/.test(B.rowTexts[0]), JSON.stringify(B && [B.editingRows, B.rowTexts[0]]));
+    /* F — the card above the number stops claiming she is adding a shift she already has. */
+    ok('72 edit: the preview reads "This shift pays" while correcting, not "This shift adds"',
+      !!B && /This shift pays/.test(B.previewK || ''), JSON.stringify(B && B.previewK));
+    /* G — an edit has its own two exits. "+ Add to this day" there would stage a duplicate of the
+       shift she is fixing, which is the 24-paid-hours trap §68 already measured once. */
+    ok('72 edit: the exits are "Save changes" and "Cancel edit", and the add button steps aside',
+      !!B && B.primary === 'Save changes' && B.hasCancelEdit === true && B.hasAddToDay === false,
+      JSON.stringify(B && { primary: B.primary, cancel: B.hasCancelEdit, add: B.hasAddToDay }));
+    /* H — QUICK ADD is the other ADD affordance, and it is a template tap away from a second row. */
+    ok('72 edit: QUICK ADD FROM TEMPLATE is out of the way while she corrects a row',
+      !!A && !!B && A.quickAdd === true && B.quickAdd === false, JSON.stringify([A && A.quickAdd, B && B.quickAdd]));
+    /* I — tapping Edit is not a write. Nothing is agreed until she saves, so the stored blob must
+       still hold the 12-hour shift. */
+    const midEdit = await dayShifts();
+    ok('72 edit: tapping Edit writes NOTHING — the stored shift is still 12h',
+      midEdit.length === 1 && Number(midEdit[0].hours) === 12, JSON.stringify(midEdit));
+
+    await tap(/^8h$/);
+    await page72.waitForTimeout(250);
+    await tap(/^Save changes$/);
+    await page72.waitForTimeout(900);
+    const saved = await dayShifts();
+    /* J — THE HEADLINE. The change lands on the same row, and the feed link survives: `id` and
+       `icsUid` are intact and `icsIgnored` is EMPTY, so `forgetRemovedIcsUids` never saw this as
+       a deletion. That is the whole reason the row stays in `list` instead of moving to the
+       draft. */
+    const ignored = Object.keys((await blob72()).icsIgnored || {});
+    ok('72 edit: saving corrects the same row and keeps its feed link — icsIgnored stays empty',
+      saved.length === 1 && saved[0].id === 11 && Number(saved[0].hours) === 8
+        && saved[0].icsUid === UID72 && ignored.length === 0,
+      JSON.stringify({ saved, ignored }));
+    /* K — provenance the draft does not own survives the merge. */
+    ok('72 edit: a field the draft does not own survives — templateId is still on the row',
+      saved.length === 1 && saved[0].templateId === 9, JSON.stringify(saved));
+    /* L — and the correction did not become a second shift on the day. */
+    ok('72 edit: the day still holds ONE shift, not the old one plus a replacement',
+      saved.length === 1, JSON.stringify(saved));
+
+    /* M — a field she CLEARS really goes. The obvious merge (spread the draft over the row)
+       passes every row above and fails this one, because `draftShift()` omits `start` rather
+       than setting it, so the old value survives underneath. */
+    await openDay(DAY72);
+    await tap(/^Edit$/);
+    await page72.waitForTimeout(300);
+    await page72.evaluate(() => {
+      const i = [...document.querySelectorAll('.sheet input')].find((x) => x.type === 'time');
+      if (!i) return;
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setter.call(i, '');
+      i.dispatchEvent(new Event('input', { bubbles: true }));
+      i.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await page72.waitForTimeout(250);
+    await tap(/^Save changes$/);
+    await page72.waitForTimeout(900);
+    const cleared = await dayShifts();
+    ok('72 edit: clearing the start time really drops it, instead of leaving the old one behind',
+      cleared.length === 1 && cleared[0].start === undefined && cleared[0].icsUid === UID72,
+      JSON.stringify(cleared));
+
+    /* N — CONTROL. Cancel is not a save: the row goes back to exactly what it was. Without this
+       row, a "Cancel edit" wired to `save` would pass every assertion above. */
+    await openDay(DAY72);
+    await tap(/^Edit$/);
+    await page72.waitForTimeout(300);
+    await tap(/^4h$/);
+    await page72.waitForTimeout(250);
+    const cancelled = await tap(/^Cancel edit$/);
+    await page72.waitForTimeout(900);
+    const afterCancel = await dayShifts();
+    const C = await readSheet();
+    ok('72 edit: Cancel edit leaves the saved row exactly as it was, and restores the add button',
+      cancelled && afterCancel.length === 1 && Number(afterCancel[0].hours) === 12
+        && afterCancel[0].start === '19:00'
+        && !!C && C.editingRows === 0 && C.hasAddToDay === true && C.hasCancelEdit === false,
+      JSON.stringify({ afterCancel, editingRows: C && C.editingRows, add: C && C.hasAddToDay }));
+
+    /* O — a pending edit survives a scrim dismiss. She has already told the sheet what she wants;
+       dropping it there is the same silent loss `dismiss` was written to prevent for rows, events
+       and the note, and it looks applied on screen until she reopens the day. */
+    await openDay(DAY72);
+    await tap(/^Edit$/);
+    await page72.waitForTimeout(300);
+    await tap(/^16h$/);
+    await page72.waitForTimeout(250);
+    await page72.evaluate(() => { const sc = document.querySelector('.scrim'); if (sc) sc.click(); });
+    await page72.waitForTimeout(900);
+    const afterDismiss = await dayShifts();
+    ok('72 edit: a pending correction rides out a scrim dismiss rather than being dropped',
+      afterDismiss.length === 1 && Number(afterDismiss[0].hours) === 16 && afterDismiss[0].icsUid === UID72,
+      JSON.stringify(afterDismiss));
+
+    /* P — CONTROL. A day with nothing on it is untouched: no ON THIS DAY block to carry an Edit,
+       and the one-tap add still reads "Add shift". An `Edit` affordance leaking into the blank
+       sheet is the regression this shape invites, and every row above would stay green. */
+    await openDay(BLANK72);
+    const D = await readSheet();
+    ok('72 edit: CONTROL — a blank day still has no row to edit and still reads "Add shift"',
+      !!D && D.rows === 0 && D.primary === 'Add shift' && D.hasAddToDay === true
+        && D.hasCancelEdit === false && /This shift adds/.test(D.previewK || ''),
+      JSON.stringify(D && { rows: D.rows, primary: D.primary, k: D.previewK }));
+
+    const real72 = err72.filter((e) => !isExpectedNetwork(e));
+    ok('72 edit: no page errors across section 72', real72.length === 0, real72[0] || '');
+    await ctx72.close();
+  }
+
 
 
   await browser.close();
@@ -10376,8 +10646,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 70 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 70,
+    ok('roll-call: a full run means all 71 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 71,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58
