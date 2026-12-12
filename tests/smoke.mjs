@@ -10288,14 +10288,23 @@ const run = async () => {
 
     const DAY72 = '2026-09-10';
     const BLANK72 = '2026-09-11';
+    /* A SECOND day holding its own two shifts, for row Z: one day cannot prove that state failed
+       to cross a boundary, and two ids are what make "day B came back as a clone of day A" fail
+       on identity rather than only on count. */
+    const DAY72B = '2026-09-12';
     const UID72 = 'ng-abc-123@nursegrid.com';
     /* `templateId` is the provenance field row K watches: the draft controls do not own it, so a
        merge that rebuilds the row from the draft alone drops it. */
     const seed72 = {
       setupComplete: true, baseRate: 62,
       templates: [{ id: 9, name: 'Nights', shiftType: 'night', hours: 12, bonusType: 'none', customBonus: 0, isOvertime: false }],
-      shifts: { [DAY72]: [{ id: 11, shiftType: 'night', hours: 12, bonusType: 'charge', customBonus: 0,
-        isOvertime: false, start: '19:00', icsUid: UID72, templateId: 9 }] },
+      shifts: {
+        [DAY72]: [{ id: 11, shiftType: 'night', hours: 12, bonusType: 'charge', customBonus: 0,
+          isOvertime: false, start: '19:00', icsUid: UID72, templateId: 9 }],
+        [DAY72B]: [{ id: 12, shiftType: 'weekend-eve', hours: 12, bonusType: 'charge', customBonus: 0,
+          isOvertime: false, start: '19:00' },
+          { id: 13, shiftType: 'base', hours: 4, bonusType: 'none', customBonus: 0, isOvertime: false }],
+      },
     };
     await page72.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
       [STORAGE_KEY, seed72]);
@@ -10722,6 +10731,59 @@ const run = async () => {
       !!Y0 && Y0.hours === '8' && yTap === 'tapped:SPAN'
         && !!Y1 && Y1.hours === '8' && Y1.editingRows === 1 && Y1.title === 'Edit a shift',
       JSON.stringify({ pending: Y0 && Y0.hours, tap: yTap, after: Y1 && [Y1.hours, Y1.editingRows] }));
+
+    /* ---- Z: the sheet's state can never cross a day boundary -------------------------------
+       The blind eval of the row tap scored it 3 and reported that closing with the X leaves the
+       edit live, so the NEXT day opened shows the previous day's shift and saving destroys the
+       real ones. Two things were measured before anything was changed, and they point opposite
+       ways. The mechanism it named is WRONG: the X runs `dismiss`, which calls `onClose()`, which
+       unmounts the sheet — probed on both builds, day B then opens clean. What it hit is a REAL
+       latent bug reached another way: `AddShiftSheet` carried no `key`, and `list` is seeded with
+       `useState(existing.map(...))`, so a `sheetDate` change from one day straight to another
+       reuses the instance and carries the whole sheet state across — day A's `list`, its draft,
+       and since #259 its `editingId` — and the save then writes day A's shifts onto day B. It
+       reproduces IDENTICALLY on the deploy-branch tip through the `Edit` button, so it predates
+       the row tap and predates the edit feature itself.
+       It is NOT reachable by a finger today, and that was measured rather than argued: with the
+       sheet open, all 436 calendar cells are offscreen or covered (scrim or sheet), the FAB and
+       both `+ Log a shift` buttons are covered, and `body` is `overflow:hidden` — so none of the
+       six `openSheet` call sites can be tapped while the sheet is up. The eval reached it with a
+       programmatic click straight past the scrim, which is the "a selector click succeeds where a
+       finger misses" caveat its own brief carried.
+       So this is a regression guard on a latent defect, like §54 and §62 — fixed with one
+       attribute, `key={sheetDate}`, because that closes the whole class (list, draft, note, day
+       events, editingId) rather than one symptom, and the cost of waiting is that the seventh
+       entry point to this sheet makes it live. The day change here is driven programmatically ON
+       PURPOSE: it is the only way to construct the state, and the row above records why a user
+       cannot. */
+    await openDay(DAY72);
+    await tapRowBody();
+    await page72.waitForTimeout(300);
+    const Z0 = await readSheet();
+    /* Switch the day underneath the open sheet — exactly what a seventh entry point would do. */
+    await page72.evaluate((k) => {
+      const cell = document.querySelector(`.cell[data-date="${k}"]`);
+      if (cell) cell.click();
+    }, DAY72B);
+    await page72.waitForTimeout(500);
+    const Z1 = await readSheet();
+    await tap(/^(Save changes|Add shift|Save day)$/);
+    await page72.waitForTimeout(900);
+    const zA = await dayShifts();
+    const zB = await page72.evaluate((args) => {
+      try { return (JSON.parse(localStorage.getItem(args[0]) || '{}').shifts || {})[args[1]] || []; } catch (_) { return []; }
+    }, [STORAGE_KEY, DAY72B]);
+    ok('72 edit: the sheet cannot carry one day\'s shifts onto another — a day change remounts it',
+      !!Z0 && Z0.editingRows === 1 && !!Z1 && Z1.title === 'Add a shift' && Z1.editingRows === 0
+        && Z1.rows === 2 && /Weekend night/.test(Z1.rowTexts[0] || '') && /×4h/.test(Z1.rowTexts[1] || ''),
+      JSON.stringify({ wasEditing: Z0 && Z0.editingRows, then: Z1 && { title: Z1.title, rows: Z1.rows, texts: Z1.rowTexts } }));
+    /* And the half that is about her data rather than the heading: BOTH days keep their own
+       shifts, by id. Without the key, day B came back as a single clone of day A's row — same
+       `id`, same `icsUid`, on two days at once. */
+    ok('72 edit: and saving after that day change leaves BOTH days\' own shifts intact, by id',
+      zA.length === 1 && zA[0].id === 11
+        && zB.length === 2 && zB.map((x) => x.id).join(',') === '12,13',
+      JSON.stringify({ dayA: zA.map((x) => x.id), dayB: zB.map((x) => x.id) }));
 
     const real72 = err72.filter((e) => !isExpectedNetwork(e));
     ok('72 edit: no page errors across section 72', real72.length === 0, real72[0] || '');

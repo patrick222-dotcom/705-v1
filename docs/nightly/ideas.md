@@ -55,7 +55,9 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   reload stored values over her pending change and the sheet looks identical either way. The
   scroll half of the idea was measured and DECLINED — `HOURS` is 25px below the fold on Edit, not
   102px, and the money card is already pinned. §72, **five breaks**, two of which found faults in
-  my own assertions. Full detail in CLAUDE.md §72 and the 12-12b scorecard row.
+  my own assertions. **Eval 3 against a predicted 7** — it reported a data-loss bug as live; the
+  finding was real but PRE-EXISTING and unreachable by a finger (436 cells covered), and the fix
+  is `key={sheetDate}` in #263. Full detail in CLAUDE.md §72 and the 12-12b scorecard row.
 
 - [x] **Edit a logged shift in place, instead of Remove-and-retype** — veteran-charge-val ·
   V5/C5/E2 = 12.5 · SHIPPED 2026-12-12, eval **6** against a predicted 8; the eval found that

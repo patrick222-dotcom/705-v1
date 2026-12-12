@@ -6008,8 +6008,18 @@ function App(){
       {!qfMode &&
         <button className="fab" onClick={openSheetForLog}>+ Log a shift</button>}
 
+      {/* `key={sheetDate}` is a DATA guard, not a rendering nicety. `AddShiftSheet` seeds `list`
+          with `useState(existing.map(...))`, so without a key a sheetDate change from one day to
+          another reuses the instance and carries the WHOLE sheet state across -- day A's `list`,
+          its draft, and since #259 its `editingId` -- and the next save writes day A's shifts onto
+          day B, destroying day B's. Measured on the deploy-branch tip, so it PREDATES the edit
+          feature and is not reachable by a finger today: with the sheet open every one of the 436
+          calendar cells is offscreen or covered by the scrim, the FAB and both "+ Log a shift"
+          buttons are covered, and `body` is `overflow:hidden`, so nothing a user can tap calls
+          `openSheet` while the sheet is up. One attribute makes the whole class impossible instead
+          of waiting for a seventh entry point to make it reachable. Pinned by tests/smoke.mjs §72. */}
       {sheetDate &&
-        <AddShiftSheet dateKey={sheetDate} days={days} keyOf={keyOf} differentials={differentials} job={activeJob}
+        <AddShiftSheet key={sheetDate} dateKey={sheetDate} days={days} keyOf={keyOf} differentials={differentials} job={activeJob}
           existing={shifts[sheetDate]||[]} existingEvents={dayEvents[sheetDate]||[]} existingNote={notes[sheetDate]||''}
           baseRate={rateOnDate(sheetDate)} keepRatio={keepRatio}
           templates={templates} goals={goals} onSaveTemplate={saveTemplate} onDeleteTemplate={deleteTemplate} userId={user?.id}
