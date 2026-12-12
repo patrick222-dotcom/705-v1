@@ -10331,6 +10331,15 @@ const run = async () => {
         .filter((b) => re.test((b.innerText || '').trim())).pop() || null;
       const edit = rows[0] ? [...rows[0].querySelectorAll('button')].find((b) => (b.innerText || '').trim() === 'Edit') : null;
       const er = edit ? edit.getBoundingClientRect() : null;
+      /* The row's own description — the 233x41px region that was a dead tap until tonight. Its
+         centre is where a thumb lands when she "taps the shift", so it is hit-tested rather than
+         clicked by selector: a selector click would pass even if a button covered the point. */
+      const body = rows[0] ? rows[0].firstElementChild : null;
+      const br = body ? body.getBoundingClientRect() : null;
+      const bodyPt = br ? [Math.round(br.left + br.width / 2), Math.round(br.top + br.height / 2)] : null;
+      const bodyEl = bodyPt ? document.elementFromPoint(bodyPt[0], bodyPt[1]) : null;
+      const rem = rows[0] ? [...rows[0].querySelectorAll('button')].find((b) => (b.innerText || '').trim() === 'Remove') : null;
+      const rr = rem ? rem.getBoundingClientRect() : null;
       const pv = sheet.querySelector('.preview');
       const primary = named(/^(Add shift|Save day|Save changes)$/i);
       const hoursInput = [...sheet.querySelectorAll('input')].find((i) => i.getAttribute('inputmode') === 'decimal') || null;
@@ -10349,6 +10358,19 @@ const run = async () => {
         editReachable: er
           ? document.elementFromPoint(Math.round(er.left + er.width / 2), Math.round(er.top + er.height / 2)) === edit
           : null,
+        /* The row tap must not swallow the destructive target beside it. */
+        remBox: rr ? { w: Math.round(rr.width), h: Math.round(rr.height) } : null,
+        remReachable: rr
+          ? document.elementFromPoint(Math.round(rr.left + rr.width / 2), Math.round(rr.top + rr.height / 2)) === rem
+          : null,
+        bodyBox: br ? { w: Math.round(br.width), h: Math.round(br.height) } : null,
+        /* What is actually AT the point a thumb lands on, and whether it is a control. A row tap
+           wired to the description SPAN is the whole point; a BUTTON there would mean the test is
+           really tapping `Edit` and proving nothing. */
+        bodyTag: bodyEl ? bodyEl.tagName : null,
+        bodyIsButton: bodyEl ? bodyEl.closest('button') !== null : null,
+        rowTappable: rows[0] ? rows[0].classList.contains('tappable') : null,
+        rowCursor: rows[0] ? getComputedStyle(rows[0]).cursor : null,
         previewK: pv ? (pv.querySelector('.k') || {}).textContent : null,
         previewV: pv ? (pv.querySelector('.v').innerText || '').replace(/\s+/g, ' ').trim() : null,
         primary: primary ? (primary.innerText || '').trim() : null,
@@ -10378,6 +10400,23 @@ const run = async () => {
       if (!b) return false;
       b.click(); return true;
     }, re.source);
+
+    /* Taps the row the way a finger does: resolve the point, then click whatever is AT it. A
+       `.row-item` click would fire the handler even if something covered the row (§67 row H, and
+       the 12-09 rule), and a missing node comes back as a string rather than a 30s timeout. */
+    const tapRowBody = () => page72.evaluate(() => {
+      const sheet = document.querySelector('.sheet');
+      if (!sheet) return 'no-sheet';
+      const lab = [...sheet.querySelectorAll('.sec-lab')].find((e) => e.textContent.trim() === 'ON THIS DAY');
+      if (!lab) return 'no-block';
+      const r0 = lab.parentElement.querySelector('.row-item');
+      if (!r0 || !r0.firstElementChild) return 'no-row';
+      const b = r0.firstElementChild.getBoundingClientRect();
+      const el = document.elementFromPoint(Math.round(b.left + b.width / 2), Math.round(b.top + b.height / 2));
+      if (!el) return 'nothing-at-point';
+      el.click();
+      return 'tapped:' + el.tagName;
+    });
 
     const opened = await openDay(DAY72);
     const A = opened ? await readSheet() : null;
@@ -10584,6 +10623,105 @@ const run = async () => {
       .map((t) => (t.innerText || '').replace(/\s+/g, ' ').trim()).join(' | '));
     ok('72 edit: CONTROL — ADDING a shift stays quiet; the confirmation is the edit path\'s alone',
       !/updated/i.test(addToast), JSON.stringify(addToast));
+
+    /* ---- U–Y: tapping the ROW itself is the correction -------------------------------------
+       The blind eval of #259 reached for the row before it found the link: *"I tapped the shift
+       row itself first and nothing happened at all. Twenty years of charting on a phone says the
+       whole row should open it."* Measured on the iPhone 13 profile before this build, on the
+       same seed these rows use: the description was a dead 233x41px span — `elementFromPoint` at
+       its centre returned a plain `SPAN` — beside a 40x44px `Edit`. So the region her thumb goes
+       to first was 5.4x the AREA of the only working target and did nothing, and the row carried
+       `cursor:auto`, no cue of any kind.
+       The `Edit` button stays, and stays the accessible control: a `role="button"` wrapper around
+       a row that already holds two real buttons is worse ARIA, not better, so the row tap is a
+       pointer convenience and the keyboard path is unchanged. Rows B and D above still hold it.
+       Nothing here computes or moves a dollar figure (Invariant 3) — it is the same `startEdit`
+       the button calls, reached from a bigger target. */
+    await openDay(DAY72);
+    const U0 = await readSheet();
+    const uTap = await tapRowBody();
+    await page72.waitForTimeout(350);
+    const U1 = await readSheet();
+    const uBlob = await dayShifts();
+    /* U — THE HEADLINE, and its own floor. The point tapped must be dead space, NOT a button:
+       without that clause this row would pass while really clicking `Edit`, which rows B and D
+       already cover, and it would prove nothing about the region she actually reaches for. */
+    ok('72 edit: tapping the shift row itself opens the correction — the dead 233px body is a target now',
+      !!U0 && U0.bodyIsButton === false && U0.bodyTag === 'SPAN'
+        && uTap === 'tapped:SPAN' && !!U1 && U1.editingRows === 1 && U1.title === 'Edit a shift',
+      JSON.stringify({ tap: uTap, was: U0 && [U0.bodyTag, U0.bodyIsButton, U0.bodyBox], now: U1 && [U1.editingRows, U1.title] }));
+    /* V — and it advertises itself. On a phone the cue is all she gets, and it has to go when the
+       tap does, or the row keeps claiming an affordance it no longer has. */
+    ok('72 edit: the row shows it is tappable at rest, and drops the cue while she corrects it',
+      !!U0 && U0.rowTappable === true && U0.rowCursor === 'pointer'
+        && !!U1 && U1.rowTappable === false && U1.rowCursor !== 'pointer',
+      JSON.stringify([U0 && [U0.rowTappable, U0.rowCursor], U1 && [U1.rowTappable, U1.rowCursor]]));
+    /* W — the tap loads THAT row, not a fresh default, and writes nothing. The dangerous
+       half-wiring is a row tap that only sets the editing flag: the heading changes and the row is
+       marked, but the controls still hold a pristine 12h draft — so `Save changes` would write
+       defaults over her shift. The start time is what catches it, because 12h is also the
+       default. */
+    ok('72 edit: the row tap loads THAT shift into the controls, not a pristine default',
+      !!U1 && U1.litChip.includes('Night') && U1.hours === '12' && U1.start === '19:00'
+        && U1.primary === 'Save changes' && U1.hasCancelEdit === true
+        && uBlob.length === 1 && Number(uBlob[0].hours) === 12 && uBlob[0].start === '19:00',
+      JSON.stringify({ sheet: U1 && { litChip: U1.litChip, hours: U1.hours, start: U1.start }, blob: uBlob }));
+
+    /* X — `Remove` keeps its own job, and `stopPropagation` on it is LOAD-BEARING rather than
+       hygiene. The first version of this row asserted the obvious thing — that removing does not
+       leave the sheet in edit mode — and it was UNFALSIFIABLE: with the guard dropped, `startEdit`
+       does run on the deleted shift, but `editing` resolves through `list.find`, which no longer
+       holds it, so the heading, the marked row and `Cancel edit` all read exactly as they do on a
+       correct build. What the break actually does was then MEASURED: the draft is silently
+       pre-filled with the shift she just deleted (`start` back to 19:00, `Charge +$3/hr` lit),
+       which makes `draftIsPristine` false, which flips `commitDraft` true — and the next tap on
+       the primary button writes the deleted shift BACK as a brand-new row. That is row P's
+       accidental undelete arriving by a new door, and it is worse than P's: the resurrected row
+       carries no `icsUid` and no `templateId`, while `forgetRemovedIcsUids` has already put the
+       uid in `icsIgnored`, so the feed stops tracking that shift for good. So this row drives the
+       save and reads the BLOB, and the draft state is the cheap signal beside it.
+       Hit-tested as well as driven, because the idea this came from said in as many words that
+       the row tap must not swallow the destructive target beside it. */
+    await openDay(DAY72);
+    const X0 = await readSheet();
+    await tap(/^Remove$/);
+    await page72.waitForTimeout(350);
+    const X1 = await readSheet();
+    await tap(/^(Save changes|Add shift|Save day)$/);
+    await page72.waitForTimeout(900);
+    const afterRemoveSave = await dayShifts();
+    ok('72 edit: Remove is still a 44px target, and removing does not quietly load the row into the draft',
+      !!X0 && !!X0.remBox && X0.remBox.h >= 44 && X0.remReachable === true
+        && !!X1 && X1.rows === 0 && X1.start === '' && !X1.litChip.some((c) => /Charge/.test(c))
+        && afterRemoveSave.length === 0,
+      JSON.stringify({ box: X0 && [X0.remBox, X0.remReachable], draft: X1 && { rows: X1.rows, start: X1.start, lit: X1.litChip }, saved: afterRemoveSave }));
+
+    /* Y — the gate, and it is about her data rather than tidiness. While she is correcting a row,
+       a second tap on it must be INERT: re-running `startEdit` would reload the stored values over
+       her pending change, and the sheet looks IDENTICAL before and after — same heading, same
+       marked row, same "Save changes" — so the loss would be invisible, which is the direction
+       row O was reversed for.
+       The pending change is made with the `8h` CHIP, and that is the second thing this row got
+       wrong before it was measured. `fill()` on the hours field looks like the stronger test and
+       is unfalsifiable here: `NumInput` renders `focused ? raw : value`, so a filled-but-unblurred
+       field DISPLAYS the typed string while `hours` is still the committed 12 — the row read '8'
+       either way and stayed green with the gate deleted. It is §69's trap one layer deeper (there
+       the event never reached React; here it reaches React and parks in the field's own state),
+       and the third time this family has cost a measurement. A chip commits immediately, which is
+       also what every other row in this section uses. */
+    await openDay(DAY72);
+    await tapRowBody();
+    await page72.waitForTimeout(300);
+    await tap(/^8h$/);
+    await page72.waitForTimeout(250);
+    const Y0 = await readSheet();
+    const yTap = await tapRowBody();
+    await page72.waitForTimeout(350);
+    const Y1 = await readSheet();
+    ok('72 edit: re-tapping the row she is correcting is INERT — her pending change survives',
+      !!Y0 && Y0.hours === '8' && yTap === 'tapped:SPAN'
+        && !!Y1 && Y1.hours === '8' && Y1.editingRows === 1 && Y1.title === 'Edit a shift',
+      JSON.stringify({ pending: Y0 && Y0.hours, tap: yTap, after: Y1 && [Y1.hours, Y1.editingRows] }));
 
     const real72 = err72.filter((e) => !isExpectedNetwork(e));
     ok('72 edit: no page errors across section 72', real72.length === 0, real72[0] || '');

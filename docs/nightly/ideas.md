@@ -10,16 +10,6 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Open
 
-- [ ] **Tapping the shift row itself opens the correction** — veteran-charge-val · the `Edit`
-  link is 40×44px at 12.5px type and the row around it does nothing, so a 20-year nurse's first
-  instinct — tap the shift — is a dead tap · V3/C5/E1 = 15 · added 2026-12-12 (blind eval of #259).
-  Her words: *"I tapped the shift row itself first and nothing happened at all. Twenty years of
-  charting on a phone says the whole row should open it."* Must not swallow the `Remove` target
-  beside it, so hit-test both (§67 row H, the 12-09 rule). The same eval also noted the sheet does
-  not scroll to the controls on Edit — the hours chips are 102px below the fold — which overlaps
-  the weekend-hint idea below and the sheet-reorder idea; measure before building, and prefer the
-  reorder if one change serves all three.
-
 - [ ] **The weekend hint fires where she cannot see it** — per-diem-priya · the hint changes
   while she is in the STARTS field at the bottom of the sheet, ~236px above the viewport, and the
   money card she IS looking at still shows the old number · V4/C5/E2 = 10 · added 2026-12-11
@@ -57,34 +47,26 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Shipped / dropped (newest first, max 30 lines)
 
+- [x] **Tapping the shift row itself opens the correction** — veteran-charge-val · V3/C5/E1 = 15 ·
+  added 2026-12-12 (blind eval of #259), SHIPPED 2026-12-12b. **Bet:** *"I tapped the shift and it
+  opened right up — I didn't have to hunt for the little Edit link."* **Predicted eval: 7.**
+  Measured before: the row's description was a dead 233x41px span beside a 40x44px `Edit`, with
+  `cursor:auto`. Row taps stand down while she is correcting a row, because re-tapping would
+  reload stored values over her pending change and the sheet looks identical either way. The
+  scroll half of the idea was measured and DECLINED — `HOURS` is 25px below the fold on Edit, not
+  102px, and the money card is already pinned. §72, **five breaks**, two of which found faults in
+  my own assertions. Full detail in CLAUDE.md §72 and the 12-12b scorecard row.
+
 - [x] **Edit a logged shift in place, instead of Remove-and-retype** — veteran-charge-val ·
-  V5/C5/E2 = 12.5 · added 2026-12-09 (12-09 persona pass), re-found 2026-12-10 by the blind eval
-  of #250, SHIPPED 2026-12-12 (#nightly). **Bet:** *"I tapped Edit on the shift, fixed the hours,
-  and it saved — I didn't have to delete it and type the whole thing in again."*
-  **Predicted eval: 8** — it is the highest-V idea in the pool, three independent passes asked for
-  it, and it is the first new *capability* in six nights rather than copy or layout. Measured
-  before: the saved row read `7:00 PM · Night ×12h  Charge +$3/hr` and carried exactly ONE button,
-  `Remove`. The row now STAYS in `list` while she corrects it, which is what keeps the edit off the
-  removal path — the saved shift keeps its `id` and `icsUid`, `icsIgnored` stays empty, and nothing
-  is written until she taps Save changes. Pinned by `tests/smoke.mjs` §72, seventeen assertions,
-  **fourteen measured breaks**.
+  V5/C5/E2 = 12.5 · SHIPPED 2026-12-12, eval **6** against a predicted 8; the eval found that
+  closing the sheet COMMITTED a pending correction, plus an accidental undelete, both fixed the
+  same night in #260. §72, 21 rows, 18 breaks.
 
 - [x] **The weekend hint reads the START time, not just the lit chip** — per-diem-priya ·
-  V3/C5/E1 = 15 · added 2026-12-09 (blind eval of §68), SHIPPED 2026-12-11 (#nightly).
-  **Bet:** *"I typed my 7 a.m. start and it switched the suggestion from Weekend night to Weekend
-  day — it knows a 7 a.m. Saturday is not a night shift."* **Predicted eval: 6** — the fix is
-  correct and narrow, and it is only visible to someone who types a start time on a weekend.
-  Measured before, on the iPhone 13 profile: Sat 2026-09-05, `Night` lit (the day-blind default
-  `firstActiveShiftType` gives every sheet), start 07:00 → *"Tap to price this as Weekend night"*,
-  +$16.50/hr, when the chip that shift earns is `Weekend day` at +$11.50. That is $5/hr too
-  generous and it is clause K's MIRROR: K refuses a counterpart that pays less because it costs
-  her money; this one cost her the number. The start hour is read through `inferShiftType` —
-  reused, never restated — so the hint now agrees with the .ics classifier and the rotation
-  painter instead of disagreeing with both. The sentence names the clock only when the start is
-  what chose the chip. Display only: nothing is repriced until she taps, and a row holds that.
-  Pinned by `tests/smoke.mjs` §68, **nine measured breaks**.
+  V3/C5/E1 = 15 · SHIPPED 2026-12-11, eval **6** against a predicted 6; the eval found the
+  `inferShiftType` threshold reads 17:00–18:59 as a day shift, which is live in the import too →
+  `BACKLOG.md`, P1 wage-core. §68, nine breaks.
 
 - [x] **Settings explains that a shift has one type** — night-shift-nadia · V4/C4/E1 = 16 ·
   SHIPPED 2026-12-11, eval **7** against a predicted 6; the eval found the sentence half true (the
   per-hour add-ons DO stack) and the other half shipped the same night. §71, fifteen breaks.
-

@@ -7,6 +7,19 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-12b · nightly · **Tapping the shift row itself opens the correction.** The blind eval of
+  #259 reached for the row before it found the `Edit` link and got nothing: measured, the row's
+  description was a dead 233x41px span beside a 40x44px link — 5.4x the area, doing nothing, with
+  no cursor cue. The whole row is the target now, and row taps stand down while she is correcting
+  one, because re-tapping would reload stored values over her pending change with nothing on screen
+  to say so. §72, five measured breaks. → **attach: none.** One thing for the cabinet: **two of
+  tonight's five breaks found faults in my own ASSERTIONS rather than in the app**, and both were
+  permanently green — one asserted a UI state the break cannot move (`editing` resolves through
+  `list.find`, so a dangling `editingId` reads exactly like a correct build) and one read a focused
+  `NumInput`, which displays `raw` rather than committed state. Both would have shipped as coverage.
+  That is the third night running where a break failing ZERO rows was the real finding, so it is now
+  a rule rather than an anecdote.
+
 - 2026-12-12 · nightly · **A logged shift can be corrected in place.** The saved row in the day
   sheet carried exactly one button, `Remove`, so fixing a mis-tap meant retyping all four taps —
   and that re-entry drops the shift's `start` and writes its `icsUid` into `icsIgnored`, so the
