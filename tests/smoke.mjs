@@ -10355,6 +10355,8 @@ const run = async () => {
         hasAddToDay: !!named(/^\+ Add to this day$/),
         hasCancelEdit: !!named(/^Cancel edit$/),
         quickAdd: labs.some((e) => e.textContent.trim() === 'QUICK ADD FROM TEMPLATE'),
+        title: ((sheet.querySelector('.sheet-h .t') || {}).textContent || '').trim(),
+        ariaLabel: sheet.getAttribute('aria-label'),
         hours: hoursInput ? hoursInput.value : null,
         start: startInput ? startInput.value : null,
         litChip,
@@ -10492,9 +10494,15 @@ const run = async () => {
         && !!C && C.editingRows === 0 && C.hasAddToDay === true && C.hasCancelEdit === false,
       JSON.stringify({ afterCancel, editingRows: C && C.editingRows, add: C && C.hasAddToDay }));
 
-    /* O — a pending edit survives a scrim dismiss. She has already told the sheet what she wants;
-       dropping it there is the same silent loss `dismiss` was written to prevent for rows, events
-       and the note, and it looks applied on screen until she reopens the day. */
+    /* O — closing the sheet DISCARDS a pending correction. The first build of this path did the
+       opposite, on the argument that `dismiss` exists to avoid silently dropping what she set,
+       and the blind eval called it the one dangerous thing here: `Cancel edit` is sitting in the
+       sheet, which is what makes the X and the scrim read as a cancel too, and ADD mode discards
+       its draft on dismiss — so committing on dismiss only while EDITING is an asymmetry nobody
+       could predict. The costs are not symmetric either: a dropped correction is one re-tap,
+       while a committed one rewrites a saved shift, and a paycheck figure, with no tap that said
+       so. This is the hard line about her data, so it is asserted in both halves — the hours do
+       NOT move, and the start she cleared is still there. */
     await openDay(DAY72);
     await tap(/^Edit$/);
     await page72.waitForTimeout(300);
@@ -10503,19 +10511,79 @@ const run = async () => {
     await page72.evaluate(() => { const sc = document.querySelector('.scrim'); if (sc) sc.click(); });
     await page72.waitForTimeout(900);
     const afterDismiss = await dayShifts();
-    ok('72 edit: a pending correction rides out a scrim dismiss rather than being dropped',
-      afterDismiss.length === 1 && Number(afterDismiss[0].hours) === 16 && afterDismiss[0].icsUid === UID72,
+    ok('72 edit: closing the sheet DISCARDS a pending correction — it never rewrites a saved shift',
+      afterDismiss.length === 1 && Number(afterDismiss[0].hours) === 12
+        && afterDismiss[0].start === '19:00' && afterDismiss[0].icsUid === UID72,
       JSON.stringify(afterDismiss));
 
-    /* P — CONTROL. A day with nothing on it is untouched: no ON THIS DAY block to carry an Edit,
+    /* P — Remove on the row she was correcting must not RESURRECT it. Leaving the loaded values in
+       the draft made `draftIsPristine` false on an emptied day, which flips `commitDraft` back to
+       true, so Remove followed by the primary button wrote the deleted shift back as a brand-new
+       row with a new id — an accidental undelete, found by the blind eval. The draft is reset
+       with the flag now, which also puts the button back to what §44 pins for a cleared day. */
+    await openDay(DAY72);
+    await tap(/^Edit$/);
+    await page72.waitForTimeout(300);
+    await tap(/^Remove$/);
+    await page72.waitForTimeout(300);
+    const E = await readSheet();
+    await tap(/^(Save changes|Add shift|Save day)$/);
+    await page72.waitForTimeout(900);
+    const afterRemove = await dayShifts();
+    ok('72 edit: Remove while correcting, then save, leaves the day EMPTY — it does not undelete',
+      afterRemove.length === 0 && !!E && E.editingRows === 0 && E.hasCancelEdit === false,
+      JSON.stringify({ afterRemove, editingRows: E && E.editingRows, cancel: E && E.hasCancelEdit }));
+
+    /* Q — the sheet says which job it is doing. At the top of a 1,426px sheet the only signals
+       were small green text in the row and two buttons at the very foot, and the blind eval could
+       not tell whether it was fixing the shift or logging a second one on the same day. The
+       accessible name moves with the visible one; add mode is untouched, which is what keeps the
+       five `.sheet[aria-label="Add a shift"]` selectors elsewhere in this file green. */
+    await openDay(DAY72);
+    const F0 = await readSheet();
+    await tap(/^Edit$/);
+    await page72.waitForTimeout(300);
+    const F1 = await readSheet();
+    ok('72 edit: the sheet is headed "Edit a shift" while correcting, and "Add a shift" otherwise',
+      !!F0 && !!F1 && F0.title === 'Add a shift' && F0.ariaLabel === 'Add a shift'
+        && F1.title === 'Edit a shift' && F1.ariaLabel === 'Edit a shift',
+      JSON.stringify([F0 && [F0.title, F0.ariaLabel], F1 && [F1.title, F1.ariaLabel]]));
+
+    /* R — and a correction that landed says so. The sheet closes and drops her back at today,
+       which for a September shift is three months from what she changed, so a landed edit looked
+       identical to one that did not: the blind eval reopened the day to believe it. Scoped to the
+       edit path — the add path has the new row on the calendar as its own confirmation, and a
+       toast on every day save would be new noise on a path nobody complained about. */
+    await tap(/^8h$/);
+    await page72.waitForTimeout(250);
+    await tap(/^Save changes$/);
+    await page72.waitForTimeout(700);
+    const toastText = await page72.evaluate(() => [...document.querySelectorAll('.toast')]
+      .map((t) => (t.innerText || '').replace(/\s+/g, ' ').trim()).join(' | '));
+    ok('72 edit: a correction that landed says so',
+      /updated/i.test(toastText), JSON.stringify(toastText));
+
+    /* S — CONTROL. A day with nothing on it is untouched: no ON THIS DAY block to carry an Edit,
        and the one-tap add still reads "Add shift". An `Edit` affordance leaking into the blank
        sheet is the regression this shape invites, and every row above would stay green. */
     await openDay(BLANK72);
     const D = await readSheet();
     ok('72 edit: CONTROL — a blank day still has no row to edit and still reads "Add shift"',
       !!D && D.rows === 0 && D.primary === 'Add shift' && D.hasAddToDay === true
-        && D.hasCancelEdit === false && /This shift adds/.test(D.previewK || ''),
-      JSON.stringify(D && { rows: D.rows, primary: D.primary, k: D.previewK }));
+        && D.hasCancelEdit === false && /This shift adds/.test(D.previewK || '')
+        && D.title === 'Add a shift',
+      JSON.stringify(D && { rows: D.rows, primary: D.primary, k: D.previewK, title: D.title }));
+    /* T — CONTROL for row R: the confirmation belongs to the EDIT path alone. Adding a shift puts
+       a row on the calendar, which is its own confirmation, so a toast there would be new noise on
+       a path nobody complained about — and `wasEditing` ignored is the one-word edit that does it. */
+    await tap(/^8h$/);
+    await page72.waitForTimeout(200);
+    await tap(/^Add shift$/);
+    await page72.waitForTimeout(700);
+    const addToast = await page72.evaluate(() => [...document.querySelectorAll('.toast')]
+      .map((t) => (t.innerText || '').replace(/\s+/g, ' ').trim()).join(' | '));
+    ok('72 edit: CONTROL — ADDING a shift stays quiet; the confirmation is the edit path\'s alone',
+      !/updated/i.test(addToast), JSON.stringify(addToast));
 
     const real72 = err72.filter((e) => !isExpectedNetwork(e));
     ok('72 edit: no page errors across section 72', real72.length === 0, real72[0] || '');
