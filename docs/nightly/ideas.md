@@ -10,6 +10,16 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Open
 
+- [ ] **Tapping the shift row itself opens the correction** — veteran-charge-val · the `Edit`
+  link is 40×44px at 12.5px type and the row around it does nothing, so a 20-year nurse's first
+  instinct — tap the shift — is a dead tap · V3/C5/E1 = 15 · added 2026-12-12 (blind eval of #259).
+  Her words: *"I tapped the shift row itself first and nothing happened at all. Twenty years of
+  charting on a phone says the whole row should open it."* Must not swallow the `Remove` target
+  beside it, so hit-test both (§67 row H, the 12-09 rule). The same eval also noted the sheet does
+  not scroll to the controls on Edit — the hours chips are 102px below the fold — which overlaps
+  the weekend-hint idea below and the sheet-reorder idea; measure before building, and prefer the
+  reorder if one change serves all three.
+
 - [ ] **The weekend hint fires where she cannot see it** — per-diem-priya · the hint changes
   while she is in the STARTS field at the bottom of the sheet, ~236px above the viewport, and the
   money card she IS looking at still shows the old number · V4/C5/E2 = 10 · added 2026-12-11
