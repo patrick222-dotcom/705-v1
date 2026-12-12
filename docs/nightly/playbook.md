@@ -98,3 +98,5 @@ the goals, the schedule, or the first five minutes. Gate-hardening, test-only an
   signal. (2026-12-11, 2026-12-11b)
 - A seed that OMITS a field is not one that CHANGES a field: `sanitizeData` fills the gap, so a
   control passes for the wrong reason — `{active:false}` alone read `base rate`, hiding a dead guard at 40/0. (2026-12-09b, 2026-12-11)
+- Price the WRONG direction before carrying a neighbouring surface's rule across: "dismiss never
+  drops what she set" became a dismiss that COMMITTED a correction, and I pinned it. (2026-12-12, 2026-12-09b)

@@ -7,6 +7,25 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-12 · nightly · **A logged shift can be corrected in place.** The saved row in the day
+  sheet carried exactly one button, `Remove`, so fixing a mis-tap meant retyping all four taps —
+  and that re-entry drops the shift's `start` and writes its `icsUid` into `icsIgnored`, so the
+  feed stops tracking it and a later move or cancellation in NurseGrid never reaches her while her
+  copy keeps being priced. Courtney reported the symptom 2026-10-14; two persona passes and the
+  blind eval of #250 re-found it. The row stays in `list` while she edits, so the correction never
+  touches the removal path. #259 + #260, LIVE. Blind eval **6/10 against a predicted 8**.
+  → **attach: none — two things for the next cabinet.** (1) **I shipped the hard line about her
+  data in the dangerous direction and had to fix it the same night**: closing the sheet COMMITTED
+  a pending correction, deliberately, on an argument carried over from the add path — while
+  `Cancel edit` sat in the same sheet and ADD mode discards its draft on dismiss. A mis-tap on the
+  X rewrote a saved shift and a paycheck figure with no tap that said so, and §72 had an assertion
+  pinning it. Caught by the eval, not by me, not by 14 breaks, and not by the gate. Worth a look at
+  whether "additive only" is doing enough work as a hard line when the additive thing is a *write
+  path*. (2) The Pages **artifact-metadata race hit for the fifth time in nine days** (the tip was
+  red on arrival; one `workflow_dispatch` cleared it). It is now routine enough that the nightly
+  spends a step on it every other run — a standing fix, or an accepted cost, is a decision rather
+  than a recurring surprise.
+
 - 2026-12-11b · nightly · **The Add-a-shift sheet's weekend hint mapped from the lit chip and
   ignored the clock.** `firstActiveShiftType` lights `Night` on every sheet, so a Saturday with a
   7:00 AM start was offered `Weekend night` (+$16.50/hr) for a shift earning `Weekend day`
