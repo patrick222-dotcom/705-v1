@@ -10,15 +10,6 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Open
 
-- [ ] **The banner that says "clear the sample" should say what the examples LOOK like** —
-  new-grad-nia · the fade is decoded by a legend ~1,325px down a 2,250px page, so on her whole
-  first scroll she read grey-vs-green as past-vs-future · V3/C5/E1 = 15 · added 2026-12-13 (blind
-  eval of #264, its "what I wish were there"). Her words: *"for my whole first scroll I thought
-  grey-vs-green meant past-vs-future."* The banner already carries conditional copy and already
-  owns "Clear the sample", so this is one clause in a string that exists — but check whether the
-  banner is on screen with any faded cell before claiming it helps, and withhold it when nothing
-  is faded (§71's rule, which §73's legend line already follows).
-
 - [ ] **Year view says nothing about examples, while the legend under it explains a fade** —
   new-grad-nia · December reads `92 hrs · $3,976 · 8 shifts` with six of them seeded and no hint,
   and all three legends render there although year view paints no cells · V2/C5/E2 = 5 · added
@@ -59,6 +50,16 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Shipped / dropped (newest first, max 30 lines)
 
+- [x] **The banner that says "clear the sample" says what the examples LOOK like** —
+  new-grad-nia · V3/C5/E1 = 15 · added 2026-12-13, SHIPPED 2026-12-13b. **Bet:** *"I knew which
+  days were the app's examples before I even reached the calendar — the banner told me what to
+  look for."* **Predicted eval: 6.** Measured before: the banner sits at 167-328 with the fold at
+  664, the only line decoding the fade is at 1287, and NO faded cell is on screen with the banner.
+  The clause carries the faded mark itself, gated on seeded SHIFTS (not faded days — break 8) and
+  on month view. §74, **nine measured breaks**, every row covered. The idea's own framing was
+  corrected by the measurement: the legend is 83px under the grid, not "1,325px down a 2,250px
+  page", so the gap is banner-to-legend, not grid-to-legend.
+
 - [x] **Mark the starter schedule as examples, on the calendar and in the day sheet** —
   new-grad-nia · V4/C5/E2 = 10 · added 2026-12-09, SHIPPED 2026-12-13. **Bet:** *"I can finally
   see which days are the app's examples and which are mine — so I cleared the samples without
@@ -79,9 +80,3 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   my own assertions. **Eval 3 against a predicted 7** — it reported a data-loss bug as live; the
   finding was real but PRE-EXISTING and unreachable by a finger (436 cells covered), and the fix
   is `key={sheetDate}` in #263. Full detail in CLAUDE.md §72 and the 12-12b scorecard row.
-
-- [x] **Edit a logged shift in place, instead of Remove-and-retype** — veteran-charge-val ·
-  V5/C5/E2 = 12.5 · SHIPPED 2026-12-12, eval **6** against a predicted 8; the eval found that
-  closing the sheet COMMITTED a pending correction, plus an accidental undelete, both fixed the
-  same night in #260. §72, 21 rows, 18 breaks.
-

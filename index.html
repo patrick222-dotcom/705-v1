@@ -171,6 +171,12 @@
   .est-banner{background:#FFF6E6;border:1px solid #F3DCAE;border-radius:17px;padding:14px 16px;margin-bottom:14px}
   .est-banner .t{font-weight:700;font-size:13.5px;color:#7A5A12}
   .est-banner .s{font-size:12.5px;line-height:1.5;color:#8A6A22;margin-top:3px}
+  /* The visual key for the starter schedule's fade, in the banner that asks her to clear it.
+     The glyph is the banner's OWN ink at the calendar's own .45 -- so the mark demonstrates
+     "faded" in the colour she is reading, rather than naming a grey she has not met yet. */
+  .est-banner .ex-key{display:flex;align-items:flex-start;gap:5px;margin-top:6px}
+  .est-banner .ex-key i.glyph{width:auto;height:auto;background:none;font-size:10.5px;
+    line-height:inherit;font-style:normal;font-weight:700;opacity:.45;flex:none}
   .est-banner .row{display:flex;gap:12px;margin-top:11px;flex-wrap:wrap}
   .est-banner button{background:#7A5A12;color:#fff;padding:9px 14px;min-height:44px;border-radius:11px;font-weight:600;font-size:12.5px}
   .est-banner button.ghost{background:transparent;color:#8A6A22;border:1px solid #E4C98F}
@@ -5850,6 +5856,22 @@ function App(){
                     ? `Based on your $${num(baseRate)}/hr and a starting schedule from your answers, with typical differentials and tax rates. Add your real shifts, then clear the sample.`
                     : `Based on your $${num(baseRate)}/hr with typical differentials and tax rates. It'll get more accurate once you add your own — but for a two-week pay period, here's roughly what it looks like.`)
                 : 'Your rates came from your stub. The shifts here are a starting schedule from your answers — clear them once your real ones are in.'}</div>
+            {/* What the examples LOOK like, in the first copy about them she meets. Measured on an
+                iPhone 13 before this: the banner sits at 167-328 with the fold at 664, while the
+                only thing that decodes the fade -- the legend line §73 shipped -- is at 1287, and
+                NO faded cell is on screen with the banner. So the surface that tells her to "clear
+                them once your real ones are in" was the one surface that never said which ones,
+                and the blind eval of #264 read the fade as past-vs-future for its whole first
+                scroll. The glyph carries it as well as the words, because "what do they look like"
+                is answered by a mark she can match, not by an adjective.
+                Gated on hasSampleShifts, like "Clear the sample" beside it, so it can never
+                describe a setup she does not have (§71) -- and on month view, because year view
+                paints no cells at all, so there is nothing faded there to point at. */}
+            {hasSampleShifts && calView!=='year' &&
+              <div className="s ex-key">
+                <i className="glyph" aria-hidden="true">{glyphFor('night')}</i>
+                <span>Examples look faded on the calendar — the shifts you add don't.</span>
+              </div>}
             <div className="row">
               {estimateMode && <button onClick={()=>{ setShowSettings(true); track('estimate_sharpened', {mode:estimateMode}, user?.id); }}>{estimateMode==='sample' ? 'Enter my rate' : 'Sharpen it'}</button>}
               {/* "Clear the sample" whenever seeded shifts remain, so a starting schedule can never
