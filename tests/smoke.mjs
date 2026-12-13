@@ -132,6 +132,7 @@ const SECTIONS = [
   [71, 'SHIFT DIFFERENTIALS says the rows do not stack'],
   [72, 'a logged shift can be corrected in place'],
   [73, 'the starter schedule says it is an example'],
+  [74, 'the banner says what the examples look like'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -11092,6 +11093,190 @@ const run = async () => {
     await ctx73.close();
   }
 
+  /* ===================== 74: the banner says what the examples LOOK like =====================
+     §73 taught the calendar to fade the starter schedule. It did NOT tell her what a fade means
+     anywhere she would read before meeting one: measured on an iPhone 13 against the build this
+     section ships on, the estimate banner — the surface that asks her to "clear them once your
+     real ones are in" — sits at 167-328 with the fold at 664, the ONLY line that decodes the fade
+     (§73's legend line) sits at 1287, and NOT ONE faded cell is on screen with the banner
+     (`.cell.sample` in the viewport at scroll 0: zero, because the calendar starts at 806). The
+     blind eval of #264 read grey-vs-green as past-vs-future "for my whole first scroll", which is
+     the common convention and exactly what an unexplained fade invites.
+     So this is one clause in copy that already exists, carrying the faded mark itself — "what do
+     they look like" is answered by something she can match, not by an adjective.
+
+     Display only (Invariant 3): nothing here is computed. The clause reads `hasSampleShifts`, a
+     COUNT of seeded shifts that already drove the legend line and the confirm, and `calView`.
+     The extracted core is byte-identical.
+
+     NOT asserted, deliberately, and the measurement is kept here instead: the clause costs the
+     banner 44px (161 -> 205) and docH 1904 -> 1948, and pushed NOTHING off the fold — the same
+     five things are above it before and after (`Starting schedule`, the sentence, `Projected
+     take-home`, `$0`, `Take-home rate`), with the deepest hero content at bottom 553 against a
+     664 fold. A row claiming that would need ~111px of growth to turn red, which no realistic
+     edit to a two-line sentence reaches, and a row no break can turn red is the 12-13 defect. */
+  if (want(74)) {
+    const ctx74 = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York' });
+    const err74 = [];
+    const page74 = await ctx74.newPage();
+    if (STEP_TIMEOUT) { page74.setDefaultTimeout(STEP_TIMEOUT); page74.setDefaultNavigationTimeout(30000); }
+    page74.on('pageerror', (e) => err74.push(e.message));
+
+    const SAMPLE74 = '__sample__';
+    const mk74 = (over) => ({ id: 1, shiftType: 'night', hours: 12, bonusType: 'none',
+      customBonus: 0, isOvertime: false, ...over });
+    /* A new grad straight out of onboarding: rates from her answers, a seeded fortnight, nothing
+       of her own yet. `estimateMode` is unset here, which is the branch whose sentence ends
+       "clear them once your real ones are in" — the one the clause is answering. */
+    const seedSample74 = { setupComplete: true, baseRate: 62, shifts: {
+      '2026-09-08': [mk74({ id: 201, patternId: SAMPLE74 })],
+      '2026-09-09': [mk74({ id: 202, patternId: SAMPLE74 })],
+      '2026-09-14': [mk74({ id: 203, patternId: SAMPLE74 })],
+    } };
+    /* CONTROL seed: the same nurse once the sample is gone. Carries the SAME number of shifts so
+       it differs from the headline in `patternId` and nothing else — a seed that drops the shifts
+       too would pass for the wrong reason (the 12-11 rule). It also carries `estimateMode:'rough'`,
+       and that is load-bearing rather than decorative: the banner's own condition is
+       `(estimateMode || hasSampleShifts)`, so WITHOUT it the whole banner is absent and the
+       control passes because there is no banner, which could never catch a clause wrongly ungated
+       INSIDE a rendered one. Measured: the first draft seeded this without it and the row failed
+       reading `btns: []`. */
+    const seedHers74 = { setupComplete: true, baseRate: 62, estimateMode: 'rough', shifts: {
+      '2026-09-08': [mk74({ id: 201 })],
+      '2026-09-09': [mk74({ id: 202 })],
+      '2026-09-14': [mk74({ id: 203 })],
+    } };
+    /* CONTROL seed: every seeded shift shares its day with one she logged, so NO day is entirely
+       seeded and no `.cell.sample` exists anywhere — only the per-glyph fade remains. The clause
+       must still show, because a faded mark is still what she is looking at; this pins the gate
+       on seeded SHIFTS rather than on faded DAYS, which is the plausible "be more accurate" edit. */
+    const seedMixed74 = { setupComplete: true, baseRate: 62, shifts: {
+      '2026-09-08': [mk74({ id: 201, patternId: SAMPLE74 }), mk74({ id: 301, shiftType: 'base', hours: 8 })],
+      '2026-09-09': [mk74({ id: 202, patternId: SAMPLE74 }), mk74({ id: 302, shiftType: 'base', hours: 8 })],
+    } };
+
+    const boot74 = async (seed) => {
+      await page74.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+        [STORAGE_KEY, seed]);
+      await page74.goto(url, { waitUntil: 'domcontentloaded' });
+      const seen = await page74.waitForSelector('.avatar', { timeout: 20000 }).then(() => true).catch(() => false);
+      if (seen) await page74.waitForTimeout(700);
+      return seen;
+    };
+
+    /* One read per layout pass, so a position is never compared against a different pass than the
+       one it names. Styles are COMPUTED: the `<i>` is italic by default and the opacity is the
+       whole claim, so reading the CSS source would prove nothing about what renders. */
+    const readKey74 = () => page74.evaluate(() => {
+      const vh = window.innerHeight;
+      const key = document.querySelector('.est-banner .ex-key');
+      const banner = document.querySelector('.est-banner');
+      const gi = key ? key.querySelector('i.glyph') : null;
+      const gs = gi ? getComputedStyle(gi) : null;
+      const legend = [...document.querySelectorAll('.legend')].find((l) => /faded/i.test(l.innerText || ''));
+      return {
+        vh,
+        present: !!key,
+        inBanner: !!(key && banner && banner.contains(key)),
+        text: key ? (key.innerText || '').replace(/\s+/g, ' ').trim() : null,
+        keyBottom: key ? Math.round(key.getBoundingClientRect().bottom) : null,
+        keyAbsBottom: key ? Math.round(key.getBoundingClientRect().bottom + window.scrollY) : null,
+        calTop: (() => { const c = document.querySelector('.cal-vscroll-wrap');
+          return c ? Math.round(c.getBoundingClientRect().top + window.scrollY) : null; })(),
+        legendTop: legend ? Math.round(legend.getBoundingClientRect().top + window.scrollY) : null,
+        glyph: gi ? (gi.textContent || '').trim() : null,
+        glyphOpacity: gs ? Number(gs.opacity) : null,
+        glyphStyle: gs ? gs.fontStyle : null,
+        glyphHidden: gi ? gi.getAttribute('aria-hidden') : null,
+        btns: [...document.querySelectorAll('.est-banner button')].map((b) => (b.textContent || '').trim()),
+        /* What the clause is CLAIMING: at least one shift on the calendar actually renders faded. */
+        fadedGlyphs: [...document.querySelectorAll('.cell .dots i.glyph.ex')].length,
+        fadedCells: [...document.querySelectorAll('.cell.sample')].length,
+      };
+    });
+
+    ok('74 ex-key: the planner boots with a seeded starter schedule', await boot74(seedSample74));
+    const K = await readKey74();
+
+    /* A -- THE HEADLINE. The banner itself names the fade. */
+    ok('74 ex-key: the banner that asks her to clear the sample now says what an example looks like',
+      K.present === true && K.inBanner === true && /faded/i.test(K.text || ''), JSON.stringify(K.text));
+
+    /* B -- THE WHOLE POINT: she meets the explanation BEFORE the thing it explains, and §73's
+       legend line comes after it. What is asserted is the ORDER, not the fold, and the first draft
+       had that wrong: it asserted `keyBottom <= vh`, and NO break could turn that half red on its
+       own — the clause is above the fold because the BANNER is (measured 167-372 against a 664
+       fold), which is nothing this clause does, so every break either left it above the fold or
+       removed it entirely. That is the 12-13 defect, caught by asking rather than by a run. The
+       fold figures are carried in the message instead. Break 2 — the obvious alternative of
+       putting the clause with the legend — is what turns this red. */
+    ok('74 ex-key: she meets it before the calendar, where §73\'s legend line comes after',
+      K.keyAbsBottom !== null && K.calTop !== null && K.keyAbsBottom <= K.calTop
+        && K.legendTop !== null && K.legendTop > K.calTop,
+      `key ends ${K.keyAbsBottom} / calendar starts ${K.calTop} / legend ${K.legendTop}`
+        + ` / on screen: key bottom ${K.keyBottom} vs fold ${K.vh}`);
+
+    /* C -- the mark demonstrates the word. A key that names a fade and renders at full strength
+       is worse than no key, because she would then match the wrong mark. */
+    ok('74 ex-key: its glyph is actually faded, so the mark demonstrates the word',
+      K.glyphOpacity !== null && K.glyphOpacity <= 0.5 && K.glyph === '☾',
+      `opacity ${K.glyphOpacity} glyph ${K.glyph}`);
+
+    /* D -- it is a MARK, not a letter. `<i>` is italic by default; the two existing glyph rules
+       both reset font-style and a third site that forgets to is a slanted moon beside upright
+       moons on the grid. */
+    ok('74 ex-key: the glyph renders upright, like the ones on the calendar',
+      K.glyphStyle === 'normal', String(K.glyphStyle));
+
+    /* E -- heard once. The sentence already says "faded"; a screen reader announcing the symbol
+       as well says nothing a listener can use. */
+    ok('74 ex-key: the glyph is hidden from screen readers, so the sentence is heard once',
+      K.glyphHidden === 'true', String(K.glyphHidden));
+
+    /* F -- the claim is TRUE where it is made. */
+    ok('74 ex-key: and the calendar really is fading those shifts where the clause says so',
+      K.fadedGlyphs >= 3, `${K.fadedGlyphs} faded glyphs / ${K.fadedCells} faded cells`);
+
+    /* G -- CONTROL. The sample is gone, so the clause describes a setup she no longer has and
+       must go with it (§71). The banner's own button flips to "Got it", which is what proves the
+       control seed really did land as a no-sample state rather than as an empty planner. */
+    const booted74 = await boot74(seedHers74);
+    const H = await readKey74();
+    ok('74 ex-key: once nothing is seeded the clause is gone from a banner that is still there',
+      booted74 === true && H.present === false
+        && H.btns.some((b) => /Got it/i.test(b)) && !H.btns.some((b) => /Clear the sample/i.test(b)),
+      `present ${H.present} / btns ${JSON.stringify(H.btns)}`);
+
+    /* H -- CONTROL on the GATE, and it is the one that pins the design call. Every seeded shift
+       shares a day with one she logged, so no day is entirely seeded and `.cell.sample` is zero
+       — but the glyphs still fade, so the sentence is still true and must still show. Gating on
+       faded DAYS instead of seeded SHIFTS is the plausible edit, and it fails exactly here. */
+    const M = await boot74(seedMixed74).then(() => readKey74());
+    ok('74 ex-key: a mixed day fades no CELL, but the glyphs still fade — so the clause still shows',
+      M.present === true && M.fadedCells === 0 && M.fadedGlyphs >= 2,
+      `present ${M.present} / cells ${M.fadedCells} / glyphs ${M.fadedGlyphs}`);
+
+    /* I -- CONTROL. Year view paints no cells at all, so there is nothing faded to point at and
+       the clause would be describing a screen she is not looking at. This is the trap the year-view
+       idea in `docs/nightly/ideas.md` names, met on the way past rather than left for it. */
+    await boot74(seedSample74);
+    const yearSwitched = await page74.evaluate(() => {
+      const b = [...document.querySelectorAll('button')].find((x) => (x.textContent || '').trim() === 'Year');
+      if (!b) return false;
+      b.click();
+      return true;
+    });
+    await page74.waitForTimeout(500);
+    const Y = await readKey74();
+    ok('74 ex-key: in year view, which paints no cells, the clause stands down',
+      yearSwitched === true && Y.present === false && Y.fadedCells === 0,
+      `switched ${yearSwitched} / present ${Y.present}`);
+
+    const real74 = err74.filter((e) => !isExpectedNetwork(e));
+    ok('74 ex-key: no page errors across section 74', real74.length === 0, real74[0] || '');
+    await ctx74.close();
+  }
+
 
 
   await browser.close();
@@ -11216,8 +11401,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 72 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 72,
+    ok('roll-call: a full run means all 73 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 73,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58

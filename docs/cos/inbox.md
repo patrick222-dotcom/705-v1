@@ -7,6 +7,16 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-13b · nightly · **The banner now says what an example LOOKS like, before she meets one.**
+  §73 taught the calendar to fade the starter schedule; nothing said what a fade meant anywhere she
+  reads first. Measured on an iPhone 13: the banner asking her to "clear them once your real ones
+  are in" is at 167-328 with the fold at 664, the only line decoding the fade is at 1287, and no
+  faded cell is on screen with the banner — so the surface telling her to clear the sample never
+  said which. One clause carrying the faded mark itself, gated on seeded SHIFTS rather than faded
+  DAYS (a seeded shift sharing a day with one of hers fades the glyph but no cell, and the sentence
+  is still true) and on month view. Display only; costs 44px and pushed nothing off the fold. §74,
+  nine measured breaks. → park: shipped.
+
 - 2026-12-13 · nightly · **The starter schedule now says it is a starter schedule.** Measured: a
   seeded example day and a day she logged herself rendered byte-identically on the calendar — same
   class, same `~$673`, same colors, same aria-label shape — while the banner right above them said
