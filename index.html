@@ -313,7 +313,7 @@
      and one treatment carrying two meanings is worse than no treatment at all. It costs ZERO
      height, because it only restyles nodes the cell already renders -- the rule 2026-12-10b
      measured, where a second line on a chip cost 0px since the padding was already there. */
-  .cell.sample .dots i.glyph{opacity:.45}
+  .cell .dots i.glyph.ex{opacity:.45}
   .cell.sample .amt{color:var(--muted-2);font-weight:600}
   .cell.has{background:#fff}
   /* ACTIVE pay-period wash — faint, deliberately below .qf-on (quick-fill highlighting must
@@ -6486,13 +6486,23 @@ function Calendar({days,keyOf,statOf,differentials,shifts,dayEvents,notes,onPick
        apart. The mark tracks exactly what "Clear the sample" will remove, which is the half she
        could not check before -- so a seeded shift she has since corrected stays marked, because
        clearSample still matches it on `patternId`. */
-    const allSample = hasShift && arr.every(s=>s && s.patternId===SAMPLE_PATTERN_ID);
+    /* Counted, not just tested, because there are THREE states and the first build only had two.
+       The blind eval of #264 made the case: a day holding one seeded shift and one she logged
+       rendered exactly like a day that is entirely hers -- bold green amount, neither glyph faded,
+       aria "2 shifts" -- and that is the one day where "is this mine?" is actually hard to answer.
+       Marking the whole cell would have been the other lie (her real shift is not an example), so
+       the fade is per GLYPH, which the markers already are: one shift, one glyph. The AMOUNT is
+       muted only when every shift is seeded, because a mixed day really does hold money she
+       earned. */
+    const sampleN = arr.filter(s=>s && s.patternId===SAMPLE_PATTERN_ID).length;
+    const allSample = hasShift && sampleN===arr.length;
     const qfOn = qfActive && arr.some(s=>s.templateId===qfTemplateId);
     const isToday = k===today;
     const isActive = !!periodAnchor && periodStartOf(k,periodAnchor)===periodAnchor;
     nodes.push(
       <button key={k} data-date={k} className={'cell'+(has?' has':'')+(allSample?' sample':'')+(qfOn?' qf-on':'')+(isToday?' today':'')+(isActive?' pp-active':'')} onClick={()=>onPick(k)} aria-label={dt.toDateString()
-          + (hasShift ? ', ' + arr.length + (allSample?' example':'') + ' shift' + (arr.length===1?'':'s') : '')
+          + (hasShift ? ', ' + arr.length + (allSample?' example':'') + ' shift' + (arr.length===1?'':'s')
+              + ((sampleN>0 && !allSample) ? ', ' + sampleN + (sampleN===1?' of them an example':' of them examples') : '') : '')
           + (hasEvent ? ', ' + evs.map(e=>EVENT_KIND_META[e.kind]?.label||'event').join(', ') : '')
           + (t.g>0 ? ', about ' + fmt(Math.round(t.g*keepRatio)) + ' take-home' : '')
           + (hasOT ? ', includes overtime' : '')
@@ -6505,7 +6515,7 @@ function Calendar({days,keyOf,statOf,differentials,shifts,dayEvents,notes,onPick
               {/* Shift glyphs and event rings share one marker row (capped to 4 combined) so a day
                   with both never grows taller than a day with just one — see .cell min-height/overflow. */}
               <div className="dots">
-                {arr.slice(0,4).map((s,i)=><i key={'s'+i} className="glyph" style={{color:differentials[s.shiftType]?.color||'#9A9082'}}>{glyphFor(s.shiftType)}</i>)}
+                {arr.slice(0,4).map((s,i)=><i key={'s'+i} className={'glyph'+(s.patternId===SAMPLE_PATTERN_ID?' ex':'')} style={{color:differentials[s.shiftType]?.color||'#9A9082'}}>{glyphFor(s.shiftType)}</i>)}
                 {evs.slice(0,Math.max(0,4-Math.min(arr.length,4))).map((e,i)=><i key={'e'+i} className="ev" style={{borderColor:EVENT_KIND_META[e.kind]?.color||'#9A9082'}}></i>)}
               </div>
               {/* estimated take-home, not gross — see the "Day amounts are estimated take-home" hint below the legend */}

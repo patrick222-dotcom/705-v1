@@ -10869,6 +10869,10 @@ const run = async () => {
         const g = el.querySelector('.dots i.glyph');
         const r = el.getBoundingClientRect();
         return {
+          /* Per GLYPH, because one shift is one glyph: this is what lets a MIXED day be honest
+             instead of silent. Opacity is COMPUTED, so the class alone cannot satisfy it. */
+          glyphs: [...el.querySelectorAll('.dots i.glyph')]
+            .map((x) => ({ ex: x.classList.contains('ex'), op: Number(getComputedStyle(x).opacity) })),
           sample: el.classList.contains('sample'),
           aria: el.getAttribute('aria-label') || '',
           amt: amt ? amt.textContent.trim() : null,
@@ -10912,6 +10916,30 @@ const run = async () => {
        calendar rather than on the four days spelled out above. */
     ok('73 sample: exactly the two all-seeded days are faded, no others',
       C.faded.join(',') === [SEEDED73, '2026-09-14'].sort().join(','), C.faded.join(',') || '(none)');
+
+    /* C2 -- THE MIXED DAY, and the row the blind eval of #264 bought. Three states, not two: the
+       seeded shift's glyph fades, hers does not, and the AMOUNT stays money-green because a mixed
+       day really does hold money she earned. Before this, a mixed day was pixel-identical to a day
+       that is entirely hers. */
+    ok('73 sample: on a mixed day the seeded shift fades and hers does not — per glyph, not per cell',
+      !!C.mixed && C.mixed.glyphs.length === 2
+        && C.mixed.glyphs[0].ex === true && C.mixed.glyphs[0].op < 0.95
+        && C.mixed.glyphs[1].ex === false && C.mixed.glyphs[1].op === 1
+        && C.mixed.amtColor === (C.hers && C.hers.amtColor),
+      JSON.stringify(C.mixed && { glyphs: C.mixed.glyphs, amt: C.mixed.amtColor, hers: C.hers && C.hers.amtColor }));
+
+    /* C3 -- and the screen reader is told, which a fade can never tell it. */
+    ok('73 sample: the mixed day names the example to a screen reader',
+      !!C.mixed && /2 shifts, 1 of them an example/.test(C.mixed.aria), JSON.stringify(C.mixed && C.mixed.aria));
+
+    /* C4 -- CONTROL on the other side of C2: an all-seeded day fades EVERY glyph, and a day that
+       is entirely hers fades none. Without this, C2 passes a build that fades only the first. */
+    ok('73 sample: CONTROL — an all-seeded day fades every glyph, and her own day fades none',
+      !!C.seeded && C.seeded.glyphs.length === 1 && C.seeded.glyphs[0].ex === true
+        && C.seeded.glyphs[0].op < 0.95
+        && !!C.hers && C.hers.glyphs.length === 1 && C.hers.glyphs[0].ex === false
+        && C.hers.glyphs[0].op === 1,
+      JSON.stringify({ seeded: C.seeded && C.seeded.glyphs, hers: C.hers && C.hers.glyphs }));
 
     /* D -- the mark is a mark, not just a class name: the CSS must actually apply. Computed, and
        compared against the day she logged herself rather than against a literal, so a palette
