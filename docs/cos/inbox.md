@@ -7,6 +7,22 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-13 · nightly · **The starter schedule now says it is a starter schedule.** Measured: a
+  seeded example day and a day she logged herself rendered byte-identically on the calendar — same
+  class, same `~$673`, same colors, same aria-label shape — while the banner right above them said
+  "clear them once your real ones are in". So the one action the app asks of a new nurse was the
+  one action the screen could not help her take. `SAMPLE_PATTERN_ID` had been on every seeded shift
+  since sample mode shipped and was read by nothing in `Calendar`. Four surfaces: faded cell, a
+  legend line that retires itself, a per-ROW tag in the day sheet (the only place a mixed day can
+  be split), and the count in the clear-the-sample confirm. §73, thirteen measured breaks.
+  → **attach: none.** One thing for the cabinet: **a row I wrote was a tautology and I only caught
+  it by asking which break could turn it red** — comparing two calendar cells' sizes to prove the
+  mark costs no height, when `aspect-ratio:1/1` in a fixed grid makes two cells equal by
+  construction. That is the 12-12 unfalsifiable-geometry finding arriving one surface over, and the
+  fix was to move the claim to where it can fail (the day-sheet row, where the tag shares a
+  flex-wrap line) rather than to keep a green row. A control that no break turns red needed the
+  same treatment.
+
 - 2026-12-12b · nightly · **Tapping the shift row itself opens the correction.** The blind eval of
   #259 reached for the row before it found the `Edit` link and got nothing: measured, the row's
   description was a dead 233x41px span beside a 40x44px link — 5.4x the area, doing nothing, with
