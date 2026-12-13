@@ -28,6 +28,27 @@ and the push P0 it pointed at was fixed the same day.
 
 ## Queue
 
+### P1 (found 2026-12-13 by the blind eval of #264 — PRE-EXISTING, not caused by that build)
+- [ ] **The "+ Log a shift" FAB covers calendar cells, so tapping a day can log a shift on TODAY**
+  (P1 · `harness:drivable`). The eval reported it, and it was then **measured independently**
+  rather than taken on its word: hit-testing the centre of every visible `.cell[data-date]` on an
+  iPhone 13 profile, **three cells returned `BUTTON.fab`** and a fourth returned `DIV.whatif`, out
+  of 59 visible. The FAB sits at `x 235–374, y 593–642` — bottom-right, directly over the grid —
+  and it is not a transparent overlay: the tap reaches the FAB, which calls `openSheet(today)`, so
+  the sheet opens headed with **today's** date while her finger was on a different day. She then
+  logs a 12-hour shift on the wrong date, which puts it in the wrong pay period and moves the wrong
+  paycheck, with nothing on screen contradicting her — the sheet looks exactly as it should, just
+  for another day. Reproducible every run, and reachable by a real finger rather than only by a
+  programmatic click (which is the caveat that disqualified the 12-12b finding).
+  Why it is P1 and not cosmetic: every other overlay fault found this way was display-only, and
+  this one writes a shift to a date she did not choose. Candidate fixes, in order of how little
+  they risk: bottom padding on the calendar scroll container so the grid can always scroll clear of
+  the FAB; or `pointer-events` discipline plus a safe-area gutter, the shape §67 row H already
+  uses for the pinned money card. **Do not** "fix" it by shrinking the FAB — it is the primary
+  action. Pin it with a hit test (`elementFromPoint` at each cell's centre), never with a geometry
+  comparison: §73 deleted a cell-size row for being unfalsifiable, and the reason this was invisible
+  for so long is that every assertion about the calendar reads cells by selector.
+
 ### P3 (found 2026-12-10 by the blind eval of #250 — both PRE-EXISTING, neither caused by that build)
 - [ ] **The custom-bonus field starts at `0`, so typing 36 reads "036"** (P3 ·
   `harness:drivable`). `const [customBonus,setCustomBonus] = useState(0)` (`index.html`:6745), and

@@ -101,3 +101,6 @@ the goals, the schedule, or the first five minutes. Gate-hardening, test-only an
   control passes for the wrong reason — `{active:false}` alone read `base rate`, hiding a dead guard at 40/0. (2026-12-09b, 2026-12-11)
 - Price the WRONG direction before carrying a neighbouring surface's rule across: "dismiss never
   drops what she set" became a dismiss that COMMITTED a correction, and I pinned it. (2026-12-12, 2026-12-09b)
+- A row NO break can turn red is the same defect as a break that fails zero rows, and only asking
+  finds it: two cells in an `aspect-ratio` grid are equal by construction, and a control needs its
+  own wrong-implementation break. (2026-12-13, 2026-12-12)

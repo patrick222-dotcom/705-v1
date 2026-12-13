@@ -10,6 +10,22 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Open
 
+- [ ] **The banner that says "clear the sample" should say what the examples LOOK like** —
+  new-grad-nia · the fade is decoded by a legend ~1,325px down a 2,250px page, so on her whole
+  first scroll she read grey-vs-green as past-vs-future · V3/C5/E1 = 15 · added 2026-12-13 (blind
+  eval of #264, its "what I wish were there"). Her words: *"for my whole first scroll I thought
+  grey-vs-green meant past-vs-future."* The banner already carries conditional copy and already
+  owns "Clear the sample", so this is one clause in a string that exists — but check whether the
+  banner is on screen with any faded cell before claiming it helps, and withhold it when nothing
+  is faded (§71's rule, which §73's legend line already follows).
+
+- [ ] **Year view says nothing about examples, while the legend under it explains a fade** —
+  new-grad-nia · December reads `92 hrs · $3,976 · 8 shifts` with six of them seeded and no hint,
+  and all three legends render there although year view paints no cells · V2/C5/E2 = 5 · added
+  2026-12-13 (blind eval of #264). Note before building: the two PRE-EXISTING legends have the
+  same problem, so either gate all three on `calView!=='year'` or mark the month tiles — do not
+  fix only the newest line and leave a worse inconsistency.
+
 - [ ] **The weekend hint fires where she cannot see it** — per-diem-priya · the hint changes
   while she is in the STARTS field at the bottom of the sheet, ~236px above the viewport, and the
   money card she IS looking at still shows the old number · V4/C5/E2 = 10 · added 2026-12-11
