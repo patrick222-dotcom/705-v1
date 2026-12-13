@@ -10974,9 +10974,13 @@ const run = async () => {
 
     /* G/H -- the legend. A mark she cannot read is the mirror of the mark she could not see, so
        the fade is explained in her own words, off the rendered DOM. */
-    const legLine = (ls) => (ls || []).find((t) => /Faded days are examples/.test(t)) || '';
+    /* "marks", not "days", since 2026-12-13b: the fade is per GLYPH, so a mixed day holds an
+       example and its CELL is not faded — the blind eval of §74 called the old word "flatly wrong"
+       on exactly that day, and §74 row H is the measurement behind it (0 faded cells, 2 faded
+       glyphs). The banner clause uses the same word for the same reason. */
+    const legLine = (ls) => (ls || []).find((t) => /Faded marks are examples/.test(t)) || '';
     ok('73 sample: the legend says what the fade means, in her words',
-      /Faded days are examples, not shifts you logged/.test(legLine(C.legends)),
+      /Faded marks are examples, not shifts you logged/.test(legLine(C.legends)),
       JSON.stringify(C.legends));
 
     /* I -- CONTROL, and it is §71's rule rather than tidiness: copy describing a setup she does
@@ -11233,6 +11237,43 @@ const run = async () => {
     ok('74 ex-key: the glyph is hidden from screen readers, so the sentence is heard once',
       K.glyphHidden === 'true', String(K.glyphHidden));
 
+    /* J -- THE BLIND EVAL'S OWN TOP ASK, shipped the same night. It scored this build 7 and said
+       what was missing in one sentence: the banner gives her the RULE and never the ANSWER, so she
+       can look for faded marks but cannot confirm she found them all, and the only place the number
+       appeared was inside a dialog headed "Clear the sample?" — a destructive-looking prompt is not
+       where you go to learn a count. What is asserted is not that a number is present but that it
+       is THE SAME number the confirm will act on: the banner is what she reads, the confirm is what
+       actually gets deleted, and a build where those two disagree is a banner that lies. Both are
+       `sampleShiftCount`, so this pins them to one source rather than to two literals. */
+    const confirmCount74 = await (async () => {
+      const opened = await page74.evaluate(() => {
+        const b = [...document.querySelectorAll('.est-banner button')]
+          .find((x) => /Clear the sample/i.test((x.innerText || '').trim()));
+        if (!b) return false;
+        b.click();
+        return true;
+      });
+      if (!opened) return null;
+      await page74.waitForTimeout(400);
+      const txt = await page74.evaluate(() => {
+        const d = document.querySelector('.cdlg');
+        return d ? (d.innerText || '').replace(/\s+/g, ' ').trim() : null;
+      });
+      /* Dismissed, never confirmed: this row must not change her data, and the rows after it still
+         need the seeded state. */
+      await page74.evaluate(() => {
+        const b = [...document.querySelectorAll('.cdlg .crow button')]
+          .find((x) => !/Clear it/i.test((x.innerText || '').trim()));
+        if (b) b.click();
+      });
+      await page74.waitForTimeout(300);
+      return txt;
+    })();
+    const nIn = (t) => { const m = /(\d+) example shift/.exec(t || ''); return m ? Number(m[1]) : null; };
+    ok('74 ex-key: the banner names HOW MANY, and it is the number the confirm will act on',
+      nIn(K.text) === 3 && nIn(confirmCount74) === 3,
+      `banner ${JSON.stringify(K.text)} / confirm ${JSON.stringify(confirmCount74)}`);
+
     /* F -- the claim is TRUE where it is made. */
     ok('74 ex-key: and the calendar really is fading those shifts where the clause says so',
       K.fadedGlyphs >= 3, `${K.fadedGlyphs} faded glyphs / ${K.fadedCells} faded cells`);
@@ -11252,9 +11293,13 @@ const run = async () => {
        — but the glyphs still fade, so the sentence is still true and must still show. Gating on
        faded DAYS instead of seeded SHIFTS is the plausible edit, and it fails exactly here. */
     const M = await boot74(seedMixed74).then(() => readKey74());
+    /* The count is read here too, and that is what makes it DERIVED rather than decorative: this
+       seed holds 2 seeded shifts beside 2 of her own, so a hardcoded literal reads 3 and the
+       likelier wrong-variable edit — `shiftCount`, the total — reads 4. Row J's seed cannot tell
+       any of the three apart, because there every shift is seeded. */
     ok('74 ex-key: a mixed day fades no CELL, but the glyphs still fade — so the clause still shows',
-      M.present === true && M.fadedCells === 0 && M.fadedGlyphs >= 2,
-      `present ${M.present} / cells ${M.fadedCells} / glyphs ${M.fadedGlyphs}`);
+      M.present === true && M.fadedCells === 0 && M.fadedGlyphs >= 2 && nIn(M.text) === 2,
+      `present ${M.present} / cells ${M.fadedCells} / glyphs ${M.fadedGlyphs} / count ${nIn(M.text)}`);
 
     /* I -- CONTROL. Year view paints no cells at all, so there is nothing faded to point at and
        the clause would be describing a screen she is not looking at. This is the trap the year-view

@@ -48,6 +48,17 @@ and the push P0 it pointed at was fixed the same day.
   action. Pin it with a hit test (`elementFromPoint` at each cell's centre), never with a geometry
   comparison: §73 deleted a cell-size row for being unfalsifiable, and the reason this was invisible
   for so long is that every assertion about the calendar reads cells by selector.
+  **Confirmed independently a second time 2026-12-13b, by the blind eval of §74, which also found a
+  SECOND coverer**: at its own natural scroll position **16 of 47** fully-visible cells failed a
+  centre hit test, and the real-dated ones were covered by `BUTTON.fab` *and* by `DIV.disclaimer`
+  ("Day amounts are estimated take-home."), which sits over the bottom row of cells. It also drove
+  the consequence end to end rather than inferring it: with an example day scrolled onto the FAB's
+  centre line, `elementFromPoint(291.6, 617.7)` returned `BUTTON.fab` with `cell.contains(e) ===
+  false`, and a real click there opened the sheet headed **"Add a shift / Sun, Dec 13"** — today,
+  not the day under the finger. So the fix has to clear BOTH overlays, and a bottom-padding fix
+  sized only to the FAB would leave the disclaimer row covered; the hit test that pins it must
+  therefore cover every visible cell rather than a sample. Two independent confirmations, two
+  different scroll positions, two different covering elements.
 
 ### P3 (found 2026-12-10 by the blind eval of #250 — both PRE-EXISTING, neither caused by that build)
 - [ ] **The custom-bonus field starts at `0`, so typing 36 reads "036"** (P3 ·

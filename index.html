@@ -5870,7 +5870,7 @@ function App(){
             {hasSampleShifts && calView!=='year' &&
               <div className="s ex-key">
                 <i className="glyph" aria-hidden="true">{glyphFor('night')}</i>
-                <span>Examples look faded on the calendar — the shifts you add don't.</span>
+                <span>Your {sampleShiftCount} example shift{sampleShiftCount===1?'':'s'} look{sampleShiftCount===1?'s':''} faded on the calendar — the shifts you add don't.</span>
               </div>}
             <div className="row">
               {estimateMode && <button onClick={()=>{ setShowSettings(true); track('estimate_sharpened', {mode:estimateMode}, user?.id); }}>{estimateMode==='sample' ? 'Enter my rate' : 'Sharpen it'}</button>}
@@ -6010,7 +6010,7 @@ function App(){
                   have is noise -- so this retires itself the moment "Clear the sample" lands. */}
               {hasSampleShifts &&
                 <div className="legend" style={{marginTop:6}}>
-                  <span><i className="glyph" style={{color:'var(--muted-2)',opacity:.45}}>{glyphFor('night')}</i>Faded days are examples, not shifts you logged</span>
+                  <span><i className="glyph" style={{color:'var(--muted-2)',opacity:.45}}>{glyphFor('night')}</i>Faded marks are examples, not shifts you logged</span>
                 </div>}
               <div className="disclaimer">Day amounts are estimated take-home.</div>
             </div>

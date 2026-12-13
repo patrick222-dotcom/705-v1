@@ -10,6 +10,18 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Open
 
+- [ ] **The paycheck card never says part of the money is an example** — new-grad-nia · the hero
+  reads `Projected take-home $4,036 · 72 hrs · 6 shifts` and *Your paycheck math* reads
+  `Gross $5,184 → Take-home $4,036` with **four of those six shifts seeded**, and not one word on
+  either card says so · V4/C5/E2 = 10 · added 2026-12-13b (blind eval of §74, its strongest
+  finding). Her words: the careful marking *"stops exactly where her question starts"* — her stated
+  goal is "what will I actually take home", and §73/§74 mark the calendar and the day sheet while
+  the number she actually came for is unmarked. The amber banner does qualify it ("Starting
+  schedule… a starting schedule from your answers"), so the gap is that the qualification is not ON
+  the figure. **Check first:** a count or a label is display-only, but anything that computes an
+  example-free figure is wage core and goes to a dedicated session — `periodPaycheck` would have to
+  be called on a filtered shift set, which is exactly the line the hard lines draw.
+
 - [ ] **Year view says nothing about examples, while the legend under it explains a fade** —
   new-grad-nia · December reads `92 hrs · $3,976 · 8 shifts` with six of them seeded and no hint,
   and all three legends render there although year view paints no cells · V2/C5/E2 = 5 · added
