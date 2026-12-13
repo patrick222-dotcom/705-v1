@@ -308,6 +308,13 @@
   .cell .dots i.ev{background:transparent;border:1.3px solid #9A9082;box-sizing:border-box;width:6px;height:6px}
   .cell .amt{font-weight:700;font-size:10px;color:var(--money-ink);margin-top:1px}
   .cell .note-mark{position:absolute;top:7px;right:7px;width:5px;height:5px;border-radius:50%;background:var(--sage)}
+  /* A seeded ("show me what this looks like") day, faded so it reads as provisional at a glance.
+     Deliberately NOT a dashed border: `.cell.empty` already owns dashed for out-of-month days,
+     and one treatment carrying two meanings is worse than no treatment at all. It costs ZERO
+     height, because it only restyles nodes the cell already renders -- the rule 2026-12-10b
+     measured, where a second line on a chip cost 0px since the padding was already there. */
+  .cell.sample .dots i.glyph{opacity:.45}
+  .cell.sample .amt{color:var(--muted-2);font-weight:600}
   .cell.has{background:#fff}
   /* ACTIVE pay-period wash — faint, deliberately below .qf-on (quick-fill highlighting must
      still win when both apply) and below .today's ring (a box-shadow, so it's unaffected either way) */
@@ -4775,8 +4782,12 @@ function App(){
 
   const shiftCount = useMemo(()=> Object.values(shifts).reduce((a,arr)=>a+(arr?arr.length:0),0),[shifts]);
   /* Any seeded (onboarding / example) shift still in the planner. Keeps the estimate banner up,
-     with "Clear the sample", for as long as one is there. */
-  const hasSampleShifts = useMemo(()=> Object.values(shifts).some(arr=>(arr||[]).some(x=>x && x.patternId===SAMPLE_PATTERN_ID)),[shifts]);
+     with "Clear the sample", for as long as one is there -- and since the mark shipped, the legend
+     line and the number in the clear-the-sample confirm. A count rather than a boolean because
+     "removes the 6 example shifts" is the concrete form of "anything you added yourself stays":
+     she can count the faded days and see the two agree before she taps. */
+  const sampleShiftCount = useMemo(()=> Object.values(shifts).reduce((a,arr)=>a+(arr||[]).filter(x=>x && x.patternId===SAMPLE_PATTERN_ID).length,0),[shifts]);
+  const hasSampleShifts = sampleShiftCount>0;
   const periodShiftCount = useMemo(()=>{
     const periodKeys = new Set(days.map(keyOf));
     return Object.keys(shifts).reduce((a,k)=> a + (periodKeys.has(k) ? (shifts[k]?.length||0) : 0), 0);
@@ -4984,7 +4995,7 @@ function App(){
   /* Pull back exactly the seeded fortnight — matched on SAMPLE_PATTERN_ID, so anything the nurse
      logged herself while looking around survives untouched. Mirrors removePatternShifts(). */
   const clearSample = async ()=>{
-    if(!(await confirmAsync('This removes the example shifts so you can start on your own schedule. Anything you added yourself stays.',{title:'Clear the sample?',confirm:'Clear it'}))) return;
+    if(!(await confirmAsync(`This removes the ${sampleShiftCount} example shift${sampleShiftCount===1?'':'s'} so you can start on your own schedule. Anything you added yourself stays.`,{title:'Clear the sample?',confirm:'Clear it'}))) return;
     setShifts(prev=>{
       const next = {};
       Object.entries(prev).forEach(([k,arr])=>{ const keep = arr.filter(x=>x.patternId!==SAMPLE_PATTERN_ID); if(keep.length) next[k]=keep; });
@@ -5972,6 +5983,13 @@ function App(){
                 {EVENT_KINDS.map(k=>
                   <span key={k}><i style={{background:'transparent',border:'1.3px solid '+EVENT_KIND_META[k].color,boxSizing:'border-box'}}></i>{EVENT_KIND_META[k].label}</span>)}
               </div>
+              {/* Only while seeded shifts remain. A mark she cannot read is the mirror of the mark
+                  she cannot see, and the rule from §71 is that copy describing a setup she does not
+                  have is noise -- so this retires itself the moment "Clear the sample" lands. */}
+              {hasSampleShifts &&
+                <div className="legend" style={{marginTop:6}}>
+                  <span><i className="glyph" style={{color:'var(--muted-2)',opacity:.45}}>{glyphFor('night')}</i>Faded days are examples, not shifts you logged</span>
+                </div>}
               <div className="disclaimer">Day amounts are estimated take-home.</div>
             </div>
           </div>
@@ -6459,12 +6477,22 @@ function Calendar({days,keyOf,statOf,differentials,shifts,dayEvents,notes,onPick
     const hasShift=arr.length>0, hasEvent=evs.length>0, has=hasShift||hasEvent;
     const hasNote=!!(notes&&notes[k]);
     const hasOT = arr.some(s=>s.isOvertime);
+    /* Every shift on this day came from the seeded starter schedule, so the day IS an example and
+       now says so -- measured before this, a seeded day and a day she logged herself rendered
+       byte-identically (same `cell has`, same `~$673`, same colors, same aria-label shape), so the
+       banner could say "clear them once your real ones are in" while nothing on screen said which.
+       `every`, not `some`, on purpose: a day where she has logged her own shift beside a seeded one
+       is NOT an example day, and the per-row `Example` tag in the day sheet is what tells those two
+       apart. The mark tracks exactly what "Clear the sample" will remove, which is the half she
+       could not check before -- so a seeded shift she has since corrected stays marked, because
+       clearSample still matches it on `patternId`. */
+    const allSample = hasShift && arr.every(s=>s && s.patternId===SAMPLE_PATTERN_ID);
     const qfOn = qfActive && arr.some(s=>s.templateId===qfTemplateId);
     const isToday = k===today;
     const isActive = !!periodAnchor && periodStartOf(k,periodAnchor)===periodAnchor;
     nodes.push(
-      <button key={k} data-date={k} className={'cell'+(has?' has':'')+(qfOn?' qf-on':'')+(isToday?' today':'')+(isActive?' pp-active':'')} onClick={()=>onPick(k)} aria-label={dt.toDateString()
-          + (hasShift ? ', ' + arr.length + ' shift' + (arr.length===1?'':'s') : '')
+      <button key={k} data-date={k} className={'cell'+(has?' has':'')+(allSample?' sample':'')+(qfOn?' qf-on':'')+(isToday?' today':'')+(isActive?' pp-active':'')} onClick={()=>onPick(k)} aria-label={dt.toDateString()
+          + (hasShift ? ', ' + arr.length + (allSample?' example':'') + ' shift' + (arr.length===1?'':'s') : '')
           + (hasEvent ? ', ' + evs.map(e=>EVENT_KIND_META[e.kind]?.label||'event').join(', ') : '')
           + (t.g>0 ? ', about ' + fmt(Math.round(t.g*keepRatio)) + ' take-home' : '')
           + (hasOT ? ', includes overtime' : '')
@@ -7072,6 +7100,11 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
                   {s.isOvertime && <span className="ot-tag" style={{fontSize:12,fontWeight:700,color:'var(--money-ink)'}}>{otTagOf(s)}</span>}
                   {minTagOf(s) && <span className="min-tag" style={{fontSize:12,fontWeight:700,color:'var(--money-ink)'}}>{minTagOf(s)}</span>}
                   {s.bonusType!=='none' && <span style={{fontSize:12,color:'var(--muted)'}}>{BONUS_LABEL[s.bonusType]}</span>}
+                  {/* Per ROW, where the calendar's mark is per DAY: this is the only surface that can
+                      tell a seeded shift from one she logged on the same day, and it is also the
+                      answer to "will Clear the sample take mine too?" -- the tag marks exactly what
+                      it will remove. */}
+                  {s.patternId===SAMPLE_PATTERN_ID && <span className="ex-tag" style={{fontSize:11.5,fontWeight:700,color:'var(--muted-2)'}}>Example</span>}
                   {s.id===editingId && <span className="edit-tag" style={{fontSize:11.5,fontWeight:700,color:'var(--sage)'}}>Editing below</span>}
                 </span>
                 <span style={{display:'flex',alignItems:'center',gap:10,flex:'0 0 auto'}}>

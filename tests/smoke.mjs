@@ -131,6 +131,7 @@ const SECTIONS = [
   [70, 'the shift-type chips say what each one pays'],
   [71, 'SHIFT DIFFERENTIALS says the rows do not stack'],
   [72, 'a logged shift can be corrected in place'],
+  [73, 'the starter schedule says it is an example'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -10790,6 +10791,279 @@ const run = async () => {
     await ctx72.close();
   }
 
+  /* ---- 73. the starter schedule says it is an example -------------------------------------
+   * Onboarding seeds a believable fortnight tagged `SAMPLE_PATTERN_ID` so the hero is not $0, and
+   * the banner says so in words -- "clear them once your real ones are in". MEASURED before this
+   * section: a seeded day and a day she logged herself rendered BYTE-IDENTICALLY -- same
+   * `cell has` class, same `~$673`, same `rgb(11,93,60)` amount, same glyph opacity, same
+   * aria-label shape -- so the one thing the banner asks her to do was the one thing the screen
+   * could not help her do. She can neither trust the schedule (is that mine or the app's?) nor
+   * dare clear it (will it take my real shift too?).
+   *
+   * Four surfaces, one claim. The calendar fades a day whose shifts are ALL seeded; the legend
+   * says what the fade means, and only while there is something faded to explain; the day sheet
+   * tags the seeded ROWS, which is the only surface that can split a mixed day; and the
+   * clear-the-sample confirm names the count, so she can count the faded days and see the two
+   * agree before she taps.
+   *
+   * DISPLAY ONLY (Invariant 3). Nothing here computes or re-prices anything: `patternId` is
+   * already on the shift, `sampleShiftCount` counts rows rather than money, and row D re-reads
+   * the amount TEXT on a faded cell to pin that the figure itself did not move. The extracted
+   * core is byte-identical.
+   *
+   * `every`, not `some`, is the load-bearing choice and rows C and K are the pair that holds it:
+   * a day holding her own shift beside a seeded one is NOT an example day, and the per-row tag is
+   * what tells those two apart. Row B2 guards the trap underneath it -- `[].every()` is `true`,
+   * so an empty day would mark itself without the `hasShift &&`.
+   *
+   * NINE measured breaks, every non-control row covered by at least one. Rows B, B2, C, I and K
+   * are CONTROLS: they must stay GREEN, and each is the row a plausible wrong implementation
+   * fails -- `some` for C, no `hasShift` guard for B2, an unconditional legend for I, a tag on
+   * every row for K. Reads go through one `evaluate` so a missing node comes back as a value
+   * rather than a 30s locator timeout (§50/§51, and the 12-09 rule). */
+  if (want(73)) {
+    const ctx73 = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York' });
+    const err73 = [];
+    const page73 = await ctx73.newPage();
+    if (STEP_TIMEOUT) { page73.setDefaultTimeout(STEP_TIMEOUT); page73.setDefaultNavigationTimeout(30000); }
+    page73.on('pageerror', (e) => err73.push(e.message));
+
+    const SAMPLE73 = '__sample__';
+    const SEEDED73 = '2026-09-08';   // all seeded      -> faded
+    const HERS73 = '2026-09-09';     // all hers        -> untouched (control)
+    const MIXED73 = '2026-09-10';    // one of each     -> NOT faded (control), tagged per row
+    const EMPTY73 = '2026-09-11';    // no shifts       -> NOT faded (control for [].every())
+    /* Three seeded shifts across two days, so the confirm's count is a number no other figure in
+       this seed coincides with: 3 seeded, 2 hers, 5 in all. A build that counts shifts rather
+       than seeded shifts reads 5 and fails row M on magnitude, not merely on identity. */
+    const mk = (over) => ({ id: 1, shiftType: 'night', hours: 12, bonusType: 'none',
+      customBonus: 0, isOvertime: false, ...over });
+    const seed73 = {
+      setupComplete: true, baseRate: 62,
+      shifts: {
+        [SEEDED73]: [mk({ id: 101, patternId: SAMPLE73 })],
+        [HERS73]: [mk({ id: 102 })],
+        [MIXED73]: [mk({ id: 103, patternId: SAMPLE73 }), mk({ id: 104, shiftType: 'base', hours: 8 })],
+        '2026-09-14': [mk({ id: 105, patternId: SAMPLE73 })],
+      },
+    };
+    await page73.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+      [STORAGE_KEY, seed73]);
+
+    const boot73 = async () => {
+      await page73.goto(url, { waitUntil: 'domcontentloaded' });
+      const ok0 = await page73.waitForSelector('.avatar', { timeout: 20000 }).then(() => true).catch(() => false);
+      if (ok0) await page73.waitForTimeout(700);
+      return ok0;
+    };
+    ok('73 sample: the planner boots with a seeded starter schedule', await boot73());
+
+    /* One read for every geometry and style row, so a size can never be compared against a
+       different layout pass than the one it names. Styles are COMPUTED, never read off the CSS
+       source -- a rule that exists and does not apply is the thing this is meant to catch. */
+    const readCal = () => page73.evaluate((keys) => {
+      const cell = (k) => {
+        const el = document.querySelector(`.cell[data-date="${k}"]`);
+        if (!el) return null;
+        const amt = el.querySelector('.amt');
+        const g = el.querySelector('.dots i.glyph');
+        const r = el.getBoundingClientRect();
+        return {
+          sample: el.classList.contains('sample'),
+          aria: el.getAttribute('aria-label') || '',
+          amt: amt ? amt.textContent.trim() : null,
+          amtColor: amt ? getComputedStyle(amt).color : null,
+          glyphOpacity: g ? Number(getComputedStyle(g).opacity) : null,
+          w: Math.round(r.width), h: Math.round(r.height),
+        };
+      };
+      const legends = [...document.querySelectorAll('.legend')].map((l) => (l.innerText || '').replace(/\s+/g, ' ').trim());
+      return {
+        seeded: cell(keys[0]), hers: cell(keys[1]), mixed: cell(keys[2]), empty: cell(keys[3]),
+        legends,
+        faded: [...document.querySelectorAll('.cell.sample')].map((e) => e.getAttribute('data-date')).sort(),
+      };
+    }, [SEEDED73, HERS73, MIXED73, EMPTY73]);
+
+    const C = await readCal();
+
+    /* A -- THE HEADLINE. */
+    ok('73 sample: a day whose shifts all came from the starter schedule is marked as an example',
+      !!C.seeded && C.seeded.sample === true, JSON.stringify(C.seeded));
+
+    /* B -- CONTROL. A day she logged herself is untouched. Without this the whole section passes
+       on a build that fades every cell with a shift on it, which is worse than no mark -- and that
+       is break 11, measured, because a control nothing can turn red is not a control. */
+    ok('73 sample: CONTROL — a day she logged herself is NOT marked',
+      !!C.hers && C.hers.sample === false, JSON.stringify(C.hers));
+
+    /* B2 -- CONTROL for `[].every() === true`. An empty day has no shifts, so `every` is
+       vacuously true and the `hasShift &&` guard is the only thing between that and a calendar
+       where every blank day claims to be an example. */
+    ok('73 sample: CONTROL — an EMPTY day is not an example day ([].every() is true)',
+      !!C.empty && C.empty.sample === false, JSON.stringify(C.empty));
+
+    /* C -- CONTROL, and the row that holds `every` over `some`. The obvious implementation passes
+       A and B and fails only here. */
+    ok('73 sample: CONTROL — a day holding her own shift beside a seeded one is NOT an example day',
+      !!C.mixed && C.mixed.sample === false, JSON.stringify(C.mixed));
+
+    /* And the set, so a build that marks something this seed does not name fails on the whole
+       calendar rather than on the four days spelled out above. */
+    ok('73 sample: exactly the two all-seeded days are faded, no others',
+      C.faded.join(',') === [SEEDED73, '2026-09-14'].sort().join(','), C.faded.join(',') || '(none)');
+
+    /* D -- the mark is a mark, not just a class name: the CSS must actually apply. Computed, and
+       compared against the day she logged herself rather than against a literal, so a palette
+       change cannot quietly turn this into a tautology. Also pins that the FIGURE did not move --
+       the fade is display only (Invariant 3). */
+    ok('73 sample: the faded day really renders faded — muted amount, dimmed glyph, same figure',
+      !!C.seeded && !!C.hers
+        && C.seeded.amtColor !== C.hers.amtColor
+        && C.seeded.glyphOpacity !== null && C.seeded.glyphOpacity < 0.95
+        && C.hers.glyphOpacity === 1
+        && C.seeded.amt === C.hers.amt,
+      JSON.stringify({ seeded: [C.seeded && C.seeded.amtColor, C.seeded && C.seeded.glyphOpacity, C.seeded && C.seeded.amt],
+        hers: [C.hers && C.hers.amtColor, C.hers && C.hers.glyphOpacity, C.hers && C.hers.amt] }));
+
+    /* E -- the words exist in the DOM, which is the accessible half and the only half a screen
+       reader gets: a fade is invisible to it. Asserted off the rendered attribute (§64's rule). */
+    ok('73 sample: the cell says "example" to a screen reader, and an ordinary day still does not',
+      !!C.seeded && /\b1 example shift\b/.test(C.seeded.aria)
+        && !!C.hers && /\b1 shift\b/.test(C.hers.aria) && !/example/i.test(C.hers.aria),
+      JSON.stringify({ seeded: C.seeded && C.seeded.aria, hers: C.hers && C.hers.aria }));
+
+    /* The mark costs ZERO height on the calendar -- measured at 46x46 for a faded cell and 46x46
+       for an ordinary one, because it only restyles nodes the cell already renders (the
+       2026-12-10/12-10b rule applied rather than re-learned). That measurement is RECORDED here
+       and deliberately NOT a row: `.cell` is `aspect-ratio:1/1` inside a fixed 7-column grid, so
+       two cells in one grid have equal width and therefore equal height BY CONSTRUCTION, whatever
+       either one contains. A row comparing them is green on every possible edit -- the
+       unfalsifiable-geometry trap a row was deleted for on 2026-12-12. The place the same property
+       CAN fail is the day sheet, where the tag shares a flex-wrap line with the description, and
+       that is row F below. */
+
+    /* G/H -- the legend. A mark she cannot read is the mirror of the mark she could not see, so
+       the fade is explained in her own words, off the rendered DOM. */
+    const legLine = (ls) => (ls || []).find((t) => /Faded days are examples/.test(t)) || '';
+    ok('73 sample: the legend says what the fade means, in her words',
+      /Faded days are examples, not shifts you logged/.test(legLine(C.legends)),
+      JSON.stringify(C.legends));
+
+    /* I -- CONTROL, and it is §71's rule rather than tidiness: copy describing a setup she does
+       NOT have is noise. A second load with nothing seeded must show no fade and no legend line.
+       The obvious implementation -- render the line unconditionally -- passes G and fails only
+       here. */
+    const seedNoSample = { setupComplete: true, baseRate: 62, shifts: { [HERS73]: [mk({ id: 102 })] } };
+    await page73.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+      [STORAGE_KEY, seedNoSample]);
+    await boot73();
+    const C2 = await readCal();
+    ok('73 sample: CONTROL — with nothing seeded, no day is faded and the legend line is gone',
+      C2.faded.length === 0 && legLine(C2.legends) === '' && !!C2.hers && C2.hers.sample === false,
+      JSON.stringify({ faded: C2.faded, legends: C2.legends }));
+
+    /* ---- the day sheet: per-ROW truth, which is the only place a mixed day can be split ---- */
+    /* Re-seed the real blob. `addInitScript` stacks, so the later script wins on every
+       navigation from here. */
+    await page73.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+      [STORAGE_KEY, seed73]);
+    const openDay73 = async (k) => {
+      await boot73();
+      await page73.evaluate((key) => { const el = document.querySelector(`.cell[data-date="${key}"]`); if (el) el.click(); }, k);
+      const open = await page73.waitForSelector('.sheet .preview', { timeout: 8000 }).then(() => true).catch(() => false);
+      /* `.sheet` animates up from translateY(40px) over .26s — §69 row E and §72 both failed a
+         correct build on a read taken before it settles. */
+      if (open) await page73.waitForTimeout(450);
+      return open;
+    };
+    const readRows = () => page73.evaluate(() => {
+      const sheet = document.querySelector('.sheet');
+      if (!sheet) return null;
+      const lab = [...sheet.querySelectorAll('.sec-lab')].find((e) => e.textContent.trim() === 'ON THIS DAY');
+      const block = lab ? lab.parentElement : null;
+      const rows = block ? [...block.querySelectorAll('.row-item')] : [];
+      return {
+        rows: rows.length,
+        texts: rows.map((r) => (r.innerText || '').replace(/\s+/g, ' ').trim()),
+        /* Scoped to the row's DESCRIPTION span (its first child), never the whole row: that is
+           where the OT and "Editing below" tags live, so the tag cannot push the Edit/Remove
+           buttons around. A tag found anywhere in the row would pass a build that put it in the
+           button group. */
+        tagged: rows.map((r) => {
+          const body = r.firstElementChild;
+          return !!(body && [...body.querySelectorAll('.ex-tag')].length);
+        }),
+        heights: rows.map((r) => Math.round(r.getBoundingClientRect().height)),
+      };
+    });
+
+    ok('73 sample: the mixed day opens', await openDay73(MIXED73));
+    const R = await readRows();
+
+    /* J -- THE HEADLINE for this surface. */
+    ok('73 sample: in the day sheet, the seeded shift is tagged Example',
+      !!R && R.rows === 2 && R.tagged[0] === true && /Example/.test(R.texts[0] || ''),
+      JSON.stringify(R));
+
+    /* F -- and the tag costs no height HERE, which is where height is actually at risk: it shares
+       a `flex-wrap` line with the description, so copy one word too long reflows the row onto a
+       second line and moves every control below it. Compared against the untagged row on the SAME
+       day, so it is one layout pass and one width. Unlike the calendar version this can fail, and
+       break 11 is a longer tag. */
+    ok('73 sample: the Example tag does not reflow the row it sits on',
+      !!R && R.heights.length === 2 && R.heights[0] === R.heights[1], JSON.stringify(R && R.heights));
+
+    /* K -- CONTROL, the per-row half of `every`. On this one day, her own shift is NOT tagged:
+       this is the surface that answers "will Clear the sample take mine too?", so a build that
+       tags every row is the dangerous direction and fails only here. */
+    ok('73 sample: CONTROL — her own shift on that same day is NOT tagged',
+      !!R && R.tagged[1] === false && !/Example/.test(R.texts[1] || ''),
+      JSON.stringify(R && R.texts));
+
+    /* ---- the confirm: the number she is shown is the number that goes ---- */
+    await boot73();
+    const clearText = await page73.evaluate(() => {
+      const b = [...document.querySelectorAll('.est-banner button')]
+        .find((x) => /Clear the sample/i.test((x.innerText || '').trim()));
+      if (!b) return null;
+      b.click();
+      return true;
+    });
+    const dlg = await page73.waitForSelector('.cdlg .cm', { timeout: 6000 }).then(() => true).catch(() => false);
+    const msg = dlg ? await page73.evaluate(() => (document.querySelector('.cdlg .cm').innerText || '').replace(/\s+/g, ' ').trim()) : '';
+
+    /* M -- the count is the seeded count (3), not the shift count (5) and not a hardcoded word. */
+    ok('73 sample: "Clear the sample" asks about the 3 seeded shifts by number',
+      clearText === true && /\bthe 3 example shifts\b/.test(msg), JSON.stringify({ clearText, msg }));
+
+    /* N -- and the FLOOR under it: that number is what actually leaves. Without this, M is a
+       sentence rather than a promise -- and it is the sentence she is being asked to trust with
+       the two shifts she typed herself. */
+    const confirmed = await page73.evaluate(() => {
+      const b = [...document.querySelectorAll('.cdlg .crow button')].find((x) => /Clear it/i.test((x.innerText || '').trim()));
+      if (!b) return false;
+      b.click();
+      return true;
+    });
+    await page73.waitForTimeout(900);
+    const after = await page73.evaluate((k) => {
+      try {
+        const sh = JSON.parse(localStorage.getItem(k) || '{}').shifts || {};
+        const all = Object.values(sh).flat().filter(Boolean);
+        return { total: all.length, ids: all.map((x) => x.id).sort((a, b) => a - b),
+          seeded: all.filter((x) => x.patternId === '__sample__').length };
+      } catch (_) { return null; }
+    }, STORAGE_KEY);
+    ok('73 sample: and exactly those 3 go — her own two survive, by id',
+      confirmed === true && !!after && after.total === 2 && after.seeded === 0
+        && after.ids.join(',') === '102,104', JSON.stringify(after));
+
+    const real73 = err73.filter((e) => !isExpectedNetwork(e));
+    ok('73 sample: no page errors across section 73', real73.length === 0, real73[0] || '');
+    await ctx73.close();
+  }
+
 
 
   await browser.close();
@@ -10914,8 +11188,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 71 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 71,
+    ok('roll-call: a full run means all 72 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 72,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58

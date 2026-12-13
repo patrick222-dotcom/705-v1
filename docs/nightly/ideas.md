@@ -32,10 +32,6 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   the shift type"* and *"I still had to scroll to find it"* — so this is the remaining half of
   that build, not a nicety. C 4 → 5.
 
-- [ ] **Mark the starter schedule as examples, on the calendar and in the day sheet** —
-  new-grad-nia · a seeded sample day and a real logged day render identically (`☾ ~$411`), so she
-  neither trusts the schedule nor dares clear it · V4/C5/E2 = 10 · added 2026-12-09 (12-09 persona
-  pass). `SAMPLE_PATTERN_ID` is already on the shift and is read by nothing in `Calendar`.
 - [ ] **A percent-type differential can be created in Settings** — float-pool-frank · the pay math
   and the sanitizer already support it, but only `+$` and `×` are offered, and a stored one renders
   as `+$12` · V3/C4/E2 = 6 · added 2026-12-09 (12-04 persona pass). Check first: display only, or
@@ -46,6 +42,15 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   confirm the nightly only offers a choice the Settings flow already offers.
 
 ## Shipped / dropped (newest first, max 30 lines)
+
+- [x] **Mark the starter schedule as examples, on the calendar and in the day sheet** —
+  new-grad-nia · V4/C5/E2 = 10 · added 2026-12-09, SHIPPED 2026-12-13. **Bet:** *"I can finally
+  see which days are the app's examples and which are mine — so I cleared the samples without
+  worrying it would take my real shifts."* **Predicted eval: 7.** Measured before: a seeded day
+  and one she logged rendered BYTE-IDENTICALLY. Four surfaces — faded cell (zero layout), legend
+  line, per-ROW tag in the day sheet, and the count in the confirm. `every` not `some`, and
+  `[].every()` is `true`, so without the `hasShift` guard every blank day marks itself. §73,
+  **thirteen measured breaks**, every row covered.
 
 - [x] **Tapping the shift row itself opens the correction** — veteran-charge-val · V3/C5/E1 = 15 ·
   added 2026-12-12 (blind eval of #259), SHIPPED 2026-12-12b. **Bet:** *"I tapped the shift and it
@@ -64,11 +69,3 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   closing the sheet COMMITTED a pending correction, plus an accidental undelete, both fixed the
   same night in #260. §72, 21 rows, 18 breaks.
 
-- [x] **The weekend hint reads the START time, not just the lit chip** — per-diem-priya ·
-  V3/C5/E1 = 15 · SHIPPED 2026-12-11, eval **6** against a predicted 6; the eval found the
-  `inferShiftType` threshold reads 17:00–18:59 as a day shift, which is live in the import too →
-  `BACKLOG.md`, P1 wage-core. §68, nine breaks.
-
-- [x] **Settings explains that a shift has one type** — night-shift-nadia · V4/C4/E1 = 16 ·
-  SHIPPED 2026-12-11, eval **7** against a predicted 6; the eval found the sentence half true (the
-  per-hour add-ons DO stack) and the other half shipped the same night. §71, fifteen breaks.
