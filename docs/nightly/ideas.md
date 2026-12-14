@@ -60,6 +60,21 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   added 2026-12-09 (12-04 persona pass). Check first: marking sets a field the pay math reads, so
   confirm the nightly only offers a choice the Settings flow already offers.
 
+- [ ] **The paycheck figure admits a COUNT, and the money is far more lopsided than the count
+  suggests** — new-grad-nia · "4 of these 6 shifts are examples" sounds like two thirds; clearing
+  the sample took the figure from `$4,558 / 72 hrs / 6 shifts` to `$1,252 / 24 hrs / 2 shifts`, so
+  **73%** of the number she was reading was the app's guess · V4/C5/E3 = 6.7 · added 2026-12-14b
+  (blind eval of §76, its top ask). Her words: she wanted *"$3,306 of this $4,558 is the app's
+  guess, $1,252 is yours"*, and today the only way to learn that is to tap **Clear it**, which has
+  no undo. Two further findings share the root: the full breakdown's Take-home row sits 414px below
+  the note and says nothing, and the overtime paragraph (*"Includes $713.00 of overtime — 20 hrs
+  past 40 in a week"*) is **100% sample-generated** and stated as fact, which for a nurse fuzzy on
+  overtime rules teaches a confident and fictional thing about her schedule. **Check first — this is
+  almost certainly NOT a nightly:** an example-free figure is `periodPaycheck` on a filtered shift
+  set, which moves a displayed dollar figure and is Invariant 3's dedicated session. The nightly-safe
+  fragment, if any, is qualifying the overtime paragraph when the period holds seeded shifts, with no
+  second figure computed.
+
 ## Shipped / dropped (newest first, max 30 lines)
 
 - [x] **The paycheck card never says part of the money is an example** — new-grad-nia ·
@@ -86,23 +101,6 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   row E refused this exact trade and is GREEN under break 3 now, because HOURS has 168px of slack
   above it — the trade stopped existing rather than stopped being guarded.
 
-- [x] **The banner that says "clear the sample" says what the examples LOOK like** —
-  new-grad-nia · V3/C5/E1 = 15 · added 2026-12-13, SHIPPED 2026-12-13b. **Bet:** *"I knew which
-  days were the app's examples before I even reached the calendar — the banner told me what to
-  look for."* **Predicted eval: 6.** Measured before: the banner sits at 167-328 with the fold at
-  664, the only line decoding the fade is at 1287, and NO faded cell is on screen with the banner.
-  The clause carries the faded mark itself, gated on seeded SHIFTS (not faded days — break 8) and
-  on month view. §74, **nine measured breaks**, every row covered. The idea's own framing was
-  corrected by the measurement: the legend is 83px under the grid, not "1,325px down a 2,250px
-  page", so the gap is banner-to-legend, not grid-to-legend.
-
-- [x] **Mark the starter schedule as examples, on the calendar and in the day sheet** —
-  new-grad-nia · V4/C5/E2 = 10 · added 2026-12-09, SHIPPED 2026-12-13. **Bet:** *"I can finally
-  see which days are the app's examples and which are mine — so I cleared the samples without
-  worrying it would take my real shifts."* **Predicted eval: 7.** Measured before: a seeded day
-  and one she logged rendered BYTE-IDENTICALLY. Four surfaces — faded cell (zero layout), legend
-  line, per-ROW tag in the day sheet, and the count in the confirm. `every` not `some`, and
-  `[].every()` is `true`, so without the `hasShift` guard every blank day marks itself. §73,
-  **thirteen measured breaks**, every row covered.
-
+- [x] _(2026-12-13b: the banner says what the examples look like, eval 7 vs predicted 6 — §74)_
+- [x] _(2026-12-13: mark the starter schedule as examples, eval 7 vs predicted 7 — §73)_
 - [x] _(2026-12-12b: the shift-row tap, eval 3 vs predicted 7 — detail in CLAUDE.md §72 and the scorecard)_
