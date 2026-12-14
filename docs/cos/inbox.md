@@ -7,6 +7,21 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-14b · nightly · **The paycheck figure now says how much of it is an example.** §73 faded
+  the seeded shifts on the calendar and §74 said above the fold what a fade means; the figure she
+  actually came for said nothing. Measured with four of the period's six shifts seeded: the hero read
+  `$3,276 · 64 hrs · 6 shifts`, "Where it goes" and the paycheck-math modal both read `Gross pay
+  $4,208`, and the only two mentions of "example" on the page were in the dismissible banner at the
+  top. One sentence built once and handed to all three, gated on the PAY PERIOD rather than the blob.
+  Display only — counts of rows, core byte-identical. §76, nine measured breaks. **Two for the
+  cabinet.** (a) The eval found the clause rendering at **2.70:1** against the 4.5:1 AA floor, because
+  `--muted-2` is the cream cards' grey and the hero is dark; fixed the same night and now pinned by a
+  contrast row, which is a question nothing in this repo had ever asked of a string. (b) **CI
+  falsified a row this container called green** — a fold assertion read 652 here and 669 on the
+  runner, because a 56-character sentence wraps on different font metrics; the row was replaced with a
+  height budget, and the standing lesson is that a pixel threshold near the fold is not a guard.
+  → **attach: none.**
+
 - 2026-12-14 · nightly · **The Add-a-shift sheet is ordered by how often she touches it.**
   Measured on an iPhone 13: the sheet is 1,317px in a 611px window and the two sections a nurse
   touches on almost no shift sat above the three she sets on nearly every one — MINIMUM PAY (court /
