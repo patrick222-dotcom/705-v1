@@ -135,9 +135,12 @@
   .hero .lbl{font-size:12.5px;font-weight:600;color:#9A9DAB}
   .hero .num{font-family:'Bricolage Grotesque';font-weight:800;color:var(--mint);font-size:clamp(46px,12vw,64px);line-height:1;letter-spacing:-.03em;margin:8px 0 14px}
   .bd-note{font-size:11.5px;line-height:1.5;color:var(--muted);background:var(--glass);border:1px solid var(--glass-line);border-radius:10px;padding:8px 10px;margin:-2px 0 10px}
-  /* The starter-schedule caveat on the paycheck figure. Sized and coloured like the hero's own
-     secondary ink so it reads as part of the card, not as a second banner inside it. */
-  .hero .ex-note{font-size:12px;line-height:1.45;color:var(--muted-2);margin:-6px 0 12px}
+  /* The starter-schedule caveat on the paycheck figure. The colour is the hero's OWN secondary
+     ink (#9A9DAB, the same as .lbl above), not `--muted-2`: that token is the warm grey for the
+     cream cards, and on this dark card it renders at 2.70:1 against the 4.5:1 AA floor -- measured,
+     which made the one sentence on the card she most needs to read the hardest to read on it
+     (the figure is 7.23:1 and even "Projected take-home" is 5.15:1). Section 76 row A3 holds it. */
+  .hero .ex-note{font-size:12px;line-height:1.45;color:#9A9DAB;margin:-6px 0 12px}
   .hero .chips{display:flex;flex-wrap:wrap;gap:8px}
   .hero .chip{background:rgba(255,255,255,.08);color:#D9DBE4;padding:7px 12px;border-radius:var(--r-pill);font-weight:600;font-size:12.5px}
   .hero .more{margin-top:14px;font-weight:600;font-size:12.5px;color:#8E92A0;display:inline-flex;align-items:center;gap:4px}

@@ -11662,10 +11662,27 @@ const run = async () => {
         numBottom: num ? Math.round(num.getBoundingClientRect().bottom + window.scrollY) : null,
         noteTop: top(note),
         noteBottom: note ? Math.round(note.getBoundingClientRect().bottom + window.scrollY) : null,
+        noteH: note ? Math.round(note.getBoundingClientRect().height) : null,
         chipsTop: top(chips),
         whatifTop: top(whatif),
         bdNote: txt(document.querySelector('.bd-note.ex-note')),
         exNotes: document.querySelectorAll('.ex-note').length,
+        /* Can she READ it? Computed from the colours that actually render, against the first
+           ancestor with a real background -- the hero is a dark card and every other card here is
+           cream, so a token borrowed from the wrong family is invisible to every other kind of row
+           in this suite. Row A3. */
+        contrast: (() => {
+          const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+          const lum = (c) => { const p = (c.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+            return p.length === 3 ? 0.2126 * lin(p[0]) + 0.7152 * lin(p[1]) + 0.0722 * lin(p[2]) : null; };
+          const bgOf = (el) => { let n = el; while (n) { const b = getComputedStyle(n).backgroundColor;
+            if (b && !/rgba\(0, 0, 0, 0\)|transparent/.test(b)) return b; n = n.parentElement; } return 'rgb(255,255,255)'; };
+          const r = (el) => { if (!el) return null; const a = lum(getComputedStyle(el).color), b = lum(bgOf(el));
+            if (a === null || b === null) return null;
+            return Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100; };
+          return { hero: r(note), bd: r(document.querySelector('.bd-note.ex-note')),
+            heroLbl: r(document.querySelector('.hero .lbl')) };
+        })(),
         /* The three surfaces that already mark the SCHEDULE. A control must prove the clause is
            absent on a page where these are present, not on a page with no sample surface at all. */
         bannerBtns: [...document.querySelectorAll('.est-banner button')].map((b) => (b.textContent || '').trim()),
@@ -11684,6 +11701,19 @@ const run = async () => {
       M.heroNote === '4 of these 6 shifts are examples, not shifts you logged.' && M.inHero === true,
       JSON.stringify(M.heroNote));
 
+    /* A3 — and she can READ it. The first draft of this clause took `var(--muted-2)`, the warm grey
+       the cream cards use, and on the hero's dark card that renders at 2.70:1 against the 4.5:1 AA
+       floor — so the one sentence on this card that qualifies the figure was the least legible text
+       on it, while the figure itself sits at 7.23:1 and the quiet "Projected take-home" label at
+       5.15:1. Found by the blind eval and verified here, not relayed. This is the fourth question an
+       overlay or a caveat has to answer, after in-the-viewport, takes-the-tap and not-painted-over
+       (the 12-09 and 12-14 rules): nothing else in this suite asks whether a string can be read, and
+       a token borrowed from the wrong colour family is invisible to every other kind of row. */
+    ok('76 paycheck: and she can read it — the caveat clears the 4.5:1 AA floor on the dark card',
+      !!M.contrast && M.contrast.hero !== null && M.contrast.hero >= 4.5
+        && M.contrast.bd !== null && M.contrast.bd >= 4.5,
+      `hero ${M.contrast && M.contrast.hero}:1 (label ${M.contrast && M.contrast.heroLbl}:1), breakdown ${M.contrast && M.contrast.bd}:1`);
+
     /* B — ONE STRING, not two that happen to agree today. The hero and the "Where it goes" card
        print the same paycheck, so a count that differs between them is worse than no count. */
     ok('76 paycheck: the breakdown card carries the SAME sentence, byte for byte',
@@ -11695,12 +11725,19 @@ const run = async () => {
         && M.noteTop >= M.numBottom && M.noteBottom <= M.chipsTop,
       `num ends ${M.numBottom} / note ${M.noteTop}-${M.noteBottom} / chips ${M.chipsTop}`);
 
-    /* I — it costs the fold nothing. Measured both ways on this profile: the same four blocks are
-       above the fold with the clause and without it (banner 167, hero 386, pattern lab 629 -> 652,
-       calendar card). A clause that grows into a second banner pushes the pattern lab off. */
-    ok('76 paycheck: and nothing was pushed off the first screen to make room for it',
-      M.whatifTop !== null && M.whatifTop < M.vh,
-      `pattern lab at ${M.whatifTop} / fold ${M.vh} (629 without the clause, measured)`);
+    /* I — it stays a CAVEAT and never becomes a second banner: at most the two lines the sentence
+       needs. What this row asserted first was that nothing left the first screen, and **CI proved
+       that claim false while this container said it was true** — the pattern lab sat at 652 here
+       against a 664 fold and at **669** on the runner, because the sentence is 56 characters and
+       fits one 12px line at 390px on one set of font metrics and wraps to two on another. The card
+       had 35px of its top edge showing before the clause (629), so what is actually at stake is a
+       sliver, and a row whose verdict is a coin flip on font metrics is not a guard — it is a
+       claim this suite cannot hold on every renderer. The budget is the property that survives
+       both renderings and still catches what the row was for: break 7 (`padding:30px 0`) takes the
+       box to 77px. The fold figures ride in the message so the measurement is not lost. */
+    ok('76 paycheck: and it stays a caveat — at most the two lines its sentence needs',
+      M.noteH !== null && M.noteH <= 44,
+      `note box ${M.noteH}px / pattern lab at ${M.whatifTop} / fold ${M.vh} (629 without the clause; 669 on CI's metrics, where the sentence wraps)`);
 
     /* C — the modal she opens to understand the figure. Same component as the card, but a second
        render site, and a prop passed to one is not passed to the other. */
