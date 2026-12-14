@@ -133,6 +133,7 @@ const SECTIONS = [
   [72, 'a logged shift can be corrected in place'],
   [73, 'the starter schedule says it is an example'],
   [74, 'the banner says what the examples look like'],
+  [75, 'the Add-a-shift sheet is ordered by how often she touches it'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -9799,8 +9800,13 @@ const run = async () => {
     ok('69 bonus: FLOOR — the sheet is taller than its window, so the fold is real',
       !!a && a.scrollH > a.fold, a ? `${a.scrollH} > ${a.fold}` : 'no sheet');
 
-    /* E — the placement, as pixels. This is the row that fails on the variant that puts BONUS
-       up beside SHIFT TYPE: it reads better and costs the HOURS chips their place on screen. */
+    /* E — the placement, as pixels. This WAS the row that failed on the variant that puts BONUS
+       up beside SHIFT TYPE: it read better and cost the HOURS chips their place on screen.
+       **Since §75 (2026-12-14) that variant costs nothing and this row no longer refuses it** —
+       the two rare sections moved below STARTS, so HOURS sits at 383 with 168px of slack and
+       lifting BONUS to the top leaves it at 495, on screen (measured as §75's break 3, which
+       leaves this row GREEN). Kept because it still catches anything that adds ~250px above
+       HOURS, but the ORDER is held by §75 row B now, not here. */
     ok('69 bonus: CONTROL — the HOURS chips are still on screen when the sheet opens',
       !!a && a.hours.length === 4 && a.hours.every((h) => h.onScreen),
       a ? JSON.stringify(a.hours) : 'no sheet');
@@ -10044,10 +10050,14 @@ const run = async () => {
     ok('70 types: CONTROL — so the HOURS chips §69 measured are still on screen',
       !!A && A.hours.length === 4 && A.hours.every((h) => h.onScreen),
       A ? JSON.stringify(A.hours) : 'no sheet');
-    /* The BONUS row §69 lifted from 699 to 632. An equality, not a bound: it is the exact pixel
-       a taller chip would spend, and 632 is what both builds measure. */
+    /* The BONUS row §69 lifted from 699 to 632, and §75 took it to 464 on 2026-12-14 by moving
+       MINIMUM PAY and MEAL BREAK below STARTS. Still an equality, not a bound, for the same
+       reason: it is the exact pixel a taller chip would spend, so a `.chip-sel` that stops
+       paying for its second line out of its own padding shows up here as surely as before. The
+       re-base is deliberate and was forced by the FULL run — the narrowed one was green, which
+       is the 12-10b rule paying for itself again. */
     ok('70 types: CONTROL — and the BONUS chips §69 lifted have not been pushed back down',
-      !!A && A.bonusRel === 632, A ? `bonusRel=${A.bonusRel}` : 'no sheet');
+      !!A && A.bonusRel === 464, A ? `bonusRel=${A.bonusRel}` : 'no sheet');
 
     /* F — the dot and the button survived the markup change: the chip went from a text node to
        nested spans, so "it still lights on one tap" has to be re-proved rather than assumed. */
@@ -11322,6 +11332,188 @@ const run = async () => {
     await ctx74.close();
   }
 
+  /* ===================== 75: the sheet is ordered by how often she touches it ================
+   * The Add-a-shift sheet is 1,317px in a 611px window, and two sections a nurse touches on
+   * almost no shift sat ABOVE the ones she sets on every shift: MINIMUM PAY (court / call-back /
+   * report) at rel 359 and MEAL BREAK at 443, while HOURS was at 527 and BONUS at 608 — the
+   * BONUS chips at 632 and 684, both below the fold. §69 put those chips there deliberately and
+   * its row E refuses the other variant: lifting BONUS up beside SHIFT TYPE costs the HOURS
+   * chips their place, and a wrong `hours` misprices the whole shift where a missing charge
+   * differential is ~5% of it. Re-ordering the two RARE sections is what buys the same ground
+   * with nothing traded away, which is why §69's own comment filed it and did not take it.
+   *
+   * Measured, same seed, before → after: HOURS 527 → 359, BONUS 608 → 440 (chips 632/684 →
+   * 464/516, all four on screen), STARTS 744 → 576, MINIMUM PAY 359 → 667, MEAL BREAK 443 → 751.
+   * `scrollHeight` is 1,317 both ways — a reorder moves nodes, it does not add any — so the
+   * zero-height claim is kept HERE in the comment rather than as a row: moving blocks inside one
+   * column cannot change the column's height, so no edit this build could make would turn such a
+   * row red (the 12-13 tautology, caught by asking rather than by a break).
+   *
+   * Display only (Invariant 3): not one expression moved, only the order of the JSX blocks, and
+   * the extracted core is byte-identical. The one byte of COPY that had to change is row F —
+   * MINIMUM PAY's hint said "Log the hours you actually worked below", and HOURS is now above it.
+   */
+  if (want(75)) {
+    const ctx75 = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York' });
+    const err75 = [];
+    const page75 = await ctx75.newPage();
+    if (STEP_TIMEOUT) { page75.setDefaultTimeout(STEP_TIMEOUT); page75.setDefaultNavigationTimeout(30000); }
+    page75.on('pageerror', (e) => err75.push(e.message));
+    await page75.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+      [STORAGE_KEY, { ...SEEDED_STATE, baseRate: 62 }]);
+    await page75.goto(url, { waitUntil: 'domcontentloaded' });
+    await page75.waitForSelector('.avatar', { timeout: 20000 });
+
+    /* Opened through a calendar cell, the route §67/§68/§69 take, and every read below is
+       guarded through a boolean rather than a locator wait: a break that removes a control must
+       fail its row, not abort the run on a 30s timeout (§50, §51, and the 12-09 rule). */
+    const open75 = await page75.evaluate(() => {
+      const el = document.querySelector('.cell[data-date]'); if (el) el.click(); return !!el;
+    });
+    const up75 = open75 && await page75.waitForSelector('.sheet[aria-label="Add a shift"] .preview', { timeout: 8000 })
+      .then(() => true).catch(() => false);
+    /* `.sheet` slides up from translateY(40px) over .26s, so a geometry read taken the moment
+       `.preview` exists is 40px low — §68's readDay and §69's openSheet wait for the same reason. */
+    if (up75) await page75.waitForTimeout(350);
+
+    const read75 = () => page75.evaluate(() => {
+      const sh = document.querySelector('.sheet[aria-label="Add a shift"]');
+      if (!sh) return null;
+      const shr = sh.getBoundingClientRect();
+      const rel = (el) => Math.round(el.getBoundingClientRect().top - shr.top);
+      const onScreen = (el) => { const r = el.getBoundingClientRect();
+        return r.top >= 0 && r.bottom <= window.innerHeight && r.height > 0; };
+      const pv = sh.querySelector('.preview');
+      const chips = (sel) => [...sh.querySelectorAll(sel)].map((b) => ({
+        t: (b.innerText || '').trim(), rel: rel(b), onScreen: onScreen(b),
+        /* Reachability, not just visibility: the money card is pinned over this ground, so a
+           chip can be on screen and still take no tap (the 12-09 hit-test rule). */
+        hit: (() => { const r = b.getBoundingClientRect();
+          const el2 = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return !!el2 && (el2 === b || b.contains(el2)); })(),
+      }));
+      const startInp = sh.querySelector('[aria-label="Shift start time"]');
+      return {
+        scrollTop: Math.round(sh.scrollTop), fold: sh.clientHeight, scrollH: sh.scrollHeight,
+        labs: [...sh.querySelectorAll('.sec-lab')].map((l) => ({ t: (l.innerText || '').trim(), rel: rel(l) })),
+        bonus: chips('[role="group"][aria-label="Bonus"] .chip-sel'),
+        hours: chips('.hrs .hc'),
+        start: startInp ? { rel: rel(startInp), onScreen: onScreen(startInp) } : null,
+        minHint: ((sh.innerText || '')
+          .match(/Log the hours you actually worked (above|below)/) || [''])[0],
+        minField: !!sh.querySelector('[aria-label="Minimum paid hours"]'),
+        pv: pv ? { top: rel(pv), position: getComputedStyle(pv).position } : null,
+      };
+    });
+
+    const s75 = up75 ? await read75() : null;
+    ok('75 order: FLOOR — the sheet opened at the top and really does scroll, so "the fold" is a claim',
+      !!s75 && s75.scrollTop === 0 && s75.scrollH > s75.fold,
+      s75 ? `scrollTop ${s75.scrollTop} / ${s75.scrollH} > ${s75.fold}` : `open=${open75}`);
+
+    const lab = (t) => (s75 ? s75.labs.findIndex((l) => l.t === t) : -1);
+    /* FLOOR for row B: an order is only a claim if all five sections are actually rendered. The
+       MEAL BREAK one is conditional on `mealMins > 0`, which the default job carries. */
+    ok('75 order: FLOOR — all five reordered sections are on the sheet to be ordered',
+      lab('SHIFT TYPE') >= 0 && lab('HOURS') >= 0 && lab('BONUS') >= 0
+        && lab('STARTS (OPTIONAL)') >= 0 && lab('MINIMUM PAY (OPTIONAL)') >= 0 && lab('MEAL BREAK') >= 0,
+      s75 ? s75.labs.map((l) => l.t).join(' | ') : 'no sheet');
+
+    /* A — THE CLAIM, in pixels. All four BONUS chips are on screen when the sheet opens, which
+       is exactly the ground §69 row E refused to buy by trading HOURS away. */
+    ok('75 order: THE CLAIM — all four BONUS chips are on screen the moment the sheet opens',
+      !!s75 && s75.bonus.length === 4 && s75.bonus.every((c) => c.onScreen),
+      s75 ? JSON.stringify(s75.bonus.map((c) => [c.rel, c.onScreen])) : 'no sheet');
+
+    /* B — the MECHANISM, as relative order rather than as pixels, so "it happened to fit on this
+       phone" cannot pass for the reorder. Asserted as order and not as rel values because the
+       rels move with every copy change above them. */
+    ok('75 order: the two sections she touches on almost no shift now sit BELOW the universal ones',
+      lab('SHIFT TYPE') < lab('HOURS') && lab('HOURS') < lab('BONUS')
+        && lab('BONUS') < lab('STARTS (OPTIONAL)')
+        && lab('STARTS (OPTIONAL)') < lab('MINIMUM PAY (OPTIONAL)')
+        && lab('MINIMUM PAY (OPTIONAL)') < lab('MEAL BREAK'),
+      s75 ? s75.labs.map((l) => `${l.t}@${l.rel}`).join(' | ') : 'no sheet');
+
+    /* There is no row here for "the HOURS chips did not pay for this", and that absence is
+       deliberate. They went 551 → 383, but after this reorder NOTHING can turn such a row red:
+       HOURS now carries 168px of slack above it, so even lifting BONUS to the top — §69 row E's
+       refused variant, measured here as break 3 — leaves it at 495 and on screen. That cuts both
+       ways and is this build's one finding about the SUITE: §69 row E asserts exactly that and
+       is GREEN under break 3 now, where before tonight it was the row that refused the variant.
+       The trade it named has stopped existing rather than stopped being guarded, so §75 row B
+       holds the ORDER from here and the figures stay in this comment (the 12-13 rule: a row
+       whose outcome something else forces is not a test). */
+
+    /* D — the start-time field came up with them: 768 → 600, inside the opening window. Only its
+       top, honestly: at 600 in a 611px window its bottom is still past the cut, so the row says
+       what is true rather than claiming the whole field fits. */
+    ok('75 order: the start-time field is inside the opening window now, not 157px past it',
+      !!s75 && !!s75.start && s75.start.rel < s75.fold,
+      s75 && s75.start ? `rel ${s75.start.rel} vs fold ${s75.fold}` : 'no field');
+
+    /* E — CONTROL on the hit test, for the controls this build PUT on screen. The money card is
+       pinned over exactly this ground (§67), so "on screen" and "takes a tap" are two claims and
+       the second is the one a thumb cares about. */
+    ok('75 order: CONTROL — and every one of those BONUS chips takes a tap, not the money card',
+      !!s75 && s75.bonus.length === 4 && s75.bonus.every((c) => c.hit),
+      s75 ? JSON.stringify(s75.bonus.map((c) => [c.t, c.hit])) : 'no sheet');
+
+    /* F — nothing was lost on the way down: MINIMUM PAY still opens its own field. Driven rather
+       than looked at, because a reorder that leaves a section inert is the failure to fear. */
+    const courtTapped = await page75.evaluate(() => {
+      const row = document.querySelector('.sheet[aria-label="Add a shift"] [role="group"][aria-label="Minimum pay"]');
+      if (!row) return false;
+      const b = [...row.querySelectorAll('.chip-sel')][0];
+      if (!b) return false;
+      b.click();
+      return true;
+    });
+    if (courtTapped) await page75.waitForTimeout(250);
+    const s75b = courtTapped ? await read75() : null;
+    ok('75 order: MINIMUM PAY still works from its new place — one tap opens its hours field',
+      courtTapped && !!s75b && s75b.minField === true, `tapped=${courtTapped} field=${s75b && s75b.minField}`);
+
+    /* F2 — and so does the OTHER moved section. Two sections went down and a row that drives one
+       of them says nothing about the other; a reorder that leaves a block inert is the failure to
+       fear, and it is silent. Driven, not looked at. */
+    const mealFlipped = await page75.evaluate(() => {
+      const sh = document.querySelector('.sheet[aria-label="Add a shift"]');
+      if (!sh) return null;
+      const b = [...sh.querySelectorAll('.chip-sel')].find((x) => /never got my/i.test(x.innerText || ''));
+      if (!b) return null;
+      const before = b.getAttribute('aria-pressed');
+      b.click();
+      return { before };
+    });
+    /* `aria-pressed` read in the same tick as the click is the value React has not re-rendered
+       yet — measured: it came back 'false' with the toggle working. Read it after the wait. */
+    if (mealFlipped) await page75.waitForTimeout(300);
+    const mealAfter = mealFlipped ? await page75.evaluate(() => {
+      const sh = document.querySelector('.sheet[aria-label="Add a shift"]');
+      if (!sh) return null;
+      const b = [...sh.querySelectorAll('.chip-sel')].find((x) => /never got my/i.test(x.innerText || ''));
+      return { pressed: b ? b.getAttribute('aria-pressed') : null,
+        said: /Logged with the date/.test(sh.innerText || '') };
+    }) : null;
+    ok('75 order: MEAL BREAK still works from its new place — the toggle flips and explains itself',
+      !!mealFlipped && mealFlipped.before === 'false'
+        && !!mealAfter && mealAfter.pressed === 'true' && mealAfter.said === true,
+      `${JSON.stringify(mealFlipped)} -> ${JSON.stringify(mealAfter)}`);
+
+    /* G — the copy that pointed DOWN at HOURS. It read "Log the hours you actually worked below"
+       and HOURS is now above it, so the one sentence in this sheet that names a direction had to
+       move with the blocks. Read off the rendered DOM, never grepped: copy that is not asserted
+       off the screen is deleted by the next rewrite (the 12-09 rule, from #238). */
+    ok('75 order: and its hint points at HOURS the right way now — "worked above", not "below"',
+      !!s75b && s75b.minHint === 'Log the hours you actually worked above',
+      s75b ? JSON.stringify(s75b.minHint) : 'no sheet');
+
+    const real75 = err75.filter((e) => !isExpectedNetwork(e));
+    ok('75 order: no page errors across section 75', real75.length === 0, real75[0] || '');
+    await ctx75.close();
+  }
+
 
 
   await browser.close();
@@ -11446,8 +11638,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 73 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 73,
+    ok('roll-call: a full run means all 74 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 74,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58
