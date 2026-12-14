@@ -7,6 +7,19 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-14 · nightly · **The Add-a-shift sheet is ordered by how often she touches it.**
+  Measured on an iPhone 13: the sheet is 1,317px in a 611px window and the two sections a nurse
+  touches on almost no shift sat above the three she sets on nearly every one — MINIMUM PAY (court /
+  call-back / report) at rel 359 and MEAL BREAK at 443, while HOURS was at 527 and the BONUS chips
+  at 632/684, below the fold. Both rare sections moved below STARTS: HOURS 359, BONUS 440 (chips
+  464/516, all four on screen and hit-tested reachable behind the pinned money card), STARTS 744 →
+  576. `scrollHeight` 1,317 either way — a reorder adds no height — and the extracted core is
+  byte-identical. This is the ground §69 row E refused to buy by trading the HOURS chips away.
+  §75, seven measured breaks. **One thing for the cabinet: tonight's build retired a NEIGHBOURING
+  section's guard.** §69 row E is the row that refused this trade and it is green under break 3
+  now, because HOURS has 168px of slack — the trade stopped existing rather than stopped being
+  guarded, and nothing but running §69 under §75's own break would have said so. → **attach: none.**
+
 - 2026-12-13b · nightly · **The banner now says what an example LOOKS like, before she meets one.**
   §73 taught the calendar to fade the starter schedule; nothing said what a fade meant anywhere she
   reads first. Measured on an iPhone 13: the banner asking her to "clear them once your real ones

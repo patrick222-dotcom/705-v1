@@ -38,18 +38,11 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   exactly this reason and the hint did not get the same treatment. Note the overlap with the
   sheet-reorder idea below — if STARTS moves up, this may solve itself, so measure before
   building. Hit-test anything that overlays (§67 row H, the 12-09 rule).
-
-- [ ] **Order the Add-a-shift sheet by how often she touches each control** —
-  veteran-charge-val · the sheet is 1317px in a 611px window and two RARE sections sit above the
-  universal ones: MINIMUM PAY (court/call-back) and MEAL BREAK are at rel 359 and 443 while HOURS
-  is at 527 and BONUS at 608 · V4/C5/E2 = 10 · added 2026-12-10 (measured while shipping §69).
-  This is what would put BONUS above the fold for free instead of trading HOURS for it — §69's
-  row E exists because that trade was refused. Move the two rare sections below STARTS and
-  everything a nurse sets on every shift fits above the fold. Pure JSX order, no state; re-check
-  §67's hit-test rows, which read controls at a scroll position. **The blind eval of #250 priced
-  the trade the same night**, scoring 7/10 and saying in as many words that BONUS *"is not up with
-  the shift type"* and *"I still had to scroll to find it"* — so this is the remaining half of
-  that build, not a nicety. C 4 → 5.
+  **Partly answered 2026-12-14:** the reorder shipped and STARTS went 744 → 576 with its field at
+  600, inside the 611px opening window, so she no longer scrolls ~157px to reach it and the hint
+  under SHIFT TYPE (~250) is on screen at the same scroll position. What is NOT measured is where
+  the keyboard puts the view once the time input has focus, which is the thing the eval actually
+  complained about — measure that before building anything, because the fix may now be nothing.
 
 - [ ] **A percent-type differential can be created in Settings** — float-pool-frank · the pay math
   and the sanitizer already support it, but only `+$` and `×` are offered, and a stored one renders
@@ -61,6 +54,17 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   confirm the nightly only offers a choice the Settings flow already offers.
 
 ## Shipped / dropped (newest first, max 30 lines)
+
+- [x] **Order the Add-a-shift sheet by how often she touches each control** —
+  veteran-charge-val · V4/C5/E2 = 10 · added 2026-12-10, SHIPPED 2026-12-14. **Bet:** *"Everything
+  I set on a shift was right there when the sheet opened — I didn't have to scroll down to find
+  the charge-pay chips."* **Predicted eval: 7.** MINIMUM PAY and MEAL BREAK moved below STARTS:
+  HOURS 527 → 359, BONUS 608 → 440 (chips 632/684 → 464/516, all four on screen), STARTS 744 → 576,
+  and `scrollHeight` 1,317 both ways — a reorder adds no height. The one byte of copy a pure
+  reorder had to change is MINIMUM PAY's hint, which said "worked BELOW" about a HOURS section now
+  above it. §75, **seven measured breaks**, every row covered. **It also retired a guard:** §69
+  row E refused this exact trade and is GREEN under break 3 now, because HOURS has 168px of slack
+  above it — the trade stopped existing rather than stopped being guarded.
 
 - [x] **The banner that says "clear the sample" says what the examples LOOK like** —
   new-grad-nia · V3/C5/E1 = 15 · added 2026-12-13, SHIPPED 2026-12-13b. **Bet:** *"I knew which
@@ -81,14 +85,4 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   `[].every()` is `true`, so without the `hasShift` guard every blank day marks itself. §73,
   **thirteen measured breaks**, every row covered.
 
-- [x] **Tapping the shift row itself opens the correction** — veteran-charge-val · V3/C5/E1 = 15 ·
-  added 2026-12-12 (blind eval of #259), SHIPPED 2026-12-12b. **Bet:** *"I tapped the shift and it
-  opened right up — I didn't have to hunt for the little Edit link."* **Predicted eval: 7.**
-  Measured before: the row's description was a dead 233x41px span beside a 40x44px `Edit`, with
-  `cursor:auto`. Row taps stand down while she is correcting a row, because re-tapping would
-  reload stored values over her pending change and the sheet looks identical either way. The
-  scroll half of the idea was measured and DECLINED — `HOURS` is 25px below the fold on Edit, not
-  102px, and the money card is already pinned. §72, **five breaks**, two of which found faults in
-  my own assertions. **Eval 3 against a predicted 7** — it reported a data-loss bug as live; the
-  finding was real but PRE-EXISTING and unreachable by a finger (436 cells covered), and the fix
-  is `key={sheetDate}` in #263. Full detail in CLAUDE.md §72 and the 12-12b scorecard row.
+- [x] _(2026-12-12b: the shift-row tap, eval 3 vs predicted 7 — detail in CLAUDE.md §72 and the scorecard)_

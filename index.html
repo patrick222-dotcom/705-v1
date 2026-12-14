@@ -7208,8 +7208,64 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
           <div style={{fontSize:11.5,color:'var(--muted-2)',lineHeight:1.5,marginBottom:16}}>{otMultOf({isOvertime:true, otMult})}× is applied to your <b>differential rate</b> — a night/weekend shift earns {otMultOf({isOvertime:true, otMult})}×(base + differential), not just ×base. Per-hour add-ons (charge, preceptor, on-call) stay at face value. Paid 2× only past 12 hours? Log those hours as a second shift at 2×.</div>
         </React.Fragment>}
 
+        <div className="sec-lab">HOURS</div>
+        <div className="hrs" style={{marginBottom:12}}>
+          {[4,8,12,16].map(h=><button key={h} className={'hc'+(hours===h?' on':'')} aria-pressed={hours===h} onClick={()=>{ setHours(h); configDirtySinceAdd.current=true; }}>{h}h</button>)}
+          <div className="inp suf" style={{flex:1}}><NumInput value={hours} onCommit={v=>{ setHours(v); configDirtySinceAdd.current=true; }} step="0.5" min={0.1} max={24} ariaLabel="Hours" style={{padding:'11px 12px',textAlign:'center',fontWeight:700}}/></div>
+        </div>
+
+        {/* Charge, preceptor and on-call, as chips like every other control in this sheet. The
+            `<select>` this replaces was the ONLY native picker here, and measured 2026-12-10 it
+            opened at rel 699 in a 611px scroll window — 88px past the bottom, so a charge nurse
+            could not see the control she sets on every shift, or what any of the three pay,
+            without opening a wheel.
+            It sits after HOURS and not up beside SHIFT TYPE, and that placement was measured
+            rather than chosen: the block costs 136px, so above HOURS it puts BONUS on screen at
+            rel 275 and pushes the HOURS chips from 551 to 687, below the fold. Both controls have
+            a default that is right for most nurses and wrong for some (12 hours, no bonus), but a
+            wrong `hours` misprices the WHOLE shift (12 vs 8 is 33% off) where a missing charge
+            differential is ~5% of it — and HOURS is visible today, so trading it away is a
+            regression to pay for an improvement. Here nothing that is on screen today leaves it
+            and BONUS comes 91px closer (699 → 608, its chips at 632).
+            **That last 608 became 440 on 2026-12-14**, and not by moving this block again: the
+            two RARE sections that sat above HOURS — MINIMUM PAY and MEAL BREAK — went below
+            STARTS instead, which is the reorder this comment filed and declined to take. All
+            four chips are now on screen at 464/516, HOURS came up to 359, and `scrollHeight` is
+            1,317 either way, because a reorder moves nodes rather than adding any. Pinned by
+            `tests/smoke.mjs` §75; the order there is the claim, these pixels are the evidence.
+            Tapping the lit chip clears it back to 'none', exactly as MINIMUM PAY below clears
+            itself, so there is no "None" chip to tap and no fifth key to light. The labels are
+            BONUS_LABEL verbatim, the same bytes the logged-shift row already prints — nothing
+            here computes a figure (Invariant 3). */}
+        <div className="sec-lab">BONUS</div>
+        <div className="chips-grid" role="group" aria-label="Bonus" style={{marginBottom:bonusType==='custom'?10:16}}>
+          {BONUS_CHIPS.map(k=>(
+            <button key={k} className={'chip-sel'+(bonusType===k?' on':'')} aria-pressed={bonusType===k}
+              style={{justifyContent:'center',padding:'10px 6px',fontSize:12.5,minHeight:44}}
+              onClick={()=>{ setBonus(bonusType===k ? 'none' : k); if(bonusType===k) setCustomBonus(''); configDirtySinceAdd.current=true; }}>{BONUS_LABEL[k]}</button>
+          ))}
+        </div>
+        {bonusType==='custom' &&
+          <div className="inp pre" style={{marginBottom:16}}><span className="pfx">$</span><NumInput value={customBonus} onCommit={v=>{ setCustomBonus(v); configDirtySinceAdd.current=true; }} min={0} ariaLabel="Custom bonus per shift" placeholder="0.00"/></div>}
+
+        <div className="sec-lab">STARTS (OPTIONAL)</div>
+        <div className="inp" style={{marginBottom:16}}>
+          <input type="time" value={start} onChange={e=>{ setStart(e.target.value); configDirtySinceAdd.current=true; }} aria-label="Shift start time" />
+        </div>
+
         {/* Court, call-back and report pay: paid at least N hours whatever she actually worked
-            (docs/pay-events-spec.md). Closed by default; the kind is a label, the hours are the pay. */}
+            (docs/pay-events-spec.md). Closed by default; the kind is a label, the hours are the pay.
+            MINIMUM PAY and the MEAL BREAK block below it sit HERE, under STARTS, because the sheet
+            is ordered by how often a nurse touches a control rather than by how the sections were
+            added. They were at rel 359 and 443 in a 611px window while HOURS was at 527 and the
+            BONUS chips were at 632/684, below the fold — so the two sections she touches on almost
+            no shift were above the three she sets on nearly every one. Court/call-back/report pay
+            is exceptional by definition and the missed-lunch toggle is an exception report; both
+            are one scroll away, exactly where BONUS used to be. Measured 2026-12-14: HOURS
+            527 → 359, BONUS 608 → 440, STARTS 744 → 576, and MINIMUM PAY 359 → 667. The hint
+            below said "Log the hours you actually worked BELOW" and HOURS is now above it — that
+            word is the only copy a pure reorder had to change, and `tests/smoke.mjs` §75 reads it
+            off the rendered DOM rather than trusting this comment. */}
         <div className="sec-lab">MINIMUM PAY (OPTIONAL)</div>
         <div className="chips-grid" role="group" aria-label="Minimum pay" style={{gridTemplateColumns:'repeat(3,1fr)',marginBottom:payEvent?8:16}}>
           {PAY_EVENTS.map(k=>(
@@ -7224,7 +7280,7 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
             <div className="inp suf" style={{flex:1}}><NumInput value={minHours} onCommit={v=>{ setMinHours(v); configDirtySinceAdd.current=true; }} step="0.5" min={0} max={24} ariaLabel="Minimum paid hours" placeholder="e.g. 4" style={{padding:'11px 12px',textAlign:'center',fontWeight:700}}/></div>
             <span style={{fontSize:13}}>hours</span>
           </div>
-          <div style={{fontSize:11.5,color:'var(--muted-2)',lineHeight:1.5,marginBottom:16}}>Log the hours you actually worked below. If they come to less than this, you're paid this many at your {isOvertime ? otMultOf({isOvertime:true, otMult})+'× ' : ''}rate. Hours you didn't work don't count toward overtime.</div>
+          <div style={{fontSize:11.5,color:'var(--muted-2)',lineHeight:1.5,marginBottom:16}}>Log the hours you actually worked above. If they come to less than this, you're paid this many at your {isOvertime ? otMultOf({isOvertime:true, otMult})+'× ' : ''}rate. Hours you didn't work don't count toward overtime.</div>
         </React.Fragment>}
 
         {/* The meal break. Nested and off by default — a nurse who gets her lunch never touches
@@ -7246,47 +7302,6 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
               {' '}Logged with the date, so you have your own record of it. Whether it gets paid is your employer's process — check your stub.
             </div>}
         </React.Fragment>}
-
-        <div className="sec-lab">HOURS</div>
-        <div className="hrs" style={{marginBottom:12}}>
-          {[4,8,12,16].map(h=><button key={h} className={'hc'+(hours===h?' on':'')} aria-pressed={hours===h} onClick={()=>{ setHours(h); configDirtySinceAdd.current=true; }}>{h}h</button>)}
-          <div className="inp suf" style={{flex:1}}><NumInput value={hours} onCommit={v=>{ setHours(v); configDirtySinceAdd.current=true; }} step="0.5" min={0.1} max={24} ariaLabel="Hours" style={{padding:'11px 12px',textAlign:'center',fontWeight:700}}/></div>
-        </div>
-
-        {/* Charge, preceptor and on-call, as chips like every other control in this sheet. The
-            `<select>` this replaces was the ONLY native picker here, and measured 2026-12-10 it
-            opened at rel 699 in a 611px scroll window — 88px past the bottom, so a charge nurse
-            could not see the control she sets on every shift, or what any of the three pay,
-            without opening a wheel.
-            It sits after HOURS and not up beside SHIFT TYPE, and that placement was measured
-            rather than chosen: the block costs 136px, so above HOURS it puts BONUS on screen at
-            rel 275 and pushes the HOURS chips from 551 to 687, below the fold. Both controls have
-            a default that is right for most nurses and wrong for some (12 hours, no bonus), but a
-            wrong `hours` misprices the WHOLE shift (12 vs 8 is 33% off) where a missing charge
-            differential is ~5% of it — and HOURS is visible today, so trading it away is a
-            regression to pay for an improvement. Here nothing that is on screen today leaves it
-            and BONUS comes 91px closer (699 → 608, its chips at 632). The sheet is 1317px in a
-            611px window with two RARE sections above HOURS, and re-ordering those is what would
-            get this above the fold for free — `docs/nightly/ideas.md`, not tonight.
-            Tapping the lit chip clears it back to 'none', exactly as MINIMUM PAY above clears
-            itself, so there is no "None" chip to tap and no fifth key to light. The labels are
-            BONUS_LABEL verbatim, the same bytes the logged-shift row already prints — nothing
-            here computes a figure (Invariant 3). */}
-        <div className="sec-lab">BONUS</div>
-        <div className="chips-grid" role="group" aria-label="Bonus" style={{marginBottom:bonusType==='custom'?10:16}}>
-          {BONUS_CHIPS.map(k=>(
-            <button key={k} className={'chip-sel'+(bonusType===k?' on':'')} aria-pressed={bonusType===k}
-              style={{justifyContent:'center',padding:'10px 6px',fontSize:12.5,minHeight:44}}
-              onClick={()=>{ setBonus(bonusType===k ? 'none' : k); if(bonusType===k) setCustomBonus(''); configDirtySinceAdd.current=true; }}>{BONUS_LABEL[k]}</button>
-          ))}
-        </div>
-        {bonusType==='custom' &&
-          <div className="inp pre" style={{marginBottom:16}}><span className="pfx">$</span><NumInput value={customBonus} onCommit={v=>{ setCustomBonus(v); configDirtySinceAdd.current=true; }} min={0} ariaLabel="Custom bonus per shift" placeholder="0.00"/></div>}
-
-        <div className="sec-lab">STARTS (OPTIONAL)</div>
-        <div className="inp" style={{marginBottom:16}}>
-          <input type="time" value={start} onChange={e=>{ setStart(e.target.value); configDirtySinceAdd.current=true; }} aria-label="Shift start time" />
-        </div>
 
         <div className="preview" aria-live="polite" aria-atomic="true">
           <div className="k">{editing ? 'This shift pays' : 'This shift adds'}</div>
