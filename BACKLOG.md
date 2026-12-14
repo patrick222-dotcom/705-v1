@@ -59,6 +59,14 @@ and the push P0 it pointed at was fixed the same day.
   sized only to the FAB would leave the disclaimer row covered; the hit test that pins it must
   therefore cover every visible cell rather than a sample. Two independent confirmations, two
   different scroll positions, two different covering elements.
+  **Confirmed a THIRD time 2026-12-14, by the blind eval of §75, with a new victim that is not a
+  calendar cell at all**: at the centre of the **Year** view toggle (rect 197,578,151,34)
+  `elementFromPoint` returns `BUTTON.fab`, so that control cannot be reached by a finger at ALL —
+  not "opens the wrong day" but "does not respond". 2 of 40 fully-visible cells failed the same
+  test in that pass, and a real tap at the centre of the Jan 8 cell opened the sheet headed
+  **"Add a shift — Mon, Dec 14"**. So the hit test that pins this must sweep every on-screen
+  CONTROL as well as every cell, and the Year toggle is the cheapest single row to start from:
+  it is always in the same place, it is never correct for it to be covered, and no seed is needed.
 
 ### P3 (found 2026-12-10 by the blind eval of #250 — both PRE-EXISTING, neither caused by that build)
 - [ ] **The custom-bonus field starts at `0`, so typing 36 reads "036"** (P3 ·

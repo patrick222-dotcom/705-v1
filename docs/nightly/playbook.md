@@ -85,8 +85,8 @@ the goals, the schedule, or the first five minutes. Gate-hardening, test-only an
 - Copy she reads is asserted off the rendered DOM, or the next rewrite deletes it.
   (seed 2026-12-09, from #238)
 - The blind eval is a second pair of eyes, not a score. Fix what it reports before the run ends,
-  and hit-test anything that overlays: nine green geometry rows missed a covered tap target.
-  (2026-12-09)
+  and an overlay needs all THREE questions — in the viewport, takes the tap, **not painted over**:
+  `pointer-events:none` passes the hit test through to a chip she cannot read. (2026-12-09, 2026-12-14)
 - Re-run EVERY break after every change, not just the new ones: a sibling guard silently took one
   break from 2 red to 0 red, and a seeded row looked like coverage at 41/0. (2026-12-09b)
 - Moving a control above the fold pushed something else below it — measure WHAT, and keep the one
