@@ -134,6 +134,7 @@ const SECTIONS = [
   [73, 'the starter schedule says it is an example'],
   [74, 'the banner says what the examples look like'],
   [75, 'the Add-a-shift sheet is ordered by how often she touches it'],
+  [76, 'the paycheck figure says part of it is an example'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -11549,6 +11550,216 @@ const run = async () => {
   }
 
 
+  /* ---- 76. the paycheck figure says part of it is an example ------------------------------
+     Section 73 faded the seeded shifts on the calendar and tagged their rows in the day sheet;
+     section 74 told her above the fold what a fade means. The blind eval of 74 then named where all
+     that careful marking stops: the FIGURE she came for. Measured on this profile before anything
+     was written, with four of the period's six shifts seeded — the hero read
+     `Projected take-home $3,276 · 64 hrs · 6 shifts`, the "Where it goes" card read
+     `Gross pay $4,208`, the "Your paycheck math" modal the same, and the only two occurrences of
+     the word "example" on the whole page were in the banner at the top, which names the SCHEDULE
+     and is dismissible on the `rough` branch.
+     One sentence, built once in `App` and handed to all three, so the count she reads on the
+     number and the count she reads in the breakdown cannot drift — row B asserts that identity
+     rather than merely that each surface says something.
+     Display only (Invariant 3): `periodSampleCount` counts ROWS, no expression moved, and the
+     extracted core is byte-identical. What this paycheck would be WITHOUT the examples is
+     `periodPaycheck` on a filtered set, which is a displayed dollar figure and a dedicated
+     session — so this names the count and never computes a second number.
+     The load-bearing gate is the PAY PERIOD, not the blob (row G): `hasSampleShifts` stays true
+     while she pages to a period holding none of the seeded fortnight, and that implementation
+     passes every other row here. */
+  if (want(76)) {
+    const ctx76 = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York' });
+    const err76 = [];
+    const page76 = await ctx76.newPage();
+    if (STEP_TIMEOUT) { page76.setDefaultTimeout(STEP_TIMEOUT); page76.setDefaultNavigationTimeout(30000); }
+    page76.on('pageerror', (e) => err76.push(e.message));
+
+    const SAMPLE76 = '__sample__';
+    const mk76 = (over) => ({ id: 1, shiftType: 'night', hours: 12, bonusType: 'none',
+      customBonus: 0, isOvertime: false, ...over });
+    /* Dates are relative to TODAY in this context's zone, never literals: on hydration the app
+       calls `currentPeriodStart()`, so it lands on the fortnight containing today whatever the
+       blob says. A seed with fixed dates would price an empty period — measured, the first draft
+       of this probe read `$0 · 0 hrs · 0 shifts` with six shifts in the blob — and would start
+       lying on some future date rather than failing. */
+    const todayNY76 = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+    const d76 = (n) => { const [y, m, d] = todayNY76.split('-').map(Number);
+      const dt = new Date(y, m - 1, d + n);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`; };
+    const base76 = { setupComplete: true, baseRate: 62, payPeriodStart: todayNY76 };
+
+    /* HEADLINE: four seeded, two of hers, all six inside this paycheck. */
+    const seedMixed76 = { ...base76, shifts: {
+      [d76(1)]: [mk76({ id: 201, patternId: SAMPLE76 })],
+      [d76(2)]: [mk76({ id: 202, patternId: SAMPLE76, shiftType: 'base' })],
+      [d76(3)]: [mk76({ id: 203, patternId: SAMPLE76 })],
+      [d76(8)]: [mk76({ id: 204, patternId: SAMPLE76, shiftType: 'base' })],
+      [d76(9)]: [mk76({ id: 205, shiftType: 'base', hours: 8 })],
+      [d76(10)]: [mk76({ id: 206, shiftType: 'base', hours: 8 })],
+    } };
+    /* CONTROL: the same six shifts, none of them seeded. `estimateMode:'rough'` is load-bearing
+       and not decoration — without it the whole estimate banner is absent and the row would pass
+       because there is no sample surface at all, which could never catch a clause that renders
+       unconditionally INSIDE a page that has examples elsewhere (the 12-13b lesson). */
+    const seedHers76 = { ...base76, estimateMode: 'rough', shifts: {
+      [d76(1)]: [mk76({ id: 201 })],
+      [d76(2)]: [mk76({ id: 202, shiftType: 'base' })],
+      [d76(3)]: [mk76({ id: 203 })],
+      [d76(8)]: [mk76({ id: 204, shiftType: 'base' })],
+      [d76(9)]: [mk76({ id: 205, shiftType: 'base', hours: 8 })],
+      [d76(10)]: [mk76({ id: 206, shiftType: 'base', hours: 8 })],
+    } };
+    /* CONTROL, and the one that pins the GATE: seeded shifts exist — so the banner, its fade key
+       and the legend line all render — but they sit in an earlier pay period, and the paycheck on
+       screen holds only her own two. The plausible implementation (`hasSampleShifts`, the flag
+       that drives those three surfaces) passes every other row in this section and fails here. */
+    const seedOutside76 = { ...base76, shifts: {
+      [d76(-20)]: [mk76({ id: 101, patternId: SAMPLE76 })],
+      [d76(-19)]: [mk76({ id: 102, patternId: SAMPLE76, shiftType: 'base' })],
+      [d76(1)]: [mk76({ id: 205, shiftType: 'base', hours: 8 })],
+      [d76(2)]: [mk76({ id: 206, shiftType: 'base', hours: 8 })],
+    } };
+    /* Every shift in the paycheck is seeded, and one shift, seeded: the two branches a single
+       hardcoded "N of these M" sentence gets wrong. */
+    const seedAll76 = { ...base76, shifts: {
+      [d76(1)]: [mk76({ id: 201, patternId: SAMPLE76 })],
+      [d76(2)]: [mk76({ id: 202, patternId: SAMPLE76, shiftType: 'base' })],
+      [d76(3)]: [mk76({ id: 203, patternId: SAMPLE76 })],
+      [d76(8)]: [mk76({ id: 204, patternId: SAMPLE76, shiftType: 'base' })],
+    } };
+    const seedOne76 = { ...base76, shifts: {
+      [d76(1)]: [mk76({ id: 201, patternId: SAMPLE76 })],
+    } };
+
+    const boot76 = async (seed) => {
+      await page76.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+        [STORAGE_KEY, seed]);
+      await page76.goto(url, { waitUntil: 'domcontentloaded' });
+      const seen = await page76.waitForSelector('.avatar', { timeout: 20000 }).then(() => true).catch(() => false);
+      if (seen) await page76.waitForTimeout(700);
+      return seen;
+    };
+
+    /* One read per layout pass. `heroNote` and `bdNote` are read as TEXT from the two separate
+       DOM nodes, never from one source, because the claim being made is that they agree. */
+    const read76 = () => page76.evaluate(() => {
+      const txt = (n) => (n ? (n.innerText || '').replace(/\s+/g, ' ').trim() : null);
+      const hero = document.querySelector('.hero');
+      const note = document.querySelector('.hero .ex-note');
+      const num = hero ? hero.querySelector('.num') : null;
+      const chips = hero ? hero.querySelector('.chips') : null;
+      const whatif = document.querySelector('.whatif');
+      const top = (n) => (n ? Math.round(n.getBoundingClientRect().top + window.scrollY) : null);
+      return {
+        vh: window.innerHeight,
+        heroNote: txt(note),
+        inHero: !!(note && hero && hero.contains(note)),
+        /* The ORDER inside the card, which is what this clause controls. Deliberately NOT "above
+           the fold": the hero's own position puts it there, so that half could never go red (the
+           12-13b rule). The fold figures ride in row I's message instead. */
+        numBottom: num ? Math.round(num.getBoundingClientRect().bottom + window.scrollY) : null,
+        noteTop: top(note),
+        noteBottom: note ? Math.round(note.getBoundingClientRect().bottom + window.scrollY) : null,
+        chipsTop: top(chips),
+        whatifTop: top(whatif),
+        bdNote: txt(document.querySelector('.bd-note.ex-note')),
+        exNotes: document.querySelectorAll('.ex-note').length,
+        /* The three surfaces that already mark the SCHEDULE. A control must prove the clause is
+           absent on a page where these are present, not on a page with no sample surface at all. */
+        bannerBtns: [...document.querySelectorAll('.est-banner button')].map((b) => (b.textContent || '').trim()),
+        fadeKey: !!document.querySelector('.est-banner .ex-key'),
+        legendFaded: [...document.querySelectorAll('.legend')].some((l) => /faded/i.test(l.innerText || '')),
+        heroText: txt(hero),
+      };
+    });
+
+    ok('76 paycheck: the planner boots on a paycheck holding four seeded shifts and two of hers',
+      await boot76(seedMixed76));
+    const M = await read76();
+
+    /* A — THE HEADLINE. The figure itself says how much of it is the app's guess. */
+    ok('76 paycheck: the hero figure now says how many of this period’s shifts are examples',
+      M.heroNote === '4 of these 6 shifts are examples, not shifts you logged.' && M.inHero === true,
+      JSON.stringify(M.heroNote));
+
+    /* B — ONE STRING, not two that happen to agree today. The hero and the "Where it goes" card
+       print the same paycheck, so a count that differs between them is worse than no count. */
+    ok('76 paycheck: the breakdown card carries the SAME sentence, byte for byte',
+      !!M.bdNote && M.bdNote === M.heroNote, `${JSON.stringify(M.heroNote)} vs ${JSON.stringify(M.bdNote)}`);
+
+    /* H — where it sits: under the number and the stats it qualifies, above the chips. */
+    ok('76 paycheck: it sits under the figure and above the Gross/Taxes chips',
+      M.numBottom !== null && M.noteTop !== null && M.chipsTop !== null
+        && M.noteTop >= M.numBottom && M.noteBottom <= M.chipsTop,
+      `num ends ${M.numBottom} / note ${M.noteTop}-${M.noteBottom} / chips ${M.chipsTop}`);
+
+    /* I — it costs the fold nothing. Measured both ways on this profile: the same four blocks are
+       above the fold with the clause and without it (banner 167, hero 386, pattern lab 629 -> 652,
+       calendar card). A clause that grows into a second banner pushes the pattern lab off. */
+    ok('76 paycheck: and nothing was pushed off the first screen to make room for it',
+      M.whatifTop !== null && M.whatifTop < M.vh,
+      `pattern lab at ${M.whatifTop} / fold ${M.vh} (629 without the clause, measured)`);
+
+    /* C — the modal she opens to understand the figure. Same component as the card, but a second
+       render site, and a prop passed to one is not passed to the other. */
+    const opened76 = await page76.evaluate(() => {
+      const b = [...document.querySelectorAll('.hero button')].find((x) => /full breakdown/i.test(x.textContent || ''));
+      if (!b) return false; b.click(); return true;
+    });
+    if (opened76) await page76.waitForTimeout(400);
+    const modal76 = opened76 ? await page76.evaluate(() => {
+      const mo = document.querySelector('.modal[aria-label="Your paycheck math"]');
+      if (!mo) return null;
+      const n = mo.querySelector('.bd-note.ex-note');
+      return { note: n ? (n.innerText || '').replace(/\s+/g, ' ').trim() : null };
+    }) : null;
+    ok('76 paycheck: "Your paycheck math" carries it too — the same string again',
+      !!modal76 && modal76.note === M.heroNote,
+      `opened=${opened76} modal=${modal76 && JSON.stringify(modal76.note)} hero=${JSON.stringify(M.heroNote)}`);
+
+    /* D — DERIVED, not a sentence with two numbers poured into it. Every shift in this paycheck
+       is seeded, where "4 of these 4" is true and reads like a miscount. */
+    ok('76 paycheck: a paycheck that is ALL examples says so in words, not "4 of these 4"',
+      await boot76(seedAll76));
+    const A76 = await read76();
+    ok('76 paycheck: — "All 4 shifts here are examples, not shifts you logged."',
+      A76.heroNote === 'All 4 shifts here are examples, not shifts you logged.',
+      JSON.stringify(A76.heroNote));
+
+    /* E — one shift, and the tail agrees with the subject: "not ONE you logged". */
+    ok('76 paycheck: one seeded shift, alone in the period, reads as one', await boot76(seedOne76));
+    const O76 = await read76();
+    ok('76 paycheck: — "The only shift here is an example, not one you logged."',
+      O76.heroNote === 'The only shift here is an example, not one you logged.',
+      JSON.stringify(O76.heroNote));
+
+    /* F — CONTROL: her own six shifts, the banner still on screen. No clause anywhere. */
+    ok('76 paycheck: a paycheck of her OWN shifts boots with the estimate banner up',
+      await boot76(seedHers76));
+    const H76 = await read76();
+    ok('76 paycheck: CONTROL — and says nothing about examples, on either surface',
+      H76.heroNote === null && H76.bdNote === null && H76.exNotes === 0
+        && H76.bannerBtns.length > 0,
+      `notes=${H76.exNotes} banner=${JSON.stringify(H76.bannerBtns)}`);
+
+    /* G — CONTROL, and the gate: seeded shifts in the BLOB, none in this paycheck. The banner,
+       its fade key and the legend line are all up, because those read `hasSampleShifts` and are
+       right to — the calendar really does hold faded marks. The figure does not. */
+    ok('76 paycheck: seeded shifts in an earlier period still fade the calendar',
+      await boot76(seedOutside76));
+    const X76 = await read76();
+    ok('76 paycheck: CONTROL — the clause is gated on THIS paycheck, not on the blob',
+      X76.heroNote === null && X76.bdNote === null && X76.exNotes === 0
+        && X76.fadeKey === true && X76.legendFaded === true,
+      `notes=${X76.exNotes} fadeKey=${X76.fadeKey} legend=${X76.legendFaded}`);
+
+    const real76 = err76.filter((e) => !isExpectedNetwork(e));
+    ok('76 paycheck: no page errors across section 76', real76.length === 0, real76[0] || '');
+    await ctx76.close();
+  }
+
 
   await browser.close();
   server.close();
@@ -11673,7 +11884,7 @@ const run = async () => {
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
     ok('roll-call: a full run means all 74 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 74,
+      ran.length === SECTIONS.length && SECTIONS.length === 75,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58
