@@ -135,6 +135,12 @@
   .hero .lbl{font-size:12.5px;font-weight:600;color:#9A9DAB}
   .hero .num{font-family:'Bricolage Grotesque';font-weight:800;color:var(--mint);font-size:clamp(46px,12vw,64px);line-height:1;letter-spacing:-.03em;margin:8px 0 14px}
   .bd-note{font-size:11.5px;line-height:1.5;color:var(--muted);background:var(--glass);border:1px solid var(--glass-line);border-radius:10px;padding:8px 10px;margin:-2px 0 10px}
+  /* The starter-schedule caveat on the paycheck figure. The colour is the hero's OWN secondary
+     ink (#9A9DAB, the same as .lbl above), not `--muted-2`: that token is the warm grey for the
+     cream cards, and on this dark card it renders at 2.70:1 against the 4.5:1 AA floor -- measured,
+     which made the one sentence on the card she most needs to read the hardest to read on it
+     (the figure is 7.23:1 and even "Projected take-home" is 5.15:1). Section 76 row A3 holds it. */
+  .hero .ex-note{font-size:12px;line-height:1.45;color:#9A9DAB;margin:-6px 0 12px}
   .hero .chips{display:flex;flex-wrap:wrap;gap:8px}
   .hero .chip{background:rgba(255,255,255,.08);color:#D9DBE4;padding:7px 12px;border-radius:var(--r-pill);font-weight:600;font-size:12.5px}
   .hero .more{margin-top:14px;font-weight:600;font-size:12.5px;color:#8E92A0;display:inline-flex;align-items:center;gap:4px}
@@ -4798,6 +4804,33 @@ function App(){
     const periodKeys = new Set(days.map(keyOf));
     return Object.keys(shifts).reduce((a,k)=> a + (periodKeys.has(k) ? (shifts[k]?.length||0) : 0), 0);
   },[shifts,days]);
+  /* How much of THIS paycheck is the starter schedule rather than her own shifts. Scoped to the
+     ACTIVE PAY PERIOD, never to the whole blob: `sampleShiftCount` above drives the banner, the
+     legend and the clear-the-sample confirm, and it stays > 0 while she pages to a period holding
+     none of the seeded fortnight -- so a clause attached to the FIGURE has to be gated on the
+     figure's own set, or it says something false about a paycheck with no examples in it.
+     Counts of ROWS, never money: what this paycheck would be without the examples is
+     periodPaycheck() on a filtered set, which moves a displayed dollar figure and is Invariant 3's
+     dedicated session, not a nightly. */
+  const periodSampleCount = useMemo(()=>{
+    const periodKeys = new Set(days.map(keyOf));
+    return Object.keys(shifts).reduce((a,k)=> a + (periodKeys.has(k)
+      ? (shifts[k]||[]).filter(x=>x && x.patternId===SAMPLE_PATTERN_ID).length : 0), 0);
+  },[shifts,days]);
+  /* One sentence, built ONCE and handed to both surfaces that print this paycheck -- the hero and
+     Breakdown (the "Where it goes" card and the "Your paycheck math" modal are the same component,
+     so that is three places for one string). Built here rather than in each so the count she reads
+     on the figure and the count she reads in the breakdown cannot drift apart, the same identity
+     the clear-the-sample confirm and the banner share. "not shifts you logged" is the legend's own
+     wording (section 73), so the calendar's fade and this clause name the same thing the same way. */
+  const periodSampleNote = useMemo(()=>{
+    if(!periodSampleCount) return null;
+    const lead = periodSampleCount===periodShiftCount
+      ? (periodShiftCount===1 ? 'The only shift here is an example' : `All ${periodShiftCount} shifts here are examples`)
+      : (periodSampleCount===1 ? `1 of these ${periodShiftCount} shifts is an example`
+                               : `${periodSampleCount} of these ${periodShiftCount} shifts are examples`);
+    return `${lead}, not ${periodSampleCount===1?'one':'shifts'} you logged.`;
+  },[periodSampleCount,periodShiftCount]);
 
   /* effective per-shift take-home ratio (for live previews) — keepRatioOf() at module level */
   const keepRatio = keepRatioOf(taxInputs);
@@ -5901,6 +5934,12 @@ function App(){
                   <div className="hs"><span className="v">{periodShiftCount}</span>{' '}<span className="k">{periodShiftCount===1?'shift':'shifts'}</span></div>
                 </div>
               </div>
+              {/* The one thing the careful marking on the calendar and in the day sheet could not
+                  say: that the FIGURE she came for is partly the app's own guess. Sits under the
+                  number and the stats it qualifies rather than in the banner above, because the
+                  banner is dismissible on the 'rough' branch and names the schedule, not the
+                  paycheck. Text, not a fade -- a screen reader gets this one. */}
+              {periodSampleNote && <div className="ex-note">{periodSampleNote}</div>}
               <div className="chips">
                 <span className="chip">Gross {fmt(calc.gross)}</span>
                 {/* Gross − net, NOT calc.ded. computeNet caps the displayed pre/post rows so the
@@ -6018,7 +6057,7 @@ function App(){
 
           {/* RIGHT */}
           <div className="col">
-            <Breakdown calc={calc} embedded federalTaxRate={federalTaxRate} stateTaxRate={stateTaxRate} />
+            <Breakdown calc={calc} embedded federalTaxRate={federalTaxRate} stateTaxRate={stateTaxRate} sampleNote={periodSampleNote} />
             {shiftCount===0 &&
               <div className="card" style={{textAlign:'center',padding:'26px 18px'}}>
                 <div style={{fontFamily:"'Bricolage Grotesque'",fontWeight:700,fontSize:17}}>No shifts yet</div>
@@ -6070,7 +6109,7 @@ function App(){
           <div className="modal" onClick={e=>e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Your paycheck math">
             <div className="sheet-h"><div className="t">Your paycheck math</div><button className="back" onClick={()=>setShowBreakdown(false)} aria-label="Close">{Ic.x}</button></div>
             <div className="sub" style={{fontSize:13,color:'var(--muted-2)',marginBottom:16}}>{periodLabel} · here's where it goes</div>
-            <Breakdown calc={calc} federalTaxRate={federalTaxRate} stateTaxRate={stateTaxRate} />
+            <Breakdown calc={calc} federalTaxRate={federalTaxRate} stateTaxRate={stateTaxRate} sampleNote={periodSampleNote} />
             <div className="disclaimer">Estimates for planning. Always verify against your real paystub.</div>
           </div>
         </div>}
@@ -6587,7 +6626,7 @@ function YearList({months,onPick}){
 }
 
 /* ---------- Breakdown ---------- */
-function Breakdown({calc,embedded,federalTaxRate,stateTaxRate}){
+function Breakdown({calc,embedded,federalTaxRate,stateTaxRate,sampleNote}){
   const g=calc.gross||0;
   const ot = calc.ot;
   const rule = calc.otRule;
@@ -6633,6 +6672,10 @@ function Breakdown({calc,embedded,federalTaxRate,stateTaxRate}){
         <div className="lh"><span className="nm g">Gross pay<span style={subStyle}>before taxes &amp; take-outs</span></span><span className="vv g num">{fmt(g)}</span></div>
         <div className="bar gross"></div>
       </div>
+      {/* FIRST among the notes, because it qualifies the whole figure where the others add a
+          component to it. The string is built in App and handed in, so this card, the "Your
+          paycheck math" modal and the hero cannot disagree about the count. */}
+      {sampleNote && <div className="bd-note ex-note">{sampleNote}</div>}
       {/* A period that straddles a raise says which rate priced which shifts -- periodPaycheck's own
           tally, so it cannot disagree with gross. One rate, no note. */}
       {calc.rates && calc.rates.length>1 &&

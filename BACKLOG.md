@@ -67,6 +67,15 @@ and the push P0 it pointed at was fixed the same day.
   **"Add a shift — Mon, Dec 14"**. So the hit test that pins this must sweep every on-screen
   CONTROL as well as every cell, and the Year toggle is the cheapest single row to start from:
   it is always in the same place, it is never correct for it to be covered, and no seed is needed.
+  **Confirmed a FOURTH time 2026-12-14b, by the blind eval of §76, and this victim is COPY rather
+  than a control — the first one a hit test on controls would never find.** At 320x568 (the
+  first-gen SE profile §30 and §38 already use) the hero's new starter-schedule caveat has box
+  `[42,532,278,566]` and the FAB `[166,497,304,546]`: sampling 11 points along the sentence's first
+  line returns `DIV.ex-note` for points 0-5 and **`BUTTON.fab` for points 6-10**, so on screen it
+  reads *"4 of these 6 shifts are exa<button>you logged."* — re-measured here, not relayed. At
+  390px there is no overlap (11 of 11). So the sweep this fix needs is every on-screen control
+  AND every cell AND the text, at 320 as well as 390: the narrow profile is where the fixed FAB
+  reaches up into the hero, and nothing in this suite looks there.
 
 ### P3 (found 2026-12-10 by the blind eval of #250 — both PRE-EXISTING, neither caused by that build)
 - [ ] **The custom-bonus field starts at `0`, so typing 36 reads "036"** (P3 ·
