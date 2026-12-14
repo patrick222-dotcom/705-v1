@@ -11393,7 +11393,19 @@ const run = async () => {
           return !!el2 && (el2 === b || b.contains(el2)); })(),
       }));
       const startInp = sh.querySelector('[aria-label="Shift start time"]');
+      /* Does the PINNED card paint over this control? `onScreen` above is a bounding box inside
+         the viewport, and `hit` is reachability — on a build where the card covers a chip, BOTH
+         still pass, because `.sheet .preview` is `pointer-events:none` so the tap goes straight
+         through to a control she cannot see. Occlusion is a third question and nothing in this
+         repo asked it until now. */
+      const pr = pv ? pv.getBoundingClientRect() : null;
+      const underCard = (sel) => [...sh.querySelectorAll(sel)].map((b) => {
+        const r = b.getBoundingClientRect();
+        return !!pr && r.top < pr.bottom && r.bottom > pr.top;
+      });
       return {
+        cardTop: pv ? Math.round(pv.getBoundingClientRect().top) : null,
+        hoursUnderCard: underCard('.hrs .hc'), bonusUnderCard: underCard('[role="group"][aria-label="Bonus"] .chip-sel'),
         scrollTop: Math.round(sh.scrollTop), fold: sh.clientHeight, scrollH: sh.scrollHeight,
         labs: [...sh.querySelectorAll('.sec-lab')].map((l) => ({ t: (l.innerText || '').trim(), rel: rel(l) })),
         bonus: chips('[role="group"][aria-label="Bonus"] .chip-sel'),
@@ -11419,11 +11431,33 @@ const run = async () => {
         && lab('STARTS (OPTIONAL)') >= 0 && lab('MINIMUM PAY (OPTIONAL)') >= 0 && lab('MEAL BREAK') >= 0,
       s75 ? s75.labs.map((l) => l.t).join(' | ') : 'no sheet');
 
-    /* A — THE CLAIM, in pixels. All four BONUS chips are on screen when the sheet opens, which
-       is exactly the ground §69 row E refused to buy by trading HOURS away. */
-    ok('75 order: THE CLAIM — all four BONUS chips are on screen the moment the sheet opens',
+    /* A — THE CLAIM, in pixels: all four BONUS chips are LAID OUT inside the opening window,
+       which is the ground §69 row E refused to buy by trading HOURS away. Said that precisely,
+       because the blind eval of this build proved "on screen" and "readable" are two different
+       claims — see row A2. */
+    ok('75 order: THE CLAIM — all four BONUS chips are inside the opening window when it opens',
       !!s75 && s75.bonus.length === 4 && s75.bonus.every((c) => c.onScreen),
       s75 ? JSON.stringify(s75.bonus.map((c) => [c.rel, c.onScreen])) : 'no sheet');
+
+    /* A2 — the question none of §67, §69, §70 or this section's first draft could ask: is the
+       control PAINTED OVER by the pinned money card? Measured on the shipped build, viewport
+       664, card 539–640: the HOURS chips sit at 436–481 and clear it, and BEFORE this reorder
+       they were at 604–649 — fully behind it, while §69 row E called them "on screen" and §67
+       row H called nothing blocked. Both were right about what they measured: the box is in the
+       viewport, and the tap reaches the chip because `.sheet .preview` is `pointer-events:none`.
+       Neither could see that she cannot READ it. The HOURS chips are what this row claims,
+       because they are the knob a wrong value misprices the whole shift by.
+       **What this row does NOT claim, and the figures are here rather than in a green row:** the
+       BONUS chips are still clipped — row 1 at 517–561 against a card top of 539, row 2 at
+       569–613 entirely behind it. That is this build's honest remaining gap, found by the blind
+       eval, and it is not reachable by ordering: above the card there are 486px of sheet, a
+       weekend day's SHIFT TYPE block plus its hint consumes 302, and the two chip blocks need
+       211 together, so only ONE of them fits. Moving BONUS up was measured and swaps the victim
+       exactly as §69 row E says (HOURS → 632–677, behind the card). The next move is the card
+       itself, which is §67's surface — filed in `docs/nightly/ideas.md`. */
+    ok('75 order: and the HOURS chips CLEAR the pinned money card — read, not merely laid out',
+      !!s75 && s75.hoursUnderCard.length === 4 && s75.hoursUnderCard.every((u) => u === false),
+      s75 ? `card top ${s75.cardTop}, hours ${JSON.stringify(s75.hours.map((h) => h.rel))}, under ${JSON.stringify(s75.hoursUnderCard)}` : 'no sheet');
 
     /* B — the MECHANISM, as relative order rather than as pixels, so "it happened to fit on this
        phone" cannot pass for the reorder. Asserted as order and not as rel values because the

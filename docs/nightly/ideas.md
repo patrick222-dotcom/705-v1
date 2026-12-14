@@ -10,6 +10,25 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Open
 
+- [ ] **The pinned money card paints over the controls below it, and a tap on the figure
+  silently changes pay** — veteran-charge-val · it occupies viewport 539–640 of a 664px screen, so
+  the sheet has 486px of readable space, not 611; the BONUS chips sit at 517–561 and 569–613,
+  clipped and fully hidden · V4/C5/E2 = 10 · added 2026-12-14 (blind eval of §75, which scored the
+  build 5 against a predicted 7 and named this as the reason). Two halves, one root cause.
+  (a) **Occlusion:** §75 moved the HOURS chips clear of the card (604 → 436–481, now pinned by its
+  row A2) and BONUS into its place. It is NOT fixable by ordering, measured: above the card there
+  are 486px, a weekend day's SHIFT TYPE block plus hint consumes 302, and the two chip blocks need
+  211 together — moving BONUS up swaps the victim exactly as §69 row E says (HOURS → 632–677,
+  behind the card). (b) **Tap-through:** the card is `pointer-events:none` (#246, so it costs no
+  tap), so a finger on the dollar figure reaches the hidden chip behind it — the eval tapped
+  (107,599), visually inside the card on the take-home line, and the figure went +$864/+$673 →
+  +$900/+$701 with nothing saying why. Her words: *"I was tapping the number to see more about it
+  and it edited the shift instead."* The fix both halves point at is the card's own height: one
+  compact line while pinned, expanding at its slot. **Check first:** the card prints `periodPaycheck`
+  figures, so re-laying it out is display-only, but anything that CHANGES a figure is wage core.
+  Re-check §67's eleven rows (position, release at the foot, scoping, single node, hit test) and
+  §75 row A2.
+
 - [ ] **The paycheck card never says part of the money is an example** — new-grad-nia · the hero
   reads `Projected take-home $4,036 · 72 hrs · 6 shifts` and *Your paycheck math* reads
   `Gross $5,184 → Take-home $4,036` with **four of those six shifts seeded**, and not one word on
