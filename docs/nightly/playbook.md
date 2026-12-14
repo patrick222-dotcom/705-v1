@@ -84,9 +84,9 @@ the goals, the schedule, or the first five minutes. Gate-hardening, test-only an
   shipped twice. (seed 2026-12-09, from #239 and the re-sync banner)
 - Copy she reads is asserted off the rendered DOM, or the next rewrite deletes it.
   (seed 2026-12-09, from #238)
-- The blind eval is a second pair of eyes, not a score. Fix what it reports before the run ends,
-  and an overlay needs all THREE questions — in the viewport, takes the tap, **not painted over**:
-  `pointer-events:none` passes the hit test through to a chip she cannot read. (2026-12-09, 2026-12-14)
+- The blind eval is eyes, not a score: fix what it reports before the run ends. A caveat or overlay
+  needs FOUR questions — in the viewport, takes the tap, not painted over, and **can she read it**:
+  `--muted-2` is the cream cards' grey, 2.70:1 on the dark hero. (2026-12-09, 12-14, 12-14b)
 - Re-run EVERY break after every change, not just the new ones: a sibling guard silently took one
   break from 2 red to 0 red, and a seeded row looked like coverage at 41/0. (2026-12-09b)
 - Moving a control above the fold pushed something else below it — measure WHAT, and keep the one
