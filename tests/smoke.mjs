@@ -135,6 +135,7 @@ const SECTIONS = [
   [74, 'the banner says what the examples look like'],
   [75, 'the Add-a-shift sheet is ordered by how often she touches it'],
   [76, 'the paycheck figure says part of it is an example'],
+  [77, 'the weekend suggestion rides next to the figure it is about'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -11797,6 +11798,193 @@ const run = async () => {
     await ctx76.close();
   }
 
+  /* ---- 77. the weekend suggestion rides next to the figure it is about ----------------------
+     `weekendSuggestion` fires off the START TIME since 2026-12-11 (section 68, clause K's mirror),
+     and the one moment it has something NEW to say was the one moment she could not see it.
+     Measured on an iPhone 13 before this build, on a Saturday with the hint live:
+       open        hint [328,372] on screen, STARTS field at content 660 — BELOW the 611 fold
+       focus       the sheet scrolls to 380 → hint [-52,8], clipped away by the scrollport
+       type 07:00  the sentence CHANGES, "Weekend night" → "Weekend day", still at top -52,
+                   while the pinned card she IS looking at still reads +$864 / +$673
+     So she typed a start time, the app changed its mind about how to price the shift, and nothing
+     on the half of the screen she was looking at moved. The blind eval of #257 said it in her own
+     words — *"the moment it fires I can't see it... I wish typing a start time just pinned the
+     suggestion next to the figure I'm already staring at"*.
+     The fix is the SAME node moved into section 67's pinned footer, never a second copy: two
+     tappable copies would read the offer twice to a screen reader and give `shift_weekend_hint`
+     two call sites. `.preview` keeps its own `position:sticky` — a sticky box is clamped to its
+     containing block, so inside the wrapper it just sits at the footer's foot and section 67's
+     rows still read `sticky` off the node they were written against.
+     THE COST IS REAL AND IS A ROW, NOT A SENTENCE IN A COMMENT. The footer is 52px taller while a
+     suggestion is unanswered, and the strip is a control, so unlike the card it cannot hand its
+     taps through. Measured: at the sheet's OPENING scroll nothing on screen is blocked (row G,
+     18 controls, 0 blocked), and at the focused scroll two of the four BONUS chips sit behind the
+     strip. They are behind an OPAQUE button rather than visible-and-dead, they come back with a
+     small scroll, and the strip goes the instant she answers it — but it is a cost and row G is
+     what stops it growing. The first draft of this build had no `pointer-events` rule on the
+     wrapper at all and blocked FOUR chips at the opening scroll, which row G caught. */
+  if (want(77)) {
+    const ctx77 = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York' });
+    const err77 = [];
+    const page77 = await ctx77.newPage();
+    if (STEP_TIMEOUT) { page77.setDefaultTimeout(STEP_TIMEOUT); page77.setDefaultNavigationTimeout(30000); }
+    page77.on('pageerror', (e) => err77.push(e.message));
+    await page77.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+      [STORAGE_KEY, { ...SEEDED_STATE, baseRate: 62 }]);
+    await page77.goto(url, { waitUntil: 'domcontentloaded' });
+    await page77.waitForSelector('.avatar', { timeout: 20000 });
+
+    /* The date is split-and-built rather than `new Date(dateKey)`: an ISO date-only string is UTC
+       midnight per ECMA-262, so in America/New_York — which this context pins, section 68's own
+       reason — a bare parse reads Saturday as Friday, and the bug is invisible on a UTC runner. */
+    const openDow = (dow) => page77.evaluate((d) => {
+      for (const c of document.querySelectorAll('.cell[data-date]')) {
+        const [y, m, dd] = c.getAttribute('data-date').split('-').map(Number);
+        if (new Date(y, m - 1, dd).getDay() === d) { c.click(); return c.getAttribute('data-date'); }
+      }
+      return null;
+    }, dow);
+    /* Every wait is swallowed through a boolean: a break that removes the strip must FAIL its row,
+       not abort the run on a 30s locator timeout (sections 50 and 51, and the 12-09 rule). */
+    const upSheet = async () => {
+      const up = await page77.waitForSelector('.sheet[aria-label="Add a shift"] .preview', { timeout: 8000 })
+        .then(() => true).catch(() => false);
+      /* `.sheet` animates up from translateY(40px) over .26s, so a geometry read taken the moment
+         `.preview` exists is 40px low — sections 68, 69 and 75 all wait for the same reason. */
+      if (up) await page77.waitForTimeout(350);
+      return up;
+    };
+    const read77 = () => page77.evaluate(() => {
+      const sh = document.querySelector('.sheet[aria-label="Add a shift"]');
+      if (!sh) return null;
+      const box = (el) => { const r = el.getBoundingClientRect();
+        return [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)]; };
+      const pv = sh.querySelector('.preview');
+      const h = sh.querySelector('.wk-hint');
+      const foot = sh.querySelector('.sheet-foot');
+      const onScreen = (el) => { const r = el.getBoundingClientRect();
+        return r.top >= 0 && r.bottom <= window.innerHeight && r.height > 0; };
+      /* Reachability, not visibility: the card hands its taps through on purpose (#246), so a
+         control can be "on screen" and take no tap. Every on-screen control in the sheet is
+         hit-tested at its own centre, which is how the first draft's wrapper was caught. */
+      const hits = [...sh.querySelectorAll('button, input, [role="button"]')].filter(onScreen).map((c) => {
+        const r = c.getBoundingClientRect();
+        const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        const reach = !!el && (el === c || c.contains(el));
+        return { t: ((c.innerText || c.getAttribute('aria-label') || c.tagName) + '').trim().split('\n')[0].slice(0, 24),
+          y: [Math.round(r.top), Math.round(r.bottom)], reach,
+          by: reach ? null : (el ? ((el.className || el.tagName) + '').slice(0, 24) : 'none') };
+      });
+      return {
+        scrollTop: Math.round(sh.scrollTop),
+        hint: h ? { box: box(h), h: Math.round(h.getBoundingClientRect().height), onScreen: onScreen(h),
+          text: (h.innerText || '').replace(/\s+/g, ' ').trim(),
+          /* Does a thumb on the strip reach the STRIP? It sits over the card's own ground. */
+          reach: (() => { const r = h.getBoundingClientRect();
+            const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            return !!el && (el === h || h.contains(el)); })() } : null,
+        card: pv ? box(pv) : null, cardPos: pv ? getComputedStyle(pv).position : null,
+        footPos: foot ? getComputedStyle(foot).position : null,
+        /* In the footer, and ABOVE the card inside it — below it would put the offer under the
+           figure it is about and leave the card no longer the last thing on screen. */
+        inFoot: !!(h && foot && foot.contains(h)),
+        above: !!(h && pv && h.getBoundingClientRect().bottom <= pv.getBoundingClientRect().top),
+        copies: sh.querySelectorAll('.wk-hint').length,
+        lit: [...sh.querySelectorAll('.chips-grid .chip-sel.on')].map((b) => (b.innerText || '').trim().split('\n')[0].trim()),
+        money: ((pv && pv.innerText) || '').replace(/\s+/g, ' ').match(/\+\$[\d,]+ gross · about \+\$[\d,]+ take-home/),
+        onScreenCount: hits.length, blocked: hits.filter((x) => !x.reach),
+      };
+    });
+    const shut77 = async () => {
+      await page77.evaluate(() => { const b = document.querySelector('.sheet .back, .sheet [aria-label="Close"]'); if (b) b.click(); });
+      await page77.waitForTimeout(250);
+    };
+
+    const satKey = await openDow(6);
+    const satUp = await upSheet();
+    ok('77 weekend: FLOOR — a Saturday sheet opened and a weekend suggestion really is live',
+      satKey !== null && satUp === true, `key=${satKey} up=${satUp}`);
+    const A = satUp ? await read77() : null;
+    ok('77 weekend: it rides in the pinned footer, above the money card, and is still ONE node',
+      !!A && A.hint !== null && A.inFoot === true && A.above === true && A.copies === 1,
+      A && `inFoot=${A.inFoot} above=${A.above} copies=${A.copies} hint=${JSON.stringify(A.hint && A.hint.box)} card=${JSON.stringify(A.card)}`);
+
+    /* The structural guard section 67's rows rest on: the card node itself must still compute as
+       `sticky`, so moving the pin to a wrapper cannot quietly retire eleven assertions. */
+    ok('77 weekend: the card node is still sticky itself, so section 67 still reads what it tested',
+      !!A && A.cardPos === 'sticky' && A.footPos === 'sticky', A && `card=${A.cardPos} foot=${A.footPos}`);
+
+    /* THE CLAIM, in two halves. Focusing the field used to scroll the hint off the top. */
+    await page77.locator('.sheet [aria-label="Shift start time"]').focus();
+    await page77.waitForTimeout(300);
+    const B = await read77();
+    ok('77 weekend: focusing the start-time field leaves the suggestion ON SCREEN',
+      !!B && B.hint !== null && B.hint.onScreen === true,
+      B && `scrollTop=${B.scrollTop} hint=${JSON.stringify(B.hint && B.hint.box)} vs vh 664`);
+
+    /* And the half that is the whole point: the sentence CHANGES here. 7:00 AM on a Saturday is a
+       Weekend DAY shift, not a Weekend night, and before this build that correction landed at
+       viewport top -52 while the figure she was reading did not move. */
+    await page77.locator('.sheet [aria-label="Shift start time"]').fill('07:00');
+    await page77.waitForTimeout(400);
+    const C = await read77();
+    ok('77 weekend: and when the start time CHANGES its mind, she is looking at the new sentence',
+      !!C && C.hint !== null && C.hint.onScreen === true
+        && /you start at 7:00 AM/.test(C.hint.text) && /Weekend day/.test(C.hint.text)
+        && !!B && B.hint !== null && B.hint.text !== C.hint.text,
+      C && `${JSON.stringify(C.hint && C.hint.text)} at ${JSON.stringify(C.hint && C.hint.box)}`);
+
+    ok('77 weekend: a thumb on the strip reaches the STRIP, not the card it is pinned over',
+      !!C && C.hint !== null && C.hint.reach === true,
+      C && `reach=${C.hint && C.hint.reach}`);
+
+    /* G — THE COST, bounded rather than denied. The strip is a control, so it cannot hand taps
+       through the way the card does; at the sheet's OPENING scroll nothing on screen may be
+       blocked by it. The first draft had no `pointer-events` rule on the wrapper and blocked four
+       BONUS chips here, which is #246's property broken by the fix for something else. */
+    await shut77();
+    await openDow(6);
+    const upG = await upSheet();
+    const G = upG ? await read77() : null;
+    ok('77 weekend: CONTROL — at the opening scroll the footer blocks NOTHING on screen',
+      !!G && G.onScreenCount >= 12 && G.blocked.length === 0,
+      G && `${G.onScreenCount} on screen, blocked ${JSON.stringify(G.blocked)}`);
+
+    /* I — the strip stays a strip. Two lines is what the longest sentence needs at 390px, and a
+       verdict that is a coin flip on font metrics is not a guard (the 12-14b lesson), so this is
+       a height budget and not a fold comparison. */
+    ok('77 weekend: and it stays one strip — at most the two lines its sentence needs',
+      !!C && C.hint !== null && C.hint.h >= 44 && C.hint.h <= 68, C && `${C.hint && C.hint.h}px`);
+
+    /* J — it still retires itself, through the new structure. No dismissal key, no "stop asking". */
+    await page77.evaluate(() => {
+      const b = [...document.querySelectorAll('.sheet .chips-grid .chip-sel')]
+        .find((x) => /^Weekend night/.test((x.innerText || '').trim())); if (b) b.click();
+    });
+    await page77.waitForTimeout(300);
+    const J = await read77();
+    ok('77 weekend: lighting a weekend type retires it, and the footer is just the card again',
+      !!J && J.hint === null && J.copies === 0 && J.lit.includes('Weekend night')
+        && J.card !== null && !!J.money,
+      J && `hint=${J.hint} lit=${JSON.stringify(J.lit)} card=${JSON.stringify(J.card)}`);
+
+    /* K — CONTROL — a weekday has no suggestion, so the footer holds only the card and its
+       geometry is exactly what section 67 and section 75 measured. A build that pins a strip
+       unconditionally passes every row above and fails this one. */
+    await shut77();
+    const tueKey = await openDow(2);
+    const upK = await upSheet();
+    const K = upK ? await read77() : null;
+    ok('77 weekend: CONTROL — on a weekday the footer is the card alone, unchanged',
+      tueKey !== null && !!K && K.hint === null && K.copies === 0
+        && K.card !== null && K.card[1] === 539 && K.blocked.length === 0,
+      K && `key=${tueKey} hint=${K.hint} card=${JSON.stringify(K.card)} blocked=${JSON.stringify(K.blocked)}`);
+
+    const real77 = err77.filter((e) => !isExpectedNetwork(e));
+    ok('77 weekend: no page errors across section 77', real77.length === 0, real77[0] || '');
+    await ctx77.close();
+  }
+
 
   await browser.close();
   server.close();
@@ -11920,8 +12108,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 74 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 75,
+    ok('roll-call: a full run means all 76 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 76,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58

@@ -7,6 +7,20 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-15 · nightly · **The weekend suggestion now rides next to the figure it is about.**
+  `weekendSuggestion` has read the start time since #257, and the one moment it had something new to
+  say was the one moment she could not see it: on a Saturday with the hint live, focusing the
+  start-time field scrolls the sheet to 380 and clips the sentence away at viewport top **-52**, and
+  typing `07:00` then changes its recommendation (Weekend night → Weekend day) entirely off screen
+  while the pinned card still reads `+$864 / +$673`. The same node moved into §67's pinned footer,
+  never a second copy. Display only — same button, same `setType`, core byte-identical. §77, nine
+  measured breaks. **One for the cabinet:** the fix's first draft broke #246's tap-through property
+  by wrapping the card in a plain div, blocking four BONUS chips at the opening scroll — caught by
+  the run's own CONTROL row, which is the second night running that a fix for one surface quietly
+  cost a neighbouring guarantee. The remaining occlusion (two chips behind the strip at the focused
+  scroll) is recorded as a bound rather than denied, and belongs to the pinned-card idea.
+  → **attach: none.**
+
 - 2026-12-14b · nightly · **The paycheck figure now says how much of it is an example.** §73 faded
   the seeded shifts on the calendar and §74 said above the fold what a fade means; the figure she
   actually came for said nothing. Measured with four of the period's six shifts seeded: the hero read
