@@ -36,21 +36,6 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   same problem, so either gate all three on `calView!=='year'` or mark the month tiles — do not
   fix only the newest line and leave a worse inconsistency.
 
-- [ ] **The weekend hint fires where she cannot see it** — per-diem-priya · the hint changes
-  while she is in the STARTS field at the bottom of the sheet, ~236px above the viewport, and the
-  money card she IS looking at still shows the old number · V4/C5/E2 = 10 · added 2026-12-11
-  (blind eval of #257). Her words: *"the moment it fires I can't see it... I wish typing a start
-  time just pinned the suggestion next to the figure I'm already staring at, instead of changing
-  a line I have to scroll back up to find."* §67 pinned the `.preview` card to the bottom for
-  exactly this reason and the hint did not get the same treatment. Note the overlap with the
-  sheet-reorder idea below — if STARTS moves up, this may solve itself, so measure before
-  building. Hit-test anything that overlays (§67 row H, the 12-09 rule).
-  **Partly answered 2026-12-14:** the reorder shipped and STARTS went 744 → 576 with its field at
-  600, inside the 611px opening window, so she no longer scrolls ~157px to reach it and the hint
-  under SHIFT TYPE (~250) is on screen at the same scroll position. What is NOT measured is where
-  the keyboard puts the view once the time input has focus, which is the thing the eval actually
-  complained about — measure that before building anything, because the fix may now be nothing.
-
 - [ ] **A percent-type differential can be created in Settings** — float-pool-frank · the pay math
   and the sanitizer already support it, but only `+$` and `×` are offered, and a stored one renders
   as `+$12` · V3/C4/E2 = 6 · added 2026-12-09 (12-04 persona pass). Check first: display only, or
@@ -77,30 +62,23 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Shipped / dropped (newest first, max 30 lines)
 
-- [x] **The paycheck card never says part of the money is an example** — new-grad-nia ·
-  V4/C5/E2 = 10 · added 2026-12-13b, SHIPPED 2026-12-14b. **Bet:** *"The take-home figure finally
-  admitted how much of it was the app's guess — four of those six shifts weren't mine."*
-  **Predicted eval: 7.** Measured before: with four of the period's six shifts seeded the hero read
-  `$3,276 · 64 hrs · 6 shifts`, "Where it goes" read `Gross $4,208`, the "Your paycheck math" modal
-  the same, and the only two occurrences of the word "example" on the page were in the banner at the
-  top, which names the SCHEDULE. One sentence built once in `App` and handed to all three, so the
-  count on the figure and the count in the breakdown cannot drift (row B asserts that identity).
-  Gated on the PAY PERIOD, never on the blob — `hasSampleShifts` passes every other row and fails
-  exactly the period control. §76, **eight measured breaks**, every substantive row covered.
-  Display only: counts of rows, core byte-identical, +23px on the hero and the same four blocks
-  above the fold either way.
+- [x] **The weekend hint fires where she cannot see it** — per-diem-priya · V4/C5/E2 = 10 ·
+  added 2026-12-11, SHIPPED 2026-12-15. **Bet:** *"I typed my start time and the app told me right
+  there, next to the number, that a 7 AM Saturday prices as Weekend day — I didn't have to scroll
+  up to find out."* **Predicted eval: 7.** The idea's own "the fix may now be nothing" note was
+  **wrong, and measuring is what said so**: §75's reorder put STARTS at content 576 on a sheet with
+  no hint, but the hint's own 44px pushes it to **660** on the day the hint applies, so focusing the
+  field still scrolled the sheet to **380** and parked the sentence at viewport top **-52** — and
+  typing `07:00` then changed its recommendation (Weekend night → Weekend day) entirely off screen
+  while the pinned card still read `+$864 / +$673`. Fixed by moving the SAME node into §67's pinned
+  footer (one sticky wrapper, never two sticky siblings and never a second copy). §77, **nine
+  measured breaks**, every substantive row covered, two CONTROLS. **The cost is a row, not a
+  sentence:** the strip is a control, so unlike the card it cannot hand taps through — at the
+  opening scroll nothing is blocked (18 on screen, 0 blocked), and the first draft had no
+  `pointer-events` rule on the wrapper and blocked four BONUS chips there, which row G caught.
 
-- [x] **Order the Add-a-shift sheet by how often she touches each control** —
-  veteran-charge-val · V4/C5/E2 = 10 · added 2026-12-10, SHIPPED 2026-12-14. **Bet:** *"Everything
-  I set on a shift was right there when the sheet opened — I didn't have to scroll down to find
-  the charge-pay chips."* **Predicted eval: 7.** MINIMUM PAY and MEAL BREAK moved below STARTS:
-  HOURS 527 → 359, BONUS 608 → 440 (chips 632/684 → 464/516, all four on screen), STARTS 744 → 576,
-  and `scrollHeight` 1,317 both ways — a reorder adds no height. The one byte of copy a pure
-  reorder had to change is MINIMUM PAY's hint, which said "worked BELOW" about a HOURS section now
-  above it. §75, **seven measured breaks**, every row covered. **It also retired a guard:** §69
-  row E refused this exact trade and is GREEN under break 3 now, because HOURS has 168px of slack
-  above it — the trade stopped existing rather than stopped being guarded.
-
+- [x] _(2026-12-14b: the paycheck figure says part of it is an example, eval 7 vs predicted 7 — §76)_
+- [x] _(2026-12-14: order the Add-a-shift sheet by how often she touches it, eval 5 vs predicted 7 — §75)_
 - [x] _(2026-12-13b: the banner says what the examples look like, eval 7 vs predicted 6 — §74)_
 - [x] _(2026-12-13: mark the starter schedule as examples, eval 7 vs predicted 7 — §73)_
 - [x] _(2026-12-12b: the shift-row tap, eval 3 vs predicted 7 — detail in CLAUDE.md §72 and the scorecard)_

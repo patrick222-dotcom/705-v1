@@ -567,6 +567,17 @@
      gesture straight through to the control underneath. If this ever gains a control, this line
      has to go and the overlap has to be solved another way. */
   .sheet .preview{position:sticky;bottom:0;z-index:3;pointer-events:none;box-shadow:0 -10px 18px -10px rgba(26,22,18,.28)}
+  /* The footer that pins the card, and with it the weekend suggestion ABOUT that figure. One
+     sticky wrapper rather than two sticky siblings, because two siblings both at `bottom:0`
+     overlap -- the later one simply covers the earlier. The hint inside it is a real control, so
+     it takes `pointer-events:auto` back; the card around it keeps `none`, so every tap outside
+     the 44px strip still passes straight through to the control underneath (the rule written on
+     `.sheet .preview` above is about the CARD gaining a control, and this is the other reading of
+     it: the control is tappable, and nothing else in the footer steals a hit). The strip exists
+     only while an unanswered suggestion does -- one tap on it retires it -- so the readable space
+     it costs is bounded by her answering it. */
+  .sheet .sheet-foot{position:sticky;bottom:0;z-index:3;pointer-events:none}
+  .sheet .sheet-foot .wk-hint{pointer-events:auto}
   .preview .k{font-weight:600;font-size:12px;color:var(--money-ink)}
   .preview .v{font-weight:700;font-size:14px;color:var(--money-ink);margin-top:2px}
   .row-item{display:flex;align-items:center;justify-content:space-between;padding:13px 14px;background:#fff;border:1px solid var(--line);border-radius:13px;margin-bottom:9px}
@@ -7217,20 +7228,6 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
             </button>
           ); })}
         </div>
-        {/* The day the sheet is for, said out loud, with the chip one tap away. Not a card and
-            not dismissible: it goes when the lit type IS the weekend one, so there is no "stop
-            asking" to get wrong and no key to orphan. */}
-        {wkHint &&
-          <button className="wk-hint" style={{marginBottom:16}}
-            onClick={()=>{ setType(wkHint.key); configDirtySinceAdd.current=true;
-              /* `start:true` when the start time picked the chip, ABSENT otherwise -- never
-                 `false`, the same rule `app_open`'s `fresh` follows, because every row filed
-                 before today predates the distinction and a null has to keep meaning
-                 "not known". It is the only signal that would say whether this path ever runs. */
-              track('shift_weekend_hint', wkHint.startLabel ? {start:true} : null, userId); }}>
-            <b>{wkHint.startLabel ? `It's a ${wkHint.day} and you start at ${wkHint.startLabel}.`
-                                  : `It's a ${wkHint.day}.`}</b> Tap to price this as {wkHint.name}.
-          </button>}
 
         <div className="sec-lab">OVERTIME</div>
         <button className={'chip-sel'+(isOvertime?' on':'')} aria-pressed={isOvertime}
@@ -7346,12 +7343,39 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
             </div>}
         </React.Fragment>}
 
+        {/* The suggestion and the figure it is about, pinned together. The hint used to sit in
+            flow under the SHIFT TYPE chips, which is where it is ABOUT but not where she is when
+            it fires: measured on an iPhone 13, focusing the start-time field scrolls this sheet
+            to 380, which puts the hint at viewport top -52 -- entirely off screen -- and typing
+            `07:00` then CHANGES its recommendation (Weekend night -> Weekend day) while the card
+            she is looking at still reads the old `+$864 gross · about +$673 take-home`. So the one
+            moment the hint has something new to say was the one moment she could not see it.
+            It is the SAME node moved, never a second copy: two tappable copies would double the
+            offer for a screen reader and give `shift_weekend_hint` two call sites.
+            `.preview` keeps its own `position:sticky` -- a sticky element is clamped to its
+            containing block, so inside this wrapper it simply sits at the wrapper's foot, and
+            section 67's rows still read `sticky` off the node they were written against.
+            Still not a card and still not dismissible: it goes when the lit type IS the weekend
+            one, so there is no "stop asking" to get wrong and no key to orphan. */}
+        <div className="sheet-foot">
+        {wkHint &&
+          <button className="wk-hint" style={{marginBottom:8}}
+            onClick={()=>{ setType(wkHint.key); configDirtySinceAdd.current=true;
+              /* `start:true` when the start time picked the chip, ABSENT otherwise -- never
+                 `false`, the same rule `app_open`'s `fresh` follows, because every row filed
+                 before today predates the distinction and a null has to keep meaning
+                 "not known". It is the only signal that would say whether this path ever runs. */
+              track('shift_weekend_hint', wkHint.startLabel ? {start:true} : null, userId); }}>
+            <b>{wkHint.startLabel ? `It's a ${wkHint.day} and you start at ${wkHint.startLabel}.`
+                                  : `It's a ${wkHint.day}.`}</b> Tap to price this as {wkHint.name}.
+          </button>}
         <div className="preview" aria-live="polite" aria-atomic="true">
           <div className="k">{editing ? 'This shift pays' : 'This shift adds'}</div>
           <div className="v">+{fmt(previewGross)} gross · about <b>+{fmt(previewNet)}</b> take-home{isOvertime && <span className="ot-tag" style={{fontWeight:700,color:'var(--money-ink)'}}> · incl. {otTagOf(draft)}</span>}{minHoursOf(draft)>0 && <span className="min-tag" style={{fontWeight:700,color:'var(--money-ink)'}}> · incl. {(PAY_EVENT_LABEL[draft.payEvent]||'').toLowerCase()} minimum ({minHoursOf(draft)}h)</span>}{noMeal && <span className="meal-tag" style={{fontWeight:700,color:'#8A5A05'}}> · incl. missed lunch</span>}</div>
           {hours>0 && <div className="k" style={{marginTop:6}}>≈ {fmt2(previewNet/hours)}/hr take-home — compare pickups at a glance</div>}
           {goals && goals.some(g=>g.target>0) && previewNet>0 &&
             <div className="k" style={{marginTop:6}}>toward your {goals.filter(g=>g.target>0).length===1?'goal':'goals'}: {goals.filter(g=>g.target>0).slice(0,3).map(g=>{const pct=Math.round(previewNet/g.target*1000)/10; const n=Math.ceil(g.target/previewNet); return `${g.name} ${pct}% (≈${n} shift${n===1?'':'s'})`;}).join(' · ')}</div>}
+        </div>
         </div>
 
         <div className="sec-lab" style={{marginTop:4}}>{list.length ? 'ALSO ON THIS DAY' : 'MARK THIS DAY'}</div>
