@@ -11860,7 +11860,9 @@ const run = async () => {
       const box = (el) => { const r = el.getBoundingClientRect();
         return [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)]; };
       const pv = sh.querySelector('.preview');
-      const h = sh.querySelector('.wk-hint');
+      /* The PINNED node is the inert echo; the CONTROL is the `.wk-hint` button in flow. */
+      const h = sh.querySelector('.wk-echo');
+      const btn = sh.querySelector('.wk-hint');
       const foot = sh.querySelector('.sheet-foot');
       const onScreen = (el) => { const r = el.getBoundingClientRect();
         return r.top >= 0 && r.bottom <= window.innerHeight && r.height > 0; };
@@ -11879,17 +11881,23 @@ const run = async () => {
         scrollTop: Math.round(sh.scrollTop),
         hint: h ? { box: box(h), h: Math.round(h.getBoundingClientRect().height), onScreen: onScreen(h),
           text: (h.innerText || '').replace(/\s+/g, ' ').trim(),
-          /* Does a thumb on the strip reach the STRIP? It sits over the card's own ground. */
+          hidden: h.getAttribute('aria-hidden'),
+          /* A thumb on the echo must reach whatever is BEHIND it, never the echo: it is inert so
+             that it cannot steal a tap from a control that changes a pay type. */
           reach: (() => { const r = h.getBoundingClientRect();
             const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
             return !!el && (el === h || h.contains(el)); })() } : null,
+        btn: btn ? { text: (btn.innerText || '').replace(/\s+/g, ' ').trim(), tag: btn.tagName,
+          reach: (() => { const r = btn.getBoundingClientRect();
+            const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            return !!el && (el === btn || btn.contains(el)); })() } : null,
         card: pv ? box(pv) : null, cardPos: pv ? getComputedStyle(pv).position : null,
         footPos: foot ? getComputedStyle(foot).position : null,
         /* In the footer, and ABOVE the card inside it — below it would put the offer under the
            figure it is about and leave the card no longer the last thing on screen. */
         inFoot: !!(h && foot && foot.contains(h)),
         above: !!(h && pv && h.getBoundingClientRect().bottom <= pv.getBoundingClientRect().top),
-        copies: sh.querySelectorAll('.wk-hint').length,
+        copies: sh.querySelectorAll('.wk-echo').length, ctrls: sh.querySelectorAll('.wk-hint').length,
         lit: [...sh.querySelectorAll('.chips-grid .chip-sel.on')].map((b) => (b.innerText || '').trim().split('\n')[0].trim()),
         money: ((pv && pv.innerText) || '').replace(/\s+/g, ' ').match(/\+\$[\d,]+ gross · about \+\$[\d,]+ take-home/),
         onScreenCount: hits.length, blocked: hits.filter((x) => !x.reach),
@@ -11905,9 +11913,18 @@ const run = async () => {
     ok('77 weekend: FLOOR — a Saturday sheet opened and a weekend suggestion really is live',
       satKey !== null && satUp === true, `key=${satKey} up=${satUp}`);
     const A = satUp ? await read77() : null;
-    ok('77 weekend: it rides in the pinned footer, above the money card, and is still ONE node',
-      !!A && A.hint !== null && A.inFoot === true && A.above === true && A.copies === 1,
-      A && `inFoot=${A.inFoot} above=${A.above} copies=${A.copies} hint=${JSON.stringify(A.hint && A.hint.box)} card=${JSON.stringify(A.card)}`);
+    ok('77 weekend: it rides in the pinned footer, above the money card, one echo and one control',
+      !!A && A.hint !== null && A.inFoot === true && A.above === true && A.copies === 1
+        && A.ctrls === 1 && A.hint.hidden === 'true' && !!A.btn && A.btn.tag === 'BUTTON',
+      A && `inFoot=${A.inFoot} above=${A.above} echoes=${A.copies} controls=${A.ctrls} aria-hidden=${A.hint && A.hint.hidden} echo=${JSON.stringify(A.hint && A.hint.box)} card=${JSON.stringify(A.card)}`);
+
+    /* The echo says what changed; it never says "tap", because an inert strip that invites a tap
+       is worse than silence. The offer's wording lives on the control, and both are built from the
+       same `wkHint`, so they cannot disagree about the day, the time or the type. */
+    ok('77 weekend: the echo states the change and the CONTROL is the one that offers the tap',
+      !!A && A.hint !== null && !/tap/i.test(A.hint.text) && /pays more/.test(A.hint.text)
+        && !!A.btn && /Tap to price this as/.test(A.btn.text),
+      A && `echo=${JSON.stringify(A.hint && A.hint.text)} btn=${JSON.stringify(A.btn && A.btn.text)}`);
 
     /* The structural guard section 67's rows rest on: the card node itself must still compute as
        `sticky`, so moving the pin to a wrapper cannot quietly retire eleven assertions. */
@@ -11934,9 +11951,21 @@ const run = async () => {
         && !!B && B.hint !== null && B.hint.text !== C.hint.text,
       C && `${JSON.stringify(C.hint && C.hint.text)} at ${JSON.stringify(C.hint && C.hint.box)}`);
 
-    ok('77 weekend: a thumb on the strip reaches the STRIP, not the card it is pinned over',
-      !!C && C.hint !== null && C.hint.reach === true,
-      C && `reach=${C.hint && C.hint.reach}`);
+    /* F — the echo is INERT, and that is the whole reason it may be pinned at all. The build this
+       section first shipped made it a `<button>`, and the blind eval found the cost: a thumb aimed
+       at a control underneath hit the strip and re-priced the shift instead. A pinned CONTROL over
+       a scrolling column of controls steals their taps whichever way you point it, so the echo
+       hands them through the way `.sheet .preview` already does, and the tappable offer stays in
+       flow where nothing floats over it. */
+    ok('77 weekend: the echo steals no tap — a thumb on it reaches what is BEHIND it',
+      !!C && C.hint !== null && C.hint.reach === false,
+      C && `echo reach=${C.hint && C.hint.reach}`);
+    /* Read at the OPENING scroll, not here: the first draft of this row read it off `C`, where the
+       sheet is scrolled to 380 and the in-flow button is at `[-52,8]`, so `elementFromPoint` was
+       being asked about a point outside the viewport and the row failed a correct build. The claim
+       is "the control is reachable where it sits", and that is the scroll where it is on screen. */
+    ok('77 weekend: and the control itself is reachable where it sits in flow, nothing over it',
+      !!A && A.btn !== null && A.btn.reach === true, A && `btn reach=${A.btn && A.btn.reach}`);
 
     /* G — THE COST, bounded rather than denied. The strip is a control, so it cannot hand taps
        through the way the card does; at the sheet's OPENING scroll nothing on screen may be
@@ -11964,7 +11993,7 @@ const run = async () => {
     await page77.waitForTimeout(300);
     const J = await read77();
     ok('77 weekend: lighting a weekend type retires it, and the footer is just the card again',
-      !!J && J.hint === null && J.copies === 0 && J.lit.includes('Weekend night')
+      !!J && J.hint === null && J.copies === 0 && J.ctrls === 0 && J.lit.includes('Weekend night')
         && J.card !== null && !!J.money,
       J && `hint=${J.hint} lit=${JSON.stringify(J.lit)} card=${JSON.stringify(J.card)}`);
 
@@ -11976,9 +12005,64 @@ const run = async () => {
     const upK = await upSheet();
     const K = upK ? await read77() : null;
     ok('77 weekend: CONTROL — on a weekday the footer is the card alone, unchanged',
-      tueKey !== null && !!K && K.hint === null && K.copies === 0
+      tueKey !== null && !!K && K.hint === null && K.copies === 0 && K.ctrls === 0
         && K.card !== null && K.card[1] === 539 && K.blocked.length === 0,
       K && `key=${tueKey} hint=${K.hint} card=${JSON.stringify(K.card)} blocked=${JSON.stringify(K.blocked)}`);
+
+    /* L — THE WIDTH SWEEP, which is the row the blind eval bought. Everything above runs on an
+       iPhone 13; the footer is 195px of a 568px viewport on a first-gen SE, where the three
+       MINIMUM PAY chips land under it. Measured on the `<button>` build at the scroll typing a
+       start time leaves behind: 320x568 blocked Court, Call-back AND Report pay (each centre's
+       `elementFromPoint` returned the strip, and the mis-tap moved $864/$673 -> $882/$687 with
+       nothing on screen saying why); 390x664 blocked Charge and Preceptor; the unmodified build
+       blocked NOTHING at either. A pay-type mis-tap is money, so the sweep is a row and not a
+       paragraph — sections 30 and 38 already test this width for the same reason. */
+    for (const [w, h] of [[320, 568], [390, 664]]) {
+      const cx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2,
+        isMobile: true, hasTouch: true, timezoneId: 'America/New_York',
+        userAgent: devices['iPhone 13'].userAgent });
+      const pg = await cx.newPage();
+      if (STEP_TIMEOUT) { pg.setDefaultTimeout(STEP_TIMEOUT); pg.setDefaultNavigationTimeout(30000); }
+      await pg.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+        [STORAGE_KEY, { ...SEEDED_STATE, baseRate: 62 }]);
+      await pg.goto(url, { waitUntil: 'domcontentloaded' });
+      const booted = await pg.waitForSelector('.avatar', { timeout: 20000 }).then(() => true).catch(() => false);
+      const key = booted && await pg.evaluate(() => {
+        for (const c of document.querySelectorAll('.cell[data-date]')) {
+          const [y, m, dd] = c.getAttribute('data-date').split('-').map(Number);
+          if (new Date(y, m - 1, dd).getDay() === 6) { c.click(); return c.getAttribute('data-date'); }
+        } return null;
+      });
+      const up = key && await pg.waitForSelector('.sheet[aria-label="Add a shift"] .preview', { timeout: 8000 })
+        .then(() => true).catch(() => false);
+      if (up) await pg.waitForTimeout(350);
+      /* The start time is what grows the footer — the sentence gains its clock clause — so the
+         sweep has to be taken AFTER the keystroke or it measures the smaller strip. */
+      const fld = pg.locator('.sheet [aria-label="Shift start time"]');
+      if (up && await fld.count()) { await fld.focus(); await fld.fill('07:00'); await pg.waitForTimeout(400); }
+      const W = up ? await pg.evaluate(() => {
+        const sh = document.querySelector('.sheet[aria-label="Add a shift"]');
+        const f = sh.querySelector('.sheet-foot'); const e = sh.querySelector('.wk-echo');
+        const blocked = [...sh.querySelectorAll('button, input')].filter((c) => {
+          const r = c.getBoundingClientRect();
+          return r.top >= 0 && r.bottom <= window.innerHeight && r.height > 0;
+        }).map((c) => {
+          const r = c.getBoundingClientRect();
+          const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          if (el && (el === c || c.contains(el))) return null;
+          return { t: ((c.innerText || c.getAttribute('aria-label') || '') + '').trim().split('\n')[0].slice(0, 18),
+            by: ((el && (el.className || el.tagName)) + '').slice(0, 18) };
+        }).filter(Boolean);
+        return { echo: !!e, footH: f ? Math.round(f.getBoundingClientRect().height) : null,
+          /* The scrim covers the top of the sheet at some scrolls on every build, here and on the
+             unmodified one, so the claim is about the FOOTER and names what did the blocking. */
+          byFoot: blocked.filter((b) => /wk-echo|wk-hint|sheet-foot|preview/.test(b.by)), blocked };
+      }) : null;
+      ok(`77 weekend: at ${w}x${h} the pinned footer blocks no control — the mis-tap the eval found`,
+        up === true && !!W && W.echo === true && W.byFoot.length === 0,
+        W && `foot ${W.footH}px, blocked by footer ${JSON.stringify(W.byFoot)}, all blocked ${JSON.stringify(W.blocked)}`);
+      await cx.close();
+    }
 
     const real77 = err77.filter((e) => !isExpectedNetwork(e));
     ok('77 weekend: no page errors across section 77', real77.length === 0, real77[0] || '');

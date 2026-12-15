@@ -14,11 +14,15 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
   typing `07:00` then changes its recommendation (Weekend night → Weekend day) entirely off screen
   while the pinned card still reads `+$864 / +$673`. The same node moved into §67's pinned footer,
   never a second copy. Display only — same button, same `setType`, core byte-identical. §77, nine
-  measured breaks. **One for the cabinet:** the fix's first draft broke #246's tap-through property
-  by wrapping the card in a plain div, blocking four BONUS chips at the opening scroll — caught by
-  the run's own CONTROL row, which is the second night running that a fix for one surface quietly
-  cost a neighbouring guarantee. The remaining occlusion (two chips behind the strip at the focused
-  scroll) is recorded as a bound rather than denied, and belongs to the pinned-card idea.
+  measured breaks. **One for the cabinet, and it is a rule rather than an incident:** the first
+  build pinned the hint as a real `<button>`, and a pinned CONTROL over a scrolling column of
+  controls steals their taps — measured at **320x568** it covered Court, Call-back and Report pay
+  and the mis-tap re-priced the shift (`$864/$673` → `$882/$687`) with nothing saying why, and at
+  390 it covered Charge and Preceptor, while the unmodified build blocked nothing at either width.
+  The blind eval found it, this session verified it, and the fix shipped the same run: the pinned
+  node is an inert `aria-hidden` echo carrying no "tap" wording, and the one control stays in flow.
+  That is the second night running that a fix for one surface quietly cost a neighbouring
+  guarantee (12-14 retired §69 row E), so the sweep is now a row and a playbook rule.
   → **attach: none.**
 
 - 2026-12-14b · nightly · **The paycheck figure now says how much of it is an example.** §73 faded
