@@ -19,6 +19,11 @@ _site/
 .harness-browsers/
 .equality-scratch/
 .dbg-scratch/
+# the blind eval's and a measurement run's own copies -- same shape as .harness-scratch/:
+# a scratch rewrite of index.html with its SRI pins stripped and its CDN urls pointed at
+# node_modules, which is exactly what must never reach the repo (Invariant 2).
+.eval-scratch/
+.measure-scratch/
 
 # test output
 test-results/
