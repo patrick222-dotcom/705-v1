@@ -7,6 +7,22 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-15b · nightly · **The pinned money card stopped burying the controls under it.**
+  §67 pinned the figure this sheet exists to produce and held a four-line card over the foot of a
+  611px scrollport; measured at the opening scroll, that is **101px at 390** (**122px** with one
+  goal set) painting over `Charge`/`Preceptor` at **98%** and `On-call`/`Custom` at **100%**, and
+  **119/140px at 320** with **all four HOURS chips and the hours field 100% hidden** — the control
+  §75's whole reorder existed to lift on screen. On a Saturday the footer also carries §77's echo:
+  **159px**, seven controls at once. The two detail lines moved out into a sibling in flow, so the
+  strip is **65px / 83px** and `Charge`, `Preceptor` and the Overtime toggle come clear. Display
+  only — same expressions, nothing re-priced, core byte-identical. §78, eleven measured breaks.
+  **For the cabinet, and it is a limit rather than an incident:** height has a floor. A bar pinned
+  to a scrollport's foot covers whatever is at that foot, so at 320 the HOURS chips are still
+  buried and at 390 two chips are still 87% covered, and neither ordering (§75, eval 5) nor
+  shrinking (tonight) can clear them — only a sheet whose content is not under the bar, which is
+  ~30 geometry rows repointed and is filed as the pool's top idea rather than taken in a night.
+  → **attach: none.**
+
 - 2026-12-15 · nightly · **The weekend suggestion now rides next to the figure it is about.**
   `weekendSuggestion` has read the start time since #257, and the one moment it had something new to
   say was the one moment she could not see it: on a Saturday with the hint live, focusing the

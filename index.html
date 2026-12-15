@@ -585,6 +585,13 @@
   .wk-echo{display:block;width:100%;background:var(--wheat-soft);border:1.5px solid #F0DCAE;border-radius:14px;padding:11px 13px;margin-bottom:8px;font-weight:500;font-size:12.5px;line-height:1.45;color:var(--wheat-ink);text-align:left}
   .wk-echo b{font-weight:700}
   .preview .k{font-weight:600;font-size:12px;color:var(--money-ink)}
+  /* The detail that used to be lines 3 and 4 of the pinned card. Same ink on the sheet's
+     own background rather than on the mint card -- #0B5D3C on rgba(246,245,241,.88) is
+     7.4:1, well past the 4.5:1 floor, which is checked rather than assumed because the
+     12-14b lesson is that a token moved to a card of different polarity can become the
+     least legible text on the screen. */
+  .preview-more{margin:-8px 0 14px;padding:0 2px}
+  .preview-more .k{font-weight:600;font-size:12px;color:var(--money-ink);line-height:1.45}
   .preview .v{font-weight:700;font-size:14px;color:var(--money-ink);margin-top:2px}
   .row-item{display:flex;align-items:center;justify-content:space-between;padding:13px 14px;background:#fff;border:1px solid var(--line);border-radius:13px;margin-bottom:9px}
   /* The saved row whose values are loaded into the controls below. Colour alone would not carry
@@ -7395,11 +7402,38 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
         <div className="preview" aria-live="polite" aria-atomic="true">
           <div className="k">{editing ? 'This shift pays' : 'This shift adds'}</div>
           <div className="v">+{fmt(previewGross)} gross · about <b>+{fmt(previewNet)}</b> take-home{isOvertime && <span className="ot-tag" style={{fontWeight:700,color:'var(--money-ink)'}}> · incl. {otTagOf(draft)}</span>}{minHoursOf(draft)>0 && <span className="min-tag" style={{fontWeight:700,color:'var(--money-ink)'}}> · incl. {(PAY_EVENT_LABEL[draft.payEvent]||'').toLowerCase()} minimum ({minHoursOf(draft)}h)</span>}{noMeal && <span className="meal-tag" style={{fontWeight:700,color:'#8A5A05'}}> · incl. missed lunch</span>}</div>
-          {hours>0 && <div className="k" style={{marginTop:6}}>≈ {fmt2(previewNet/hours)}/hr take-home — compare pickups at a glance</div>}
-          {goals && goals.some(g=>g.target>0) && previewNet>0 &&
-            <div className="k" style={{marginTop:6}}>toward your {goals.filter(g=>g.target>0).length===1?'goal':'goals'}: {goals.filter(g=>g.target>0).slice(0,3).map(g=>{const pct=Math.round(previewNet/g.target*1000)/10; const n=Math.ceil(g.target/previewNet); return `${g.name} ${pct}% (≈${n} shift${n===1?'':'s'})`;}).join(' · ')}</div>}
         </div>
         </div>
+        {/* The figure's own detail, in FLOW rather than inside the pinned card, because every line
+            this card carries is a line it paints over the controls below it. Measured on the
+            build this replaced, at the opening scroll, with the card holding all four lines:
+            390x664 -> the strip is 101px (122px with a goal set) and covers the BONUS chips --
+            `Charge`/`Preceptor` at 50% (98% with a goal) and `On-call`/`Custom` at 100%; 320x568
+            -> 119px (140px with a goal) and ALL FOUR HOURS chips plus the hours field are 100%
+            hidden, which is the control section 75's whole reorder existed to bring on screen,
+            and the Overtime toggle goes with them at 39%. On a Saturday the footer also carries
+            section 77's echo, so the strip is 159px at 390 -- 26% of the screen -- and buries
+            seven controls at once.
+            So the two detail lines moved OUT and the figure stayed in: the pinned strip is the
+            label and the number, and nothing else competes for the band she is reading through.
+            They sit immediately below the card's own slot, so when she scrolls to the foot of the
+            sheet they read as its detail, in the order a caption goes.
+            Three properties this placement is chosen for, not incidental:
+            (a) ONE `.preview` node still, because `.sheet .preview .v` is what the wage rows read
+                and section 67 row G pins the count;
+            (b) they leave the `aria-live` region, which is a small a11y GAIN -- `aria-atomic`
+                re-announces the WHOLE card on every change, so a per-hour line and a goal line
+                were being read out again on every chip tap;
+            (c) AFTER the footer rather than before it, so the card's own slot does not move and
+                section 67 row D (it is still pinned at scrollTop 300) keeps its margin.
+            Display only (Invariant 3): the same two expressions, rendered in a sibling node. No
+            figure moves, and the extracted core is byte-identical. */}
+        {(hours>0 || (goals && goals.some(g=>g.target>0) && previewNet>0)) &&
+          <div className="preview-more">
+            {hours>0 && <div className="k">≈ {fmt2(previewNet/hours)}/hr take-home — compare pickups at a glance</div>}
+            {goals && goals.some(g=>g.target>0) && previewNet>0 &&
+              <div className="k" style={{marginTop:6}}>toward your {goals.filter(g=>g.target>0).length===1?'goal':'goals'}: {goals.filter(g=>g.target>0).slice(0,3).map(g=>{const pct=Math.round(previewNet/g.target*1000)/10; const n=Math.ceil(g.target/previewNet); return `${g.name} ${pct}% (≈${n} shift${n===1?'':'s'})`;}).join(' · ')}</div>}
+          </div>}
 
         <div className="sec-lab" style={{marginTop:4}}>{list.length ? 'ALSO ON THIS DAY' : 'MARK THIS DAY'}</div>
         <div className="chips-grid" style={{gridTemplateColumns:'repeat(4,1fr)',marginBottom:ptoEvent?10:16}}>
