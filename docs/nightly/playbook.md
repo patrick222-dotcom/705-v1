@@ -89,8 +89,6 @@ the goals, the schedule, or the first five minutes. Gate-hardening, test-only an
   `--muted-2` is the cream cards' grey, 2.70:1 on the dark hero. (2026-12-09, 12-14, 12-14b)
 - Re-run EVERY break after every change, not just the new ones: a sibling guard silently took one
   break from 2 red to 0 red, and a seeded row looked like coverage at 41/0. (2026-12-09b)
-- Moving a control above the fold pushed something else below it — measure WHAT, and keep the one
-  whose default is more often wrong: BONUS on screen cost the HOURS chips their place. (2026-12-10)
 - A narrowed run hides what the change broke elsewhere, and a break that fails ZERO rows is a
   FINDING, not a pass: an unapplied patch, a clause masked by a sibling, or an assertion reading a
   surface the break cannot move — a focused `NumInput` shows `raw`, not state. (2026-12-10b, 2026-12-11b, 2026-12-12b)

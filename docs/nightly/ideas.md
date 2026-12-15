@@ -10,24 +10,18 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Open
 
-- [ ] **The pinned money card paints over the controls below it, and a tap on the figure
-  silently changes pay** — veteran-charge-val · it occupies viewport 539–640 of a 664px screen, so
-  the sheet has 486px of readable space, not 611; the BONUS chips sit at 517–561 and 569–613,
-  clipped and fully hidden · V4/C5/E2 = 10 · added 2026-12-14 (blind eval of §75, which scored the
-  build 5 against a predicted 7 and named this as the reason). Two halves, one root cause.
-  (a) **Occlusion:** §75 moved the HOURS chips clear of the card (604 → 436–481, now pinned by its
-  row A2) and BONUS into its place. It is NOT fixable by ordering, measured: above the card there
-  are 486px, a weekend day's SHIFT TYPE block plus hint consumes 302, and the two chip blocks need
-  211 together — moving BONUS up swaps the victim exactly as §69 row E says (HOURS → 632–677,
-  behind the card). (b) **Tap-through:** the card is `pointer-events:none` (#246, so it costs no
-  tap), so a finger on the dollar figure reaches the hidden chip behind it — the eval tapped
-  (107,599), visually inside the card on the take-home line, and the figure went +$864/+$673 →
-  +$900/+$701 with nothing saying why. Her words: *"I was tapping the number to see more about it
-  and it edited the shift instead."* The fix both halves point at is the card's own height: one
-  compact line while pinned, expanding at its slot. **Check first:** the card prints `periodPaycheck`
-  figures, so re-laying it out is display-only, but anything that CHANGES a figure is wage core.
-  Re-check §67's eleven rows (position, release at the foot, scoping, single node, hit test) and
-  §75 row A2.
+- [ ] **The sheet and its pinned money card share one scrollport, so the strip always buries
+  whatever is at its foot** — veteran-charge-val · §78 cut the strip from 122px to 65px and the
+  HOURS chips are STILL 100% under it at 320x568 (they end at 506, it starts at 461), with
+  `On-call`/`Custom` 87% under it at 390 · V4/C5/E3 = 6.7 · added 2026-12-15b (measured while
+  shipping §78, in both directions). A bar pinned to a scrollport's foot covers whatever is at
+  that foot, so neither ordering (§75, eval 5) nor shrinking (§78) can clear it — only taking the
+  content out from under it. **Check first — this is NOT the cheap kind of display-only:** it
+  means `.sheet` becomes a flex column with its own inner scroll region, and ~30 geometry rows
+  across §67–§78 read `.sheet`'s own `scrollTop`, so they would all need repointing, which is the
+  exact churn that hides a regression. What it buys: nothing can be hidden OR mis-tapped behind
+  the card at any scroll, and the primary button could move into the footer so she never scrolls
+  to save.
 
 - [ ] **Year view says nothing about examples, while the legend under it explains a fade** —
   new-grad-nia · December reads `92 hrs · $3,976 · 8 shifts` with six of them seeded and no hint,
@@ -91,23 +85,21 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Shipped / dropped (newest first, max 30 lines)
 
-- [x] **The weekend hint fires where she cannot see it** — per-diem-priya · V4/C5/E2 = 10 ·
-  added 2026-12-11, SHIPPED 2026-12-15. **Bet:** *"I typed my start time and the app told me right
-  there, next to the number, that a 7 AM Saturday prices as Weekend day — I didn't have to scroll
-  up to find out."* **Predicted eval: 7.** The idea's own "the fix may now be nothing" note was
-  **wrong, and measuring is what said so**: §75's reorder put STARTS at content 576 on a sheet with
-  no hint, but the hint's own 44px pushes it to **660** on the day the hint applies, so focusing the
-  field still scrolled the sheet to **380** and parked the sentence at viewport top **-52** — and
-  typing `07:00` then changed its recommendation (Weekend night → Weekend day) entirely off screen
-  while the pinned card still read `+$864 / +$673`. Fixed by moving the SAME node into §67's pinned
-  footer (one sticky wrapper, never two sticky siblings). §77, **eleven measured breaks**, every
-  substantive row covered, two CONTROLS. **The blind eval scored 6 and bought the design:** the
-  first build pinned the hint itself, as a real `<button>`, and a pinned CONTROL over a scrolling
-  column of controls steals their taps — at **320x568** it covered Court, Call-back and Report pay
-  (the mis-tap moved `$864/$673` → `$882/$687`, verified here) and at 390 it covered Charge and
-  Preceptor, where the unmodified build blocked nothing. The footer now holds an `aria-hidden`
-  echo with no "tap" wording, the one control stays in flow, and row L sweeps both widths.
+- [x] **The pinned money card paints over the controls below it, and a tap on the figure silently
+  changes pay** — veteran-charge-val · V4/C5/E2 = 10 · added 2026-12-14, SHIPPED 2026-12-15b.
+  **Bet:** *"The money card stopped sitting on top of the buttons I was about to tap — I can see
+  the sheet I'm filling in."* **Predicted eval: 6**, and low on purpose: the measurement says this
+  is a PARTIAL fix. The two detail lines moved out of the pinned card into a sibling in flow, so
+  the strip is 101/122px → **65px** at 390 and 119/140px → **83px** at 320, which clears `Charge`
+  and `Preceptor` at 390 and the Overtime toggle at 320 — and leaves the HOURS chips buried at 320
+  and `On-call`/`Custom` 87% covered at 390, because height has a floor. **The idea's own framing
+  was half right and the measurement is what said so:** it named the card's height as what both
+  halves point at, and height clears some of it and cannot clear the rest. The occlusion residue
+  is re-filed above; the tap-through half is reduced with it (a smaller card covers fewer
+  controls) and is not eliminated, because `pointer-events:none` is still right (#246, and the
+  12-15 rule). §78, thirteen assertions, eleven measured breaks, three CONTROLS.
 
+- [x] _(2026-12-15: the weekend hint rides next to the figure, eval 6 vs predicted 7 — §77)_
 - [x] _(2026-12-14b: the paycheck figure says part of it is an example, eval 7 vs predicted 7 — §76)_
 - [x] _(2026-12-14: order the Add-a-shift sheet by how often she touches it, eval 5 vs predicted 7 — §75)_
 - [x] _(2026-12-13b: the banner says what the examples look like, eval 7 vs predicted 6 — §74)_

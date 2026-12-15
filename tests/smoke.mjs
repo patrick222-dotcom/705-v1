@@ -136,6 +136,7 @@ const SECTIONS = [
   [75, 'the Add-a-shift sheet is ordered by how often she touches it'],
   [76, 'the paycheck figure says part of it is an example'],
   [77, 'the weekend suggestion rides next to the figure it is about'],
+  [78, 'the pinned money card stops burying the controls underneath it'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -2279,7 +2280,10 @@ const run = async () => {
       await gone('.modal[aria-label="Settings"]');
       await page.locator('.fab').click();
       await page.waitForSelector('.sheet .preview', { timeout: 5000 });
-      const goalLine = await page.evaluate(() => { const ks = [...document.querySelectorAll('.sheet .preview .k')].map((k) => k.textContent); return ks.find((t) => /toward your/.test(t)) || '(no goal line)'; });
+      /* Both nodes, because section 78 moved the goal line out of the pinned card into
+         `.preview-more` beside it. The CLAIM here is unchanged — a $0 goal is excluded and a real
+         one is shown — so the selector is repointed rather than the assertion weakened. */
+      const goalLine = await page.evaluate(() => { const ks = [...document.querySelectorAll('.sheet .preview .k, .sheet .preview-more .k')].map((k) => k.textContent); return ks.find((t) => /toward your/.test(t)) || '(no goal line)'; });
       ok('council: a $0 goal is left out of the shift preview instead of printing Infinity% (#10)', !/Infinity|NaN|House/.test(goalLine) && /Trip/.test(goalLine), goalLine);
       await page.keyboard.press('Escape');
       await gone('.sheet[aria-label="Add a shift"]');
@@ -11998,15 +12002,19 @@ const run = async () => {
       J && `hint=${J.hint} lit=${JSON.stringify(J.lit)} card=${JSON.stringify(J.card)}`);
 
     /* K — CONTROL — a weekday has no suggestion, so the footer holds only the card and its
-       geometry is exactly what section 67 and section 75 measured. A build that pins a strip
-       unconditionally passes every row above and fails this one. */
+       geometry is exactly what sections 67, 75 and 78 measured. A build that pins a strip
+       unconditionally passes every row above and fails this one.
+       The pinned top was **539** until section 78 took the two detail lines out of the card
+       (101px -> 65px), so it is 575 now. Re-based and kept an EQUALITY rather than loosened to a
+       range, which is the same call section 70's control took on 2026-12-14: the exact pixel is
+       the property — a taller strip is exactly what this row exists to refuse. */
     await shut77();
     const tueKey = await openDow(2);
     const upK = await upSheet();
     const K = upK ? await read77() : null;
     ok('77 weekend: CONTROL — on a weekday the footer is the card alone, unchanged',
       tueKey !== null && !!K && K.hint === null && K.copies === 0 && K.ctrls === 0
-        && K.card !== null && K.card[1] === 539 && K.blocked.length === 0,
+        && K.card !== null && K.card[1] === 575 && K.blocked.length === 0,
       K && `key=${tueKey} hint=${K.hint} card=${JSON.stringify(K.card)} blocked=${JSON.stringify(K.blocked)}`);
 
     /* L — THE WIDTH SWEEP, which is the row the blind eval bought. Everything above runs on an
@@ -12069,6 +12077,224 @@ const run = async () => {
     await ctx77.close();
   }
 
+
+  /* ---- 78. the pinned money card stops burying the controls underneath it ------------------
+     Section 67 pinned the one figure this sheet exists to produce, which was right and scored 8.
+     What it also did was put a FOUR-LINE card over the bottom of a 611px scrollport, and the
+     blind eval of section 75 is where the bill arrived: *"I was tapping the number to see more
+     about it and it edited the shift instead."*
+     Measured on the build this replaces, at the opening scroll:
+       390x664  card 101px (122px with one goal set) -> `Charge`/`Preceptor` 50% covered (98%
+                with a goal), `On-call`/`Custom (per shift)` 100%;
+       320x568  card 119px (140px with a goal) -> ALL FOUR HOURS chips and the hours field 100%
+                hidden, plus the Overtime toggle at 39% — and HOURS is the control section 75's
+                entire reorder existed to lift on screen;
+       Saturday the footer also carries section 77's echo: 159px at 390 (26% of the screen) with
+                seven controls buried at once, 195px at 320.
+     The two detail lines moved OUT of the card into a sibling in flow, so the pinned strip is the
+     label and the number. After: 65px at 390 (both with and without a goal), 83px at 320, and the
+     Saturday footer 123px / 159px. `Charge` and `Preceptor` are CLEAR at 390 and the Overtime
+     toggle is clear at 320.
+     What it does NOT fix, stated here because a row that overclaims is worse than no row: at
+     320 the HOURS chips still sit entirely under the strip (they end at 506, the strip now starts
+     at 461), and at 390 `On-call`/`Custom` are still 87% covered. Height has hit its floor —
+     clearing those needs the content out from under the bar (a flex sheet with its own scroll
+     region), which is not a display-only change to make in one night, because ~30 geometry rows
+     across sections 67-77 read `.sheet`'s own scrollTop. Filed in `docs/nightly/ideas.md`.
+     Display only (Invariant 3): the same two expressions in a sibling node, no figure moved, the
+     extracted core byte-identical. Row G is what holds that rather than the comment. */
+  if (want(78)) {
+    const mkCtx = async (w, h) => {
+      const cx = await browser.newContext({ ...devices['iPhone 13'], viewport: { width: w, height: h }, timezoneId: 'America/New_York' });
+      const pg = await cx.newPage();
+      if (STEP_TIMEOUT) { pg.setDefaultTimeout(STEP_TIMEOUT); pg.setDefaultNavigationTimeout(30000); }
+      return { cx, pg };
+    };
+    /* One goal is seeded because that is the worst real case at 390 and the app asks for one on
+       the way in — four lines, not three. */
+    const seed78 = { ...SEEDED_STATE, baseRate: 62, goals: [{ id: 1, name: 'Hawaii', target: 4000 }] };
+    const err78 = [];
+
+    const openSheet = async (pg, seed) => {
+      await pg.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }, [STORAGE_KEY, seed]);
+      await pg.goto(url, { waitUntil: 'domcontentloaded' });
+      await pg.waitForSelector('.avatar', { timeout: 20000 });
+      await pg.getByRole('button', { name: /Log a shift/i }).first().click();
+      /* Swallowed through a boolean so a break that removes the card FAILS its row instead of
+         aborting the run on a 30s locator timeout (sections 50/51, and the 12-09 rule). */
+      const up = await pg.waitForSelector('.sheet[aria-label="Add a shift"] .preview', { timeout: 8000 })
+        .then(() => true).catch(() => false);
+      /* `.sheet` animates up from translateY(40px) over .26s, so a geometry read taken the moment
+         `.preview` exists is 40px low — sections 68, 69, 75 and 77 all wait for the same reason. */
+      if (up) await pg.waitForTimeout(350);
+      return up;
+    };
+
+    /* Everything geometric comes out of ONE evaluate, so no row is compared against a scroll
+       position other than the one it names. */
+    const read78 = (pg) => pg.evaluate(() => {
+      const sh = document.querySelector('.sheet[aria-label="Add a shift"]');
+      if (!sh) return null;
+      const card = sh.querySelector('.preview');
+      const more = sh.querySelector('.preview-more');
+      const foot = sh.querySelector('.sheet-foot');
+      if (!card) return null;
+      const cr = card.getBoundingClientRect();
+      const box = (foot || card).getBoundingClientRect();
+      /* COVERAGE, not reachability. The card hands its taps through on purpose (#246), so
+         `elementFromPoint` passes on a control she cannot see — that blindness is what section
+         75's eval caught and what this section is about. Measured as the share of each control's
+         own height that the pinned strip paints over. */
+      const covered = [...sh.querySelectorAll('button, input, .chip-sel')].map((c) => {
+        const r = c.getBoundingClientRect();
+        if (!r.width || !r.height || r.bottom < 0 || r.top > window.innerHeight) return null;
+        const a = Math.max(r.top, box.top), b = Math.min(r.bottom, box.bottom);
+        if (!(b > a)) return null;
+        return { t: ((c.innerText || c.value || '') + '').trim().split('\n')[0].slice(0, 22),
+          pct: Math.round((b - a) / r.height * 100) };
+      }).filter(Boolean);
+      const pctOf = (re) => covered.filter((c) => re.test(c.t)).map((c) => c.pct);
+      /* Contrast of the relocated text against the first ancestor that really paints a
+         background — the 12-14b lesson: a token moved to a card of different polarity can become
+         the least legible text on the screen, and no geometry row can see it. */
+      const lum = (c) => { const [r, g, b] = c.map((v) => { const s = v / 255;
+        return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+      const rgb = (s) => (String(s).match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+      let ratio = null;
+      if (more) {
+        const line = more.querySelector('.k') || more;
+        let bgEl = line, bg = null;
+        while (bgEl) { const c = getComputedStyle(bgEl).backgroundColor;
+          const p = rgb(c); const alpha = (String(c).match(/[\d.]+/g) || [])[3];
+          if (p.length === 3 && alpha !== '0' && c !== 'transparent') { bg = p; break; }
+          bgEl = bgEl.parentElement; }
+        if (bg) { const fg = rgb(getComputedStyle(line).color);
+          const l1 = lum(fg), l2 = lum(bg);
+          ratio = Math.round(((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)) * 100) / 100; }
+      }
+      return {
+        vh: window.innerHeight,
+        scrollTop: Math.round(sh.scrollTop), maxScroll: Math.round(sh.scrollHeight - sh.clientHeight),
+        cardH: Math.round(cr.height), cardTop: Math.round(cr.top), cardBottom: Math.round(cr.bottom),
+        footH: Math.round(box.height), footTop: Math.round(box.top),
+        cardText: (card.innerText || '').replace(/\n/g, ' | '),
+        money: ((card.innerText || '').match(/\+\$[\d,]+ gross · about \+\$[\d,]+ take-home/) || [''])[0],
+        moreText: more ? (more.innerText || '').replace(/\n/g, ' | ') : null,
+        hasMore: !!more,
+        /* The live region re-announces its WHOLE contents on every change (`aria-atomic`), so a
+           detail line inside it was read out again on every chip tap. */
+        liveRegion: card.getAttribute('aria-live'),
+        moreInsideCard: !!more && card.contains(more),
+        /* After the card in DOM order, which is what keeps the card's own slot where it was. */
+        moreAfterCard: !!more && !!(card.compareDocumentPosition(more) & Node.DOCUMENT_POSITION_FOLLOWING),
+        cards: sh.querySelectorAll('.preview').length,
+        ratio, covered, pctCharge: pctOf(/Charge/), pctOt: pctOf(/^Overtime/),
+      };
+    });
+
+    /* ---- 390x664, one goal set: the worst real case on the profile this suite runs ---- */
+    {
+      const { cx, pg } = await mkCtx(390, 664);
+      pg.on('pageerror', (e) => err78.push(e.message));
+      const up = await openSheet(pg, seed78);
+      const g = up ? await read78(pg) : null;
+      ok('78 card: FLOOR — the sheet opened and really does scroll, so "buried" is a claim',
+        up === true && !!g && g.maxScroll > 200, JSON.stringify(g && { up, maxScroll: g.maxScroll }));
+      /* A — the change itself, read off the card's own text. 101px / 122px before, 65px after.
+         The height clause is a BUDGET of two lines (<= 90, the same figure the 320 row uses) and
+         not `<= 75`, because the figure line wraps at one width and not another and CI's font
+         metrics have already falsified a locally-green pixel row once (12-14b). The "nothing
+         else" half is carried by the two text clauses, which no metric can move; every
+         height-shaped break here is 101px or more, so the budget costs no coverage. */
+      ok('78 card: the pinned strip is the label and the figure, nothing else',
+        !!g && !/\/hr take-home/.test(g.cardText) && !/toward your/.test(g.cardText) && g.cardH <= 90,
+        g && `${g.cardH}px: ${g.cardText}`);
+      /* B — and the detail did not vanish with it. A build that simply DELETES the two lines
+         passes A and every coverage row below it. */
+      ok('78 card: the per-hour line and the goal line still render, in flow below the card',
+        !!g && g.hasMore === true && /\/hr take-home/.test(g.moreText || '') && /toward your goal/.test(g.moreText || ''),
+        g && String(g.moreText));
+      /* C — THE USER-VISIBLE WIN. 98% covered before, on a sheet where the chips are the thing
+         she is reaching for. */
+      ok('78 card: the Charge and Preceptor chips are no longer painted over at 390',
+        !!g && g.pctCharge.length === 0,
+        g && `charge ${JSON.stringify(g.pctCharge)} of ${JSON.stringify(g.covered)}`);
+      /* D — a11y, and the reason this is a relocation rather than a toggle: hiding the lines
+         while pinned would have churned an `aria-atomic` live region on every scroll. */
+      /* `hasMore` is part of the condition on purpose: without it this row reads TRUE on a build
+         with no detail node at all, so break 1 — the realistic revert — left it green while the
+         lines sat back inside the live region. A break that fails zero rows is a finding (the
+         12-10b rule), and this is the row it found. */
+      ok('78 card: the detail sits OUTSIDE the live region, so a chip tap re-announces the figure alone',
+        !!g && g.liveRegion === 'polite' && g.hasMore === true && g.moreInsideCard === false,
+        g && `live=${g.liveRegion} hasMore=${g.hasMore} inside=${g.moreInsideCard}`);
+      /* E — CONTROL. `.sheet .preview .v` is what the wage rows above read to price a shift; a
+         second compact copy would make that selector ambiguous (section 67 row G). */
+      ok('78 card: CONTROL — still exactly one preview node, which is what the wage rows read',
+        !!g && g.cards === 1, g && String(g.cards));
+      /* F — CONTROL, display only. The figure is pinned as a STRING: a build that re-prices
+         anything while moving these lines fails here and nowhere else. */
+      ok('78 card: CONTROL — the figure itself is untouched by the move',
+        !!g && g.money === '+$864 gross · about +$673 take-home', g && `"${g.money}"`);
+      /* G — CONTROL. The block goes AFTER the card so the card's slot does not move; with it
+         before the footer, section 67 row D's margin changes for no reason. Order, not fold —
+         nothing here could turn a fold claim red (the 12-13b rule). */
+      ok('78 card: the detail follows the figure in DOM order, the way a caption does',
+        !!g && g.moreAfterCard === true, g && `after=${g.moreAfterCard}`);
+      /* H — can she READ it where it now sits? The card is mint, the sheet is not. */
+      ok('78 card: the relocated detail clears AA on its new background',
+        !!g && typeof g.ratio === 'number' && g.ratio >= 4.5, g && `${g.ratio}:1`);
+      /* I — still pinned where section 67 row D reads it. A shorter card releases EARLIER, which
+         is the one way this change could quietly retire that row. */
+      await pg.evaluate(() => { document.querySelector('.sheet[aria-label="Add a shift"]').scrollTop = 300; });
+      await pg.waitForTimeout(350);
+      const g300 = await read78(pg);
+      ok('78 card: a shorter card still follows her to scrollTop 300 (section 67 row D keeps its margin)',
+        !!g300 && g300.scrollTop === 300 && g300.cardBottom === g.cardBottom,
+        g300 && `bottom ${g.cardBottom} -> ${g300.cardBottom}`);
+      await cx.close();
+    }
+
+    /* ---- CONTROL: no goal, so no goal line -------------------------------------------
+       The block is conditional on each line having something to say, and this is the half of
+       that which is REACHABLE. The other half is not, and the measurement is what said so: the
+       first draft of this row cleared the hours field to get an empty block, and the field is
+       `min={0.1}`, so `fill('0')` commits 0.1 and the per-hour line reads `$60.00/hr` — the row
+       FAILED a correct build. `hours > 0` can never be false here, so the wrapper's first
+       clause is belt-and-braces against a future `min`, not a property this suite can assert;
+       it is left in the file and deliberately NOT claimed by a row (the 12-13b rule: a row tests
+       the change only if something could turn it red). */
+    {
+      const { cx, pg } = await mkCtx(390, 664);
+      pg.on('pageerror', (e) => err78.push(e.message));
+      const up = await openSheet(pg, { ...SEEDED_STATE, baseRate: 62 });
+      const g = up ? await read78(pg) : null;
+      ok('78 card: CONTROL — with no goal set, the detail is the per-hour line ALONE',
+        up === true && !!g && g.hasMore === true && /\/hr take-home/.test(g.moreText || '')
+          && !/toward your/.test(g.moreText || '') && !/toward your/.test(g.cardText || ''),
+        g && `more="${g.moreText}"`);
+      await cx.close();
+    }
+
+    /* ---- 320x568, first-gen SE: sweep the second width, not just 390 (the 12-15 rule) ---- */
+    {
+      const { cx, pg } = await mkCtx(320, 568);
+      pg.on('pageerror', (e) => err78.push(e.message));
+      const up = await openSheet(pg, seed78);
+      const g = up ? await read78(pg) : null;
+      /* 140px before, and the figure line wraps at this width, so 83px is the floor two lines
+         can reach. The Overtime toggle was 39% covered and is now clear; the HOURS chips are
+         NOT, and the comment above says so rather than this row pretending otherwise. */
+      ok('78 card: at 320x568 the strip is two lines deep, and the Overtime toggle comes clear',
+        up === true && !!g && g.cardH <= 90 && g.pctOt.length === 0,
+        g && `${g.cardH}px, overtime ${JSON.stringify(g.pctOt)}, covered ${JSON.stringify(g.covered)}`);
+      await cx.close();
+    }
+
+    const real78 = err78.filter((e) => !isExpectedNetwork(e));
+    ok('78 card: no page errors across section 78', real78.length === 0, real78[0] || '');
+  }
 
   await browser.close();
   server.close();
@@ -12192,8 +12418,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 76 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 76,
+    ok('roll-call: a full run means all 77 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 77,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58
