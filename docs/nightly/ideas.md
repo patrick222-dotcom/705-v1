@@ -36,6 +36,35 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   same problem, so either gate all three on `calView!=='year'` or mark the month tiles — do not
   fix only the newest line and leave a worse inconsistency.
 
+- [ ] **The weekend hint is silent when the honest correction would LOWER the number** —
+  per-diem-priya · `weekendSuggestion` refuses a counterpart that pays less (§68 clause K, on
+  purpose: advice that costs her money), so on a unit with a fat night differential it says nothing
+  while the figure is too HIGH · V4/C5/E3 = 6.7 · added 2026-12-15 (blind eval of §77, verified on
+  base — pre-existing, not a regression). Measured with Night +$20/hr, Weekend day +$5/hr, base $62,
+  12h, Sat 7 AM start, Night lit (the app's own default): the sheet shows `$984 gross / $766
+  take-home` where Weekend day is `$804 / $626` — **$140 take-home too high, 22% over**, on the one
+  shift she is deciding whether to pick up. The app read her clock and knows. The mirror case is the
+  same shape: with Weekend day lit and a 7 PM start, Weekend night pays more and the hint stays quiet
+  because a weekend type is already lit (on default rates, $687 vs $733 = **$46 left on the table**).
+  **§77 makes this more urgent, not less**: it promotes the sentence to 16px from the figure, so its
+  ABSENCE now reads as "we checked, Night is right". **Check first — probably NOT a nightly:** saying
+  "this is priced too high" means naming the lower figure, which is `periodPaycheck`/`shiftGross` on
+  a different type and therefore Invariant 3. The nightly-safe fragment, if any, is a *typed*
+  statement with no second figure — and clause K exists because the first §68 build offered a $140
+  LOSS, so re-read that reasoning before touching it.
+
+- [ ] **The nudge closes at save, and the saved row prints the contradiction** — per-diem-priya ·
+  the hint is pre-save only, so a row reading `7:00 AM · Night ×12h` sits in her shift list with
+  nothing flagging it, and the wrong take-home flows into the paycheck and the hero · V3/C5/E2 = 7.5 ·
+  added 2026-12-15 (blind eval of §77, verified on base — pre-existing). Measured: type `07:00`, do
+  not tap the hint, save. The day-sheet row reads `7:00 AM · Night ×12h`; reopening the day gives
+  `button.wk-hint` = **null**; tapping **Edit** on that row gives `null` too; the cell's own label
+  reads `"Sat Sep 05 2026, 1 shift, about $673 take-home"`. So the one-tap window closes forever at
+  save, and the only surface that could flag it is the row that literally prints the contradiction
+  side by side. **Note §72 shipped in-place correction**, so the Edit path is the natural home and
+  the fix may be as small as letting `wkHint` survive into edit mode — measure that before designing
+  anything. Display only if it offers the chip and computes no second figure.
+
 - [ ] **A percent-type differential can be created in Settings** — float-pool-frank · the pay math
   and the sanitizer already support it, but only `+$` and `×` are offered, and a stored one renders
   as `+$12` · V3/C4/E2 = 6 · added 2026-12-09 (12-04 persona pass). Check first: display only, or
@@ -71,11 +100,13 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   field still scrolled the sheet to **380** and parked the sentence at viewport top **-52** — and
   typing `07:00` then changed its recommendation (Weekend night → Weekend day) entirely off screen
   while the pinned card still read `+$864 / +$673`. Fixed by moving the SAME node into §67's pinned
-  footer (one sticky wrapper, never two sticky siblings and never a second copy). §77, **nine
-  measured breaks**, every substantive row covered, two CONTROLS. **The cost is a row, not a
-  sentence:** the strip is a control, so unlike the card it cannot hand taps through — at the
-  opening scroll nothing is blocked (18 on screen, 0 blocked), and the first draft had no
-  `pointer-events` rule on the wrapper and blocked four BONUS chips there, which row G caught.
+  footer (one sticky wrapper, never two sticky siblings). §77, **eleven measured breaks**, every
+  substantive row covered, two CONTROLS. **The blind eval scored 6 and bought the design:** the
+  first build pinned the hint itself, as a real `<button>`, and a pinned CONTROL over a scrolling
+  column of controls steals their taps — at **320x568** it covered Court, Call-back and Report pay
+  (the mis-tap moved `$864/$673` → `$882/$687`, verified here) and at 390 it covered Charge and
+  Preceptor, where the unmodified build blocked nothing. The footer now holds an `aria-hidden`
+  echo with no "tap" wording, the one control stays in flow, and row L sweeps both widths.
 
 - [x] _(2026-12-14b: the paycheck figure says part of it is an example, eval 7 vs predicted 7 — §76)_
 - [x] _(2026-12-14: order the Add-a-shift sheet by how often she touches it, eval 5 vs predicted 7 — §75)_
