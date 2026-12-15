@@ -11,10 +11,13 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 ## Open
 
 - [ ] **The sheet and its pinned money card share one scrollport, so the strip always buries
-  whatever is at its foot** — veteran-charge-val · §78 cut the strip from 122px to 65px and the
-  HOURS chips are STILL 100% under it at 320x568 (they end at 506, it starts at 461), with
-  `On-call`/`Custom` 87% under it at 390 · V4/C5/E3 = 6.7 · added 2026-12-15b (measured while
-  shipping §78, in both directions). A bar pinned to a scrollport's foot covers whatever is at
+  whatever is at its foot — and a tap on the figure writes a different figure** —
+  veteran-charge-val · §78 cut the strip from 122px to 65px and the HOURS chips are STILL 100%
+  under it at 320x568 (they end at 506, it starts at 461), with `On-call`/`Custom` 87% under it at
+  390; a real tap inside the card then moves `+$864 / +$673` to **`+$924 / +$719`** at 390 and to
+  **`+$576 / +$448`** at 320, because a hidden `8h` chip takes it · V5/C5/E3 = 8.3 · added
+  2026-12-15b (blind eval of §78, which scored the build **3** against a predicted 6 and named
+  this as the reason; both figures re-measured here with `mouse.click`, not relayed). A bar pinned to a scrollport's foot covers whatever is at
   that foot, so neither ordering (§75, eval 5) nor shrinking (§78) can clear it — only taking the
   content out from under it. **Check first — this is NOT the cheap kind of display-only:** it
   means `.sheet` becomes a flex column with its own inner scroll region, and ~30 geometry rows
@@ -98,6 +101,12 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   is re-filed above; the tap-through half is reduced with it (a smaller card covers fewer
   controls) and is not eliminated, because `pointer-events:none` is still right (#246, and the
   12-15 rule). §78, thirteen assertions, eleven measured breaks, three CONTROLS.
+  **Blind eval: 3 against a predicted 6**, the worst gap since 12-12b, and it earned it — a
+  partial fix on the dimension that was never the binding one. It re-found the mis-tap on BOTH
+  phones (verified here: 320 turns a 12h shift into an 8h one from a tap on the number), found
+  `Charge +$3/hr` — Val's every-shift chip — buried on a Saturday at 390, and found a 320-only
+  rendering fault §77 left behind. All three are in `BACKLOG.md`; the first is the P1 that makes
+  the item above the pool's top at V5.
 
 - [x] _(2026-12-15: the weekend hint rides next to the figure, eval 6 vs predicted 7 — §77)_
 - [x] _(2026-12-14b: the paycheck figure says part of it is an example, eval 7 vs predicted 7 — §76)_

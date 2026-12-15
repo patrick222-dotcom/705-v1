@@ -28,6 +28,42 @@ and the push P0 it pointed at was fixed the same day.
 
 ## Queue
 
+### P1 (found 2026-12-15b by the blind eval of #276 — PRE-EXISTING, and #276 made the target SMALLER)
+- [ ] **A tap on the pinned money card silently re-prices the shift, by up to 33%**
+  (P1 · `harness:drivable`). The eval reported it on both phones and it was then **measured
+  independently** rather than taken on its word, with a real `mouse.click` at a point visually
+  inside the card: at **390x664** a tap at (126,608) returns `BUTTON.chip-sel :: On-call +$5/hr`
+  and moves the figure **`+$864 / +$673` -> `+$924 / +$719`**; at **320x568** a tap at (105,503)
+  returns `BUTTON.hc :: 8h` and moves it **`+$864 / +$673` -> `+$576 / +$448`** — a 12-hour shift
+  silently becomes an 8-hour one, **-33%**, from tapping the number she is reading. Nothing on
+  screen says why, in either case.
+  The mechanism is `pointer-events:none` on `.sheet .preview`, which is **not a bug but a recorded
+  decision** (#246, after a hit test found the card blocking SIX on-screen controls, and the
+  12-15 rule that only an inert pinned overlay is safe). So this is a genuine fork, and both
+  directions have a measured cost: make the card opaque and a tap on it is DEAD, with the controls
+  under it unreachable until she scrolls (which is what #246 measured and rejected, when the card
+  was 101-122px); leave it inert and a tap on a dollar figure writes a different dollar figure.
+  Not caused by §78 — the card was 101px (122px with a goal) before it and covered strictly more,
+  so the shipped change shrank this target rather than creating it — and that is also why it is
+  filed rather than reversed in the same run: flipping `pointer-events` fails §67 row H and
+  §77 row K, i.e. it re-bases two other nights' CONTROLS on one score, which is a dedicated
+  session and not a follow-up commit.
+  **The fix that costs neither** is the one the eval named and `docs/nightly/ideas.md` now carries
+  as its top item: the sheet's content must not live under the bar at all — `.sheet` becomes a
+  flex column with its own inner scroll region, so there is nothing beneath the card to mis-hit
+  and nothing hidden to miss. That is ~30 geometry rows across §67–§78 repointed off `.sheet`'s
+  own `scrollTop`. Pin whatever lands with a **tap** (`mouse.click` at a point inside the card,
+  then read the figure), never with `elementFromPoint` alone: §67 row H's hit test passes today
+  **because** the card hands taps through, so the existing mechanism cannot see this.
+- [ ] **On a 320px phone the pinned weekend echo paints over the real hint button, clipping it
+  mid-sentence** (P2 · cosmetic but reads as a rendering fault). Two near-identical yellow boxes
+  stack: the in-flow `.wk-hint` ("It's a Saturday. Tap to price this as…") sits half under the
+  inert echo ("It's a Saturday. Weekend night pays more."). Measured both ways — the in-flow
+  button was **100%** covered before §78 and is **47%** covered after it, so §78 improved it and
+  made it look worse, because half a sentence reads as broken where none of it read as absent.
+  §77's own note says the one control "stays in flow, where nothing floats over it"; at 320 that
+  is false, and tonight's BEFORE measurement had it in hand and dismissed it in passing.
+
 ### P1 (found 2026-12-13 by the blind eval of #264 — PRE-EXISTING, not caused by that build)
 - [ ] **The "+ Log a shift" FAB covers calendar cells, so tapping a day can log a shift on TODAY**
   (P1 · `harness:drivable`). The eval reported it, and it was then **measured independently**
