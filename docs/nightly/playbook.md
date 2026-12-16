@@ -102,6 +102,8 @@ the goals, the schedule, or the first five minutes. Gate-hardening, test-only an
 - A pinned overlay that is itself a CONTROL steals taps BOTH ways, so only an inert one is safe:
   a tappable strip over the shift sheet blocked 3 MINIMUM PAY chips at 320 and 2 at 390, and the
   mis-tap re-priced the shift. Sweep widths, not just 390. (2026-12-15, 2026-12-14)
+- When two cheap fixes for one complaint both score low, the DIMENSION is wrong, not the dose — and
+  re-measure the deferral's own cost before believing it: "~30 geometry rows" was 14. (2026-12-14, 2026-12-15b, 2026-12-16)
 - A row tests the change only if nothing ELSE already forces its outcome — ask what does, because
   no break will say: the fold was forced by the banner's position, an absent clause by an absent
   banner, equal cells by `aspect-ratio`. (2026-12-13b, 2026-12-13, 2026-12-12)

@@ -10,6 +10,35 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Open
 
+- [ ] **At the moment she saves, the only thing on screen about the weekend is the DEAD copy —
+  and she banks $60 less** — veteran-charge-val · at 320x568 on a Saturday, scrolled to the
+  bottom, `Add shift` sits at 354-403 with the inert echo *"It's a Saturday. Weekend night pays
+  more."* directly beneath it, untappable; the eval saved from exactly there and the blob came
+  back `shiftType:"night"` — **$673 banked where $733 was offered**, after the app had said the
+  weekend pays more TWICE and given her nothing to act on at the point of decision. The one live
+  control is three flicks back up · V5/C5/E2 = 12.5 · added 2026-12-16 (blind eval of §79, which
+  scored 8 vs a predicted 8 and named this as the strongest thing it found). **§79 is what makes
+  the fix safe and cheap:** the footer is no longer an overlay, so nothing sits under it and a
+  CONTROL there can no longer steal a tap from anything — which is the precise reason the 12-15
+  rule made the echo inert, and that reason is now gone. Making the echo the live `.wk-hint`
+  itself retires the duplication below as well. **Check first:** it adds a tab stop to the
+  footer, so §79 row J is the row to re-argue (it refuses one on focus-ORDER grounds, which is a
+  different argument from tap-stealing and may still hold); offering the chip computes no second
+  figure, so it stays display-only.
+
+- [ ] **On a small phone on a Saturday the footer is 29% of the screen, and it spends it saying
+  the same sentence twice** — veteran-charge-val · at 320x568 the Saturday footer is **165px** of
+  a 568px screen, leaving a **357px** window for **1,349px** of sheet — **3.78 screens** of
+  swiping, up from ~2.2 — and at the opening scroll only `Close` and the six SHIFT TYPE chips are
+  fully drawn, with the in-flow hint itself clipped 10px at the bottom edge. At 390 both amber
+  boxes are on screen at once (in-flow 328-372, echo 535-577), they open with the same three
+  words, and **the one next to the money is the dead one** · V4/C5/E2 = 10 · added 2026-12-16
+  (blind eval of §79; this is the price that held it to 8 rather than 9, and it is paid entirely
+  on this persona's own case). The obvious fix is to drop the echo while the real hint is drawn
+  in the scrollport, which needs the sheet to know what is on screen (an IntersectionObserver)
+  and would re-point several §77 rows — measure that before designing. The idea above may dissolve
+  this one: one live strip in the footer is one box, not two.
+
 - [ ] **The start-time field is the first control below the readable window** —
   per-diem-priya · the column sheet (§79) made the fold mean pixels she can actually read (611 →
   532 at 390, 523 → 426 at 320), and STARTS' field at rel 600 crosses it; it was never readable

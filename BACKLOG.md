@@ -65,6 +65,20 @@ and the push P0 it pointed at was fixed the same day.
   sections**, handled by resolving the scrollport once per reader. Its one cost is filed in
   `docs/nightly/ideas.md`: the readable window shrinks by the footer's height, and the start-time
   field is the first control below it (§75 row D carries the figures).
+### P2 (found 2026-12-16 by the blind eval of #278)
+- [ ] **Retiring the weekend hint jumps the sheet 60-76px under her thumb**
+  (P2 · jank, not a data bug · `harness:drivable`). A real tap on `Weekend night` on a Saturday
+  retires the in-flow hint and the footer echo together, so the footer collapses 129 -> 79px at
+  390 and **165 -> 97px at 320**, and everything below jumps up in one frame with no animation:
+  the OVERTIME row goes 412 -> 352 at 390 and **453 -> 377 at 320**, and the HOURS chips move
+  with it. The mis-tap risk was checked explicitly rather than assumed: a second real tap 120ms
+  later at the OLD coordinates lands on bare `DIV.sheet-scroll`, so it costs a **wasted tap, not
+  a wrong value**. Filed as P2 for that reason — but this persona's stated complaint is *"I'll
+  bounce if it's janky"*, and a 76px jump under a thumb on the one screen she is concentrating on
+  is exactly that. The fix is probably to reserve the echo's height rather than animate it; note
+  that the two ideas now at the top of `docs/nightly/ideas.md` would both change this footer, so
+  do them first and re-measure rather than fixing the jump against a layout about to move.
+
 - [ ] **On a 320px phone the pinned weekend echo paints over the real hint button, clipping it
   mid-sentence** (P2 · cosmetic but reads as a rendering fault). Two near-identical yellow boxes
   stack: the in-flow `.wk-hint` ("It's a Saturday. Tap to price this as…") sits half under the
@@ -122,6 +136,18 @@ and the push P0 it pointed at was fixed the same day.
   390px there is no overlap (11 of 11). So the sweep this fix needs is every on-screen control
   AND every cell AND the text, at 320 as well as 390: the narrow profile is where the fixed FAB
   reaches up into the hero, and nothing in this suite looks there.
+  **A FIFTH pass, 2026-12-16 (blind eval of §79), partly WEAKENS this entry and the weakening is
+  recorded rather than quietly dropped.** It re-found the coverage — at 390 the centres of several
+  visible cells return `BUTTON.fab` (e.g. `Fri Mar 12 2027` at 292,593) and others return
+  `DIV.viewseg` or the Month/Year toggle — but when it followed through with a REAL tap at a
+  covered cell's centre, **no sheet opened at all**: a no-op, not a write to the wrong day. That
+  does not contradict the 12-13b and 12-14 passes, which each drove a real click and got a sheet
+  headed with the wrong date; it means the symptom depends on which element is on top at that
+  exact point, and `DIV.viewseg` swallowing the tap is a different outcome from `BUTTON.fab`
+  taking it. **Read the severity as: the wrong-day write is confirmed twice and is not
+  reproducible at every covered point.** The fix is unchanged and so is the P1 — a control that
+  silently does nothing is this persona's stated bounce condition — but anyone pinning this
+  should expect BOTH outcomes from the sweep and assert on the coverage, not on the sheet.
 
 ### P3 (found 2026-12-10 by the blind eval of #250 — both PRE-EXISTING, neither caused by that build)
 - [ ] **The custom-bonus field starts at `0`, so typing 36 reads "036"** (P3 ·
