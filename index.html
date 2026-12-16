@@ -569,13 +569,14 @@
   .sheet .preview{position:sticky;bottom:0;z-index:3;pointer-events:none;box-shadow:0 -10px 18px -10px rgba(26,22,18,.28)}
   /* The footer that pins the card, and with it the weekend suggestion ABOUT that figure. One
      sticky wrapper rather than two sticky siblings, because two siblings both at `bottom:0`
-     overlap -- the later one simply covers the earlier. The hint inside it is a real control, so
-     it takes `pointer-events:auto` back; the card around it keeps `none`, so every tap outside
-     the 44px strip still passes straight through to the control underneath (the rule written on
-     `.sheet .preview` above is about the CARD gaining a control, and this is the other reading of
-     it: the control is tappable, and nothing else in the footer steals a hit). The strip exists
-     only while an unanswered suggestion does -- one tap on it retires it -- so the readable space
-     it costs is bounded by her answering it. */
+     overlap -- the later one simply covers the earlier. The strip exists only while an unanswered
+     suggestion does -- one tap on it retires it -- so the readable space it costs is bounded by
+     her answering it.
+     These two lines were left stale by section 77's own revert: they described a live control in
+     the footer, which that build's blind eval replaced with an inert echo because the sticky
+     footer was an OVERLAY and a control over a column of controls steals their taps. True again
+     as of 2026-12-16b, and for a reason the sticky build could not claim -- see the column-sheet
+     comment below: nothing is beneath the footer, so nothing is there to steal from. */
   .sheet .sheet-foot{position:sticky;bottom:0;z-index:3;pointer-events:none}
   /* The column sheet. `.sheet-foot` above is STICKY, which means it is pinned to the foot of the
      scrollport while its own slot is still below -- and a bar pinned to a scrollport's foot paints
@@ -597,21 +598,20 @@
      `.sheet .preview` keeps its `position:sticky` on purpose: a sticky box is clamped to its
      containing block, so inside the footer it simply sits there, and section 67's rows B and F
      still read `sticky` off the node they were written against.
-     `pointer-events:none` stays on the footer even though nothing is under it now -- it holds no
-     control, and the rule that nothing in this strip may take a hit is worth keeping true by
-     construction rather than by the current layout. */
+     `pointer-events:none` stays on the footer, and since 2026-12-16b exactly one descendant
+     re-enables it: the weekend offer, which is a real control and must take its own tap. The
+     FIGURE must keep handing taps through (rows D and E), so the property is held per node
+     rather than by the layout -- a second control added here has to say so in CSS, and a row
+     refuses it. */
   .sheet.sheet-col{display:flex;flex-direction:column;overflow:hidden;padding:0}
   .sheet-col>.sheet-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 22px 0}
   .sheet-col>.sheet-foot{flex:0 0 auto;position:static;padding:6px 22px calc(8px + env(safe-area-inset-bottom))}
   .sheet-col>.sheet-foot>.preview{margin:0}
-  .sheet-col>.sheet-foot>.wk-echo{margin-bottom:8px}
-  /* The echo of the weekend suggestion, pinned where the figure is. Inert, and `aria-hidden`, so
-     the whole footer hands every tap and every scroll gesture through exactly as the card alone
-     did -- there is ONE control for this offer and it is the `.wk-hint` button in flow, which a
-     screen reader reaches and a thumb can land on with nothing underneath it to steal. It carries
-     no "tap" wording for the same reason: an inert strip that says "tap me" is worse than silence. */
-  .wk-echo{display:block;width:100%;background:var(--wheat-soft);border:1.5px solid #F0DCAE;border-radius:14px;padding:11px 13px;margin-bottom:8px;font-weight:500;font-size:12.5px;line-height:1.45;color:var(--wheat-ink);text-align:left}
-  .wk-echo b{font-weight:700}
+  .sheet-col>.sheet-foot>.wk-hint{margin-bottom:8px;pointer-events:auto}
+  /* `.wk-echo` was the INERT copy of this offer, pinned where the figure is while the tappable
+     one stayed in flow. It is gone: there is one node, it is a real `<button>`, and it lives in
+     the footer (2026-12-16b). The footer itself stays `pointer-events:none` and only that button
+     re-enables it, so the figure beside it still hands every tap through. */
   .preview .k{font-weight:600;font-size:12px;color:var(--money-ink)}
   /* The detail that used to be lines 3 and 4 of the pinned card. Same ink on the sheet's
      own background rather than on the mint card -- #0B5D3C on rgba(246,245,241,.88) is
@@ -7274,29 +7274,9 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
             </button>
           ); })}
         </div>
-        {/* The day the sheet is for, said out loud, with the chip one tap away. Not a card and
-            not dismissible: it goes when the lit type IS the weekend one, so there is no "stop
-            asking" to get wrong and no key to orphan.
-            THIS is the control, and it stays here on purpose. The pinned echo at the foot of the
-            sheet is inert: a tappable strip floating over a scrolling column of controls steals
-            their taps whichever way you point it, and every tap it steals here changes a pay type
-            and a dollar figure. Measured at three widths, after typing a start time -- 320x568:
-            the strip covers Court, Call-back and Report pay (`elementFromPoint` at each centre
-            returns the strip, and the mis-tap moved $864/$673 -> $882/$687 with nothing saying
-            so); 390x664: it covers Charge and Preceptor. Making it inert instead hands those taps
-            straight through, which is the same trade `.sheet .preview` already took and section 67
-            measured as costing nothing. */}
-        {wkHint &&
-          <button className="wk-hint" style={{marginBottom:16}}
-            onClick={()=>{ setType(wkHint.key); configDirtySinceAdd.current=true;
-              /* `start:true` when the start time picked the chip, ABSENT otherwise -- never
-                 `false`, the same rule `app_open`'s `fresh` follows, because every row filed
-                 before today predates the distinction and a null has to keep meaning
-                 "not known". It is the only signal that would say whether this path ever runs. */
-              track('shift_weekend_hint', wkHint.startLabel ? {start:true} : null, userId); }}>
-            <b>{wkHint.startLabel ? `It's a ${wkHint.day} and you start at ${wkHint.startLabel}.`
-                                  : `It's a ${wkHint.day}.`}</b> Tap to price this as {wkHint.name}.
-          </button>}
+        {/* The weekend offer used to sit HERE, in flow under the chips -- where it is *about*,
+            but not where she is when it matters. It lives in the sheet's footer now, beside the
+            figure it changes; see the comment on `.sheet-foot` below for the measurement. */}
 
         <div className="sec-lab">OVERTIME</div>
         <button className={'chip-sel'+(isOvertime?' on':'')} aria-pressed={isOvertime}
@@ -7506,11 +7486,36 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
             Still not a card and still not dismissible: it goes when the lit type IS the weekend
             one, so there is no "stop asking" to get wrong and no key to orphan. */}
         <div className="sheet-foot">
+        {/* THE CONTROL, and it is in the footer on purpose since 2026-12-16b. Section 77 pinned
+            an inert ECHO here and kept the tappable offer in flow, because a tappable strip
+            floating OVER a scrolling column of controls steals their taps whichever way you point
+            it -- measured then at 320x568 (the strip covered Court, Call-back and Report pay, and
+            the mis-tap moved $864/$673 -> $882/$687 with nothing saying so) and at 390x664
+            (Charge and Preceptor). That reasoning rested on the footer being an OVERLAY, and
+            section 79 retired the premise: the footer is a flex SIBLING below the scrollport, so
+            nothing is underneath it and a control here can no longer steal a tap from anything.
+            What the split cost was measured at the scroll she actually saves from, with the
+            scrollport at its end -- 320x568: the live button sat at viewport y -616, SIX HUNDRED
+            pixels above her, while the dead copy sat at 409-469 directly under `Add shift`
+            (353-402) and over the figure (477-560); 390x664: the button at -449, the echo at
+            541-583. Both widths then saved `shiftType:"night"` -- $673 banked where $733 was
+            offered, after the app had said the weekend pays more TWICE and given her nothing on
+            screen to act on. One node, one `track('shift_weekend_hint')` call site, and the
+            offer's own wording, so there is no second copy to disagree with it.
+            The footer keeps `pointer-events:none` and only this button re-enables it: the figure
+            must still hand its taps through (section 79 rows D and E), because a card that takes
+            a hit is a card that can swallow one. */}
         {wkHint &&
-          <div className="wk-echo" aria-hidden="true">
+          <button className="wk-hint"
+            onClick={()=>{ setType(wkHint.key); configDirtySinceAdd.current=true;
+              /* `start:true` when the start time picked the chip, ABSENT otherwise -- never
+                 `false`, the same rule `app_open`'s `fresh` follows, because every row filed
+                 before today predates the distinction and a null has to keep meaning
+                 "not known". It is the only signal that would say whether this path ever runs. */
+              track('shift_weekend_hint', wkHint.startLabel ? {start:true} : null, userId); }}>
             <b>{wkHint.startLabel ? `It's a ${wkHint.day} and you start at ${wkHint.startLabel}.`
-                                  : `It's a ${wkHint.day}.`}</b> {wkHint.name} pays more.
-          </div>}
+                                  : `It's a ${wkHint.day}.`}</b> Tap to price this as {wkHint.name}.
+          </button>}
         <div className="preview" aria-live="polite" aria-atomic="true">
           <div className="k">{editing ? 'This shift pays' : 'This shift adds'}</div>
           <div className="v">+{fmt(previewGross)} gross · about <b>+{fmt(previewNet)}</b> take-home{isOvertime && <span className="ot-tag" style={{fontWeight:700,color:'var(--money-ink)'}}> · incl. {otTagOf(draft)}</span>}{minHoursOf(draft)>0 && <span className="min-tag" style={{fontWeight:700,color:'var(--money-ink)'}}> · incl. {(PAY_EVENT_LABEL[draft.payEvent]||'').toLowerCase()} minimum ({minHoursOf(draft)}h)</span>}{noMeal && <span className="meal-tag" style={{fontWeight:700,color:'#8A5A05'}}> · incl. missed lunch</span>}</div>

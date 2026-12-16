@@ -138,6 +138,7 @@ const SECTIONS = [
   [77, 'the weekend suggestion rides next to the figure it is about'],
   [78, 'the pinned money card stops burying the controls underneath it'],
   [79, 'the money card is the sheet footer, so nothing is buried or mis-tapped'],
+  [80, 'the strip she can see at the moment she saves is the one that works'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -11891,12 +11892,19 @@ const run = async () => {
      rows still read `sticky` off the node they were written against.
      THE COST IS REAL AND IS A ROW, NOT A SENTENCE IN A COMMENT. The footer is 52px taller while a
      suggestion is unanswered, and the strip is a control, so unlike the card it cannot hand its
-     taps through. Measured: at the sheet's OPENING scroll nothing on screen is blocked (row G,
-     18 controls, 0 blocked), and at the focused scroll two of the four BONUS chips sit behind the
-     strip. They are behind an OPAQUE button rather than visible-and-dead, they come back with a
-     small scroll, and the strip goes the instant she answers it — but it is a cost and row G is
-     what stops it growing. The first draft of this build had no `pointer-events` rule on the
-     wrapper at all and blocked FOUR chips at the opening scroll, which row G caught. */
+     taps through. Rows G and L are what bound that, and they are hit tests rather than sentences:
+     nothing she can SEE may be blocked, at 320 and at 390. The first draft of this build had no
+     `pointer-events` rule on the wrapper at all and blocked FOUR chips, which row G caught.
+     WHAT CHANGED 2026-12-16b, because this header must not be left describing a retired design:
+     the strip in this footer was an `aria-hidden` ECHO from 2026-12-15 to 2026-12-16, with the
+     one tappable control in flow under the SHIFT TYPE chips. That split was the blind eval's
+     answer to a pinned strip stealing taps from the column beneath it, and it was right about an
+     OVERLAY; section 79 made the footer a flex sibling BELOW the scrollport, so nothing is
+     underneath it and the premise is gone. The strip is one real `<button>` again, and section 80
+     holds what the split cost her — at the scroll she saves from the live control sat 616px above
+     the viewport at 320 and 449px above it at 390, and both widths banked `night` at $673 with
+     $733 on offer. Rows A, C and F here carry the reversal: ONE node, no echo anywhere, it takes
+     its own tap, and the FIGURE beside it still hands taps through. */
   if (want(77)) {
     const ctx77 = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York' });
     const err77 = [];
@@ -11937,8 +11945,10 @@ const run = async () => {
       const box = (el) => { const r = el.getBoundingClientRect();
         return [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)]; };
       const pv = sh.querySelector('.preview');
-      /* The PINNED node is the inert echo; the CONTROL is the `.wk-hint` button in flow. */
-      const h = sh.querySelector('.wk-echo');
+      /* ONE node since 2026-12-16b: the pinned strip IS the control. It was an inert `.wk-echo`
+         here with the tappable `.wk-hint` in flow, and `h`/`btn` both resolve to the surviving
+         button so every geometry row below keeps reading the node it was written against. */
+      const h = sh.querySelector('.wk-hint');
       const btn = sh.querySelector('.wk-hint');
       const foot = sh.querySelector('.sheet-foot');
       const onScreen = (el) => { const r = el.getBoundingClientRect();
@@ -11967,8 +11977,9 @@ const run = async () => {
         hint: h ? { box: box(h), h: Math.round(h.getBoundingClientRect().height), onScreen: onScreen(h),
           text: (h.innerText || '').replace(/\s+/g, ' ').trim(),
           hidden: h.getAttribute('aria-hidden'),
-          /* A thumb on the echo must reach whatever is BEHIND it, never the echo: it is inert so
-             that it cannot steal a tap from a control that changes a pay type. */
+          /* A thumb on the strip must now reach the STRIP: it is the control. Nothing is
+             beneath it to steal from -- the footer is a flex sibling below the scrollport
+             (section 79), which is the premise section 77's inert build did not have. */
           reach: (() => { const r = h.getBoundingClientRect();
             const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
             return !!el && (el === h || h.contains(el)); })() } : null,
@@ -11977,6 +11988,12 @@ const run = async () => {
             const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
             return !!el && (el === btn || btn.contains(el)); })() } : null,
         card: pv ? box(pv) : null, cardPos: pv ? getComputedStyle(pv).position : null,
+        /* The FIGURE must keep handing its taps through even though its neighbour now takes
+           them: `pointer-events` is set per node, so one control in this footer must not make
+           the card tappable. A tap on the card reaching the card is #246 broken. */
+        cardReach: pv ? (() => { const r = pv.getBoundingClientRect();
+          const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return !!el && (el === pv || pv.contains(el)); })() : null,
         footPos: foot ? getComputedStyle(foot).position : null,
         /* The column sheet's structural pin: the footer begins at or below where the scrollport
            ends, so it is beside the scrolling content and never over it. */
@@ -12002,18 +12019,20 @@ const run = async () => {
     ok('77 weekend: FLOOR — a Saturday sheet opened and a weekend suggestion really is live',
       satKey !== null && satUp === true, `key=${satKey} up=${satUp}`);
     const A = satUp ? await read77() : null;
-    ok('77 weekend: it rides in the pinned footer, above the money card, one echo and one control',
-      !!A && A.hint !== null && A.inFoot === true && A.above === true && A.copies === 1
-        && A.ctrls === 1 && A.hint.hidden === 'true' && !!A.btn && A.btn.tag === 'BUTTON',
-      A && `inFoot=${A.inFoot} above=${A.above} echoes=${A.copies} controls=${A.ctrls} aria-hidden=${A.hint && A.hint.hidden} echo=${JSON.stringify(A.hint && A.hint.box)} card=${JSON.stringify(A.card)}`);
+    ok('77 weekend: it rides in the pinned footer, above the money card, as ONE live control',
+      !!A && A.hint !== null && A.inFoot === true && A.above === true && A.copies === 0
+        && A.ctrls === 1 && A.hint.hidden === null && !!A.btn && A.btn.tag === 'BUTTON',
+      A && `inFoot=${A.inFoot} above=${A.above} echoes=${A.copies} controls=${A.ctrls} aria-hidden=${A.hint && A.hint.hidden} strip=${JSON.stringify(A.hint && A.hint.box)} card=${JSON.stringify(A.card)}`);
 
-    /* The echo says what changed; it never says "tap", because an inert strip that invites a tap
-       is worse than silence. The offer's wording lives on the control, and both are built from the
-       same `wkHint`, so they cannot disagree about the day, the time or the type. */
-    ok('77 weekend: the echo states the change and the CONTROL is the one that offers the tap',
-      !!A && A.hint !== null && !/tap/i.test(A.hint.text) && /pays more/.test(A.hint.text)
-        && !!A.btn && /Tap to price this as/.test(A.btn.text),
-      A && `echo=${JSON.stringify(A.hint && A.hint.text)} btn=${JSON.stringify(A.btn && A.btn.text)}`);
+    /* The strip states the change AND offers the tap, because it is the thing that takes it.
+       This row used to hold the split: an inert echo that said `pays more` and never `tap`, with
+       the tappable wording on a button in flow. The split is what cost her the money (section 80),
+       so the one node carries both halves and there is no second copy to disagree with it about
+       the day, the time or the type. */
+    ok('77 weekend: the strip states the change and is itself the thing that offers the tap',
+      !!A && A.hint !== null && /Tap to price this as/.test(A.hint.text)
+        && /It's a Saturday/.test(A.hint.text) && A.copies === 0,
+      A && `strip=${JSON.stringify(A.hint && A.hint.text)} echoes=${A.copies}`);
 
     /* The structural guard section 67's rows rest on: the card node itself must still compute as
        `sticky`, so moving the pin to a wrapper cannot quietly retire eleven assertions.
@@ -12050,20 +12069,21 @@ const run = async () => {
         && !!B && B.hint !== null && B.hint.text !== C.hint.text,
       C && `${JSON.stringify(C.hint && C.hint.text)} at ${JSON.stringify(C.hint && C.hint.box)}`);
 
-    /* F — the echo is INERT, and that is the whole reason it may be pinned at all. The build this
-       section first shipped made it a `<button>`, and the blind eval found the cost: a thumb aimed
-       at a control underneath hit the strip and re-priced the shift instead. A pinned CONTROL over
-       a scrolling column of controls steals their taps whichever way you point it, so the echo
-       hands them through the way `.sheet .preview` already does, and the tappable offer stays in
-       flow where nothing floats over it. */
-    ok('77 weekend: the echo steals no tap — a thumb on it reaches what is BEHIND it',
-      !!C && C.hint !== null && C.hint.reach === false,
-      C && `echo reach=${C.hint && C.hint.reach}`);
-    /* Read at the OPENING scroll, not here: the first draft of this row read it off `C`, where the
-       sheet is scrolled to 380 and the in-flow button is at `[-52,8]`, so `elementFromPoint` was
-       being asked about a point outside the viewport and the row failed a correct build. The claim
-       is "the control is reachable where it sits", and that is the scroll where it is on screen. */
-    ok('77 weekend: and the control itself is reachable where it sits in flow, nothing over it',
+    /* F — the strip TAKES its own tap, and the figure beside it still does not. This row held the
+       opposite until 2026-12-16b: the strip was inert because section 77's first build made it a
+       `<button>` and the blind eval found a thumb aimed at a control underneath hitting the strip
+       instead. That cost was real and it was a cost of the OVERLAY -- a sticky bar paints over
+       whatever is at the scrollport's foot. Section 79 removed the overlay, so the premise is
+       gone and the row asserts the property it was always standing for: exactly one thing in this
+       footer may take a hit, and it is the control. `pointer-events` is per node, not per footer,
+       which is what makes both halves assertable at once. */
+    ok('77 weekend: the strip takes its own tap, and the figure beside it still hands taps through',
+      !!C && C.hint !== null && C.hint.reach === true && C.cardReach === false,
+      C && `strip reach=${C.hint && C.hint.reach} card reach=${C.cardReach}`);
+    /* Read at the OPENING scroll as well as here: a control that is reachable only at one scroll
+       is not reachable. (The first draft of the old row read only `C`, where the in-flow button
+       sat at `[-52,8]` -- a point outside the viewport -- and failed a correct build.) */
+    ok('77 weekend: and it is reachable at the opening scroll too, with nothing over it',
       !!A && A.btn !== null && A.btn.reach === true, A && `btn reach=${A.btn && A.btn.reach}`);
 
     /* G — THE COST, bounded rather than denied. The strip is a control, so it cannot hand taps
@@ -12149,10 +12169,26 @@ const run = async () => {
       if (up && await fld.count()) { await fld.focus(); await fld.fill('07:00'); await pg.waitForTimeout(400); }
       const W = up ? await pg.evaluate(() => {
         const sh = document.querySelector('.sheet[aria-label="Add a shift"]');
-        const f = sh.querySelector('.sheet-foot'); const e = sh.querySelector('.wk-echo');
+        const port = sh.querySelector('.sheet-scroll') || sh;
+        const f = sh.querySelector('.sheet-foot'); const e = sh.querySelector('.wk-hint');
+        /* DRAWN, not merely inside the viewport. The column sheet's scrollport CLIPS, and a
+           layout box does not know it: a control scrolled past the port's bottom edge still
+           reports a rect on screen, so `elementFromPoint` at its centre returns whatever is
+           painted there -- the footer -- and the row reads "blocked" about something that is
+           not drawn at all. Measured 2026-12-16b with the live control in the footer: at 390
+           `PTO`/`Education`/`Appt`/`Off` reported blocked by `wk-hint` with their centres at
+           y 550-594 against a port ending at 517, and at 320 the same four reported blocked by
+           `.sheet` with centres at 499-543 against a port ending at 403. Nothing of any of them
+           was on screen. The 320 case was ALREADY wrong on the build this replaces and nothing
+           caught it, because `byFoot` filtered `.sheet` out; tonight's build simply changed
+           which node is painted there. This is section 79 break 2's hole arriving one section
+           over -- the same correction row C took before it shipped. */
+        const prt = port.getBoundingClientRect();
         const blocked = [...sh.querySelectorAll('button, input')].filter((c) => {
           const r = c.getBoundingClientRect();
-          return r.top >= 0 && r.bottom <= window.innerHeight && r.height > 0;
+          const cy = r.top + r.height / 2;
+          return r.top >= 0 && r.bottom <= window.innerHeight && r.height > 0
+            && (!port.contains(c) || (cy > prt.top && cy < prt.bottom));
         }).map((c) => {
           const r = c.getBoundingClientRect();
           const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
@@ -12160,14 +12196,21 @@ const run = async () => {
           return { t: ((c.innerText || c.getAttribute('aria-label') || '') + '').trim().split('\n')[0].slice(0, 18),
             by: ((el && (el.className || el.tagName)) + '').slice(0, 18) };
         }).filter(Boolean);
-        return { echo: !!e, footH: f ? Math.round(f.getBoundingClientRect().height) : null,
+        return { echo: !!e, drawn: [...sh.querySelectorAll('button, input')].filter((c) => {
+            const r = c.getBoundingClientRect(); const cy = r.top + r.height / 2;
+            return r.top >= 0 && r.bottom <= window.innerHeight && r.height > 0
+              && (!port.contains(c) || (cy > prt.top && cy < prt.bottom)); }).length,
+          footH: f ? Math.round(f.getBoundingClientRect().height) : null,
           /* The scrim covers the top of the sheet at some scrolls on every build, here and on the
              unmodified one, so the claim is about the FOOTER and names what did the blocking. */
           byFoot: blocked.filter((b) => /wk-echo|wk-hint|sheet-foot|preview/.test(b.by)), blocked };
       }) : null;
-      ok(`77 weekend: at ${w}x${h} the pinned footer blocks no control — the mis-tap the eval found`,
-        up === true && !!W && W.echo === true && W.byFoot.length === 0,
-        W && `foot ${W.footH}px, blocked by footer ${JSON.stringify(W.byFoot)}, all blocked ${JSON.stringify(W.blocked)}`);
+      /* The floor is what stops the drawn guard from sweeping clean: with nothing drawn,
+         "the footer blocks nothing drawn" is vacuously true (section 79 rows C and H took the
+         same precaution against `flex:0 0 700px`). */
+      ok(`77 weekend: at ${w}x${h} the pinned footer blocks no control she can SEE`,
+        up === true && !!W && W.echo === true && W.drawn >= 4 && W.byFoot.length === 0,
+        W && `foot ${W.footH}px, ${W.drawn} drawn, blocked by footer ${JSON.stringify(W.byFoot)}, all blocked ${JSON.stringify(W.blocked)}`);
       await cx.close();
     }
 
@@ -12551,6 +12594,22 @@ const run = async () => {
         /* A tab stop inside the footer would be a focus-order trap, because the footer follows
            the whole sheet in DOM order and is painted at its foot. It holds none. */
         footFocusable: foot ? foot.querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])').length : -1,
+        /* Which node it is, and whether the FIGURE is one of them. A tab stop in this footer is
+           allowed only for the weekend offer; the card is not a control and focusing it would
+           announce a figure as if it were actionable. */
+        footStops: foot ? [...foot.querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+          .map((c) => (c.className || c.tagName) + '') : null,
+        cardFocusable: card ? (card.matches('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])')
+          || card.querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])').length > 0) : null,
+        /* Focus order against PAINT order, read STRUCTURALLY rather than from geometry: the
+           footer is the sheet's last element child and the scrollport is the one before it, so
+           a tab stop inside the footer arrives last AND is painted last -- the two orders agree
+           at every scroll. A geometry comparison against the primary button would have been
+           scroll-dependent and false at the opening scroll, where that button is far below the
+           fold; the claim is about ORDER, so it is read from order. */
+        footIsLast: (() => { const kids = [...sh.children];
+          return kids.length >= 2 && kids[kids.length - 1] === foot
+            && kids[kids.length - 2] === sh.querySelector('.sheet-scroll'); })(),
         btnTop: br ? Math.round(br.top) : null,
         btnReach: br ? (() => { const e = document.elementFromPoint(
           Math.round(br.left + br.width / 2), Math.round(br.top + br.height / 2));
@@ -12672,12 +12731,20 @@ const run = async () => {
       ok('79 footer: at 320x568 a tap on the figure no longer re-prices the shift',
         !!t320 && t320.before !== '' && t320.moved.length === 0,
         t320 && `from "${t320.before}" · ${JSON.stringify(t320.moved)}`);
-      /* J — a11y. The footer follows the whole sheet in DOM order and is painted at its foot, so
-         a focusable node inside it would be a tab stop that arrives in the wrong place. It holds
-         the inert echo and the figure, and nothing else; the one real control for the weekend
-         offer stays the `.wk-hint` button in flow (section 77). */
-      ok('79 footer: the footer holds no tab stop, so moving it costs no focus order',
-        !!g && g.footFocusable === 0, g && `focusable in footer = ${g.footFocusable}`);
+      /* J — a11y, re-argued 2026-12-16b rather than loosened. It read `footFocusable === 0`,
+         on the ground that a focusable node here "would be a tab stop that arrives in the wrong
+         place". That was cheap to assert while the footer held nothing actionable, and it is the
+         wrong test: the hazard is a focus order that DISAGREES with paint order, not a tab stop
+         as such. The footer is last in the sheet's DOM and is painted below the scroll content,
+         whose own last control is the primary button -- so a stop here arrives last and sits
+         last, and the two orders agree. What must stay true is narrower and stronger: at most
+         ONE stop, it is the weekend offer, and the FIGURE is never focusable, because a card is
+         not a control and focusing it would offer a number as if it could be pressed. A second
+         control added here fails this row, which is what break 7 now measures. */
+      ok('79 footer: at most one tab stop, it is the offer, and the figure is never focusable',
+        !!g && g.footFocusable <= 1 && g.cardFocusable === false && g.footIsLast === true
+          && (g.footFocusable === 0 || (g.footStops || []).every((c) => /wk-hint/.test(c))),
+        g && `stops=${g.footFocusable} ${JSON.stringify(g.footStops)} cardFocusable=${g.cardFocusable} footIsLast=${g.footIsLast}`);
       /* K — CONTROL. The scroll region must still reach its own end: a footer that eats the port
          (`flex:1`), or a port that cannot shrink (`min-height` left at auto), both pass B and C
          and leave her unable to reach the button she has to tap. Hit-tested, like section 67
@@ -12694,6 +12761,270 @@ const run = async () => {
 
     const real79 = err79.filter((e) => !isExpectedNetwork(e));
     ok('79 footer: no page errors across section 79', real79.length === 0, real79[0] || '');
+  }
+
+  /* ---- 80. the strip she can see at the moment she SAVES is the one that works ---------------
+     Section 77 put the weekend suggestion in the sheet's footer, beside the figure it changes,
+     and the blind eval of that build made it INERT: a tappable strip floating over a scrolling
+     column of controls steals their taps whichever way you point it, and every tap it steals
+     here changes a pay type and a dollar figure. So the footer got an `aria-hidden` echo and the
+     one real control stayed in flow under the SHIFT TYPE chips.
+     Section 79 then made the footer a flex SIBLING below the scrollport instead of a sticky bar
+     over it -- nothing is underneath it any more -- and its blind eval is where the bill for the
+     split arrived. Measured here before anything was written, at the scroll she saves from (the
+     scrollport at its end), on this build's predecessor:
+       320x568  the live `.wk-hint` sat at viewport y -616 to -556 -- SIX HUNDRED pixels above
+                her -- while the dead copy sat at 409-469, directly under `Add shift` (353-402)
+                and over the figure (477-560); the footer was 165px, 29% of the screen;
+       390x664  the button at -449 to -405, the echo at 541-583, `Add shift` at 487-536.
+     Both widths then saved `shiftType:"night"`: `+$864 gross · about +$673 take-home` banked
+     where `+$942 / +$733` was on offer, after the app had said the weekend pays more TWICE and
+     given her nothing on screen to act on. That is the whole of this section's claim, and rows D
+     and E are the only ones that can see the money half of it.
+     One node now, in the footer, a real `<button>`, with the offer's own wording. The footer
+     keeps `pointer-events:none` and exactly that button re-enables it, so the FIGURE still hands
+     its taps through (section 79 rows D and E, and section 77 row F asserts both halves at once).
+     Display only (Invariant 3): the same `setType` the chips call, no expression moved, and the
+     extracted core is byte-identical -- row F pins BOTH figures as strings, so the wage-core
+     creep direction fails there.
+     Eight breaks measured, every substantive row covered, each patched into a COPY of the tree:
+       1. the whole revert -- echo in the footer, control back in flow ... B, C, D, E red at both
+          widths, reproducing the figures above exactly.
+       2. `pointer-events:auto` dropped from the footer's button ........ C, D, E red. The sharp
+          one: the strip is still drawn, still says "Tap to price this as", and the tap lands on
+          a footer that refuses it. One missing declaration, and nothing visual says so.
+       3. the button turned back into an `aria-hidden` div .............. C, D, E red.
+       4. `setType` removed from its onClick ........................... D, E red -- it takes the
+          tap and does nothing.
+       5. the strip rendered unconditionally (no `wkHint` gate) ......... H red, alone.
+       6. the figure re-priced in the footer (`previewGross*1.1`) ....... F red, alone.
+       7. the tap made to also close the sheet ......................... G red, alone.
+       8. a second control added to the footer ......................... section 79 row J red.
+     Not a break, a finding, and it is section 79 break 2's hole arriving one section over: with
+     the live control in the footer, section 77 row L reported `PTO`/`Education`/`Appt`/`Off`
+     blocked by `wk-hint` at 390. All four were CLIPPED past the scrollport's edge -- centres at
+     y 550-594 against a port ending at 517 -- so nothing of them was drawn and the hit test was
+     being asked about a point in the footer. The same four already read as blocked by `.sheet`
+     at 320 on the shipped build and nothing caught it, because that row's `byFoot` filter
+     excluded `.sheet`; tonight only changed which node is painted there. Row L takes the `drawn`
+     guard section 79 row C was corrected to use, plus the anti-vacuity floor that guard needs. */
+  if (want(80)) {
+    const err80 = [];
+    /* Both widths, because the cost was worst at 320 and the fix has to hold at both -- the
+       12-15 rule (sweep widths, not just 390). */
+    for (const [w, h] of [[320, 568], [390, 664]]) {
+      const cx80 = await browser.newContext({ ...devices['iPhone 13'], viewport: { width: w, height: h },
+        timezoneId: 'America/New_York' });
+      const pg = await cx80.newPage();
+      if (STEP_TIMEOUT) { pg.setDefaultTimeout(STEP_TIMEOUT); pg.setDefaultNavigationTimeout(30000); }
+      pg.on('pageerror', (e) => err80.push(e.message));
+      await pg.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+        [STORAGE_KEY, { ...SEEDED_STATE, baseRate: 62 }]);
+      await pg.goto(url, { waitUntil: 'domcontentloaded' });
+      const booted = await pg.waitForSelector('.avatar', { timeout: 20000 }).then(() => true).catch(() => false);
+      /* Split-and-built, never `new Date(dateKey)`: an ISO date-only string is UTC midnight per
+         ECMA-262, so a bare parse reads Saturday as Friday in America/New_York (section 68). */
+      const openDow80 = (dow) => pg.evaluate((d) => {
+        for (const c of document.querySelectorAll('.cell[data-date]')) {
+          const [y, m, dd] = c.getAttribute('data-date').split('-').map(Number);
+          if (new Date(y, m - 1, dd).getDay() === d) { c.click(); return c.getAttribute('data-date'); }
+        }
+        return null;
+      }, dow);
+      /* Every wait is swallowed through a boolean: a break that removes the strip must FAIL its
+         row rather than abort the run on a 30s locator timeout (sections 50, 51 and the 12-09
+         rule). */
+      const up80 = async () => {
+        const u = await pg.waitForSelector('.sheet[aria-label="Add a shift"] .preview', { timeout: 8000 })
+          .then(() => true).catch(() => false);
+        /* `.sheet` animates up from translateY(40px) over .26s, so a geometry read taken the
+           moment `.preview` exists is 40px low (sections 68, 69, 75, 77). */
+        if (u) await pg.waitForTimeout(350);
+        return u;
+      };
+      /* The scroll she saves from: the scrollport at its end, which is where `Add shift` is. */
+      const toSaveScroll = async () => {
+        await pg.evaluate(() => { const s = document.querySelector('.sheet[aria-label="Add a shift"]');
+          const p = s.querySelector('.sheet-scroll') || s; p.scrollTop = p.scrollHeight; });
+        await pg.waitForTimeout(400);
+      };
+      const read80 = () => pg.evaluate(() => {
+        const sh = document.querySelector('.sheet[aria-label="Add a shift"]');
+        if (!sh) return null;
+        const port = sh.querySelector('.sheet-scroll') || sh;
+        const strip = sh.querySelector('.wk-hint');
+        const pv = sh.querySelector('.preview');
+        const foot = sh.querySelector('.sheet-foot');
+        const prim = [...sh.querySelectorAll('button')]
+          .filter((b) => /^(Add shift|Save day|Save changes)$/i.test((b.innerText || '').trim())).pop();
+        const hitAt = (el) => { const r = el.getBoundingClientRect();
+          const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return e ? ((e.className || e.tagName) + '').trim().slice(0, 24) : 'none'; };
+        const onScreen = (el) => { const r = el.getBoundingClientRect();
+          return r.top >= 0 && r.bottom <= window.innerHeight && r.height > 0; };
+        return {
+          vh: window.innerHeight, scrollTop: Math.round(port.scrollTop),
+          maxScroll: Math.round(port.scrollHeight - port.clientHeight),
+          strip: strip ? { y: [Math.round(strip.getBoundingClientRect().top), Math.round(strip.getBoundingClientRect().bottom)],
+            tag: strip.tagName, hidden: strip.getAttribute('aria-hidden'), onScreen: onScreen(strip),
+            text: (strip.innerText || '').replace(/\s+/g, ' ').trim(),
+            /* Identity, not a boolean: naming what is painted at the strip's centre is what told
+               the difference between a live control and a dead copy of one. */
+            hit: hitAt(strip),
+            cx: Math.round(strip.getBoundingClientRect().left + strip.getBoundingClientRect().width / 2),
+            cy: Math.round(strip.getBoundingClientRect().top + strip.getBoundingClientRect().height / 2) } : null,
+          echoes: sh.querySelectorAll('.wk-echo').length,
+          footH: foot ? Math.round(foot.getBoundingClientRect().height) : null,
+          money: ((pv && pv.innerText) || '').replace(/\s+/g, ' ').match(/\+\$[\d,]+ gross · about \+\$[\d,]+ take-home/),
+          lit: [...sh.querySelectorAll('.chips-grid .chip-sel.on')].map((b) => (b.innerText || '').trim().split('\n')[0].trim()),
+          /* Hit-tested, like section 67 row E and section 79 row K: what matters is where a
+             finger lands, not whether a box is on screen. */
+          prim: prim ? { y: [Math.round(prim.getBoundingClientRect().top), Math.round(prim.getBoundingClientRect().bottom)],
+            onScreen: onScreen(prim), reach: hitAt(prim) } : null,
+          open: true,
+        };
+      });
+
+      const satKey = await openDow80(6);
+      const satUp = booted && satKey !== null ? await up80() : false;
+      if (satUp) await toSaveScroll();
+      const A = satUp ? await read80() : null;
+      /* A — FLOOR. Everything below is about the strip at the end of the scroll; if the sheet
+         did not open, or the port does not scroll, the rows beneath prove nothing. */
+      ok(`80 save-point: FLOOR — at ${w}x${h} a Saturday sheet is open and scrolled to its end`,
+        satUp === true && !!A && A.maxScroll > 200 && A.scrollTop >= A.maxScroll - 2 && A.strip !== null,
+        A && `key=${satKey} scrollTop=${A.scrollTop}/${A.maxScroll} strip=${JSON.stringify(A.strip && A.strip.y)}`);
+
+      /* B — THE CLAIM. The offer is ON SCREEN at the scroll she saves from. It was 616px above
+         the viewport at 320 and 449px above it at 390. */
+      ok(`80 save-point: at ${w}x${h} the weekend offer is ON SCREEN where she saves`,
+        !!A && A.strip !== null && A.strip.onScreen === true && !!A.prim && A.prim.onScreen === true,
+        A && `strip=${JSON.stringify(A.strip && A.strip.y)} prim=${JSON.stringify(A.prim && A.prim.y)} vh=${A.vh}`);
+
+      /* C — and it is the LIVE control, not a dead copy of one. The strip's own centre must be
+         painted by the strip (an `aria-hidden` div with `pointer-events:none` is not), it must be
+         a real BUTTON, and there must be no second copy anywhere to disagree with it. */
+      ok(`80 save-point: at ${w}x${h} the strip she can see is the LIVE control, and the only copy`,
+        !!A && A.strip !== null && A.strip.tag === 'BUTTON' && A.strip.hidden === null
+          && /wk-hint/.test(A.strip.hit) && A.echoes === 0 && /Tap to price this as/.test(A.strip.text),
+        A && `tag=${A.strip && A.strip.tag} aria-hidden=${A.strip && A.strip.hidden} painted-by=${A.strip && A.strip.hit} echoes=${A.echoes} text=${JSON.stringify(A.strip && A.strip.text)}`);
+
+      /* D — THE MONEY, half one. A REAL `mouse.click` at the strip's centre, never a selector
+         click: the whole defect was about what a finger reaches, and a selector click succeeds
+         where a finger misses (section 79 row D took the same precaution). */
+      if (A && A.strip) await pg.mouse.click(A.strip.cx, A.strip.cy);
+      await pg.waitForTimeout(400);
+      const B = satUp ? await read80() : null;
+      ok(`80 save-point: at ${w}x${h} a real tap there re-prices the shift — $673 becomes $733`,
+        !!A && !!B && !!A.money && !!B.money
+          && A.money[0] === '+$864 gross · about +$673 take-home'
+          && B.money[0] === '+$942 gross · about +$733 take-home'
+          && B.lit.includes('Weekend night'),
+        `${A && A.money && A.money[0]} -> ${B && B.money && B.money[0]} lit=${JSON.stringify(B && B.lit)}`);
+
+      /* E — THE MONEY, half two, and the only row that can see it: what the SAVE writes. The
+         figure on screen is worth nothing if the blob still says `night`. Read off the persisted
+         state, past the 500ms save debounce. */
+      if (B && B.prim) await pg.evaluate(() => { const b = [...document.querySelectorAll('.sheet button')]
+        .filter((x) => /^(Add shift|Save day|Save changes)$/i.test((x.innerText || '').trim())).pop(); if (b) b.click(); });
+      await pg.waitForTimeout(900);
+      const saved = await pg.evaluate((k) => { try {
+        const d = JSON.parse(localStorage.getItem(k) || '{}'); const sh = d.shifts || {};
+        const out = []; for (const kk of Object.keys(sh)) for (const s of sh[kk]) out.push({ d: kk, type: s.shiftType, h: s.hours });
+        return out; } catch (_) { return null; } }, STORAGE_KEY);
+      ok(`80 save-point: at ${w}x${h} the save BANKS it — the stored shift is the weekend one`,
+        Array.isArray(saved) && saved.length === 1 && saved[0].type === 'weekend-eve' && saved[0].h === 12,
+        `saved=${JSON.stringify(saved)}`);
+
+      /* F — CONTROL, display only (Invariant 3). Both figures are pinned as STRINGS and they are
+         the before/after pair this build is about: a change that re-prices anything in the footer
+         fails here and nowhere else in this section. */
+      ok(`80 save-point: at ${w}x${h} CONTROL — the figures are the two this change is about`,
+        !!A && !!B && !!A.money && !!B.money
+          && A.money[0] === '+$864 gross · about +$673 take-home'
+          && B.money[0] === '+$942 gross · about +$733 take-home',
+        `${A && A.money && A.money[0]} / ${B && B.money && B.money[0]}`);
+
+      await cx80.close();
+    }
+
+    /* G and H run on one iPhone 13 context: both are about what the strip does AFTER the tap and
+       about a day that has no suggestion, neither of which is width-dependent. */
+    const cxG = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York' });
+    const pgG = await cxG.newPage();
+    if (STEP_TIMEOUT) { pgG.setDefaultTimeout(STEP_TIMEOUT); pgG.setDefaultNavigationTimeout(30000); }
+    pgG.on('pageerror', (e) => err80.push(e.message));
+    await pgG.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+      [STORAGE_KEY, { ...SEEDED_STATE, baseRate: 62 }]);
+    await pgG.goto(url, { waitUntil: 'domcontentloaded' });
+    await pgG.waitForSelector('.avatar', { timeout: 20000 });
+    const openG = (dow) => pgG.evaluate((d) => {
+      for (const c of document.querySelectorAll('.cell[data-date]')) {
+        const [y, m, dd] = c.getAttribute('data-date').split('-').map(Number);
+        if (new Date(y, m - 1, dd).getDay() === d) { c.click(); return c.getAttribute('data-date'); }
+      }
+      return null;
+    }, dow);
+    const readG = () => pgG.evaluate(() => {
+      const sh = document.querySelector('.sheet[aria-label="Add a shift"]');
+      if (!sh) return { open: false };
+      const foot = sh.querySelector('.sheet-foot');
+      const prim = [...sh.querySelectorAll('button')]
+        .filter((b) => /^(Add shift|Save day|Save changes)$/i.test((b.innerText || '').trim())).pop();
+      const hitAt = (el) => { const r = el.getBoundingClientRect();
+        const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return e ? ((e.className || e.tagName) + '').trim().slice(0, 24) : 'none'; };
+      return { open: true, strips: sh.querySelectorAll('.wk-hint').length,
+        echoes: sh.querySelectorAll('.wk-echo').length,
+        footH: foot ? Math.round(foot.getBoundingClientRect().height) : null,
+        prim: prim ? { onScreen: (() => { const r = prim.getBoundingClientRect();
+            return r.top >= 0 && r.bottom <= window.innerHeight && r.height > 0; })(),
+          reach: hitAt(prim) } : null };
+    });
+    const satG = await openG(6);
+    const upG80 = await pgG.waitForSelector('.sheet[aria-label="Add a shift"] .preview', { timeout: 8000 })
+      .then(() => true).catch(() => false);
+    if (upG80) await pgG.waitForTimeout(350);
+    await pgG.evaluate(() => { const s = document.querySelector('.sheet[aria-label="Add a shift"]');
+      const p = s.querySelector('.sheet-scroll') || s; p.scrollTop = p.scrollHeight; });
+    await pgG.waitForTimeout(400);
+    const g0 = upG80 ? await readG() : null;
+    const tapped = upG80 && await pgG.evaluate(() => { const b = document.querySelector('.sheet .wk-hint');
+      if (!b) return false; const r = b.getBoundingClientRect(); return !!r.height; });
+    if (tapped) { const box = await pgG.locator('.sheet .wk-hint').boundingBox();
+      if (box) await pgG.mouse.click(box.x + box.width / 2, box.y + box.height / 2); }
+    await pgG.waitForTimeout(400);
+    const g1 = await readG();
+    /* G — answering it RETIRES it, the sheet stays open, and she can still reach the button she
+       came here to press. The footer shrinks when the strip goes, so the primary button moves;
+       hit-tested rather than read off a box, because a tap is what has to land. */
+    ok('80 save-point: the tap retires the offer, the sheet stays open, and Add shift is reachable',
+      !!g0 && !!g1 && g0.strips === 1 && g1.open === true && g1.strips === 0 && g1.echoes === 0
+        && g1.footH !== null && g0.footH !== null && g1.footH < g0.footH
+        && !!g1.prim && g1.prim.onScreen === true && /btn-primary/.test(g1.prim.reach),
+      `${satG}: strips ${g0 && g0.strips}->${g1 && g1.strips}, foot ${g0 && g0.footH}->${g1 && g1.footH}, open=${g1 && g1.open}, prim=${JSON.stringify(g1 && g1.prim)}`);
+
+    /* H — CONTROL. A weekday has no suggestion, so the footer holds the figure alone even at the
+       save scroll: a build that pins the strip unconditionally passes every row above and fails
+       this one. (Section 77 row K makes the same refusal at the OPENING scroll; this is the end
+       of the scroll, which is the position this section is about.) */
+    await pgG.evaluate(() => { const b = document.querySelector('.sheet .back, .sheet [aria-label="Close"]'); if (b) b.click(); });
+    await pgG.waitForTimeout(250);
+    const tueG = await openG(2);
+    const upTue = await pgG.waitForSelector('.sheet[aria-label="Add a shift"] .preview', { timeout: 8000 })
+      .then(() => true).catch(() => false);
+    if (upTue) await pgG.waitForTimeout(350);
+    await pgG.evaluate(() => { const s = document.querySelector('.sheet[aria-label="Add a shift"]');
+      const p = s.querySelector('.sheet-scroll') || s; p.scrollTop = p.scrollHeight; });
+    await pgG.waitForTimeout(400);
+    const H = upTue ? await readG() : null;
+    ok('80 save-point: CONTROL — a weekday gets no strip at the save scroll either',
+      tueG !== null && !!H && H.strips === 0 && H.echoes === 0 && !!H.prim && H.prim.onScreen === true,
+      H && `key=${tueG} strips=${H.strips} echoes=${H.echoes} prim=${JSON.stringify(H.prim)}`);
+
+    await cxG.close();
+    const real80 = err80.filter((e) => !isExpectedNetwork(e));
+    ok('80 save-point: no page errors across section 80', real80.length === 0, real80[0] || '');
   }
 
 
@@ -12819,8 +13150,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 78 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 78,
+    ok('roll-call: a full run means all 79 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 79,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58
