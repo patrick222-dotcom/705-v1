@@ -419,8 +419,8 @@
   .chip-sel.two-line{padding:6px 12px}
   .chip-sel .lines{display:flex;flex-direction:column;gap:0;min-width:0;line-height:1.25}
   .chip-sel .sub{font-size:11px;font-weight:600;opacity:.62;letter-spacing:.01em}
-  .wk-hint{display:block;width:100%;min-height:44px;background:var(--wheat-soft);border:1.5px solid #F0DCAE;border-radius:14px;padding:11px 13px;font-weight:500;font-size:12.5px;line-height:1.45;color:var(--wheat-ink);text-align:left;font-family:inherit}
-  .wk-hint b{font-weight:700}
+  .wk-hint,.wk-done{display:block;width:100%;min-height:44px;background:var(--wheat-soft);border:1.5px solid #F0DCAE;border-radius:14px;padding:11px 13px;font-weight:500;font-size:12.5px;line-height:1.45;color:var(--wheat-ink);text-align:left;font-family:inherit}
+  .wk-hint b,.wk-done b{font-weight:700}
   .hrs{display:flex;flex-wrap:wrap;gap:8px}
   .hrs .hc{flex:1;border:1.5px solid var(--line);border-radius:12px;padding:11px;text-align:center;font-weight:700;font-size:14px;color:var(--muted);background:#fff}
   .hrs .hc.on{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -604,10 +604,19 @@
      rather than by the layout -- a second control added here has to say so in CSS, and a row
      refuses it. */
   .sheet.sheet-col{display:flex;flex-direction:column;overflow:hidden;padding:0}
-  .sheet-col>.sheet-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 22px 0}
+  /* The bottom padding is a TAP GUARD, not rhythm. The primary button is the last thing in this
+     port, so at the end of the scroll its bottom sat 5px (390) and 6px (320) above where the
+     footer begins -- and the first thing in the footer is the weekend offer, which is a control.
+     Measured: `elementFromPoint` 8px below `Add shift` returned `wk-hint`, so a low save-tap
+     re-priced the shift instead of saving it. 14px matches the port's own top padding and puts
+     ~20px between the two. */
+  .sheet-col>.sheet-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 22px 14px}
   .sheet-col>.sheet-foot{flex:0 0 auto;position:static;padding:6px 22px calc(8px + env(safe-area-inset-bottom))}
   .sheet-col>.sheet-foot>.preview{margin:0}
-  .sheet-col>.sheet-foot>.wk-hint{margin-bottom:8px;pointer-events:auto}
+  .sheet-col>.sheet-foot>.wk-hint,.sheet-col>.sheet-foot>.wk-done{margin-bottom:8px}
+  /* Only the OFFER takes a hit. `.wk-done` is a div in a `pointer-events:none` footer, so the
+     second tap of an impatient double-tap lands on nothing instead of on a button that moved. */
+  .sheet-col>.sheet-foot>.wk-hint{pointer-events:auto}
   /* `.wk-echo` was the INERT copy of this offer, pinned where the figure is while the tappable
      one stayed in flow. It is gone: there is one node, it is a real `<button>`, and it lives in
      the footer (2026-12-16b). The footer itself stays `pointer-events:none` and only that button
@@ -6986,6 +6995,16 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
      `icsUid` in `icsIgnored` on the way out -- which is exactly the Remove + re-add damage this
      affordance exists to stop (Courtney, 2026-10-14). Nothing is written until she commits. */
   const [editingId,setEditingId] = useState(null);
+  /* What she accepted from the weekend offer, or null. The strip HOLDS ITS SLOT once she taps
+     it, as an inert confirmation of the same shape, and that is about her finger rather than
+     about reassurance: the offer sits directly under `Add shift`, so a strip that vanishes drops
+     the footer and slides that button onto the pixel she just lifted off -- measured at the save
+     scroll, `Add shift` went [485,534] -> [537,586] at 390 and [354,403] -> [423,472] at 320, and
+     `elementFromPoint` at the old strip centre then returned `btn btn-primary`, so a second
+     impatient tap 120ms later SAVED the shift and closed the sheet at both widths. It carries the
+     key as well as the name because the confirmation must stop being true the moment a different
+     type is lit -- otherwise it says "Now priced as Weekend night" over a Weekend day shift. */
+  const [wkTaken,setWkTaken] = useState(null);
   const [savingTpl,setSavingTpl] = useState(false);   // inline "save as template" name input open
   const [tplName,setTplName] = useState('');
   // True whenever shiftType/hours/bonusType/customBonus/start have been touched since the last
@@ -7505,17 +7524,24 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
             The footer keeps `pointer-events:none` and only this button re-enables it: the figure
             must still hand its taps through (section 79 rows D and E), because a card that takes
             a hit is a card that can swallow one. */}
-        {wkHint &&
-          <button className="wk-hint"
-            onClick={()=>{ setType(wkHint.key); configDirtySinceAdd.current=true;
-              /* `start:true` when the start time picked the chip, ABSENT otherwise -- never
-                 `false`, the same rule `app_open`'s `fresh` follows, because every row filed
-                 before today predates the distinction and a null has to keep meaning
-                 "not known". It is the only signal that would say whether this path ever runs. */
-              track('shift_weekend_hint', wkHint.startLabel ? {start:true} : null, userId); }}>
-            <b>{wkHint.startLabel ? `It's a ${wkHint.day} and you start at ${wkHint.startLabel}.`
-                                  : `It's a ${wkHint.day}.`}</b> Tap to price this as {wkHint.name}.
-          </button>}
+        {wkHint
+          ? <button className="wk-hint"
+              onClick={()=>{ setType(wkHint.key); configDirtySinceAdd.current=true;
+                setWkTaken({key:wkHint.key, name:wkHint.name, day:wkHint.day, startLabel:wkHint.startLabel});
+                /* `start:true` when the start time picked the chip, ABSENT otherwise -- never
+                   `false`, the same rule `app_open`'s `fresh` follows, because every row filed
+                   before today predates the distinction and a null has to keep meaning
+                   "not known". It is the only signal that would say whether this path ever runs. */
+                track('shift_weekend_hint', wkHint.startLabel ? {start:true} : null, userId); }}>
+              <b>{wkHint.startLabel ? `It's a ${wkHint.day} and you start at ${wkHint.startLabel}.`
+                                    : `It's a ${wkHint.day}.`}</b> Tap to price this as {wkHint.name}.
+            </button>
+          : (wkTaken && shiftType===wkTaken.key)
+            ? <div className="wk-done">
+                <b>{wkTaken.startLabel ? `It's a ${wkTaken.day} and you start at ${wkTaken.startLabel}.`
+                                       : `It's a ${wkTaken.day}.`}</b> ✓ Now priced as {wkTaken.name}.
+              </div>
+            : null}
         <div className="preview" aria-live="polite" aria-atomic="true">
           <div className="k">{editing ? 'This shift pays' : 'This shift adds'}</div>
           <div className="v">+{fmt(previewGross)} gross · about <b>+{fmt(previewNet)}</b> take-home{isOvertime && <span className="ot-tag" style={{fontWeight:700,color:'var(--money-ink)'}}> · incl. {otTagOf(draft)}</span>}{minHoursOf(draft)>0 && <span className="min-tag" style={{fontWeight:700,color:'var(--money-ink)'}}> · incl. {(PAY_EVENT_LABEL[draft.payEvent]||'').toLowerCase()} minimum ({minHoursOf(draft)}h)</span>}{noMeal && <span className="meal-tag" style={{fontWeight:700,color:'#8A5A05'}}> · incl. missed lunch</span>}</div>
