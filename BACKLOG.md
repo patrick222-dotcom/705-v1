@@ -29,7 +29,7 @@ and the push P0 it pointed at was fixed the same day.
 ## Queue
 
 ### P1 (found 2026-12-15b by the blind eval of #276 — PRE-EXISTING, and #276 made the target SMALLER)
-- [ ] **A tap on the pinned money card silently re-prices the shift, by up to 33%**
+- [x] **DONE 2026-12-16 (§79).** **A tap on the pinned money card silently re-prices the shift, by up to 33%**
   (P1 · `harness:drivable`). The eval reported it on both phones and it was then **measured
   independently** rather than taken on its word, with a real `mouse.click` at a point visually
   inside the card: at **390x664** a tap at (126,608) returns `BUTTON.chip-sel :: On-call +$5/hr`
@@ -48,13 +48,23 @@ and the push P0 it pointed at was fixed the same day.
   filed rather than reversed in the same run: flipping `pointer-events` fails §67 row H and
   §77 row K, i.e. it re-bases two other nights' CONTROLS on one score, which is a dedicated
   session and not a follow-up commit.
-  **The fix that costs neither** is the one the eval named and `docs/nightly/ideas.md` now carries
+  **The fix that costs neither** is the one the eval named and `docs/nightly/ideas.md` carried
   as its top item: the sheet's content must not live under the bar at all — `.sheet` becomes a
   flex column with its own inner scroll region, so there is nothing beneath the card to mis-hit
-  and nothing hidden to miss. That is ~30 geometry rows across §67–§78 repointed off `.sheet`'s
-  own `scrollTop`. Pin whatever lands with a **tap** (`mouse.click` at a point inside the card,
-  then read the figure), never with `elementFromPoint` alone: §67 row H's hit test passes today
-  **because** the card hands taps through, so the existing mechanism cannot see this.
+  and nothing hidden to miss. Pin whatever lands with a **tap** (`mouse.click` at a point inside
+  the card, then read the figure), never with `elementFromPoint` alone: §67 row H's hit test
+  passes today **because** the card hands taps through, so the existing mechanism cannot see this.
+  **SHIPPED 2026-12-16 as `.sheet.sheet-col`** — `.sheet-scroll` is the only overflow box and
+  `.sheet-foot` is its sibling below it, so the footer begins exactly where the scrollport ends
+  (585/585 at 390, 471/471 at 320) and nothing is beneath it at any scroll. Nine real `mouse.click`
+  taps across the card move the figure at neither width, which is §79 rows D and I, and the
+  faithful revert (break 1) turns both red while reproducing the measured figures above. The fork
+  this entry describes **dissolved rather than being resolved**: with nothing underneath, both
+  settings of `pointer-events` are safe, so §67 row H and §77 row K kept their scores and nothing
+  was re-based on one night. The "~30 geometry rows" estimate was wrong — **14 sites across six
+  sections**, handled by resolving the scrollport once per reader. Its one cost is filed in
+  `docs/nightly/ideas.md`: the readable window shrinks by the footer's height, and the start-time
+  field is the first control below it (§75 row D carries the figures).
 - [ ] **On a 320px phone the pinned weekend echo paints over the real hint button, clipping it
   mid-sentence** (P2 · cosmetic but reads as a rendering fault). Two near-identical yellow boxes
   stack: the in-flow `.wk-hint` ("It's a Saturday. Tap to price this as…") sits half under the
