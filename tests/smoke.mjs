@@ -12874,6 +12874,24 @@ const run = async () => {
             cx: Math.round(strip.getBoundingClientRect().left + strip.getBoundingClientRect().width / 2),
             cy: Math.round(strip.getBoundingClientRect().top + strip.getBoundingClientRect().height / 2) } : null,
           echoes: sh.querySelectorAll('.wk-echo').length,
+          /* The confirmation that HOLDS the strip's slot once she has answered it. Inert by
+             construction: a div in a `pointer-events:none` footer, so `pass` names whatever is
+             painted behind it. */
+          done: (() => { const d = sh.querySelector('.wk-done'); if (!d) return null;
+            const r = d.getBoundingClientRect();
+            return { y: [Math.round(r.top), Math.round(r.bottom)], h: Math.round(r.height),
+              text: (d.innerText || '').replace(/\s+/g, ' ').trim(), pass: hitAt(d) }; })(),
+          /* The tap guard under the primary button: how far its bottom sits above where the
+             footer begins, and what a tap 8px low actually lands on. */
+          gap: (() => { const pb = [...sh.querySelectorAll('button')]
+              .filter((b) => /^(Add shift|Save day|Save changes)$/i.test((b.innerText || '').trim())).pop();
+            if (!pb || !foot) return null;
+            return Math.round(foot.getBoundingClientRect().top - pb.getBoundingClientRect().bottom); })(),
+          below: (() => { const pb = [...sh.querySelectorAll('button')]
+              .filter((b) => /^(Add shift|Save day|Save changes)$/i.test((b.innerText || '').trim())).pop();
+            if (!pb) return null; const r = pb.getBoundingClientRect();
+            const e = document.elementFromPoint(r.left + r.width / 2, r.bottom + 8);
+            return e ? ((e.className || e.tagName) + '').trim().slice(0, 24) : 'none'; })(),
           footH: foot ? Math.round(foot.getBoundingClientRect().height) : null,
           money: ((pv && pv.innerText) || '').replace(/\s+/g, ' ').match(/\+\$[\d,]+ gross · about \+\$[\d,]+ take-home/),
           lit: [...sh.querySelectorAll('.chips-grid .chip-sel.on')].map((b) => (b.innerText || '').trim().split('\n')[0].trim()),
@@ -12908,6 +12926,24 @@ const run = async () => {
         !!A && A.strip !== null && A.strip.tag === 'BUTTON' && A.strip.hidden === null
           && /wk-hint/.test(A.strip.hit) && A.echoes === 0 && /Tap to price this as/.test(A.strip.text),
         A && `tag=${A.strip && A.strip.tag} aria-hidden=${A.strip && A.strip.hidden} painted-by=${A.strip && A.strip.hit} echoes=${A.echoes} text=${JSON.stringify(A.strip && A.strip.text)}`);
+
+      /* C2 — THE TAP GUARD, which the blind eval of this build bought. `Add shift` is the last
+         thing in the scrollport, so at the end of the scroll its bottom sat 5px (390) and 6px
+         (320) above where the footer begins -- and the first thing in the footer is now a
+         CONTROL, so a save-tap landing low re-priced the shift instead of saving it. Measured on
+         the build this row was written against: `elementFromPoint` 8px below the button returned
+         `wk-hint` at both widths. The port carries 14px of bottom padding for it, which is a tap
+         guard rather than rhythm, and the row asserts both halves -- the distance AND what is
+         actually painted down there, because padding on the wrong box would pass the first.
+         The floor is 12px and NOT the 14px the CSS declares: the button's bottom lands on a
+         fractional y, so the same correct build measures 14px at 320 and 13px at 390, and a row
+         pinned to the declaration is a coin flip on rounding rather than a guard -- the 12-14b
+         lesson, which this row's first draft walked into while citing it. 12px is still more
+         than double the 5-6px that let the mis-tap through, and the clause that carries the
+         claim is the second one. */
+      ok(`80 save-point: at ${w}x${h} a save-tap landing low does not hit the offer`,
+        !!A && A.gap !== null && A.gap >= 12 && !/wk-hint/.test(A.below || ''),
+        A && `gap=${A.gap}px (14px declared; the button's bottom is fractional), 8px below Add shift is painted by ${A.below}`);
 
       /* D — THE MONEY, half one. A REAL `mouse.click` at the strip's centre, never a selector
          click: the whole defect was about what a finger reaches, and a selector click succeeds
@@ -12974,11 +13010,17 @@ const run = async () => {
       const hitAt = (el) => { const r = el.getBoundingClientRect();
         const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
         return e ? ((e.className || e.tagName) + '').trim().slice(0, 24) : 'none'; };
+      const d = sh.querySelector('.wk-done');
       return { open: true, strips: sh.querySelectorAll('.wk-hint').length,
         echoes: sh.querySelectorAll('.wk-echo').length,
+        dones: sh.querySelectorAll('.wk-done').length,
+        done: d ? { h: Math.round(d.getBoundingClientRect().height),
+          text: (d.innerText || '').replace(/\s+/g, ' ').trim(), pass: hitAt(d) } : null,
         footH: foot ? Math.round(foot.getBoundingClientRect().height) : null,
         prim: prim ? { onScreen: (() => { const r = prim.getBoundingClientRect();
             return r.top >= 0 && r.bottom <= window.innerHeight && r.height > 0; })(),
+          cx: Math.round(prim.getBoundingClientRect().left + prim.getBoundingClientRect().width / 2),
+          cy: Math.round(prim.getBoundingClientRect().top + prim.getBoundingClientRect().height / 2),
           reach: hitAt(prim) } : null };
     });
     const satG = await openG(6);
@@ -12991,18 +13033,69 @@ const run = async () => {
     const g0 = upG80 ? await readG() : null;
     const tapped = upG80 && await pgG.evaluate(() => { const b = document.querySelector('.sheet .wk-hint');
       if (!b) return false; const r = b.getBoundingClientRect(); return !!r.height; });
-    if (tapped) { const box = await pgG.locator('.sheet .wk-hint').boundingBox();
-      if (box) await pgG.mouse.click(box.x + box.width / 2, box.y + box.height / 2); }
+    const stripC = tapped ? await pgG.evaluate(() => { const r = document.querySelector('.sheet .wk-hint').getBoundingClientRect();
+      return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; }) : null;
+    if (stripC) await pgG.mouse.click(stripC.x, stripC.y);
     await pgG.waitForTimeout(400);
     const g1 = await readG();
-    /* G — answering it RETIRES it, the sheet stays open, and she can still reach the button she
-       came here to press. The footer shrinks when the strip goes, so the primary button moves;
-       hit-tested rather than read off a box, because a tap is what has to land. */
-    ok('80 save-point: the tap retires the offer, the sheet stays open, and Add shift is reachable',
+    /* G — answering it HOLDS THE SLOT, and that is about her finger rather than about reassurance.
+       This row asserted the opposite until the blind eval of this build: it required the footer to
+       SHRINK when the strip went, which is what a retired offer naturally does, and the cost was
+       measured at the save scroll -- the footer dropped 165px -> 97px at 320 and 131px -> 79px at
+       390, `Add shift` slid from [354,403] to [423,472] and from [485,534] to [537,586], and
+       `elementFromPoint` at the strip's old centre then returned `btn btn-primary`. So a second
+       impatient tap 120ms later SAVED the shift and closed the sheet, at both widths, confirmed
+       twice. The strip is replaced in place by an inert confirmation of the same shape now, so
+       the footer's height does not move and neither does the button under her thumb.
+       The clause that carries it is the PRE-TAP CENTRE re-tested against the POST-TAP layout --
+       "the button did not slide out from under her finger" -- rather than an equality on height,
+       which would be a coin flip on whether the shorter sentence wraps the same (the 12-14b
+       lesson). Measured: the confirmation is the identical box at both widths, 60px at 320 and
+       44px at 390, same y. */
+    const g2 = g1 && g1.prim ? await pgG.evaluate((pt) => { const e = document.elementFromPoint(pt.x, pt.y);
+      return e ? ((e.className || e.tagName) + '').trim().slice(0, 24) : 'none'; },
+      { x: g0.prim.cx, y: g0.prim.cy }) : null;
+    ok('80 save-point: answering it holds the slot, so Add shift does not slide under her finger',
       !!g0 && !!g1 && g0.strips === 1 && g1.open === true && g1.strips === 0 && g1.echoes === 0
-        && g1.footH !== null && g0.footH !== null && g1.footH < g0.footH
+        && g1.footH === g0.footH && /btn-primary/.test(g2 || '')
         && !!g1.prim && g1.prim.onScreen === true && /btn-primary/.test(g1.prim.reach),
-      `${satG}: strips ${g0 && g0.strips}->${g1 && g1.strips}, foot ${g0 && g0.footH}->${g1 && g1.footH}, open=${g1 && g1.open}, prim=${JSON.stringify(g1 && g1.prim)}`);
+      `${satG}: strips ${g0 && g0.strips}->${g1 && g1.strips}, foot ${g0 && g0.footH}->${g1 && g1.footH}, the pre-tap Add-shift centre now hits ${g2}, open=${g1 && g1.open}`);
+
+    /* G2 — and what replaced it says so, INERTLY. The second tap of a double-tap must land on
+       nothing: `pass` is what is painted behind the confirmation, so a build that makes it a
+       button fails here. No "tap" wording either -- an inert strip that invites one is worse
+       than silence (section 77's own rule, kept). */
+    ok('80 save-point: what replaces it confirms the change and takes no tap of its own',
+      !!g1 && !!g1.done && /Now priced as Weekend night/.test(g1.done.text)
+        && !/tap/i.test(g1.done.text) && !/wk-done/.test(g1.done.pass),
+      g1 && `done=${JSON.stringify(g1.done)}`);
+
+    /* G3 — THE SECOND TAP, driven rather than reasoned about: the eval's actual failure was that
+       it saved the shift and closed the sheet. Nothing may happen. */
+    if (stripC) await pgG.mouse.click(stripC.x, stripC.y);
+    await pgG.waitForTimeout(800);
+    const g3 = await readG();
+    const savedG = await pgG.evaluate((k) => { try { const d = JSON.parse(localStorage.getItem(k) || '{}');
+      return Object.keys(d.shifts || {}).length; } catch (_) { return -1; } }, STORAGE_KEY);
+    ok('80 save-point: a second impatient tap in the same spot saves nothing and closes nothing',
+      !!g3 && g3.open === true && savedG === 0,
+      `open=${g3 && g3.open} days-with-shifts=${savedG}`);
+
+    /* G4 — the confirmation must stop claiming the moment a DIFFERENT type is lit, or it says
+       "Now priced as Weekend night" over a Weekend day shift. It carries the key for this, and
+       the obvious implementation (remember only the name) passes every row above and fails this
+       one. The live offer comes back when she returns to a type that has a counterpart. */
+    await pgG.evaluate(() => { const b = [...document.querySelectorAll('.sheet .chips-grid .chip-sel')]
+      .find((x) => /^Weekend day/.test((x.innerText || '').trim())); if (b) b.click(); });
+    await pgG.waitForTimeout(300);
+    const g4 = await readG();
+    await pgG.evaluate(() => { const b = [...document.querySelectorAll('.sheet .chips-grid .chip-sel')]
+      .find((x) => /^Night/.test((x.innerText || '').trim())); if (b) b.click(); });
+    await pgG.waitForTimeout(300);
+    const g5 = await readG();
+    ok('80 save-point: the confirmation stops claiming when another type is lit, and the offer returns',
+      !!g4 && g4.dones === 0 && g4.strips === 0 && !!g5 && g5.strips === 1 && g5.dones === 0,
+      `weekend-day: strips=${g4 && g4.strips} dones=${g4 && g4.dones} | back to night: strips=${g5 && g5.strips} dones=${g5 && g5.dones}`);
 
     /* H — CONTROL. A weekday has no suggestion, so the footer holds the figure alone even at the
        save scroll: a build that pins the strip unconditionally passes every row above and fails
@@ -13019,8 +13112,9 @@ const run = async () => {
     await pgG.waitForTimeout(400);
     const H = upTue ? await readG() : null;
     ok('80 save-point: CONTROL — a weekday gets no strip at the save scroll either',
-      tueG !== null && !!H && H.strips === 0 && H.echoes === 0 && !!H.prim && H.prim.onScreen === true,
-      H && `key=${tueG} strips=${H.strips} echoes=${H.echoes} prim=${JSON.stringify(H.prim)}`);
+      tueG !== null && !!H && H.strips === 0 && H.echoes === 0 && H.dones === 0
+        && !!H.prim && H.prim.onScreen === true,
+      H && `key=${tueG} strips=${H.strips} echoes=${H.echoes} dones=${H.dones} prim=${JSON.stringify(H.prim)}`);
 
     await cxG.close();
     const real80 = err80.filter((e) => !isExpectedNetwork(e));
