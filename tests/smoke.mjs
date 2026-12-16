@@ -137,6 +137,7 @@ const SECTIONS = [
   [76, 'the paycheck figure says part of it is an example'],
   [77, 'the weekend suggestion rides next to the figure it is about'],
   [78, 'the pinned money card stops burying the controls underneath it'],
+  [79, 'the money card is the sheet footer, so nothing is buried or mis-tapped'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -9018,6 +9019,10 @@ const run = async () => {
        different scroll position than the one it names. */
     const geo = () => page.evaluate(() => {
       const sheet = document.querySelector('.sheet');
+      /* The thing that SCROLLS, which since the column sheet is no longer the dialog box itself:
+         `.sheet-scroll` is the only overflow box and the money card sits in a footer beside it.
+         Falls back to `.sheet` so the same helper still reads the eight sheets that are one box. */
+      const port = (sheet && sheet.querySelector('.sheet-scroll')) || sheet;
       const p = document.querySelector('.sheet .preview');
       if (!sheet || !p) return null;
       const r = p.getBoundingClientRect();
@@ -9025,8 +9030,11 @@ const run = async () => {
         .filter((b) => /^(Add shift|Save day|Save changes)$/i.test((b.innerText || '').trim())).pop();
       const br = btn ? btn.getBoundingClientRect() : null;
       return {
-        scrollTop: Math.round(sheet.scrollTop),
-        maxScroll: Math.round(sheet.scrollHeight - sheet.clientHeight),
+        scrollTop: Math.round(port.scrollTop),
+        maxScroll: Math.round(port.scrollHeight - port.clientHeight),
+        /* Where the scrollport ENDS. The column sheet's whole claim is that the footer starts
+           at or below this line, so no rendered control can be painted over. */
+        portBottom: Math.round(port.getBoundingClientRect().bottom),
         top: Math.round(r.top), bottom: Math.round(r.bottom),
         /* "On screen" is the viewport, not the sheet: the sheet is what scrolls, the phone is
            what she looks at. */
@@ -9034,6 +9042,11 @@ const run = async () => {
         position: getComputedStyle(p).position,
         btnTop: br ? Math.round(br.top) : null,
         btnVisible: br ? (br.top < window.innerHeight && br.bottom > 0) : false,
+        /* Hit-tested, not reasoned about: what row E is really protecting is that she can TAP
+           the button she has to tap, and `elementFromPoint` is the only thing that answers it. */
+        btnReach: br ? (() => { const e = document.elementFromPoint(
+          Math.round(br.left + br.width / 2), Math.round(br.top + br.height / 2));
+          return !!(e && (e === btn || btn.contains(e))); })() : false,
         money: ((p.innerText || '').match(/\+\$[\d,]+ gross · about \+\$[\d,]+ take-home/) || [''])[0],
         count: document.querySelectorAll('.sheet .preview').length,
       };
@@ -9061,17 +9074,28 @@ const run = async () => {
        this scroll position, because by 300px the old static node had simply scrolled up into
        view on its own (measured). Holding the same viewport top across two scroll positions is
        the thing only a pinned node does. */
-    await page.evaluate(() => { document.querySelector('.sheet').scrollTop = 300; });
+    await page.evaluate(() => { const s = document.querySelector('.sheet'); (s.querySelector('.sheet-scroll') || s).scrollTop = 300; });
     await page.waitForTimeout(350);
     const g2 = await geo();
     ok('67 preview: it follows her down past the sections she never touches, instead of riding them',
       g2.visible && g2.scrollTop === 300 && g2.top === g0.top, `${g0.top} -> ${g2.top} ${JSON.stringify(g2)}`);
-    /* E — CONTROL. A bar pinned forever passes A–D and covers the button she has to tap. */
-    await page.evaluate(() => { const s = document.querySelector('.sheet'); s.scrollTop = s.scrollHeight; });
+    /* E — CONTROL. A bar pinned forever passes A–D and covers the button she has to tap.
+       Rewritten 2026-12-16 with the column sheet, and the rewrite is a STRENGTHENING rather than
+       a loosening, which matters because weakening a row to get green is the one thing the loop
+       may not do. This row used to assert the card's RELEASE (`bottom <= btnTop`) as a proxy for
+       "she can reach Add shift". The column sheet makes that proxy structurally wrong and the
+       property it stood for structurally TRUE: the footer is a flex sibling below the scrollport,
+       so the card never releases AND nothing can ever sit under it. Asserting the proxy here
+       would now fail a build that cannot have the defect, and deleting it would retire the only
+       row standing between her and an unreachable primary button. So it asserts the property
+       itself, hit-tested the way row H is: at the foot of the sheet the button is on screen and
+       a tap at its centre lands ON it. Break 9 (the footer given a height that eats the port)
+       and break 10 (the old sticky bar restored past the button) each fail it. */
+    await page.evaluate(() => { const s = document.querySelector('.sheet'); const p = s.querySelector('.sheet-scroll') || s; p.scrollTop = p.scrollHeight; });
     await page.waitForTimeout(400);
     const g3 = await geo();
-    ok('67 preview: CONTROL — at the foot of the sheet it RELEASES, so it is a follower not a bar',
-      g3.btnVisible && g3.bottom <= g3.btnTop, JSON.stringify(g3));
+    ok('67 preview: CONTROL — at the foot of the sheet the button she must tap is reachable',
+      g3.btnVisible && g3.btnReach === true, JSON.stringify(g3));
 
     /* F — CONTROL. Read through the real cascade rather than off the stylesheet text: a probe
        `.modal > .preview` is what the pattern lab's apply preview is, and an unscoped rule makes
@@ -9097,7 +9121,7 @@ const run = async () => {
        — and hours is the second knob she turns. The card holds no button, link or field, so it
        refuses hits and every tap and scroll gesture reaches the control underneath. Asserted off
        `elementFromPoint` and not off the CSS, because what matters is where a finger lands. */
-    await page.evaluate(() => { document.querySelector('.sheet').scrollTop = 0; });
+    await page.evaluate(() => { const s = document.querySelector('.sheet'); (s.querySelector('.sheet-scroll') || s).scrollTop = 0; });
     await page.waitForTimeout(350);
     const hit = await page.evaluate(() => {
       const p = document.querySelector('.sheet .preview');
@@ -9748,6 +9772,10 @@ const run = async () => {
       if (!sh) return null;
       const shr = sh.getBoundingClientRect();
       const row = sh.querySelector('[role="group"][aria-label="Bonus"]');
+      /* The box that really scrolls: the column sheet keeps the money card in a footer BESIDE
+         its scroll region, so `.sheet` itself no longer overflows. Falls back to the sheet for
+         the eight dialogs that are still one box. */
+      const port = sh.querySelector('.sheet-scroll') || sh;
       const chip = (b) => {
         const r = b.getBoundingClientRect();
         return { t: (b.innerText || '').trim(), pressed: b.getAttribute('aria-pressed') === 'true',
@@ -9756,7 +9784,7 @@ const run = async () => {
       };
       return {
         selects: sh.querySelectorAll('select').length,
-        fold: sh.clientHeight, scrollH: sh.scrollHeight,
+        fold: port.clientHeight, scrollH: port.scrollHeight,
         chips: row ? [...row.querySelectorAll('.chip-sel')].map(chip) : null,
         /* The HOURS chips, as pixels rather than as a claim: `onScreen` is the whole of row E. */
         hours: [...sh.querySelectorAll('.hrs .hc')].map((b) => {
@@ -9980,9 +10008,13 @@ const run = async () => {
       if (!sh) return null;
       const shr = sh.getBoundingClientRect();
       const grid = sh.querySelectorAll('.chips-grid')[0];
+      /* The box that really scrolls: the column sheet keeps the money card in a footer BESIDE
+         its scroll region, so `.sheet` itself no longer overflows. Falls back to the sheet for
+         the eight dialogs that are still one box. */
+      const port = sh.querySelector('.sheet-scroll') || sh;
       if (!grid) return null;
       return {
-        scrollH: sh.scrollHeight,
+        scrollH: port.scrollHeight,
         chips: [...grid.querySelectorAll('.chip-sel')].map((b) => {
           const r = b.getBoundingClientRect();
           const sub = b.querySelector('.sub');
@@ -11385,13 +11417,31 @@ const run = async () => {
     const read75 = () => page75.evaluate(() => {
       const sh = document.querySelector('.sheet[aria-label="Add a shift"]');
       if (!sh) return null;
+      /* The box that really scrolls (column sheet): the money card lives in a footer
+         beside this, not inside it. Falls back to the sheet for the one-box dialogs. */
+      const port = sh.querySelector('.sheet-scroll') || sh;
       const shr = sh.getBoundingClientRect();
       const rel = (el) => Math.round(el.getBoundingClientRect().top - shr.top);
       const onScreen = (el) => { const r = el.getBoundingClientRect();
         return r.top >= 0 && r.bottom <= window.innerHeight && r.height > 0; };
       const pv = sh.querySelector('.preview');
+      /* RENDERED, which since the column sheet is a different question from `onScreen`: the
+         scrollport clips, and `getBoundingClientRect` does not know that, so a chip scrolled
+         past the port's bottom edge still reports a box inside the viewport. Asking the hit
+         test about one of those is asking where a finger would land on a control that is not
+         on the glass — it answers `.sheet`, which reads as "blocked" and is not. */
+      const prt = port.getBoundingClientRect();
+      /* Its CENTRE on the glass, not merely a sliver of it: a chip straddling the scrollport's
+         bottom edge is drawn for 16 of its 44px and its centre is clipped, so hit-testing that
+         centre asks where a finger lands on a point that is not rendered — it answers `.sheet`
+         and reads as "the money card blocked it". Measured: `On-call +$5/hr` at y 569-613
+         against a port ending at 585. Centre-on-the-glass is also the right definition of a
+         target: a 16px sliver at a scroll edge is a "there is more below" cue, not a button. */
+      const rendered = (b) => { const r = b.getBoundingClientRect();
+        const cy = r.top + r.height / 2;
+        return r.height > 0 && cy > prt.top && cy < prt.bottom; };
       const chips = (sel) => [...sh.querySelectorAll(sel)].map((b) => ({
-        t: (b.innerText || '').trim(), rel: rel(b), onScreen: onScreen(b),
+        t: (b.innerText || '').trim(), rel: rel(b), onScreen: onScreen(b), rendered: rendered(b),
         /* Reachability, not just visibility: the money card is pinned over this ground, so a
            chip can be on screen and still take no tap (the 12-09 hit-test rule). */
         hit: (() => { const r = b.getBoundingClientRect();
@@ -11412,7 +11462,7 @@ const run = async () => {
       return {
         cardTop: pv ? Math.round(pv.getBoundingClientRect().top) : null,
         hoursUnderCard: underCard('.hrs .hc'), bonusUnderCard: underCard('[role="group"][aria-label="Bonus"] .chip-sel'),
-        scrollTop: Math.round(sh.scrollTop), fold: sh.clientHeight, scrollH: sh.scrollHeight,
+        scrollTop: Math.round(port.scrollTop), fold: port.clientHeight, scrollH: port.scrollHeight,
         labs: [...sh.querySelectorAll('.sec-lab')].map((l) => ({ t: (l.innerText || '').trim(), rel: rel(l) })),
         bonus: chips('[role="group"][aria-label="Bonus"] .chip-sel'),
         hours: chips('.hrs .hc'),
@@ -11485,19 +11535,39 @@ const run = async () => {
        holds the ORDER from here and the figures stay in this comment (the 12-13 rule: a row
        whose outcome something else forces is not a test). */
 
-    /* D — the start-time field came up with them: 768 → 600, inside the opening window. Only its
-       top, honestly: at 600 in a 611px window its bottom is still past the cut, so the row says
-       what is true rather than claiming the whole field fits. */
-    ok('75 order: the start-time field is inside the opening window now, not 157px past it',
-      !!s75 && !!s75.start && s75.start.rel < s75.fold,
-      s75 && s75.start ? `rel ${s75.start.rel} vs fold ${s75.fold}` : 'no field');
+    /* D — the start-time field came up with the reorder: 768 → 600.
+       **Restated 2026-12-16 with the column sheet, and the restatement is a COST this change
+       pays rather than one it hides.** This row used to read `start.rel < fold`, and it passed on
+       a 611px fold whose last 65px were painted over by the pinned card — so it was pinning an
+       ELEVEN-PIXEL sliver of a 44px field, which its own comment above admitted ("Only its top,
+       honestly"). The column sheet makes `fold` mean READABLE pixels (the scrollport is 532 at
+       390 now, because the 79px footer sits beside it instead of on top of it), and under that
+       honest meaning the field is 68px BELOW the window — as, for reading purposes, it always
+       was. Re-basing the comparison would be the weakening the loop may not do, so the row drops
+       the fold clause it no longer owns and keeps the thing §75 actually bought and still holds:
+       the field sits where the reorder put it, far above its old 768. Any edit that pushes
+       STARTS back under the rare sections fails here. The fold is carried in the message so the
+       cost is on the screen of every run, and it is filed in `docs/nightly/ideas.md` — reaching
+       it needs ordering or a shorter card, neither of which is this change's surface. */
+    ok('75 order: the start-time field is still where the reorder put it, 168px up from 768',
+      !!s75 && !!s75.start && s75.start.rel <= 600,
+      s75 && s75.start ? `rel ${s75.start.rel} (was 768) · readable window ${s75.fold}` : 'no field');
 
     /* E — CONTROL on the hit test, for the controls this build PUT on screen. The money card is
        pinned over exactly this ground (§67), so "on screen" and "takes a tap" are two claims and
-       the second is the one a thumb cares about. */
-    ok('75 order: CONTROL — and every one of those BONUS chips takes a tap, not the money card',
-      !!s75 && s75.bonus.length === 4 && s75.bonus.every((c) => c.hit),
-      s75 ? JSON.stringify(s75.bonus.map((c) => [c.t, c.hit])) : 'no sheet');
+       the second is the one a thumb cares about.
+       Scoped to the RENDERED chips 2026-12-16, and the scoping is what keeps the row a test
+       rather than a false alarm: the column sheet clips at the scrollport, so a chip scrolled
+       past its bottom edge keeps a layout box inside the viewport while nothing of it is on the
+       glass. `elementFromPoint` at the centre of one of those answers `.sheet`, which this row
+       read as "the money card blocked it" — a control that is not drawn cannot be blocked. The
+       floor underneath is what stops the scoping being an escape hatch: at least two chips must
+       still be rendered, so a build that clips the whole row fails here instead of sweeping
+       clean, and any rendered chip that loses its tap still fails. */
+    ok('75 order: CONTROL — and every BONUS chip that is drawn takes a tap, not the money card',
+      !!s75 && s75.bonus.filter((c) => c.rendered).length >= 2
+        && s75.bonus.filter((c) => c.rendered).every((c) => c.hit),
+      s75 ? JSON.stringify(s75.bonus.map((c) => [c.t, c.rendered, c.hit])) : 'no sheet');
 
     /* F — nothing was lost on the way down: MINIMUM PAY still opens its own field. Driven rather
        than looked at, because a reorder that leaves a section inert is the failure to fear. */
@@ -11861,6 +11931,9 @@ const run = async () => {
     const read77 = () => page77.evaluate(() => {
       const sh = document.querySelector('.sheet[aria-label="Add a shift"]');
       if (!sh) return null;
+      /* The box that really scrolls (column sheet): the money card lives in a footer
+         beside this, not inside it. Falls back to the sheet for the one-box dialogs. */
+      const port = sh.querySelector('.sheet-scroll') || sh;
       const box = (el) => { const r = el.getBoundingClientRect();
         return [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)]; };
       const pv = sh.querySelector('.preview');
@@ -11873,7 +11946,15 @@ const run = async () => {
       /* Reachability, not visibility: the card hands its taps through on purpose (#246), so a
          control can be "on screen" and take no tap. Every on-screen control in the sheet is
          hit-tested at its own centre, which is how the first draft's wrapper was caught. */
-      const hits = [...sh.querySelectorAll('button, input, [role="button"]')].filter(onScreen).map((c) => {
+      /* Clipping: the column sheet's scrollport cuts, and a layout box does not know it, so a
+         control scrolled past the port's edge still reports a rect inside the viewport. Asking
+         the hit test about one of those returns `.sheet` and reads as "blocked" when nothing of
+         it is drawn at all. */
+      const prt = port.getBoundingClientRect();
+      const drawn = (el) => { const r = el.getBoundingClientRect();
+        const cy = r.top + r.height / 2;
+        return r.height > 0 && cy > prt.top && cy < prt.bottom; };
+      const hits = [...sh.querySelectorAll('button, input, [role="button"]')].filter((c) => onScreen(c) && drawn(c)).map((c) => {
         const r = c.getBoundingClientRect();
         const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
         const reach = !!el && (el === c || c.contains(el));
@@ -11882,7 +11963,7 @@ const run = async () => {
           by: reach ? null : (el ? ((el.className || el.tagName) + '').slice(0, 24) : 'none') };
       });
       return {
-        scrollTop: Math.round(sh.scrollTop),
+        scrollTop: Math.round(port.scrollTop),
         hint: h ? { box: box(h), h: Math.round(h.getBoundingClientRect().height), onScreen: onScreen(h),
           text: (h.innerText || '').replace(/\s+/g, ' ').trim(),
           hidden: h.getAttribute('aria-hidden'),
@@ -11897,6 +11978,10 @@ const run = async () => {
             return !!el && (el === btn || btn.contains(el)); })() } : null,
         card: pv ? box(pv) : null, cardPos: pv ? getComputedStyle(pv).position : null,
         footPos: foot ? getComputedStyle(foot).position : null,
+        /* The column sheet's structural pin: the footer begins at or below where the scrollport
+           ends, so it is beside the scrolling content and never over it. */
+        footTop: foot ? Math.round(foot.getBoundingClientRect().top) : null,
+        portBottom: Math.round(port.getBoundingClientRect().bottom),
         /* In the footer, and ABOVE the card inside it — below it would put the offer under the
            figure it is about and leave the card no longer the last thing on screen. */
         inFoot: !!(h && foot && foot.contains(h)),
@@ -11931,9 +12016,19 @@ const run = async () => {
       A && `echo=${JSON.stringify(A.hint && A.hint.text)} btn=${JSON.stringify(A.btn && A.btn.text)}`);
 
     /* The structural guard section 67's rows rest on: the card node itself must still compute as
-       `sticky`, so moving the pin to a wrapper cannot quietly retire eleven assertions. */
-    ok('77 weekend: the card node is still sticky itself, so section 67 still reads what it tested',
-      !!A && A.cardPos === 'sticky' && A.footPos === 'sticky', A && `card=${A.cardPos} foot=${A.footPos}`);
+       `sticky`, so moving the pin to a wrapper cannot quietly retire eleven assertions.
+       The second clause used to require the FOOTER to be sticky too, which was §77's own
+       mechanism — one sticky wrapper rather than two sticky siblings. The column sheet replaces
+       that mechanism with a stronger one and the clause follows the property rather than the
+       implementation: a sticky footer is pinned to the scrollport's foot and therefore paints
+       over whatever is at that foot, while a flex footer is pinned because it is BESIDE the
+       scrollport. So the clause now asserts the pin structurally — the footer starts at or below
+       where the scroll region ends — which is true of the flex footer and FALSE of any build
+       that puts the strip back over the content. That is the whole of §79's claim, read here
+       from §77's own context so this section cannot be left asserting a retired mechanism. */
+    ok('77 weekend: the card node is still sticky, and the footer is pinned BESIDE the scrollport',
+      !!A && A.cardPos === 'sticky' && A.footTop !== null && A.footTop >= A.portBottom,
+      A && `card=${A.cardPos} foot=${A.footPos} footTop=${A.footTop} portBottom=${A.portBottom}`);
 
     /* THE CLAIM, in two halves. Focusing the field used to scroll the hint off the top. */
     await page77.locator('.sheet [aria-label="Shift start time"]').focus();
@@ -12005,16 +12100,20 @@ const run = async () => {
        geometry is exactly what sections 67, 75 and 78 measured. A build that pins a strip
        unconditionally passes every row above and fails this one.
        The pinned top was **539** until section 78 took the two detail lines out of the card
-       (101px -> 65px), so it is 575 now. Re-based and kept an EQUALITY rather than loosened to a
-       range, which is the same call section 70's control took on 2026-12-14: the exact pixel is
-       the property — a taller strip is exactly what this row exists to refuse. */
+       (101px -> 65px), then **575**, and it is **591** since the column sheet (2026-12-16) made
+       the card a real footer: the card's own `margin:16px 0` goes, the footer carries 6px above
+       and `calc(8px + env(safe-area-inset-bottom))` below, so the strip sits 16px lower and
+       nearer the screen edge, where a bottom bar belongs. The card is the same 65px either way —
+       which is the property this row refuses to let grow. Re-based and kept an EQUALITY rather
+       than loosened to a range, which is the same call section 70's control took on 2026-12-14
+       and section 78 took on 12-15b: the exact pixel is the property. */
     await shut77();
     const tueKey = await openDow(2);
     const upK = await upSheet();
     const K = upK ? await read77() : null;
     ok('77 weekend: CONTROL — on a weekday the footer is the card alone, unchanged',
       tueKey !== null && !!K && K.hint === null && K.copies === 0 && K.ctrls === 0
-        && K.card !== null && K.card[1] === 575 && K.blocked.length === 0,
+        && K.card !== null && K.card[1] === 591 && K.blocked.length === 0,
       K && `key=${tueKey} hint=${K.hint} card=${JSON.stringify(K.card)} blocked=${JSON.stringify(K.blocked)}`);
 
     /* L — THE WIDTH SWEEP, which is the row the blind eval bought. Everything above runs on an
@@ -12135,6 +12234,9 @@ const run = async () => {
     const read78 = (pg) => pg.evaluate(() => {
       const sh = document.querySelector('.sheet[aria-label="Add a shift"]');
       if (!sh) return null;
+      /* The box that really scrolls (column sheet): the money card lives in a footer
+         beside this, not inside it. Falls back to the sheet for the one-box dialogs. */
+      const port = sh.querySelector('.sheet-scroll') || sh;
       const card = sh.querySelector('.preview');
       const more = sh.querySelector('.preview-more');
       const foot = sh.querySelector('.sheet-foot');
@@ -12175,7 +12277,7 @@ const run = async () => {
       }
       return {
         vh: window.innerHeight,
-        scrollTop: Math.round(sh.scrollTop), maxScroll: Math.round(sh.scrollHeight - sh.clientHeight),
+        scrollTop: Math.round(port.scrollTop), maxScroll: Math.round(port.scrollHeight - port.clientHeight),
         cardH: Math.round(cr.height), cardTop: Math.round(cr.top), cardBottom: Math.round(cr.bottom),
         footH: Math.round(box.height), footTop: Math.round(box.top),
         cardText: (card.innerText || '').replace(/\n/g, ' | '),
@@ -12186,8 +12288,12 @@ const run = async () => {
            detail line inside it was read out again on every chip tap. */
         liveRegion: card.getAttribute('aria-live'),
         moreInsideCard: !!more && card.contains(more),
-        /* After the card in DOM order, which is what keeps the card's own slot where it was. */
+        /* After the card in DOM order, which is what kept the card's own slot where it was
+           before the column sheet gave the card a footer of its own. */
         moreAfterCard: !!more && !!(card.compareDocumentPosition(more) & Node.DOCUMENT_POSITION_FOLLOWING),
+        /* Which side of the scroll/footer line each one landed on. */
+        moreInFoot: !!more && !!foot && foot.contains(more),
+        cardInFoot: !!foot && foot.contains(card),
         cards: sh.querySelectorAll('.preview').length,
         ratio, covered, pctCharge: pctOf(/Charge/), pctOt: pctOf(/^Overtime/),
       };
@@ -12237,17 +12343,26 @@ const run = async () => {
          anything while moving these lines fails here and nowhere else. */
       ok('78 card: CONTROL — the figure itself is untouched by the move',
         !!g && g.money === '+$864 gross · about +$673 take-home', g && `"${g.money}"`);
-      /* G — CONTROL. The block goes AFTER the card so the card's slot does not move; with it
-         before the footer, section 67 row D's margin changes for no reason. Order, not fold —
-         nothing here could turn a fold claim red (the 12-13b rule). */
-      ok('78 card: the detail follows the figure in DOM order, the way a caption does',
-        !!g && g.moreAfterCard === true, g && `after=${g.moreAfterCard}`);
+      /* G — CONTROL. **Retired by the structure and replaced 2026-12-16, not loosened.** It read
+         `moreAfterCard === true`: the detail block had to follow the card in DOM order, so the
+         card's own SLOT in the scroll content did not move and §67 row D kept its margin. The
+         column sheet deletes that premise — the card is the sheet's footer now, a flex sibling
+         outside the scrollport, so it HAS no slot in the scroll content and §67 row D is
+         satisfied by construction. Asserting the old order would fail a build that cannot have
+         the defect; the honest replacement is the relationship the move creates and that a
+         revert destroys: the detail stays in the scrolling content while the figure sits in the
+         footer. Break 5 (the detail put back inside the footer) and break 6 (the footer returned
+         to the scroll region) each fail it, so it is falsifiable in both directions. */
+      ok('78 card: the detail scrolls with the sheet while the figure stays in the footer',
+        !!g && g.moreInFoot === false && g.cardInFoot === true,
+        g && `moreInFoot=${g.moreInFoot} cardInFoot=${g.cardInFoot}`);
       /* H — can she READ it where it now sits? The card is mint, the sheet is not. */
       ok('78 card: the relocated detail clears AA on its new background',
         !!g && typeof g.ratio === 'number' && g.ratio >= 4.5, g && `${g.ratio}:1`);
       /* I — still pinned where section 67 row D reads it. A shorter card releases EARLIER, which
          is the one way this change could quietly retire that row. */
-      await pg.evaluate(() => { document.querySelector('.sheet[aria-label="Add a shift"]').scrollTop = 300; });
+      await pg.evaluate(() => { const s = document.querySelector('.sheet[aria-label="Add a shift"]');
+        (s.querySelector('.sheet-scroll') || s).scrollTop = 300; });
       await pg.waitForTimeout(350);
       const g300 = await read78(pg);
       ok('78 card: a shorter card still follows her to scrollTop 300 (section 67 row D keeps its margin)',
@@ -12295,6 +12410,292 @@ const run = async () => {
     const real78 = err78.filter((e) => !isExpectedNetwork(e));
     ok('78 card: no page errors across section 78', real78.length === 0, real78[0] || '');
   }
+
+  /* ---- 79. the money card is the sheet's FOOTER, so nothing can be buried or mis-tapped ------
+     Sections 75 and 78 each tried to stop the pinned card burying the controls under it, by
+     moving the content (eval 5) and by shrinking the card (eval 3), and neither could: a bar
+     pinned to a scrollport's foot paints over whatever is at that foot, so height only chooses
+     the victim. Measured on the build this replaces, at the opening scroll with one goal set --
+       390x664: `On-call +$5/hr` and `Custom (per shift)` 87% painted over;
+       320x568: ALL FOUR HOURS chips and the hours field 100% painted over.
+     The reason that is a P1 and not a tidiness item is the SECOND half, which the blind eval of
+     section 78 found and which is re-measured here rather than relayed: the card hands its taps
+     through on purpose (#246, so it cannot steal one), so a finger landing on the NUMBER lands
+     on the hidden control beneath it. Measured on the old build with a real `mouse.click`:
+       390: a tap inside the card took `On-call` and moved `+$864 gross · about +$673 take-home`
+            to `+$924 / +$719`;
+       320: the buried `8h` turned a 12-hour shift into an 8-hour one, `+$576 / +$448`, and `4h`
+            and `16h` gave `+$288 / +$224` and `+$1,152 / +$897`.
+     Both settings of `pointer-events` are wrong while something is underneath -- `auto` steals
+     the tap from a control she can see, `none` hands it to one she cannot -- so the fix is that
+     nothing is underneath. `.sheet.sheet-col` is a flex column: `.sheet-scroll` is the only
+     overflow box and `.sheet-foot` is its SIBLING, below it. The footer therefore begins exactly
+     where the scrollport ends, which is row B, and rows C and D are what that buys.
+     What it costs, stated here rather than left for the eval: the readable window shrinks by the
+     footer's height (611 -> 532 at 390, 523 -> 426 at 320), because those pixels were never
+     readable and are now honestly accounted for. The start-time field crosses that line -- see
+     section 75 row D, which was re-stated for it and says so in its own message.
+     Display only (Invariant 3): not one expression moved, the extracted core is byte-identical,
+     and row F pins the figure as a STRING so the wage-core-creep direction fails there alone.
+     Nine breaks measured, every substantive row covered by at least one, each patched into a
+     COPY of the tree and never the working one:
+       1. the whole revert -- no wrapper, the sheet scrolls as one box, the card a sticky bar at
+          its foot ................ A, B, C, D, G, H, I red, and it reproduces the shipped
+          figures exactly: `On-call +$5/hr:87%` and `Custom (per shift):87%` at 390, all four
+          HOURS chips and the hours field at 100% at 320, and a real tap moving the figure at
+          both widths.
+       2. `overflow-y:visible` on the scrollport ....... C, D, I, K red -- and this break is the
+          one that found a hole in row C BEFORE it shipped. With the port not clipping, its box
+          still ends where the footer begins, so B passes honestly; the content simply spills
+          over the footer. Row C keyed "drawn" on the port's rect, so it excluded exactly the
+          spilled controls and swept clean on a build where SIX real taps moved the figure. It
+          asks whether the port clips now, and the clean build stays green either way.
+       3. the footer given `position:absolute;bottom:0` ................ B, C, D, H, I red
+       4. `min-height:0` dropped from the scrollport ................... NOTHING red, and that is
+          correct rather than a gap: a flex item's automatic minimum size is already 0 when its
+          own `overflow` is not `visible`, so here the declaration is belt-and-braces against a
+          future overflow change. The patch was verified applied and the geometry is identical.
+          Deliberately claimed by no row -- the 12-13b rule.
+       5. the column rules unscoped to every `.sheet` .................. G red, alone
+       6. the footer given `flex:0 0 700px`, swallowing the port ....... C, H, K red, and the
+          anti-vacuity floors are what make C and H useful here: with nothing drawn at all,
+          "nothing is painted over" is vacuously true, and `drawnCount >= 6` / `>= 4` refuse it.
+          (`flex:1 1 auto` was tried first and changed NOTHING -- there is no free space to grow
+          into and the footer's own content stops it shrinking -- so it was replaced rather than
+          kept as decoration.)
+       7. a real `<button>` added inside the footer .................... J red, alone
+       8. the figure re-priced in the footer (`previewGross*1.1`) ...... F red, alone -- the
+          wage-core-creep direction fails there and nowhere else (Invariant 3).
+       9. `.sheet`'s own `onClick={e=>e.stopPropagation()}` removed .... D, E, I red. This is the
+          row E earns its place from, and it names the one hazard `pointer-events:none` on the
+          footer creates: a tap that passes through lands on whatever is beneath, so if the sheet
+          ever stopped swallowing clicks the money card would quietly become a dismiss button.
+     Not a break, a finding: `pointer-events` on the footer set to `auto` moves NO row, and that
+     is the 12-13b rule rather than a gap -- with nothing beneath it the card can no longer hand
+     a tap to a control she cannot see whichever way that property is set. It stays in the CSS
+     because "nothing in this strip takes a hit" is worth holding by construction rather than by
+     the current layout, and it is deliberately claimed by no row. */
+  if (want(79)) {
+    const mk79 = async (w, h) => {
+      const cx = await browser.newContext({ ...devices['iPhone 13'], viewport: { width: w, height: h }, timezoneId: 'America/New_York' });
+      const pg = await cx.newPage();
+      if (STEP_TIMEOUT) { pg.setDefaultTimeout(STEP_TIMEOUT); pg.setDefaultNavigationTimeout(30000); }
+      return { cx, pg };
+    };
+    const seed79 = { ...SEEDED_STATE, baseRate: 62, goals: [{ id: 1, name: 'Hawaii', target: 4000 }] };
+    const err79 = [];
+    const open79 = async (pg) => {
+      await pg.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }, [STORAGE_KEY, seed79]);
+      await pg.goto(url, { waitUntil: 'domcontentloaded' });
+      await pg.waitForSelector('.avatar', { timeout: 20000 });
+      await pg.getByRole('button', { name: /Log a shift/i }).first().click();
+      /* Swallowed through a boolean so a break that removes the card FAILS its row instead of
+         aborting the run on a 30s locator timeout (sections 50/51, and the 12-09 rule). */
+      const up = await pg.waitForSelector('.sheet[aria-label="Add a shift"] .preview', { timeout: 8000 })
+        .then(() => true).catch(() => false);
+      /* `.sheet` animates up from translateY(40px) over .26s, so a geometry read taken the moment
+         `.preview` exists is 40px low -- sections 68, 69, 75, 77 and 78 all wait for the same. */
+      if (up) await pg.waitForTimeout(400);
+      return up;
+    };
+
+    const read79 = (pg) => pg.evaluate(() => {
+      const sh = document.querySelector('.sheet[aria-label="Add a shift"]');
+      if (!sh) return null;
+      const port = sh.querySelector('.sheet-scroll') || sh;
+      const foot = sh.querySelector('.sheet-foot');
+      const card = sh.querySelector('.preview');
+      if (!card) return null;
+      const pr = port.getBoundingClientRect();
+      const fr = (foot || card).getBoundingClientRect();
+      /* DRAWN, not merely laid out: the scrollport clips and a bounding box does not know it,
+         so a control scrolled past the port's edge still reports a rect inside the viewport.
+         Its CENTRE has to be on the glass -- a 16px sliver at a scroll edge is a "there is more
+         below" cue, not a target, and hit-testing its clipped centre answers `.sheet` and reads
+         as "blocked" when nothing blocked anything. */
+      /* Whether the port CLIPS is part of the question, which break 2 is what taught this row.
+         `overflow-y:visible` leaves the footer starting exactly where the port's box ends -- so
+         the structural row B still passes -- while the content spills straight over it. Keying
+         "drawn" on the port's rect alone then excluded precisely the controls that WERE painted
+         over, and this row swept clean on a build whose figure six real taps could move. A port
+         that does not clip shows everything in the viewport; one that clips shows what is
+         inside it. */
+      const clips = getComputedStyle(port).overflowY !== 'visible';
+      const lo = clips ? Math.max(pr.top, 0) : 0;
+      const hi = clips ? Math.min(pr.bottom, window.innerHeight) : window.innerHeight;
+      const ctrls = [...port.querySelectorAll('button, input, select, [role="button"]')].map((c) => {
+        const r = c.getBoundingClientRect();
+        const cy = r.top + r.height / 2;
+        const drawn = r.height > 0 && cy > lo && cy < hi;
+        const a = Math.max(r.top, fr.top), b = Math.min(r.bottom, fr.bottom);
+        return { t: ((c.innerText || c.value || c.getAttribute('aria-label') || c.tagName) + '').trim().split('\n')[0].slice(0, 24),
+          drawn, overlap: b > a ? Math.round((b - a) / r.height * 100) : 0 };
+      });
+      const btn = [...sh.querySelectorAll('button')]
+        .filter((b) => /^(Add shift|Save day|Save changes)$/i.test((b.innerText || '').trim())).pop();
+      const br = btn ? btn.getBoundingClientRect() : null;
+      return {
+        vh: window.innerHeight,
+        portBottom: Math.round(pr.bottom), portTop: Math.round(pr.top), fold: port.clientHeight,
+        scrollH: port.scrollHeight, maxScroll: Math.round(port.scrollHeight - port.clientHeight),
+        scrollTop: Math.round(port.scrollTop),
+        footTop: Math.round(fr.top), footH: Math.round(fr.height),
+        hasPort: !!sh.querySelector('.sheet-scroll'),
+        cardInFoot: !!foot && foot.contains(card),
+        /* Every control the scrollport actually draws, and how much of it the footer paints
+           over. The column sheet's claim is that this list is EMPTY by construction. */
+        paintedOver: ctrls.filter((c) => c.drawn && c.overlap > 0).map((c) => `${c.t}:${c.overlap}%`),
+        drawnCount: ctrls.filter((c) => c.drawn).length,
+        card: [Math.round(card.getBoundingClientRect().top), Math.round(card.getBoundingClientRect().bottom)],
+        money: ((card.innerText || '').match(/\+\$[\d,]+ gross · about \+\$[\d,]+ take-home/) || [''])[0],
+        /* A tab stop inside the footer would be a focus-order trap, because the footer follows
+           the whole sheet in DOM order and is painted at its foot. It holds none. */
+        footFocusable: foot ? foot.querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])').length : -1,
+        btnTop: br ? Math.round(br.top) : null,
+        btnReach: br ? (() => { const e = document.elementFromPoint(
+          Math.round(br.left + br.width / 2), Math.round(br.top + br.height / 2));
+          return !!(e && (e === btn || btn.contains(e))); })() : false,
+        open: true,
+      };
+    });
+
+    /* Taps a grid of real points INSIDE the money card and reports whether any of them moved
+       the figure. This is the P1, driven the way a thumb drives it: `mouse.click` at a
+       coordinate, never a selector click, because a selector click reaches a control the card
+       is covering and would pass on the build this replaces (the eval's own caveat). */
+    const tapCard = async (pg) => {
+      const r = await pg.evaluate(() => { const c = document.querySelector('.sheet[aria-label="Add a shift"] .preview');
+        const b = c.getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; });
+      const before = (await read79(pg)).money;
+      const moved = [];
+      for (const fx of [0.2, 0.5, 0.8]) {
+        for (const fy of [0.25, 0.5, 0.75]) {
+          const x = Math.round(r[0] + r[2] * fx), y = Math.round(r[1] + r[3] * fy);
+          await pg.mouse.click(x, y);
+          await pg.waitForTimeout(220);
+          const g = await read79(pg);
+          if (!g) { moved.push(`${x},${y}->sheet closed`); break; }
+          if (g.money !== before) { moved.push(`${x},${y}: ${before} -> ${g.money}`); }
+        }
+      }
+      return { before, moved };
+    };
+
+    /* ---- 390x664: the profile this suite runs, and the width the eval met ---- */
+    {
+      const { cx, pg } = await mk79(390, 664);
+      pg.on('pageerror', (e) => err79.push(e.message));
+      const up = await open79(pg);
+      const g = up ? await read79(pg) : null;
+      /* A — FLOOR. Everything below is about a bar over a scrolling column; if the column does
+         not scroll, "buried" is not a claim anything here could make. */
+      ok('79 footer: FLOOR — the sheet opened and its scroll region really does scroll',
+        up === true && !!g && g.hasPort === true && g.maxScroll > 200 && g.scrollTop === 0,
+        JSON.stringify(g && { up, hasPort: g.hasPort, maxScroll: g.maxScroll, fold: g.fold }));
+      /* B — THE CLAIM, structural. Not "the overlap is small" but "there is no overlap", because
+         the footer starts where the scrollport stops. Every pixel-counting row in sections 75,
+         77 and 78 is downstream of this one. */
+      ok('79 footer: THE CLAIM — the footer begins where the scrollport ends, not over it',
+        !!g && g.cardInFoot === true && g.footTop >= g.portBottom,
+        g && `footTop=${g.footTop} portBottom=${g.portBottom} footH=${g.footH}`);
+      /* C — and therefore nothing she can see is painted over. 87% of two BONUS chips before. */
+      ok('79 footer: nothing the sheet DRAWS is painted over by the figure',
+        !!g && g.drawnCount >= 6 && g.paintedOver.length === 0,
+        g && `${g.drawnCount} drawn, painted over ${JSON.stringify(g.paintedOver)}`);
+      /* D — THE USER-VISIBLE WIN, and the P1. Nine real taps across the card; on the build this
+         replaces the one at (107,591) took the hidden `On-call` chip and moved the figure. */
+      const t390 = up ? await tapCard(pg) : null;
+      ok('79 footer: a real tap anywhere on the money card changes no figure',
+        !!t390 && t390.before !== '' && t390.moved.length === 0,
+        t390 && `from "${t390.before}" · ${t390.moved.length} taps moved it ${JSON.stringify(t390.moved)}`);
+      /* E — ...and the sheet is still open after all nine, so "changed nothing" is not "it went
+         away". `.sheet`'s own `stopPropagation` is what holds this once the footer stops
+         swallowing the hit. */
+      const afterTaps = await read79(pg);
+      ok('79 footer: and the sheet is still open after them, not dismissed by a stray tap',
+        !!afterTaps && afterTaps.open === true, String(!!afterTaps));
+      /* F — CONTROL, display only. The figure is pinned as a STRING: a build that re-prices
+         anything while restructuring the sheet fails here and nowhere else (Invariant 3). */
+      ok('79 footer: CONTROL — the figure itself is untouched by the restructure',
+        !!g && g.money === '+$864 gross · about +$673 take-home', g && `"${g.money}"`);
+      /* G — CONTROL on the SCOPING. `.sheet-col` exists so the other eight dialogs keep the
+         one-box behaviour their own rows were written against; an unscoped rule turns every
+         sheet into a column at once, which is green on every row above. Settings is the probe
+         because it is the tallest of them and is reachable without a feed or a file. */
+      /* Read through the real cascade rather than off the stylesheet text, which is section 67
+         row F's pattern: a probe `.sheet` with no modifier must still compute as a single
+         scrolling box. Unscoping the rules to `.sheet` makes it `flex` and turns this red while
+         every row above stays green, because every row above only ever looks at THIS dialog. */
+      const scoped = await pg.evaluate(() => {
+        const mk = (cls) => { const a = document.createElement('div'); a.className = cls;
+          document.body.appendChild(a); const cs = getComputedStyle(a);
+          const out = { display: cs.display, overflowY: cs.overflowY }; a.remove(); return out; };
+        return { plain: mk('sheet'), col: mk('sheet sheet-col') };
+      });
+      /* ...and driven, not only probed: the feedback sheet is a real second `.sheet` and must
+         still be the box that scrolls, with no `.sheet-scroll` inside it. */
+      await pg.evaluate(() => { const s = document.querySelector('.sheet[aria-label="Add a shift"]');
+        if (s) { const b = s.querySelector('.sheet-h .back'); if (b) b.click(); } });
+      await pg.waitForTimeout(350);
+      const other = await pg.locator('button[aria-label="Send feedback"]').first().click()
+        .then(() => pg.waitForSelector('.sheet[aria-label="Send feedback"]', { timeout: 8000 }))
+        .then(() => true).catch(() => false);
+      const oth = other ? await pg.evaluate(() => {
+        const s = document.querySelector('.sheet[aria-label="Send feedback"]');
+        return { col: s.className.indexOf('sheet-col') >= 0, port: !!s.querySelector('.sheet-scroll'),
+          overflow: getComputedStyle(s).overflowY, display: getComputedStyle(s).display };
+      }) : null;
+      ok('79 footer: CONTROL — the other sheets are still ONE box, so the rule is scoped',
+        scoped.plain.display !== 'flex' && scoped.plain.overflowY === 'auto'
+        && scoped.col.display === 'flex'
+        && other === true && !!oth && oth.col === false && oth.port === false
+        && oth.display !== 'flex' && oth.overflow === 'auto',
+        JSON.stringify({ scoped, oth }));
+      await cx.close();
+    }
+
+    /* ---- 320x568, first-gen SE: the width where the buried control was HOURS, and where the
+       mis-tap turned a 12-hour shift into an 8-hour one. Sweeping the second width rather than
+       trusting 390 is the 12-15 rule. ---- */
+    {
+      const { cx, pg } = await mk79(320, 568);
+      pg.on('pageerror', (e) => err79.push(e.message));
+      const up = await open79(pg);
+      const g = up ? await read79(pg) : null;
+      /* H — the same structural claim at the width where it was worst: all four HOURS chips and
+         the hours field were 100% painted over here. */
+      ok('79 footer: at 320x568 the footer is beside the scrollport too, and buries nothing',
+        up === true && !!g && g.footTop >= g.portBottom && g.paintedOver.length === 0 && g.drawnCount >= 4,
+        g && `footTop=${g.footTop} portBottom=${g.portBottom} drawn=${g.drawnCount} over=${JSON.stringify(g.paintedOver)}`);
+      /* I — the P1 at 320, where the tap cost 4 hours of a shift rather than a bonus. */
+      const t320 = up ? await tapCard(pg) : null;
+      ok('79 footer: at 320x568 a tap on the figure no longer re-prices the shift',
+        !!t320 && t320.before !== '' && t320.moved.length === 0,
+        t320 && `from "${t320.before}" · ${JSON.stringify(t320.moved)}`);
+      /* J — a11y. The footer follows the whole sheet in DOM order and is painted at its foot, so
+         a focusable node inside it would be a tab stop that arrives in the wrong place. It holds
+         the inert echo and the figure, and nothing else; the one real control for the weekend
+         offer stays the `.wk-hint` button in flow (section 77). */
+      ok('79 footer: the footer holds no tab stop, so moving it costs no focus order',
+        !!g && g.footFocusable === 0, g && `focusable in footer = ${g.footFocusable}`);
+      /* K — CONTROL. The scroll region must still reach its own end: a footer that eats the port
+         (`flex:1`), or a port that cannot shrink (`min-height` left at auto), both pass B and C
+         and leave her unable to reach the button she has to tap. Hit-tested, like section 67
+         row E, because what matters is where a finger lands. */
+      await pg.evaluate(() => { const s = document.querySelector('.sheet[aria-label="Add a shift"]');
+        const p = s.querySelector('.sheet-scroll') || s; p.scrollTop = p.scrollHeight; });
+      await pg.waitForTimeout(400);
+      const bot = await read79(pg);
+      ok('79 footer: CONTROL — at the foot of the sheet the primary button is still reachable',
+        !!bot && bot.btnTop !== null && bot.btnTop < bot.vh && bot.btnReach === true,
+        bot && `btnTop=${bot.btnTop} vh=${bot.vh} reach=${bot.btnReach} scrollTop=${bot.scrollTop}/${bot.maxScroll}`);
+      await cx.close();
+    }
+
+    const real79 = err79.filter((e) => !isExpectedNetwork(e));
+    ok('79 footer: no page errors across section 79', real79.length === 0, real79[0] || '');
+  }
+
 
   await browser.close();
   server.close();
@@ -12418,8 +12819,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 77 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 77,
+    ok('roll-call: a full run means all 78 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 78,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58

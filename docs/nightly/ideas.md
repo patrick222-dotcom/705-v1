@@ -10,21 +10,17 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Open
 
-- [ ] **The sheet and its pinned money card share one scrollport, so the strip always buries
-  whatever is at its foot — and a tap on the figure writes a different figure** —
-  veteran-charge-val · §78 cut the strip from 122px to 65px and the HOURS chips are STILL 100%
-  under it at 320x568 (they end at 506, it starts at 461), with `On-call`/`Custom` 87% under it at
-  390; a real tap inside the card then moves `+$864 / +$673` to **`+$924 / +$719`** at 390 and to
-  **`+$576 / +$448`** at 320, because a hidden `8h` chip takes it · V5/C5/E3 = 8.3 · added
-  2026-12-15b (blind eval of §78, which scored the build **3** against a predicted 6 and named
-  this as the reason; both figures re-measured here with `mouse.click`, not relayed). A bar pinned to a scrollport's foot covers whatever is at
-  that foot, so neither ordering (§75, eval 5) nor shrinking (§78) can clear it — only taking the
-  content out from under it. **Check first — this is NOT the cheap kind of display-only:** it
-  means `.sheet` becomes a flex column with its own inner scroll region, and ~30 geometry rows
-  across §67–§78 read `.sheet`'s own `scrollTop`, so they would all need repointing, which is the
-  exact churn that hides a regression. What it buys: nothing can be hidden OR mis-tapped behind
-  the card at any scroll, and the primary button could move into the footer so she never scrolls
-  to save.
+- [ ] **The start-time field is the first control below the readable window** —
+  per-diem-priya · the column sheet (§79) made the fold mean pixels she can actually read (611 →
+  532 at 390, 523 → 426 at 320), and STARTS' field at rel 600 crosses it; it was never readable
+  before either — it sat 11px into a window whose last 65px the card painted over — so this is an
+  honest accounting of a pre-existing gap, not a regression §79 introduced · V3/C5/E2 = 7.5 ·
+  added 2026-12-16 (measured while building §79; §75 row D was re-stated for it and carries the
+  figures in its own message). Reaching it needs ordering (§75's surface, eval 5) or a shorter
+  card (§78's, eval 3) — or the footer earning its height back by taking the primary button into
+  it, which §79 makes SAFE for the first time: nothing sits under the footer now, so a control
+  there can no longer steal a tap from anything. That last one is the cheap version and it also
+  retires "she scrolls 847px to save".
 
 - [ ] **Year view says nothing about examples, while the legend under it explains a fade** —
   new-grad-nia · December reads `92 hrs · $3,976 · 8 shifts` with six of them seeded and no hint,
@@ -88,26 +84,27 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Shipped / dropped (newest first, max 30 lines)
 
-- [x] **The pinned money card paints over the controls below it, and a tap on the figure silently
-  changes pay** — veteran-charge-val · V4/C5/E2 = 10 · added 2026-12-14, SHIPPED 2026-12-15b.
-  **Bet:** *"The money card stopped sitting on top of the buttons I was about to tap — I can see
-  the sheet I'm filling in."* **Predicted eval: 6**, and low on purpose: the measurement says this
-  is a PARTIAL fix. The two detail lines moved out of the pinned card into a sibling in flow, so
-  the strip is 101/122px → **65px** at 390 and 119/140px → **83px** at 320, which clears `Charge`
-  and `Preceptor` at 390 and the Overtime toggle at 320 — and leaves the HOURS chips buried at 320
-  and `On-call`/`Custom` 87% covered at 390, because height has a floor. **The idea's own framing
-  was half right and the measurement is what said so:** it named the card's height as what both
-  halves point at, and height clears some of it and cannot clear the rest. The occlusion residue
-  is re-filed above; the tap-through half is reduced with it (a smaller card covers fewer
-  controls) and is not eliminated, because `pointer-events:none` is still right (#246, and the
-  12-15 rule). §78, thirteen assertions, eleven measured breaks, three CONTROLS.
-  **Blind eval: 3 against a predicted 6**, the worst gap since 12-12b, and it earned it — a
-  partial fix on the dimension that was never the binding one. It re-found the mis-tap on BOTH
-  phones (verified here: 320 turns a 12h shift into an 8h one from a tap on the number), found
-  `Charge +$3/hr` — Val's every-shift chip — buried on a Saturday at 390, and found a 320-only
-  rendering fault §77 left behind. All three are in `BACKLOG.md`; the first is the P1 that makes
-  the item above the pool's top at V5.
+- [x] **The sheet and its pinned money card share one scrollport, so the strip always buries
+  whatever is at its foot — and a tap on the figure writes a different figure** —
+  veteran-charge-val · V5/C5/E3 = 8.3 · added 2026-12-15b, SHIPPED 2026-12-16. **Bet:** *"The
+  number stopped sitting on top of my buttons, and tapping it doesn't change my shift any more."*
+  **Predicted eval: 8.** The sheet is a flex column now: `.sheet-scroll` is the only overflow box
+  and the money card is its SIBLING below it, so the footer begins exactly where the scrollport
+  ends and nothing can be under it at any scroll. Measured before and after at both widths — the
+  P1 reproduced with a real `mouse.click` (390: a tap inside the card took the hidden `On-call`
+  chip, `+$864 / +$673` → `+$924 / +$719`; 320: the buried `8h` turned a 12-hour shift into an
+  8-hour one, `+$576 / +$448`, with `4h` and `16h` giving `+$288 / +$224` and `+$1,152 / +$897`)
+  and nine real taps across the card now move nothing at either width. **The idea's "~30 geometry
+  rows" estimate was wrong — it was 14 sites across six sections**, and the churn was handled by
+  resolving the scrollport once per reader rather than re-basing figures. Three rows changed
+  meaning and each is argued in place rather than loosened: §67 row E (the card's RELEASE was a
+  proxy for "she can reach Add shift"; it hit-tests the button now), §77's sticky-footer clause
+  (the mechanism is structural now, not `position`), and §78 row G (the card has no slot in the
+  scroll content to keep). §75 row D is the one real COST and says so in its own message. §79,
+  twelve assertions, **nine measured breaks**, three of them CONTROLS.
 
+- [x] _(2026-12-15b: the money card stopped burying the controls, eval 3 vs predicted 6 — §78; its
+  residue is the item shipped above)_
 - [x] _(2026-12-15: the weekend hint rides next to the figure, eval 6 vs predicted 7 — §77)_
 - [x] _(2026-12-14b: the paycheck figure says part of it is an example, eval 7 vs predicted 7 — §76)_
 - [x] _(2026-12-14: order the Add-a-shift sheet by how often she touches it, eval 5 vs predicted 7 — §75)_

@@ -7,6 +7,23 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-16 · nightly · **The money card is the Add-a-shift sheet's FOOTER now, so nothing is
+  buried or mis-tapped.** This closes the limit the 12-15b line below filed for the cabinet, and
+  it closes it the way that line said it would have to be closed. The P1 underneath was a real
+  one: the card hands its taps through on purpose (#246), so a finger landing on the NUMBER landed
+  on the hidden control beneath it — re-measured with a real `mouse.click`, a tap inside the card
+  at 390 took `On-call` and moved `+$864 / +$673` to **`+$924 / +$719`**, and at 320 the buried
+  `8h` turned a 12-hour shift into an **8-hour** one (`+$576 / +$448`, **-33%**), with nothing on
+  screen saying why. `.sheet.sheet-col` is a flex column: `.sheet-scroll` is the only overflow box
+  and the footer is its sibling below it, so the footer begins exactly where the scrollport ends
+  and **nothing can be under it by construction**. Nine real taps across the card now move the
+  figure at neither width. Display only — nothing re-priced, extracted core byte-identical. §79,
+  twelve assertions, nine measured breaks. **For the cabinet:** the "~30 geometry rows" the last
+  two entries both used to defer this was **14 sites across six sections** — the estimate, not the
+  work, is what made it look like a dedicated session, and nobody had measured it. Its one cost is
+  filed: the readable window shrinks by the footer's height, and the start-time field is the first
+  control below it. → **attach: none.**
+
 - 2026-12-15b · nightly · **The pinned money card stopped burying the controls under it.**
   §67 pinned the figure this sheet exists to produce and held a four-line card over the foot of a
   611px scrollport; measured at the opening scroll, that is **101px at 390** (**122px** with one
