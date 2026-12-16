@@ -10,34 +10,17 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Open
 
-- [ ] **At the moment she saves, the only thing on screen about the weekend is the DEAD copy —
-  and she banks $60 less** — veteran-charge-val · at 320x568 on a Saturday, scrolled to the
-  bottom, `Add shift` sits at 354-403 with the inert echo *"It's a Saturday. Weekend night pays
-  more."* directly beneath it, untappable; the eval saved from exactly there and the blob came
-  back `shiftType:"night"` — **$673 banked where $733 was offered**, after the app had said the
-  weekend pays more TWICE and given her nothing to act on at the point of decision. The one live
-  control is three flicks back up · V5/C5/E2 = 12.5 · added 2026-12-16 (blind eval of §79, which
-  scored 8 vs a predicted 8 and named this as the strongest thing it found). **§79 is what makes
-  the fix safe and cheap:** the footer is no longer an overlay, so nothing sits under it and a
-  CONTROL there can no longer steal a tap from anything — which is the precise reason the 12-15
-  rule made the echo inert, and that reason is now gone. Making the echo the live `.wk-hint`
-  itself retires the duplication below as well. **Check first:** it adds a tab stop to the
-  footer, so §79 row J is the row to re-argue (it refuses one on focus-ORDER grounds, which is a
-  different argument from tap-stealing and may still hold); offering the chip computes no second
-  figure, so it stays display-only.
-
-- [ ] **On a small phone on a Saturday the footer is 29% of the screen, and it spends it saying
-  the same sentence twice** — veteran-charge-val · at 320x568 the Saturday footer is **165px** of
-  a 568px screen, leaving a **357px** window for **1,349px** of sheet — **3.78 screens** of
-  swiping, up from ~2.2 — and at the opening scroll only `Close` and the six SHIFT TYPE chips are
-  fully drawn, with the in-flow hint itself clipped 10px at the bottom edge. At 390 both amber
-  boxes are on screen at once (in-flow 328-372, echo 535-577), they open with the same three
-  words, and **the one next to the money is the dead one** · V4/C5/E2 = 10 · added 2026-12-16
-  (blind eval of §79; this is the price that held it to 8 rather than 9, and it is paid entirely
-  on this persona's own case). The obvious fix is to drop the echo while the real hint is drawn
-  in the scrollport, which needs the sheet to know what is on screen (an IntersectionObserver)
-  and would re-point several §77 rows — measure that before designing. The idea above may dissolve
-  this one: one live strip in the footer is one box, not two.
+- [ ] **On a small phone the unanswered footer is still 29% of the screen** — veteran-charge-val ·
+  at 320x568 the Saturday footer is **165px** of a 568px screen, leaving a **357px** window for
+  ~1,350px of sheet — **3.78 screens** of swiping, up from ~2.2 — and at the opening scroll only
+  `Close` and the six SHIFT TYPE chips are fully drawn · V3/C5/E2 = 7.5 · added 2026-12-16, **cut
+  back 2026-12-16b**: its sharper half is SHIPPED (§80). It read "it spends 29% of the screen
+  saying the same sentence twice, and the one next to the money is the dead one" — there is one
+  box now, it is live, and one tap on it drops the footer to 97px at 320 and 79px at 390
+  (measured), so the cost is bounded by her answering it rather than by her scrolling past it.
+  What is left is pure height while the offer is unanswered. Before designing an
+  IntersectionObserver for it, price that bound: she now has a reason to answer the strip at the
+  moment she sees it, which may make the remaining 165px rare enough to leave alone.
 
 - [ ] **The start-time field is the first control below the readable window** —
   per-diem-priya · the column sheet (§79) made the fold mean pixels she can actually read (611 →
@@ -113,25 +96,7 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Shipped / dropped (newest first, max 30 lines)
 
-- [x] **The sheet and its pinned money card share one scrollport, so the strip always buries
-  whatever is at its foot — and a tap on the figure writes a different figure** —
-  veteran-charge-val · V5/C5/E3 = 8.3 · added 2026-12-15b, SHIPPED 2026-12-16. **Bet:** *"The
-  number stopped sitting on top of my buttons, and tapping it doesn't change my shift any more."*
-  **Predicted eval: 8.** The sheet is a flex column now: `.sheet-scroll` is the only overflow box
-  and the money card is its SIBLING below it, so the footer begins exactly where the scrollport
-  ends and nothing can be under it at any scroll. Measured before and after at both widths — the
-  P1 reproduced with a real `mouse.click` (390: a tap inside the card took the hidden `On-call`
-  chip, `+$864 / +$673` → `+$924 / +$719`; 320: the buried `8h` turned a 12-hour shift into an
-  8-hour one, `+$576 / +$448`, with `4h` and `16h` giving `+$288 / +$224` and `+$1,152 / +$897`)
-  and nine real taps across the card now move nothing at either width. **The idea's "~30 geometry
-  rows" estimate was wrong — it was 14 sites across six sections**, and the churn was handled by
-  resolving the scrollport once per reader rather than re-basing figures. Three rows changed
-  meaning and each is argued in place rather than loosened: §67 row E (the card's RELEASE was a
-  proxy for "she can reach Add shift"; it hit-tests the button now), §77's sticky-footer clause
-  (the mechanism is structural now, not `position`), and §78 row G (the card has no slot in the
-  scroll content to keep). §75 row D is the one real COST and says so in its own message. §79,
-  twelve assertions, **nine measured breaks**, three of them CONTROLS.
-
+- [x] _(2026-12-16: the money card became the sheet's footer, eval 8 vs predicted 8 — §79)_
 - [x] _(2026-12-15b: the money card stopped burying the controls, eval 3 vs predicted 6 — §78; its
   residue is the item shipped above)_
 - [x] _(2026-12-15: the weekend hint rides next to the figure, eval 6 vs predicted 7 — §77)_

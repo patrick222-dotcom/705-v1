@@ -7,6 +7,19 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-16b · nightly · **The weekend offer is now the strip she can SEE at the moment she
+  saves.** §77 put the suggestion in the footer beside the figure and its blind eval made that
+  strip inert, keeping the one tappable copy in flow — correct for an OVERLAY, and §79 removed the
+  overlay four hours earlier. Measured at the scroll she saves from: at **320x568** the live
+  control sat at viewport y **-616**, six hundred pixels above her, while the dead copy sat right
+  above the figure; at **390x664**, **-449**. Both widths saved `shiftType:"night"` — **$673
+  banked where $733 was offered**, after the app had said the weekend pays more twice. One live
+  `<button>` in the footer now; the figure beside it still hands its taps through. Display only,
+  extracted core byte-identical. §80, fifteen assertions, eight measured breaks. **For the
+  cabinet:** this is the second night running where the binding constraint was a *reason recorded
+  in a comment* that a later structural change had already retired — the loop should re-read the
+  premise of a guard it is about to work against, not just the guard. → **attach: none.**
+
 - 2026-12-16 · nightly · **The money card is the Add-a-shift sheet's FOOTER now, so nothing is
   buried or mis-tapped.** This closes the limit the 12-15b line below filed for the cabinet, and
   it closes it the way that line said it would have to be closed. The P1 underneath was a real
