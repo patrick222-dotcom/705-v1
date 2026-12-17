@@ -7036,20 +7036,6 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
   const dt = days.find(d=>keyOf(d)===dateKey);
   const dateLabel = dt ? dt.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})
                        : fmtDateShort(dateKey);
-  /* Two sheet-level gates, both from the blind eval of the first build.
-     `list.length`: on a day that already holds a shift, the hint pointed at money it cannot move
-     -- the tap re-types the blank DRAFT, her saved row keeps its own type, and the only way to
-     act on it is "+ Add to this day", which stages a SECOND shift (she ended up with Night ×12h
-     and Weekend night ×12h on one Saturday, 24 paid hours). There is no in-place row edit yet, so
-     the honest thing is to say nothing; editing a logged shift in place is its own open item.
-     `off`: never invite her to price a shift on a day she has marked as off.
-     Deliberately NOT gated on "has she picked a type yet". The first build was, and the eval
-     named the cost: picking `Day (regular)` on a Sunday is a choice about day vs night, not about
-     weekday vs weekend, and it is exactly the case where she is leaving the weekend differential
-     on the table -- so that is the moment the offer is worth most, and it was the moment it went
-     quiet. It still retires itself the instant the lit type IS a weekend type. */
-  const wkHint = (list.length>0 || events.some(e=>e.kind==='off'))
-    ? null : weekendSuggestion(dateKey, shiftType, differentials, start);
 
   /* The pay-event fields ride the draft only when set, so an untouched draft is the object it
      always was. minHours without a kind is never offered here (the chip opens the field). */
@@ -7089,6 +7075,33 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
   };
   // `list` with the pending edit applied -- the identity when she is not editing.
   const listWithEdit = ()=> editing ? list.map(s=> s.id===editingId ? editedShift(s) : s) : list;
+  /* Two sheet-level gates, both from the blind eval of the first build.
+     `list.length`: on a day that already holds a shift, the hint pointed at money it cannot move
+     -- the tap re-types the blank DRAFT, her saved row keeps its own type, and the only way to
+     act on it is "+ Add to this day", which stages a SECOND shift (she ended up with Night ×12h
+     and Weekend night ×12h on one Saturday, 24 paid hours).
+     `&& !editing` since 2026-12-17, and the reason is that this gate's own recorded premise ran
+     out. It used to end "There is no in-place row edit yet, so the honest thing is to say
+     nothing", and section 72 shipped that edit on 2026-12-12 -- so for five days the hint stayed
+     silent on the one surface where its tap now lands exactly where it should. While `editingId`
+     is set the tap re-types THE ROW SHE IS CORRECTING: `setType` feeds the same draft
+     `editedShift` overlays onto that row, `Save changes` writes it back under the same `id` and
+     `icsUid`, and nothing is staged beside it -- the 24-paid-hours harm above is a property of
+     ADDING to a populated day, not of correcting a row on one. Measured on the build before this:
+     a saved `7:00 AM · Night ×12h` Saturday opened for edit offered NOTHING while the app had
+     already read the clock and knew, and the chip it would have offered moved the sheet's own
+     figure from `+$673` to `+$687` take-home on default rates (and section 77 records a unit
+     where the same shape is worth $140). The row literally prints the contradiction.
+     `off`: never invite her to price a shift on a day she has marked as off -- unconditional,
+     because a day she marked off is a day she is telling the app not to price, and that is still
+     true while she is correcting a row on it.
+     Deliberately NOT gated on "has she picked a type yet". The first build was, and the eval
+     named the cost: picking `Day (regular)` on a Sunday is a choice about day vs night, not about
+     weekday vs weekend, and it is exactly the case where she is leaving the weekend differential
+     on the table -- so that is the moment the offer is worth most, and it was the moment it went
+     quiet. It still retires itself the instant the lit type IS a weekend type. */
+  const wkHint = ((list.length>0 && !editing) || events.some(e=>e.kind==='off'))
+    ? null : weekendSuggestion(dateKey, shiftType, differentials, start);
   const startEdit = (s,src)=>{
     setEditingId(s.id);
     setType(s.shiftType); setHours(s.hours);
@@ -7096,6 +7109,11 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
     setStart(s.start||''); setOvertime(s.isOvertime===true); setOtMult(s.otMult||1.5);
     setPayEvent(s.payEvent||''); setMinHours(s.minHours!=null ? String(s.minHours) : '');
     setNoMeal(s.noMeal===true);
+    /* The weekend confirmation belongs to the draft that ANSWERED the offer, so a new draft never
+       inherits it. Newly load-bearing: with the hint live in edit mode the strip can be answered
+       here, and without this a later `Edit` on a DIFFERENT row whose type happens to equal the
+       one she took reads "✓ Now priced as Weekend day" about a row she never touched. */
+    setWkTaken(null);
     configDirtySinceAdd.current = true;   // the controls now describe a saved row, not a fresh draft
     setSavingTpl(false);
     /* `src:'row'` only when the whole-row tap started it; a row with NO src came from the `Edit`
@@ -7109,6 +7127,7 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
     setType(firstActiveShiftType(differentials)); setHours(12);
     setBonus('none'); setCustomBonus(0); setStart(''); setOvertime(false); setOtMult(1.5);
     setPayEvent(''); setMinHours(''); setNoMeal(false);
+    setWkTaken(null);
     configDirtySinceAdd.current = true;
   };
   // Leaves the saved row exactly as it was; only the draft controls are reset.
@@ -7531,8 +7550,13 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
                 /* `start:true` when the start time picked the chip, ABSENT otherwise -- never
                    `false`, the same rule `app_open`'s `fresh` follows, because every row filed
                    before today predates the distinction and a null has to keep meaning
-                   "not known". It is the only signal that would say whether this path ever runs. */
-                track('shift_weekend_hint', wkHint.startLabel ? {start:true} : null, userId); }}>
+                   "not known". It is the only signal that would say whether this path ever runs.
+                   `edit:true` follows the same rule and names the surface, the convention
+                   `ics_autosync_pref` uses for Settings vs the banner: a row with neither prop
+                   came from the add draft with no start time. */
+                track('shift_weekend_hint', (wkHint.startLabel || editing)
+                  ? {...(wkHint.startLabel ? {start:true} : {}), ...(editing ? {edit:true} : {})}
+                  : null, userId); }}>
               <b>{wkHint.startLabel ? `It's a ${wkHint.day} and you start at ${wkHint.startLabel}.`
                                     : `It's a ${wkHint.day}.`}</b> Tap to price this as {wkHint.name}.
             </button>

@@ -139,6 +139,7 @@ const SECTIONS = [
   [78, 'the pinned money card stops burying the controls underneath it'],
   [79, 'the money card is the sheet footer, so nothing is buried or mis-tapped'],
   [80, 'the strip she can see at the moment she saves is the one that works'],
+  [81, 'correcting a logged shift gets the same weekend offer'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -13121,6 +13122,378 @@ const run = async () => {
     ok('80 save-point: no page errors across section 80', real80.length === 0, real80[0] || '');
   }
 
+  /* ===================== 81: correcting a row gets the same weekend offer ====================
+     `weekendSuggestion` has read the START TIME since section 68's clause-K mirror, and
+     section 80 put its offer where she can act on it at the moment she saves. Both of those are
+     about the ADD draft. The sheet-level gate `list.length>0` sent the offer silent on any day
+     that already holds a shift, and its recorded reason was explicit: "There is no in-place row
+     edit yet, so the honest thing is to say nothing; editing a logged shift in place is its own
+     open item." Section 72 shipped that edit on 2026-12-12. The premise ran out five days before
+     this section was written and the guard stayed, which is the SECOND night running that a
+     recorded reason outlived the thing it described (the 12-16 and 12-16b rule).
+
+     Measured on the build this replaces, on an iPhone 13 at America/New_York, with a saved
+     `7:00 AM · Night ×12h` on Sat Sep 5 2026 and the app's own default differentials:
+     opening the day and tapping `Edit` gave `.wk-hint` = **null** while the money card read
+     `This shift pays +$864 gross · about +$673 take-home`, and the chip the app would have
+     offered — `Weekend day`, chosen by the 7 AM start through `inferShiftType` — reads
+     `+$882 / +$687`. So the one surface that prints the contradiction side by side
+     (`7:00 AM · Night ×12h`) was the one surface that said nothing about it. Section 77 records a
+     real unit where the same shape is worth $140 a shift rather than $14.
+
+     Why the tap is safe HERE and was not safe on a populated day she is not editing — the two
+     cases the old single gate could not tell apart. While `editingId` is set, `setType` feeds
+     the same draft `editedShift` overlays onto THAT ROW, and `Save changes` writes it back under
+     the same `id` and `icsUid` with nothing staged beside it. With no row being edited the tap
+     re-types a blank draft her saved row never reads, and the only way to act on it is
+     "+ Add to this day" — which is how section 68's eval ended up with Night ×12h and Weekend
+     night ×12h on one Saturday, 24 paid hours. Row D is that distinction as an assertion.
+
+     Display only (Invariant 3): the offer is the same button calling the same `setType` the
+     chips call, `weekendSuggestion` compares two stored `amount`s of the same `type` and prices
+     nothing, and the extracted core is byte-identical. Row B pins BOTH figures as STRINGS, so
+     the wage-core-creep direction fails in this band and nowhere else. */
+  if (want(81)) {
+    const err81 = [];
+    /* Both widths (the 12-15 rule), because the offer makes the footer taller — measured
+       79 -> 147px at 390 and 97 -> 165px at 320 — and a taller footer is what moves the primary
+       button, which is the hazard section 80 closed with 14px of port padding. */
+    for (const [w, h] of [[320, 568], [390, 664]]) {
+      const cx81 = await browser.newContext({ ...devices['iPhone 13'], viewport: { width: w, height: h },
+        timezoneId: 'America/New_York' });
+      const pg = await cx81.newPage();
+      if (STEP_TIMEOUT) { pg.setDefaultTimeout(STEP_TIMEOUT); pg.setDefaultNavigationTimeout(30000); }
+      pg.on('pageerror', (e) => err81.push(e.message));
+      /* A saved NurseGrid-shaped row: it carries `icsUid`, so row C can assert section 72's
+         headline property survives a correction made through this offer rather than only
+         through the chips. */
+      const SAT81 = '2026-09-05';   // a Saturday, split-and-built below, never `new Date(key)`
+      await pg.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+        [STORAGE_KEY, { ...SEEDED_STATE, baseRate: 62,
+          shifts: { [SAT81]: [{ id: 811, shiftType: 'night', hours: 12, bonusType: 'none',
+            customBonus: 0, isOvertime: false, start: '07:00', icsUid: 'ng-81-abc' }] } }]);
+      await pg.goto(url, { waitUntil: 'domcontentloaded' });
+      const booted81 = await pg.waitForSelector('.avatar', { timeout: 20000 }).then(() => true).catch(() => false);
+
+      const openKey = (key) => pg.evaluate((d) => {
+        const c = document.querySelector(`.cell[data-date="${d}"]`);
+        if (!c) return null; c.click(); return d;
+      }, key);
+      /* Every wait is swallowed through a boolean: a break that removes the offer must FAIL its
+         row rather than abort the run on a 30s locator timeout (sections 50, 51, 80). */
+      const up81 = async () => {
+        const u = await pg.waitForSelector('.sheet.sheet-col .preview', { timeout: 8000 })
+          .then(() => true).catch(() => false);
+        /* `.sheet` animates up from translateY(40px) over .26s, so a geometry read taken the
+           moment `.preview` exists is 40px low (sections 68, 69, 75, 77, 80). */
+        if (u) await pg.waitForTimeout(350);
+        return u;
+      };
+      /* Mode-agnostic: the sheet's accessible name moves with the mode since section 72
+         (`Add a shift` -> `Edit a shift`), so every read here keys on `.sheet.sheet-col`. A
+         selector pinned to the add-mode label reads `null` in edit mode and would report the
+         offer as absent on a build that renders it. */
+      const read81 = () => pg.evaluate(() => {
+        const sh = document.querySelector('.sheet.sheet-col');
+        if (!sh) return null;
+        const strip = sh.querySelector('.wk-hint');
+        const done = sh.querySelector('.wk-done');
+        const foot = sh.querySelector('.sheet-foot');
+        const prim = [...sh.querySelectorAll('button')]
+          .filter((b) => /^(Add shift|Save day|Save changes)$/i.test((b.innerText || '').trim())).pop();
+        const at = (x, y) => { const e = document.elementFromPoint(x, y);
+          return e ? ((e.className || e.tagName) + '').trim().slice(0, 26) : 'none'; };
+        const box = (el) => { const r = el.getBoundingClientRect();
+          return { y: [Math.round(r.top), Math.round(r.bottom)], h: Math.round(r.height),
+            onScreen: r.top >= 0 && r.bottom <= window.innerHeight && r.height > 0,
+            hit: at(r.left + r.width / 2, r.top + r.height / 2) }; };
+        return {
+          label: sh.getAttribute('aria-label'),
+          editing: sh.querySelectorAll('.row-item.editing').length,
+          /* The sheet HEADER is a `.row-item` too (`.sheet-h .row-item`, which section 68 reads as
+             the date label), so an unscoped query returns it as row 0 and every count here is one
+             too many. Measured: `["Sat, Sep 5", "7:00 AM · Night ×12h Edit Remove"]`. */
+          rows: [...sh.querySelectorAll('.row-item')].filter((r) => !r.closest('.sheet-h'))
+            .map((r) => (r.innerText || '').replace(/\s+/g, ' ').trim()),
+          strip: strip ? { ...box(strip), tag: strip.tagName,
+            text: (strip.innerText || '').replace(/\s+/g, ' ').trim() } : null,
+          done: done ? { ...box(done), tag: done.tagName,
+            text: (done.innerText || '').replace(/\s+/g, ' ').trim() } : null,
+          footH: foot ? Math.round(foot.getBoundingClientRect().height) : null,
+          /* A STRING, not a number: what the card says is this band's business, what it computes
+             is wage core's (sections 68, 77, 80 row F). */
+          money: ((sh.querySelector('.preview') || {}).innerText || '').replace(/\s+/g, ' ').trim(),
+          lit: [...sh.querySelectorAll('.chips-grid .chip-sel.on')]
+            .map((b) => (b.innerText || '').trim().split('\n')[0].trim()),
+          prim: prim ? { ...box(prim), label: (prim.innerText || '').trim() } : null,
+          /* Section 80's tap guard, re-asked with the offer's extra height in the footer: how far
+             the primary button's bottom clears where the footer begins, and what a tap 8px low
+             actually lands on. */
+          gap: (() => { if (!prim || !foot) return null;
+            return Math.round(foot.getBoundingClientRect().top - prim.getBoundingClientRect().bottom); })(),
+          below: (() => { if (!prim) return null; const r = prim.getBoundingClientRect();
+            return at(r.left + r.width / 2, r.bottom + 8); })(),
+        };
+      });
+      const tapEditOn = (idx) => pg.evaluate((i) => {
+        const bs = [...document.querySelectorAll('.sheet.sheet-col .row-item')]
+          .map((r) => [...r.querySelectorAll('button')].find((b) => /^Edit$/i.test((b.innerText || '').trim())))
+          .filter(Boolean);
+        if (!bs[i]) return false; bs[i].click(); return true;
+      }, idx);
+      const tapOffer = () => pg.evaluate(() => {
+        const b = document.querySelector('.sheet.sheet-col .wk-hint');
+        if (!b) return false; b.click(); return true;
+      });
+
+      const key81 = await openKey(SAT81);
+      const upA = await up81();
+      const A0 = upA ? await read81() : null;
+      /* D — read FIRST, and that ordering is the whole point. It is the control that keeps this
+         from being "delete the gate": on a populated day with NO row being edited the offer must
+         still be silent, because there the tap re-types a blank draft her saved row never reads
+         and the only way to act on it is "+ Add to this day", which stages a SECOND shift
+         (section 68's eval: Night ×12h and Weekend night ×12h on one Saturday, 24 paid hours).
+         It is read before the correction lands because AFTER it the saved row is `weekend-day`,
+         which `WEEKEND_COUNTERPART` has no key for — so a control read at the end would be
+         silent for a reason that has nothing to do with this gate and no break could turn it
+         red. That is the 12-13b rule, caught by asking rather than by a run. */
+      ok(`81 edit-offer ${w}: D — CONTROL, a populated Saturday gets no offer while nothing is being edited`,
+        booted81 && key81 === SAT81 && !!A0 && A0.strip === null && A0.done === null
+          && A0.editing === 0 && A0.rows.length === 1 && /7:00 AM · Night ×12h/.test(A0.rows[0]),
+        A0 && `editing=${A0.editing} strip=${JSON.stringify(A0.strip)} rows=${JSON.stringify(A0.rows)}`);
+      const edA = await tapEditOn(0);
+      await pg.waitForTimeout(400);
+      const A = upA ? await read81() : null;
+      ok(`81 edit-offer ${w}: A — correcting a 7 AM Saturday Night row is OFFERED the weekend fix`,
+        booted81 && key81 === SAT81 && edA === true && !!A && A.editing === 1
+          && !!A.strip && A.strip.tag === 'BUTTON' && A.strip.onScreen === true
+          && /It's a Saturday and you start at 7:00 AM\./.test(A.strip.text)
+          && /Tap to price this as Weekend day\./.test(A.strip.text),
+        A && `label=${A.label} editing=${A.editing} rows=${JSON.stringify(A.rows)} strip=${JSON.stringify(A.strip)}`);
+      /* A2 — the offer takes its OWN tap. A strip that is drawn and hands its hit to whatever is
+         painted behind it is the defect section 80 break 2 names, and it is invisible to row A. */
+      ok(`81 edit-offer ${w}: A2 — the offer is what a finger on it actually hits`,
+        !!A && !!A.strip && A.strip.hit === 'wk-hint',
+        A && A.strip && `hit=${A.strip.hit} y=${JSON.stringify(A.strip.y)}`);
+      /* A3 — the COMPOSITION, which is the whole claim of this section and which neither A nor A2
+         makes: the row carrying `Editing below` is the one printing the contradiction, and the
+         offer naming the same day and clock is rendered beside it at the same moment. Its first
+         draft asserted only the row's text and was GREEN under break 1 — §72 renders that row
+         either way, so the row tested §72 and not this change (the 12-13b rule, caught by
+         measuring the break rather than by reading the assertion). */
+      ok(`81 edit-offer ${w}: A3 — the offer sits beside the very row that prints the contradiction`,
+        !!A && A.rows.length === 1 && /7:00 AM · Night ×12h/.test(A.rows[0])
+          && /Editing below/.test(A.rows[0])
+          && !!A.strip && A.strip.onScreen === true
+          && A.strip.text.includes('7:00 AM') && A.strip.text.includes('Saturday'),
+        A && `rows=${JSON.stringify(A.rows)} strip=${JSON.stringify(A.strip && A.strip.text)}`);
+
+      /* B — the tap corrects the ROW's pricing, and the card it is pinned beside moves with it.
+         Both figures pinned as strings: a build that starts computing a second figure here, or
+         that re-prices anything, fails in this band and nowhere else. */
+      const tapped = await tapOffer();
+      await pg.waitForTimeout(400);
+      const B = upA ? await read81() : null;
+      ok(`81 edit-offer ${w}: B — the tap lights Weekend day and the pinned figure follows`,
+        tapped === true && !!A && !!B
+          && A.lit.length === 1 && A.lit[0] === 'Night' && B.lit.length === 1 && B.lit[0] === 'Weekend day'
+          && A.money === 'This shift pays +$864 gross · about +$673 take-home'
+          && B.money === 'This shift pays +$882 gross · about +$687 take-home',
+        `lit ${JSON.stringify(A && A.lit)} -> ${JSON.stringify(B && B.lit)}`
+        + `  money ${JSON.stringify(A && A.money)} -> ${JSON.stringify(B && B.money)}`);
+      /* B2 — the strip HOLDS ITS SLOT, which is section 80's finding re-asked in edit mode: the
+         offer sits directly under the primary button, so a strip that vanishes on the tap drops
+         the footer and slides `Save changes` onto the pixel she just lifted off. Asserted as the
+         footer's height not moving, plus an INERT confirmation of the same shape in its place. */
+      ok(`81 edit-offer ${w}: B2 — answering it holds the footer's height, with an inert ✓ in the slot`,
+        !!A && !!B && B.strip === null && !!B.done && B.done.tag === 'DIV'
+          && B.footH === A.footH && /✓ Now priced as Weekend day\./.test(B.done.text)
+          && /It's a Saturday and you start at 7:00 AM\./.test(B.done.text),
+        `foot ${A && A.footH} -> ${B && B.footH}  done=${JSON.stringify(B && B.done)}`);
+      /* B3 — section 80's tap guard, with the offer's extra height in the footer. Read at the
+         scroll she SAVES from (the scrollport at its end), which is the only scroll this claim is
+         about: at the opening scroll `Save changes` sits at y 1355 on a 568px screen, 1,001px
+         below the footer, and the row failed a correct build until it scrolled — section 77's
+         own lesson arriving one section later. The button must take its own tap, and a tap 8px
+         BELOW it must not reach the footer, because the first thing in there is a CONTROL and a
+         save-tap landing low would re-price the shift instead of saving it. */
+      await pg.evaluate(() => { const sh = document.querySelector('.sheet.sheet-col');
+        const p = sh.querySelector('.sheet-scroll') || sh; p.scrollTop = p.scrollHeight; });
+      await pg.waitForTimeout(400);
+      const B3 = upA ? await read81() : null;
+      ok(`81 edit-offer ${w}: B3 — Save changes still takes its own tap, and 8px low misses the footer`,
+        !!B3 && !!B3.prim && B3.prim.label === 'Save changes' && B3.prim.onScreen === true
+          && B3.prim.hit === 'btn btn-primary'
+          && B3.gap !== null && B3.gap >= 12 && B3.below !== 'wk-hint' && B3.below !== 'wk-done',
+        B3 && `prim=${JSON.stringify(B3.prim)} gap=${B3.gap} below=${B3.below}`);
+
+      /* C — section 72's headline property, through this offer rather than through the chips: the
+         save keeps the row's `id` and `icsUid` and writes NO uid into `icsIgnored`, so the feed
+         keeps tracking the shift she corrected. A merge written as `{...orig, ...draftShift()}`
+         or a correction routed through Remove + re-add both fail here. */
+      const savedC = await pg.evaluate(() => {
+        const b = [...document.querySelectorAll('.sheet.sheet-col button')]
+          .find((x) => /^Save changes$/i.test((x.innerText || '').trim()));
+        if (!b) return false; b.click(); return true;
+      });
+      await pg.waitForTimeout(900);
+      const blob = await pg.evaluate((k) => { try { return JSON.parse(localStorage.getItem(k) || '{}'); }
+        catch (_) { return null; } }, STORAGE_KEY);
+      const rowC = blob && blob.shifts && blob.shifts[SAT81] && blob.shifts[SAT81][0];
+      ok(`81 edit-offer ${w}: C — the save corrects the row in place, keeping id, icsUid and the feed link`,
+        savedC === true && !!blob && Array.isArray(blob.shifts[SAT81]) && blob.shifts[SAT81].length === 1
+          && rowC.id === 811 && rowC.icsUid === 'ng-81-abc' && rowC.shiftType === 'weekend-day'
+          && rowC.start === '07:00' && rowC.hours === 12
+          && Object.keys((blob.icsIgnored) || {}).length === 0,
+        `row=${JSON.stringify(rowC)} icsIgnored=${JSON.stringify(blob && blob.icsIgnored)}`);
+
+      await cx81.close();
+    }
+    /* E — CONTROL, in a context of its own with a FRESH seed, and the seed is why. A day she
+       marked OFF stays silent even while she corrects a row on it: that gate is unconditional on
+       purpose, because a day marked off is a day she is telling the app not to price, and that is
+       still true mid-correction. It cannot ride the loop above — by the end of it the saved row
+       is `weekend-day`, which has no counterpart at all, so the row would pass whatever the off
+       gate did. A fix written as one combined `&& !editing` over BOTH gates passes A through D
+       and fails exactly here. One width: the claim is about state, not geometry. */
+    const cxE = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York' });
+    const pgE = await cxE.newPage();
+    if (STEP_TIMEOUT) { pgE.setDefaultTimeout(STEP_TIMEOUT); pgE.setDefaultNavigationTimeout(30000); }
+    pgE.on('pageerror', (e) => err81.push(e.message));
+    const SATE = '2026-09-05';
+    await pgE.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+      [STORAGE_KEY, { ...SEEDED_STATE, baseRate: 62,
+        shifts: { [SATE]: [{ id: 831, shiftType: 'night', hours: 12, bonusType: 'none',
+          customBonus: 0, isOvertime: false, start: '07:00' }] } }]);
+    await pgE.goto(url, { waitUntil: 'domcontentloaded' });
+    const bootedE = await pgE.waitForSelector('.avatar', { timeout: 20000 }).then(() => true).catch(() => false);
+    await pgE.evaluate((d) => { const c = document.querySelector(`.cell[data-date="${d}"]`); if (c) c.click(); }, SATE);
+    const upE = await pgE.waitForSelector('.sheet.sheet-col .preview', { timeout: 8000 })
+      .then(() => true).catch(() => false);
+    if (upE) await pgE.waitForTimeout(350);
+    const readE = () => pgE.evaluate(() => {
+      const sh = document.querySelector('.sheet.sheet-col');
+      if (!sh) return null;
+      const s = sh.querySelector('.wk-hint'), d = sh.querySelector('.wk-done');
+      return { editing: sh.querySelectorAll('.row-item.editing').length,
+        strip: s ? (s.innerText || '').replace(/\s+/g, ' ').trim() : null,
+        done: d ? (d.innerText || '').replace(/\s+/g, ' ').trim() : null,
+        lit: [...sh.querySelectorAll('.chips-grid .chip-sel.on')]
+          .map((b) => (b.innerText || '').trim().split('\n')[0].trim()) };
+    });
+    /* FLOOR: the same sheet, same seed, WITHOUT the Off mark must offer — otherwise row E is
+       silent for some reason of its own and proves nothing about the off gate. */
+    const edE0 = await pgE.evaluate(() => {
+      const b = [...document.querySelectorAll('.sheet.sheet-col .row-item button')]
+        .find((x) => /^Edit$/i.test((x.innerText || '').trim()));
+      if (!b) return false; b.click(); return true;
+    });
+    await pgE.waitForTimeout(400);
+    const E0 = upE ? await readE() : null;
+    ok('81 edit-offer: E0 — FLOOR, this exact seed DOES get the offer before the day is marked off',
+      bootedE && edE0 === true && !!E0 && E0.editing === 1 && E0.strip !== null
+        && /Tap to price this as Weekend day\./.test(E0.strip),
+      E0 && `editing=${E0.editing} strip=${JSON.stringify(E0.strip)}`);
+    /* Cancel back out, mark the day Off, then correct the row again. */
+    const cancelled = await pgE.evaluate(() => {
+      const b = [...document.querySelectorAll('.sheet.sheet-col button')]
+        .find((x) => /^Cancel edit$/i.test((x.innerText || '').trim()));
+      if (!b) return false; b.click(); return true;
+    });
+    await pgE.waitForTimeout(300);
+    const markedOff = await pgE.evaluate(() => {
+      const b = [...document.querySelectorAll('.sheet.sheet-col button')]
+        .find((x) => /^Off$/i.test((x.innerText || '').trim()));
+      if (!b) return false; b.click(); return true;
+    });
+    await pgE.waitForTimeout(300);
+    const edE = await pgE.evaluate(() => {
+      const b = [...document.querySelectorAll('.sheet.sheet-col .row-item button')]
+        .find((x) => /^Edit$/i.test((x.innerText || '').trim()));
+      if (!b) return false; b.click(); return true;
+    });
+    await pgE.waitForTimeout(400);
+    const E = upE ? await readE() : null;
+    ok('81 edit-offer: E — CONTROL, a day marked Off gets no offer even mid-correction',
+      cancelled === true && markedOff === true && edE === true
+        && !!E && E.editing === 1 && E.strip === null && E.done === null,
+      E && `cancelled=${cancelled} off=${markedOff} editing=${E.editing} strip=${JSON.stringify(E.strip)}`);
+    await cxE.close();
+
+
+    /* F — the stale confirmation, which only this build can reach. Once the offer is answerable
+       in edit mode, `wkTaken` can be set here, and `startEdit` loading a DIFFERENT row whose type
+       happens to equal the one she took would render "✓ Now priced as Weekend day" about a row she
+       never touched. Driven through row-to-row `Edit`, which is the one switch section 72 leaves
+       open mid-edit and the only path that reaches `startEdit` without `resetDraft` clearing the
+       flag on the way. One width: the claim is about state, not geometry. */
+    const cxF = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York' });
+    const pgF = await cxF.newPage();
+    if (STEP_TIMEOUT) { pgF.setDefaultTimeout(STEP_TIMEOUT); pgF.setDefaultNavigationTimeout(30000); }
+    pgF.on('pageerror', (e) => err81.push(e.message));
+    const SATF = '2026-09-05';
+    await pgF.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+      [STORAGE_KEY, { ...SEEDED_STATE, baseRate: 62,
+        shifts: { [SATF]: [
+          { id: 821, shiftType: 'night', hours: 12, bonusType: 'none', customBonus: 0, isOvertime: false, start: '07:00' },
+          /* The second row is ALREADY the type she is about to accept on the first, which is what
+             makes a leaked `wkTaken` visible: `.wk-done` renders only while `shiftType` equals the
+             key she took. */
+          { id: 822, shiftType: 'weekend-day', hours: 8, bonusType: 'none', customBonus: 0, isOvertime: false },
+        ] } }]);
+    await pgF.goto(url, { waitUntil: 'domcontentloaded' });
+    const bootedF = await pgF.waitForSelector('.avatar', { timeout: 20000 }).then(() => true).catch(() => false);
+    await pgF.evaluate((d) => { const c = document.querySelector(`.cell[data-date="${d}"]`); if (c) c.click(); }, SATF);
+    const upF = await pgF.waitForSelector('.sheet.sheet-col .preview', { timeout: 8000 })
+      .then(() => true).catch(() => false);
+    if (upF) await pgF.waitForTimeout(350);
+    const readF = () => pgF.evaluate(() => {
+      const sh = document.querySelector('.sheet.sheet-col');
+      if (!sh) return null;
+      const d = sh.querySelector('.wk-done'), s = sh.querySelector('.wk-hint');
+      return { editing: [...sh.querySelectorAll('.row-item')].filter((r) => !r.closest('.sheet-h'))
+          .findIndex((r) => r.className.includes('editing')),
+        strip: s ? (s.innerText || '').replace(/\s+/g, ' ').trim() : null,
+        done: d ? (d.innerText || '').replace(/\s+/g, ' ').trim() : null,
+        lit: [...sh.querySelectorAll('.chips-grid .chip-sel.on')]
+          .map((b) => (b.innerText || '').trim().split('\n')[0].trim()) };
+    });
+    const editIdx = (i) => pgF.evaluate((n) => {
+      const bs = [...document.querySelectorAll('.sheet.sheet-col .row-item')]
+        .map((r) => [...r.querySelectorAll('button')].find((b) => /^Edit$/i.test((b.innerText || '').trim())))
+        .filter(Boolean);
+      if (!bs[n]) return false; bs[n].click(); return true;
+    }, i);
+    const fe1 = await editIdx(0);
+    await pgF.waitForTimeout(400);
+    const F1 = upF ? await readF() : null;
+    const fTap = await pgF.evaluate(() => { const b = document.querySelector('.sheet.sheet-col .wk-hint');
+      if (!b) return false; b.click(); return true; });
+    await pgF.waitForTimeout(350);
+    const F2 = upF ? await readF() : null;
+    /* `Edit` on ROW 2. Index 0 is right and not a typo: row 1 is the one being edited, so it
+       renders no `Edit` of its own (section 72), which leaves row 2's as the only one in the
+       collected list. Going row-to-row like this is the one switch section 72 leaves open
+       mid-edit, and it is the only path that reaches `startEdit` without `resetDraft` having
+       cleared the flag on the way. */
+    const fe2 = await editIdx(0);
+    await pgF.waitForTimeout(400);
+    const F3 = upF ? await readF() : null;
+    ok('81 edit-offer: F — the ✓ belongs to the draft that answered it, never to the next row edited',
+      bootedF && fe1 === true && fTap === true && fe2 === true
+        && !!F1 && !!F2 && !!F3
+        && F1.done === null && F2.done !== null && /✓ Now priced as Weekend day/.test(F2.done)
+        && F3.done === null && F3.strip === null
+        && F3.lit.length === 1 && F3.lit[0] === 'Weekend day',
+      `F1=${JSON.stringify(F1)} F2=${JSON.stringify(F2)} F3=${JSON.stringify(F3)}`);
+    await cxF.close();
+
+    const real81 = err81.filter((e) => !isExpectedNetwork(e));
+    ok('81 edit-offer: no page errors across section 81', real81.length === 0, real81[0] || '');
+  }
+
+
 
   await browser.close();
   server.close();
@@ -13244,8 +13617,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 79 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 79,
+    ok('roll-call: a full run means all 80 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 80,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58

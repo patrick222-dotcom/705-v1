@@ -7,6 +7,21 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-17 · nightly · **Correcting a logged shift now gets the same weekend offer.** The
+  Add-a-shift sheet's `list.length>0` gate silenced the weekend suggestion on any day already
+  holding a shift, and its own comment gave the reason: *"There is no in-place row edit yet."*
+  **§72 shipped that edit on 2026-12-12**, so the premise had run out five days earlier and the
+  guard stayed. Measured on a saved `7:00 AM · Night ×12h` Saturday: tapping `Edit` offered
+  nothing while the app had already read the clock, and the chip it would have offered moves the
+  sheet's own figure `+$673 → +$687` on default rates (§77 records a unit where the same shape is
+  worth $140). The gate is **scoped, not deleted** — adding a second shift to a populated day is
+  still silent, because there the tap re-types a blank draft and acting on it stages a duplicate.
+  Display only, extracted core byte-identical. §81, twenty assertions, nine measured breaks.
+  **For the cabinet:** this is the THIRD night running where the binding constraint was a reason
+  recorded in a comment that a later change had retired. Two nights ago that was filed as a
+  lesson; it has now recurred twice since, so it is a pattern rather than an anecdote, and the
+  cheap mechanism would be a dated premise on a guard rather than prose. → **attach: none.**
+
 - 2026-12-16b · nightly · **The weekend offer is now the strip she can SEE at the moment she
   saves.** §77 put the suggestion in the footer beside the figure and its blind eval made that
   strip inert, keeping the one tappable copy in flow — correct for an OVERLAY, and §79 removed the

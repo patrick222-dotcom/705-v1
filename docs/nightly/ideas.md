@@ -58,17 +58,18 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   statement with no second figure — and clause K exists because the first §68 build offered a $140
   LOSS, so re-read that reasoning before touching it.
 
-- [ ] **The nudge closes at save, and the saved row prints the contradiction** — per-diem-priya ·
-  the hint is pre-save only, so a row reading `7:00 AM · Night ×12h` sits in her shift list with
-  nothing flagging it, and the wrong take-home flows into the paycheck and the hero · V3/C5/E2 = 7.5 ·
-  added 2026-12-15 (blind eval of §77, verified on base — pre-existing). Measured: type `07:00`, do
-  not tap the hint, save. The day-sheet row reads `7:00 AM · Night ×12h`; reopening the day gives
-  `button.wk-hint` = **null**; tapping **Edit** on that row gives `null` too; the cell's own label
-  reads `"Sat Sep 05 2026, 1 shift, about $673 take-home"`. So the one-tap window closes forever at
-  save, and the only surface that could flag it is the row that literally prints the contradiction
-  side by side. **Note §72 shipped in-place correction**, so the Edit path is the natural home and
-  the fix may be as small as letting `wkHint` survive into edit mode — measure that before designing
-  anything. Display only if it offers the chip and computes no second figure.
+- [ ] **The saved row prints the contradiction with nothing flagging it AT REST** — per-diem-priya ·
+  the residue of the item shipped 2026-12-17 (§81), which opened the Edit path: the offer is now
+  live while she is correcting a row, but she has to tap `Edit` first to meet it, and the row
+  sitting in her list still reads `7:00 AM · Night ×12h` with nothing on it saying the app
+  disagrees · V3/C4/E2 = 6 · added 2026-12-15, **cut back 2026-12-17**: its sharper half shipped.
+  Measured while building §81, on the build before it: reopening the day gave `button.wk-hint` =
+  **null** and tapping `Edit` gave `null` too — the second of those is fixed. What is left is a
+  badge or tag on the row itself, which is a different surface from the footer strip and needs its
+  own design: the row is already carrying up to five tags (`Example`, `Editing below`, the OT and
+  minimum tags, the bonus label) and a sixth competing for one `flex-wrap` line is how §73's
+  day-sheet tag reflowed to two lines at 320. Display only if it names the chip and computes no
+  second figure.
 
 - [ ] **A percent-type differential can be created in Settings** — float-pool-frank · the pay math
   and the sanitizer already support it, but only `+$` and `×` are offered, and a stored one renders
@@ -96,6 +97,9 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Shipped / dropped (newest first, max 30 lines)
 
+- [x] _(2026-12-17: correcting a logged shift gets the same weekend offer, eval ? vs predicted 7 —
+  §81; **bet**: "I fixed the shift I'd typed wrong and it told me right there that the Saturday
+  pays more — I didn't have to delete it and start over." Its residue is the item kept above)_
 - [x] _(2026-12-16: the money card became the sheet's footer, eval 8 vs predicted 8 — §79)_
 - [x] _(2026-12-15b: the money card stopped burying the controls, eval 3 vs predicted 6 — §78; its
   residue is the item shipped above)_
