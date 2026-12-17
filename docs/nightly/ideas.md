@@ -10,29 +10,35 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Open
 
-- [ ] **On a small phone the unanswered footer is still 29% of the screen** — veteran-charge-val ·
-  at 320x568 the Saturday footer is **165px** of a 568px screen, leaving a **357px** window for
-  ~1,350px of sheet — **3.78 screens** of swiping, up from ~2.2 — and at the opening scroll only
-  `Close` and the six SHIFT TYPE chips are fully drawn · V3/C5/E2 = 7.5 · added 2026-12-16, **cut
-  back 2026-12-16b**: its sharper half is SHIPPED (§80). It read "it spends 29% of the screen
-  saying the same sentence twice, and the one next to the money is the dead one" — there is one
-  box now, it is live, and one tap on it drops the footer to 97px at 320 and 79px at 390
-  (measured), so the cost is bounded by her answering it rather than by her scrolling past it.
-  What is left is pure height while the offer is unanswered. Before designing an
-  IntersectionObserver for it, price that bound: she now has a reason to answer the strip at the
-  moment she sees it, which may make the remaining 165px rare enough to leave alone.
+- [ ] **On a small phone the footer is now 39% of the screen** — veteran-charge-val · at 320x568
+  the Saturday footer is **222px** of a 568px screen (was 165px), leaving a **300px** window for
+  1,238px of sheet — **4.1 screens** of swiping — and at the opening scroll only `Close` and the
+  six SHIFT TYPE chips are fully drawn · V3/C5/E2 = 7.5 · added 2026-12-16, **re-measured
+  2026-12-17b**, when §82 moved the primary button in and made this worse on purpose. The trade
+  was taken deliberately and is recorded in §82: those pixels were buying nothing and now they
+  buy the one control she needs on every shift, which is why this is not filed as a regression.
+  §80's half already shipped (one live box, not two, and answering it is one tap). What is left
+  is pure height, and it is now **two** blocks of it — the offer and the figure — above a button
+  that has to stay. The cheap version is collapsing the offer and the figure into one line once
+  she has answered (`.wk-done` is 60px at 320 holding one sentence); the expensive one is an
+  IntersectionObserver. Price the cheap one first, and note §82 row E caps this footer at 245px
+  at 320, so anything added here now fails a row rather than quietly growing.
 
 - [ ] **The start-time field is the first control below the readable window** —
   per-diem-priya · the column sheet (§79) made the fold mean pixels she can actually read (611 →
   532 at 390, 523 → 426 at 320), and STARTS' field at rel 600 crosses it; it was never readable
   before either — it sat 11px into a window whose last 65px the card painted over — so this is an
   honest accounting of a pre-existing gap, not a regression §79 introduced · V3/C5/E2 = 7.5 ·
-  added 2026-12-16 (measured while building §79; §75 row D was re-stated for it and carries the
-  figures in its own message). Reaching it needs ordering (§75's surface, eval 5) or a shorter
-  card (§78's, eval 3) — or the footer earning its height back by taking the primary button into
-  it, which §79 makes SAFE for the first time: nothing sits under the footer now, so a control
-  there can no longer steal a tap from anything. That last one is the cheap version and it also
-  retires "she scrolls 847px to save".
+  added 2026-12-16, **cut back 2026-12-17b**: its third option SHIPPED (§82). The footer took the
+  primary button in, which retires "she scrolls 847px to save" outright — measured, the button was
+  never on screen at the opening scroll at any width (rel 1224 of a 357-426px port at 320, rel 1174
+  of a 480-532px port at 390; 705-930px of swiping) and is now there at scroll 0. What is LEFT is
+  the headline, and the move made it **worse**, which is stated rather than hidden: the footer grew
+  by that button's 57px, so the readable window is 300/369 at 320 and 423/475 at 390 and STARTS
+  (rel 600-633) is further below it. Reaching it still needs ordering (§75's surface, eval 5) or a
+  shorter card (§78's, eval 3), both of which scored low, so by the 12-14 rule the DIMENSION is
+  probably still wrong — the untried one is making STARTS not need reaching (a default start time
+  per shift type, which is display-only only if it computes no second figure).
 
 - [ ] **Year view says nothing about examples, while the legend under it explains a fade** —
   new-grad-nia · December reads `92 hrs · $3,976 · 8 shifts` with six of them seeded and no hint,
@@ -97,7 +103,11 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Shipped / dropped (newest first, max 30 lines)
 
-- [x] _(2026-12-17: correcting a logged shift gets the same weekend offer, eval ? vs predicted 7 —
+- [x] _(2026-12-17b: the save button moved into the sheet's footer, eval ? vs predicted 8 — §82;
+  **bet**: "I tapped the one chip I needed and Add shift was right there under the money — I
+  didn't have to swipe through the whole form to find it." Both 7.5-scored items pointed here;
+  the residue of each is kept above, re-measured)_
+- [x] _(2026-12-17: correcting a logged shift gets the same weekend offer, eval 8 vs predicted 7 —
   §81; **bet**: "I fixed the shift I'd typed wrong and it told me right there that the Saturday
   pays more — I didn't have to delete it and start over." Its residue is the item kept above)_
 - [x] _(2026-12-16: the money card became the sheet's footer, eval 8 vs predicted 8 — §79)_

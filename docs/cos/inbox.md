@@ -7,6 +7,28 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-17b · nightly · **The save button is now in the sheet's footer, where she already is.**
+  The primary action of the Add-a-shift sheet (`Add shift` / `Save day` / `Save changes`) was the
+  LAST thing in the scroll content, so measured before anything was written it was **never on
+  screen at the scroll the sheet OPENS at, at any width, on any day** — rel 1224 of a 357-426px
+  port at 320x568 and rel 1174 of a 480-532px port at 390x664, i.e. **705-930px of swiping** to
+  the bottom of nine sections, on a shift where the defaults are already right and she taps one
+  chip. Both of the pool's highest-scoring ideas converged here. §79 is what made it safe: the
+  footer is a flex sibling below the scrollport, so nothing is painted under it. Same node moved,
+  never a copy; it sits below the figure, which keeps the two footer controls non-adjacent so a
+  tap aimed at the weekend offer cannot save and close the sheet at the old price. Display only,
+  extracted core byte-identical. §82, twenty assertions, twelve measured breaks.
+  **The cost is stated, not hidden:** the footer grew 57px and the readable window shrank by the
+  same, so on a Saturday at 320 it is 222px of a 568px screen (39%, up from 29%) and the BONUS
+  chips left the drawn window at 390 — one chip row, found by §75's own anti-vacuity floor, whose
+  response was to raise its floor from two chips to four rather than re-base it. Both are filed
+  in `docs/nightly/ideas.md`.
+  **For the cabinet, and it is the FOURTH night running:** the binding constraint was again a
+  reason recorded in a comment that a later change had retired (§77's "a pinned control steals
+  taps" was true of an overlay; §79 removed the overlay). The 12-17 note called three a pattern;
+  this is four, and the loop has now spent four nights' discovery budget re-deriving it. A dated
+  premise on a guard would be cheap. → **attach: none.**
+
 - 2026-12-17 · nightly · **Correcting a logged shift now gets the same weekend offer.** The
   Add-a-shift sheet's `list.length>0` gate silenced the weekend suggestion on any day already
   holding a shift, and its own comment gave the reason: *"There is no in-place row edit yet."*
