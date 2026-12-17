@@ -7780,6 +7780,21 @@ positioning (sync, paycheck) are failing her in them.
 
 ## Needs a dedicated session (NOT for the nightly loop)
 
+- [ ] **The number she is deciding on is a LUMP SUM, and her question is a rate** (P2 · wage-core ·
+  `harness:drivable`, found 2026-12-17b by the blind eval of §82, which scored the build 8 against
+  a predicted 8 and named this as its one wish). The pinned card reads
+  `+$864 gross · about +$673 take-home`, and a per-diem comparing pickups asks *"is this shift
+  worth my time?"* — which is **$/hr**, not a total. In the eval's words: *"'is this shift worth my
+  time' is a rate-and-length question, not a lump-sum one."* It is the oldest complaint in this
+  persona's own list and nothing on the sheet answers it. **Not a nightly item**: a per-hour
+  take-home is `keepRatioOf`/`shiftGross` divided by `paidHoursOf` and printed, which is a new
+  displayed dollar figure and Invariant 3 in as many words — and the divisor is not obvious, since
+  a court/call-back minimum pays hours she did not work (29 CFR 778.221(b)) and the honest
+  denominator may be worked hours rather than paid ones. Needs the `wage-core` protocol. Design
+  note to carry in: §78 already moved a per-hour line OUT of the pinned card into a sibling in
+  flow, so the figure partly EXISTS — the session should decide whether the footer shows it or
+  whether the detail block comes back up, not add a third copy.
+
 - [ ] **The weekend offer never says HOW MUCH more** (P2 · wage-core · `harness:drivable`, found
   2026-12-17 by the blind eval of §81, which scored the build 8 and named this as the one thing
   between it and a 10). The strip reads *"It's a Saturday and you start at 7:00 AM. Tap to price

@@ -23,6 +23,26 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   she has answered (`.wk-done` is 60px at 320 holding one sentence); the expensive one is an
   IntersectionObserver. Price the cheap one first, and note §82 row E caps this footer at 245px
   at 320, so anything added here now fails a row rather than quietly growing.
+  **2026-12-17b, the blind eval of §82 named the victim and it is not BONUS, it is HOURS** —
+  *"the moment I wanted 8h instead of the 12h default, the HOURS chips were completely undrawn at
+  open"*, which for a per-diem is the most likely edit there is. Verified here rather than relayed,
+  because the eval's own figures were off in both directions: at **320x568 the four HOURS chips are
+  0% drawn** at the opening scroll with `elementFromPoint` returning `sheet sheet-col`, **138px of
+  scroll away on a Saturday and 70px on a weekday** (not the 416px the eval reported, which looks
+  like a document-coordinate read); at **390x664** they are **89% drawn on a Saturday and 100% on a
+  weekday**, centre on the glass, each taking its own tap (`hit=hc`) — so "half-cut behind the
+  footer at 390" overstates an 11% clip. **It is pre-existing at 320 and was worsened by 57px**:
+  before §82 the same chips sat 81px (Sat) and 13px (Tue) from the glass and were already undrawn,
+  so this is the third night that the 320 height budget has been the binding constraint and the
+  first where the victim is the control §75's whole reorder existed to lift. Three doses have now
+  been tried on this complaint (§75 reorder eval 5, §78 shrink eval 3, §79 un-overlap eval 8), so
+  by the 12-14 rule the remaining dimension is **height**, not order — which is this item.
+  One further eval finding, DECLINED with its reason rather than filed: *"tapping the $673 figure
+  does nothing at all (it's inert — the hit test falls straight through to the sheet)"*. That is
+  #246 on purpose and §79 rows D and E are what hold it — a card that takes a hit is a card that
+  can swallow one, and at 320 it was measured turning a 12-hour shift into an 8-hour one. The real
+  ask underneath it is detail about the number, which §78 moved into a sibling in flow; the rate
+  half of it is now in `BACKLOG.md` under *Needs a dedicated session*, because it is wage core.
 
 - [ ] **The start-time field is the first control below the readable window** —
   per-diem-priya · the column sheet (§79) made the fold mean pixels she can actually read (611 →
@@ -103,7 +123,7 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Shipped / dropped (newest first, max 30 lines)
 
-- [x] _(2026-12-17b: the save button moved into the sheet's footer, eval ? vs predicted 8 — §82;
+- [x] _(2026-12-17b: the save button moved into the sheet's footer, eval 8 vs predicted 8 — §82;
   **bet**: "I tapped the one chip I needed and Add shift was right there under the money — I
   didn't have to swipe through the whole form to find it." Both 7.5-scored items pointed here;
   the residue of each is kept above, re-measured)_
