@@ -104,9 +104,9 @@ the goals, the schedule, or the first five minutes. Gate-hardening, test-only an
   mis-tap re-priced the shift. Sweep widths, not just 390. (2026-12-15, 2026-12-14)
 - When two cheap fixes for one complaint both score low, the DIMENSION is wrong, not the dose — and
   re-measure the deferral's own cost before believing it: "~30 geometry rows" was 14. (2026-12-14, 2026-12-15b, 2026-12-16)
-- A guard's recorded REASON can be retired by a later change while the guard stays: re-read the
-  premise before working around it. §77's strip was inert against an overlay §79 removed hours
-  earlier, and the "~30 geometry rows" deferring §79 was never measured. (2026-12-16, 2026-12-16b)
+- A guard's recorded REASON expires while the guard stays, and the shape that expires silently is
+  an ABSENCE — "there is no X yet" was true when written and nobody revisits it: §81's gate said
+  "no in-place row edit yet" five days after §72 shipped one. (2026-12-16, 2026-12-16b, 2026-12-17)
 - A row tests the change only if nothing ELSE already forces its outcome — ask what does, because
   no break will say: the fold was forced by the banner's position, an absent clause by an absent
   banner, equal cells by `aspect-ratio`. (2026-12-13b, 2026-12-13, 2026-12-12)

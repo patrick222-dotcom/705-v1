@@ -7561,7 +7561,19 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
                                     : `It's a ${wkHint.day}.`}</b> Tap to price this as {wkHint.name}.
             </button>
           : (wkTaken && shiftType===wkTaken.key)
-            ? <div className="wk-done">
+            /* `role="status"` because this node REPLACES the button she just activated, so her
+               focus lands on nothing and the acceptance is otherwise silent. Found by the blind
+               eval of section 81: the money card beside it is `aria-live="polite"
+               aria-atomic="true"`, so a screen-reader user hears the new dollar figure
+               re-announced and is never told WHICH TYPE it is now priced at -- a number changing
+               for no stated reason is worse than no announcement. The button needs no
+               `aria-label`: its own text is its accessible name, and a second copy of that
+               sentence is a copy that can disagree with the visible one (section 80). Deliberately
+               NOT a live region around the whole slot -- that would need a wrapper between
+               `.sheet-foot` and `.wk-hint`, and both are matched as DIRECT children by the CSS
+               that gives the offer its `pointer-events:auto` (section 79 rows D and E, section 80
+               row F). */
+            ? <div className="wk-done" role="status">
                 <b>{wkTaken.startLabel ? `It's a ${wkTaken.day} and you start at ${wkTaken.startLabel}.`
                                        : `It's a ${wkTaken.day}.`}</b> ✓ Now priced as {wkTaken.name}.
               </div>
