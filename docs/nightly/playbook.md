@@ -110,3 +110,5 @@ the goals, the schedule, or the first five minutes. Gate-hardening, test-only an
 - A row tests the change only if nothing ELSE already forces its outcome — ask what does, because
   no break will say: the fold was forced by the banner's position, an absent clause by an absent
   banner, equal cells by `aspect-ratio`. (2026-12-13b, 2026-12-13, 2026-12-12)
+- When an existing FLOOR fires, it is telling you what your change cost a neighbour: raise it or
+  move its question, never re-base it to zero — §75's `>=2` became `===4`. (2026-12-17b, 2026-12-14)

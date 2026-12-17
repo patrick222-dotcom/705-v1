@@ -604,19 +604,29 @@
      rather than by the layout -- a second control added here has to say so in CSS, and a row
      refuses it. */
   .sheet.sheet-col{display:flex;flex-direction:column;overflow:hidden;padding:0}
-  /* The bottom padding is a TAP GUARD, not rhythm. The primary button is the last thing in this
-     port, so at the end of the scroll its bottom sat 5px (390) and 6px (320) above where the
-     footer begins -- and the first thing in the footer is the weekend offer, which is a control.
-     Measured: `elementFromPoint` 8px below `Add shift` returned `wk-hint`, so a low save-tap
-     re-priced the shift instead of saving it. 14px matches the port's own top padding and puts
-     ~20px between the two. */
+  /* The bottom padding is a TAP GUARD, not rhythm. Whatever is LAST in this port ends a few
+     pixels above where the footer begins, and the first thing in the footer is the weekend offer,
+     which is a control: measured 2026-12-16b with the primary button last here, its bottom sat
+     5px (390) and 6px (320) short and `elementFromPoint` 8px below `Add shift` returned
+     `wk-hint`, so a low save-tap re-priced the shift instead of saving it. The primary button
+     moved into the footer on 2026-12-17b, so the node at risk is now the ghost button
+     ("+ Add to this day" / "Cancel edit") -- the guard is about the BOUNDARY, not about which
+     control happens to sit at it, and section 82 re-reads it there. 14px matches the port's own
+     top padding and puts ~20px between the two. */
   .sheet-col>.sheet-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 22px 14px}
   .sheet-col>.sheet-foot{flex:0 0 auto;position:static;padding:6px 22px calc(8px + env(safe-area-inset-bottom))}
   .sheet-col>.sheet-foot>.preview{margin:0}
   .sheet-col>.sheet-foot>.wk-hint,.sheet-col>.sheet-foot>.wk-done{margin-bottom:8px}
-  /* Only the OFFER takes a hit. `.wk-done` is a div in a `pointer-events:none` footer, so the
-     second tap of an impatient double-tap lands on nothing instead of on a button that moved. */
-  .sheet-col>.sheet-foot>.wk-hint{pointer-events:auto}
+  /* Only the real CONTROLS take a hit -- the weekend offer and, since 2026-12-17b, the primary
+     button. `.wk-done` is a div in a `pointer-events:none` footer, so the second tap of an
+     impatient double-tap lands on nothing instead of on a button that moved, and `.preview` keeps
+     handing every tap straight through, because a card that takes a hit is a card that can swallow
+     one (#246, rows D and E of section 79). `pointer-events` is per node, not per footer, which is
+     exactly what lets a second control be added here deliberately and says so in one place. */
+  .sheet-col>.sheet-foot>.wk-hint,.sheet-col>.sheet-foot>.btn-primary{pointer-events:auto}
+  /* 8px, the same gap the offer keeps above the card, so the footer reads as one block: offer,
+     figure, button. */
+  .sheet-col>.sheet-foot>.btn-primary{margin-top:8px}
   /* `.wk-echo` was the INERT copy of this offer, pinned where the figure is while the tappable
      one stayed in flow. It is gone: there is one node, it is a real `<button>`, and it lives in
      the footer (2026-12-16b). The footer itself stays `pointer-events:none` and only that button
@@ -7503,11 +7513,6 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
         {editing
           ? <button className="btn btn-ghost" style={{marginBottom:10}} onClick={cancelEdit}>Cancel edit</button>
           : <button className="btn btn-ghost" style={{marginBottom:10}} onClick={add}>+ Add to this day</button>}
-        {/* "Save changes" once she has removed something: a tap that both drops the old row and
-            commits whatever she configured to replace it is a save, not an add, and she said so
-            ("Instead of 'add shift' button, maybe put 'save changes'", 2026-10-14). An edit is the
-            same kind of tap, so it reads the same. */}
-        <button className="btn btn-primary" onClick={save}>{(editing || removedAny) ? 'Save changes' : (commitDraft ? 'Add shift' : 'Save day')}</button>
         </div>{/* /.sheet-scroll */}
         {/* The suggestion and the figure it is about, pinned together. The hint used to sit in
             flow under the SHIFT TYPE chips, which is where it is ABOUT but not where she is when
@@ -7582,6 +7587,26 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
           <div className="k">{editing ? 'This shift pays' : 'This shift adds'}</div>
           <div className="v">+{fmt(previewGross)} gross · about <b>+{fmt(previewNet)}</b> take-home{isOvertime && <span className="ot-tag" style={{fontWeight:700,color:'var(--money-ink)'}}> · incl. {otTagOf(draft)}</span>}{minHoursOf(draft)>0 && <span className="min-tag" style={{fontWeight:700,color:'var(--money-ink)'}}> · incl. {(PAY_EVENT_LABEL[draft.payEvent]||'').toLowerCase()} minimum ({minHoursOf(draft)}h)</span>}{noMeal && <span className="meal-tag" style={{fontWeight:700,color:'#8A5A05'}}> · incl. missed lunch</span>}</div>
         </div>
+        {/* THE PRIMARY ACTION, in the footer since 2026-12-17b, and it is the SAME node moved --
+            never a second copy, because two save buttons are two things that can disagree about
+            the label (section 77's lesson, and section 80's). It used to be the last thing in the
+            scroll content, which on this sheet means she could not see it at the scroll the sheet
+            OPENS at, at any width, on any day: measured at rel 1224 of a 357-426px port at 320x568
+            and rel 1174 of a 480-532px port at 390x664, so saving a shift meant swiping 930px
+            (320, Saturday), 861px (320), 757px (390, Saturday) or 705px (390) to the very bottom
+            of nine sections -- on a shift where the defaults are already right and she taps one
+            chip. Section 79 is what makes this safe: the footer is a flex SIBLING below the
+            scrollport, so nothing is painted under it and a control here cannot steal a tap from
+            anything (that was section 77's measured cost, and the premise is gone).
+            It sits BELOW the figure on purpose, so the footer reads as "here is what it is worth,
+            here is the button" and focus order still agrees with paint order -- the offer, then
+            this. The cost is stated rather than hidden: the footer grows by this button's height
+            and the readable window shrinks by the same, measured below in section 82.
+            "Save changes" once she has removed something: a tap that both drops the old row and
+            commits whatever she configured to replace it is a save, not an add, and she said so
+            ("Instead of 'add shift' button, maybe put 'save changes'", 2026-10-14). An edit is the
+            same kind of tap, so it reads the same. */}
+        <button className="btn btn-primary" onClick={save}>{(editing || removedAny) ? 'Save changes' : (commitDraft ? 'Add shift' : 'Save day')}</button>
         </div>
       </div>
     </div>
