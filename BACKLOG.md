@@ -7780,6 +7780,33 @@ positioning (sync, paycheck) are failing her in them.
 
 ## Needs a dedicated session (NOT for the nightly loop)
 
+- [ ] **The weekend offer never says HOW MUCH more** (P2 · wage-core · `harness:drivable`, found
+  2026-12-17 by the blind eval of §81, which scored the build 8 and named this as the one thing
+  between it and a 10). The strip reads *"It's a Saturday and you start at 7:00 AM. Tap to price
+  this as Weekend day."* and the money card BESIDE it then **replaces** one figure with the other,
+  so the delta is only knowable by memorising the first — Priya's whole job is comparing what a
+  pickup nets, and the sentence the bet promised (*"it told me the Saturday pays more"*) is an
+  inference she has to make rather than something the app says. Measured by the eval on a 12h
+  shift at a $62 base: `$744 / $579` → `$882 / $687`, i.e. **+$138 gross, +$108 take-home**, stated
+  nowhere. **Not a nightly item**: naming the delta is `shiftGross`/`keepRatio` differenced across
+  two shift types and printed, which is a new displayed dollar figure and Invariant 3 in as many
+  words. Needs the `wage-core` protocol. One design note to carry in: §68 clause K already refuses
+  a counterpart that pays LESS, by comparing two stored `amount`s of the same `type` and pricing
+  nothing — so the *gate* stays display-only and only the sentence needs the math.
+
+- [ ] **Nothing answers "which type on this day pays most"** (P2 · wage-core · found 2026-12-17 by
+  the blind eval of §81). `weekendSuggestion` offers the counterpart of the type she TYPED, which
+  is correct — the 7 AM start really does earn `Weekend day` and offering `Weekend night` would
+  promise a differential the shift does not earn (clause K's mirror, §68) — but it means the
+  best-paying chip can sit one tap away with nothing on screen saying so: measured, `Day (regular)`
+  on a Saturday is offered `Weekend day` at `$882 / $687` while `Weekend night` at `$942 / $733`
+  is **$46/shift take-home** better. Her two recorded complaints are literally *"is this shift
+  worth my time?"* and *"which day pays most?"*, and this is the second one. **Not a nightly item**:
+  ranking types means pricing each of them, which is `periodPaycheck`/`shiftGross` across a set and
+  a displayed dollar figure. Note it is NOT simply "offer the fattest differential" — that is the
+  $140-loss shape clause K exists to refuse; the honest version prices the shift she is actually
+  describing and says what a DIFFERENT shift would pay, which is a comparison surface, not a nudge.
+
 - [ ] **`inferShiftType` calls a 6:45 PM start a DAY shift, and the .ics import prices it that
   way** (P1 · wage-core · `harness:drivable`, found 2026-12-11 by the blind eval of #257).
   The rule is `hh >= 19 || hh < 5` → night, so **17:00–18:59 classifies as a day shift**. Priya's

@@ -13311,6 +13311,26 @@ const run = async () => {
           && B.footH === A.footH && /✓ Now priced as Weekend day\./.test(B.done.text)
           && /It's a Saturday and you start at 7:00 AM\./.test(B.done.text),
         `foot ${A && A.footH} -> ${B && B.footH}  done=${JSON.stringify(B && B.done)}`);
+      /* B2a — the acceptance is ANNOUNCED, which the blind eval of this build found missing. The
+         confirmation replaces the button she just activated, so her focus lands on nothing; the
+         card beside it re-announces the new dollar figure through its own `aria-live`, so without
+         this she hears a number change and is never told which type it now carries. Asserted as a
+         status role on the node, and as the node being OUTSIDE the card's live region, because a
+         nested live region is how `aria-atomic` ends up re-reading the whole card. */
+      const liveB = upA ? await pg.evaluate(() => {
+        const sh = document.querySelector('.sheet.sheet-col');
+        const d = sh && sh.querySelector('.wk-done');
+        if (!d) return null;
+        const pv = sh.querySelector('.preview');
+        return { role: d.getAttribute('role'), live: d.getAttribute('aria-live'),
+          insideCard: !!(pv && pv.contains(d)),
+          name: (d.innerText || '').replace(/\s+/g, ' ').trim() };
+      }) : null;
+      ok(`81 edit-offer ${w}: B2a — taking the offer is announced, and not from inside the card`,
+        !!liveB && (liveB.role === 'status' || liveB.live === 'polite')
+          && liveB.insideCard === false && /Now priced as Weekend day/.test(liveB.name),
+        JSON.stringify(liveB));
+
       /* B3 — section 80's tap guard, with the offer's extra height in the footer. Read at the
          scroll she SAVES from (the scrollport at its end), which is the only scroll this claim is
          about: at the opening scroll `Save changes` sits at y 1355 on a 568px screen, 1,001px
