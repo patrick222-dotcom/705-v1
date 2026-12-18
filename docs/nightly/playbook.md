@@ -90,8 +90,8 @@ the goals, the schedule, or the first five minutes. Gate-hardening, test-only an
 - Re-run EVERY break after every change, not just the new ones: a sibling guard silently took one
   break from 2 red to 0 red, and a seeded row looked like coverage at 41/0. (2026-12-09b)
 - A narrowed run hides what the change broke elsewhere, and a break that fails ZERO rows is a
-  FINDING, not a pass: an unapplied patch, a clause masked by a sibling, or an assertion reading a
-  surface the break cannot move — a focused `NumInput` shows `raw`, not state. (2026-12-10b, 2026-12-11b, 2026-12-12b)
+  FINDING: an unapplied patch, a sibling clause masking it, an assertion it cannot move — or the
+  clause you NAMED holds nothing, so the COMMENT is wrong (`x > x`). (2026-12-10b, 2026-12-12b, 2026-12-18b)
 - The pulse's "fresh devices" are CRAWLERS until a user-agent says otherwise: 7 of 7 across two
   nights were AhrefsBot, bitdiscovery and headless Chrome, and a row had read them as a funnel
   signal. (2026-12-11, 2026-12-11b)
