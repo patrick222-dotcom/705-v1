@@ -91,6 +91,25 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   a different type and therefore Invariant 3. The nightly-safe fragment, if any, is a *typed*
   statement with no second figure — and clause K exists because the first §68 build offered a $140
   LOSS, so re-read that reasoning before touching it.
+  **2026-12-18b: the MIRROR half SHIPPED (§84), and it needed no new figure at all.** The gate that
+  silenced it was `weekendCounterpart` returning null the moment a weekend chip was lit, and that
+  gate's recorded reason was RETIREMENT — which `weekendSuggestion` already holds on its own, so
+  it was refusing a case it was never written to refuse (the 12-16 rule, fourth night running).
+  Re-measured here rather than relayed, and the item's own framing understated it: the realistic
+  shape is not "Weekend day lit with a 7 PM start" arriving by accident, it is **the obvious chip
+  on a Saturday** — she taps `Weekend day`, types her real 7:00 PM start, and the sheet reads
+  `+$882 gross · about +$687 take-home` with the strip NULL, while `Weekend night` is both the
+  chip the clock names and the one that pays, at `+$942 / +$733`. **$60 gross / $46 take-home per
+  shift**, with the app holding both facts. A lit weekend chip is now answerable **by the clock
+  alone** — with no start there is still no evidence and still silence, which is what keeps this
+  from becoming a nag (§84 row C, and §68's own no-start controls are what fail if it widens).
+  **bet**: "I'd picked Weekend day on a Saturday, then typed my 7 PM start, and it told me right
+  there that Weekend night is the one that pays — I'd have left $46 on the table." Predicted eval
+  **7**.
+  **The item stays OPEN for its headline**, which is the half that is still Invariant 3: the
+  correction that pays LESS stays silent (§84 row E is the measured control, Weekend night lit on
+  a 7:00 AM Saturday), because saying "this is priced too high" means naming the lower figure.
+  That is unchanged and deliberate.
 
 - [ ] **The saved row prints the contradiction with nothing flagging it AT REST** — per-diem-priya ·
   the residue of the item shipped 2026-12-17 (§81), which opened the Edit path: the offer is now
