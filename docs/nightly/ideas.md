@@ -59,6 +59,14 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   shorter card (§78's, eval 3), both of which scored low, so by the 12-14 rule the DIMENSION is
   probably still wrong — the untried one is making STARTS not need reaching (a default start time
   per shift type, which is display-only only if it computes no second figure).
+  **2026-12-18: that option was read against the hard lines and it fails two of them, so it is
+  parked rather than queued.** It writes a `start` she never typed into a SAVED shift — her row
+  then reads `7:00 PM · Night ×12h` off the app's guess about her unit, which is hard line 4's
+  shape (an invisible rewrite of her own data) and §72's whole lesson. And it is not display-only:
+  `weekendSuggestion` resolves the offered chip through `inferShiftType(start)` since §68's
+  clause-K mirror, so a filled start can change WHICH type the footer offers and therefore which
+  figure the offer prints — hard line 2. A nightly-safe fragment may exist (offer the start as a
+  tappable suggestion rather than writing it), but that is a new control, not this item.
 
 - [ ] **Year view says nothing about examples, while the legend under it explains a fade** —
   new-grad-nia · December reads `92 hrs · $3,976 · 8 shifts` with six of them seeded and no hint,
@@ -120,6 +128,26 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   set, which moves a displayed dollar figure and is Invariant 3's dedicated session. The nightly-safe
   fragment, if any, is qualifying the overtime paragraph when the period holds seeded shifts, with no
   second figure computed.
+  **2026-12-18: that fragment SHIPPED (§83).** The overtime paragraph now carries one clause off
+  the same `periodSampleCount` the figure's clause, the calendar legend and the clear-the-sample
+  confirm all read — derived, so an all-example paycheck says *"Those are example hours, not hours
+  you logged"* and a mixed one says *"Your 4 example shifts count toward these hours too."* No
+  money and no hours count of its own: how much of the premium the examples are responsible for
+  is `periodPaycheck` on a filtered set, so **the item stays OPEN** for its headline ask (the
+  $3,306-of-$4,558 split) and for the Take-home row 414px below, both of which are Invariant 3.
+  **bet**: "It told me the overtime in this paycheck came off the example shifts, so I stopped
+  believing I'd worked eight hours of overtime I don't remember." Predicted eval **7**, scored
+  **5** — and the eval was right: the first build also spoke on a MIXED paycheck and that claim is
+  false, measured (four of her own 12h shifts plus one 4h example in the next week printed the
+  clause over `$288.00 / 8 hrs` that the example contributed *nothing* to). The clause now fires
+  only on an all-example paycheck, where it is true by construction. **The mixed case is still
+  open and is the item above**: naming how many of the overtime hours are examples needs the
+  threshold arithmetic, so it is Invariant 3 and belongs to the same dedicated session as the
+  $3,306-of-$4,558 split. Its two smaller findings are filed rather than fixed: the sample sentence
+  now renders **five times** on one pay period (hero, "Where it goes", modal, plus this note twice),
+  and the paragraph it sits under still reads *"paid at half your $72.00/hr regular rate on top of
+  straight time"* — two terms a first-year nurse would have to google, directly above the plain
+  sentence this build added.
 
 ## Shipped / dropped (newest first, max 30 lines)
 
