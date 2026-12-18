@@ -141,6 +141,7 @@ const SECTIONS = [
   [80, 'the strip she can see at the moment she saves is the one that works'],
   [81, 'correcting a logged shift gets the same weekend offer'],
   [82, 'the save button is where she is, not 900px below it'],
+  [83, 'the overtime paragraph stops stating the app\u2019s guess as her history'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -13948,6 +13949,212 @@ const run = async () => {
     ok('82 save-point: no page errors across section 82', real82.length === 0, real82[0] || '');
   }
 
+  /* ---- 83. the overtime paragraph stops stating the app's own guess as her history ---------
+     Section 76 put one sentence on the paycheck FIGURE ("4 of these 6 shifts are examples"), and
+     its blind eval found the surface it had not reached: the breakdown's overtime note, which
+     reads `Includes $288.00 of overtime — 8 hrs past 40 in a week, paid at half your $72.00/hr
+     regular rate on top of straight time.` That paragraph was 100% sample-generated and stated as
+     FACT, 414px below the clause that qualifies the figure, and it is worse than an unqualified
+     number: a figure she can sanity-check against her stub, a stated CAUSE she cannot. For a nurse
+     fuzzy on overtime rules it teaches a confident and fictional thing about her own schedule.
+
+     What it may NOT do, and the reason the main ask stayed in `ideas.md`: say how much of the
+     premium the examples are responsible for. That is `periodPaycheck` on a filtered shift set --
+     a displayed dollar figure, Invariant 3, a dedicated session. Row F is what holds the line, and
+     break 7 is the wage-core-creep direction.
+
+     Gated on the ACTIVE PAY PERIOD's own count, never on the blob's. `hasSampleShifts` stays true
+     while she pages to a paycheck holding none of the seeded fortnight, so a clause attached to
+     THIS paycheck's overtime has to be scoped to THIS paycheck -- the load-bearing lesson of §76,
+     re-earned here by row E, and the gate the obvious implementation gets wrong.
+     Measured before anything was written: the clause existed nowhere, at any width, on any day. */
+  if (want(83)) {
+    const err83 = [];
+    const cx83 = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York' });
+    const pg83 = await cx83.newPage();
+    if (STEP_TIMEOUT) { pg83.setDefaultTimeout(STEP_TIMEOUT); pg83.setDefaultNavigationTimeout(30000); }
+    pg83.on('pageerror', (e) => err83.push(e.message));
+
+    /* A fortnight from 2026-12-06. A 40-hour workweek is seven consecutive days from the first
+       key, so four 12h shifts inside the FIRST week is 48 hours and 8 of derived overtime -- the
+       only branch that renders this paragraph at all (a 'flagged' rule returns no periods, so
+       `premiumCents` is 0 and the note never mounts). */
+    const PPS83 = '2026-12-06';
+    const sh83 = (n, opts) => { const o = { id: n, shiftType: 'night', hours: 12, bonusType: 'none',
+      customBonus: 0, isOvertime: false, ...(opts || {}) }; return [o]; };
+    const seed83 = ({ sample = 0, hers = 0, outside = false }) => {
+      const shifts = {};
+      let d = 7;
+      for (let i = 0; i < sample; i++, d++) shifts[`2026-12-${String(d).padStart(2, '0')}`] = sh83(100 + i, { patternId: '__sample__' });
+      for (let i = 0; i < hers; i++, d++) shifts[`2026-12-${String(d).padStart(2, '0')}`] = sh83(200 + i);
+      /* A seeded shift in a DIFFERENT paycheck: `hasSampleShifts` is true, `periodSampleCount` 0. */
+      if (outside) shifts['2026-11-10'] = sh83(9, { patternId: '__sample__' });
+      return { ...SEEDED_STATE, baseRate: 62, payPeriodStart: PPS83, shifts };
+    };
+
+    const load83 = async (blob) => {
+      await pg83.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+        [STORAGE_KEY, blob]);
+      await pg83.goto(url, { waitUntil: 'domcontentloaded' });
+      /* Swallowed through a boolean: a break that removes the note must FAIL its row rather than
+         abort the run on a 30s locator timeout (sections 50, 51, 80, 81, 82). */
+      const b = await pg83.waitForSelector('.avatar', { timeout: 20000 }).then(() => true).catch(() => false);
+      if (b) await pg83.waitForTimeout(400);
+      return b;
+    };
+
+    const read83 = () => pg83.evaluate(() => {
+      const notes = [...document.querySelectorAll('.bd-note')];
+      /* The overtime note is identified by WHAT IT SAYS, not by position among its siblings: the
+         breakdown renders up to six `.bd-note`s and their order moves with the data (a rate
+         change, a pay item, a minimum). */
+      const otNote = notes.find((n) => /of overtime/.test(n.innerText || '')) || null;
+      const clause = otNote ? otNote.querySelector('.ex-note') : null;
+      /* `.ex-note` is also the class on the FIGURE's own sample clause (section 76), which is a
+         sibling `.bd-note`, so every read here is scoped INSIDE the overtime note. */
+      const figNote = notes.find((n) => n !== otNote && /example/.test(n.innerText || '')) || null;
+      const txt = (n) => n ? (n.innerText || '').replace(/\s+/g, ' ').trim() : null;
+      /* Composited against the first ancestor that paints anything, alpha included: `.bd-note` is
+         `rgba(255,255,255,0.55)`, so taking its channels raw OVERSTATES the ratio, which is the
+         direction that would let the 12-14b defect through (`--muted-2` is the cream family's
+         grey and 2.70:1 on the dark hero). */
+      const rgba = (s) => { const p = (String(s).match(/[\d.]+/g) || []).map(Number);
+        return p.length >= 3 ? { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 } : null; };
+      const lum = ({ r, g, b }) => { const f = (v) => { const s = v / 255;
+        return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+      let ratio = null;
+      if (clause) {
+        const stack = [];
+        for (let el = clause; el; el = el.parentElement) {
+          const c = rgba(getComputedStyle(el).backgroundColor);
+          if (c && c.a > 0) { stack.push(c); if (c.a >= 1) break; }
+        }
+        /* Back to front, so each translucent layer composites over what is already behind it. */
+        let bg = { r: 255, g: 255, b: 255 };
+        for (let i = stack.length - 1; i >= 0; i--) { const c = stack[i];
+          bg = { r: c.r * c.a + bg.r * (1 - c.a), g: c.g * c.a + bg.g * (1 - c.a), b: c.b * c.a + bg.b * (1 - c.a) }; }
+        const fg = rgba(getComputedStyle(clause).color);
+        if (fg) { const l1 = lum(fg), l2 = lum(bg);
+          ratio = Math.round(((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)) * 100) / 100; }
+      }
+      /* Block order INSIDE the note: a nurse who reads one line of a note reads the first, and
+         the arithmetic caveat ("Employers calculate this differently") is the weaker claim. */
+      const spans = otNote ? [...otNote.querySelectorAll('span')] : [];
+      const idxClause = clause ? spans.indexOf(clause) : -1;
+      const idxEmployer = spans.findIndex((s) => /Employers calculate/.test(s.innerText || ''));
+      return {
+        hasOtNote: !!otNote,
+        /* The FLOOR. Rows D and E assert an ABSENCE, and an absence is vacuously true on a build
+           where the whole paragraph is gone -- so every case here first proves the paragraph is
+           still there, carrying its figure (sections 73, 78: the 12-13b rule). */
+        otMoney: otNote ? ((otNote.innerText || '').match(/\$[\d,]+\.\d\d/) || [null])[0] : null,
+        otText: txt(otNote),
+        clause: clause ? (clause.innerText || '').trim() : null,
+        figClause: txt(figNote),
+        ratio,
+        idxClause, idxEmployer,
+        /* Both Breakdown instances -- the "Where it goes" card and the "Your paycheck math" modal
+           are the same component, so one string must reach two renders and they must be the SAME
+           string: two sentences that can disagree about the count is the defect §76 shipped
+           `periodSampleNote` to avoid. */
+        allClauses: [...document.querySelectorAll('.bd-note .ex-note')]
+          .filter((n) => { const p = n.closest('.bd-note'); return p && /of overtime/.test(p.innerText || ''); })
+          .map((n) => (n.innerText || '').trim()),
+      };
+    });
+
+    /* --- A. mixed: four examples beside two of hers ---------------------------------------- */
+    const bootedMix = await load83(seed83({ sample: 4, hers: 2 }));
+    ok('83 example-overtime: the app boots on a paycheck holding examples and her own shifts', bootedMix === true);
+    const mix = bootedMix ? await read83() : null;
+    ok('83 example-overtime: FLOOR — the overtime paragraph still renders, with its figure',
+      !!mix && mix.hasOtNote === true && /^\$\d/.test(mix.otMoney || ''),
+      mix && `note=${mix.hasOtNote} money=${mix.otMoney}`);
+    ok('83 example-overtime: A — the paragraph no longer states the app\u2019s guess as her history',
+      !!mix && !!mix.clause && /example shift/.test(mix.clause) && /not all hours you logged/.test(mix.clause),
+      mix && String(mix.clause));
+    /* The count is DERIVED from this paycheck's rows, and this seed is what makes that provable:
+       4 examples of 6 shifts, so a hardcoded literal and the likelier wrong-variable edit
+       (`periodShiftCount`, 6) both read a number this row refuses (the §74 row-H shape). */
+    ok('83 example-overtime: B — it names THIS paycheck\u2019s example count, not a literal and not the shift count',
+      !!mix && /\b4 example shifts\b/.test(mix.clause || '') && !/\b6 example/.test(mix.clause || ''),
+      mix && String(mix.clause));
+    /* IDENTITY, not merely "both say something": the figure's clause and the overtime clause come
+       off one `periodSampleCount`, so a count that differs between them is worse than no count. */
+    ok('83 example-overtime: C — the figure\u2019s own clause and this one agree about the count',
+      !!mix && /4 of these 6 shifts are examples/.test(mix.figClause || '') && /\b4 example shifts\b/.test(mix.clause || ''),
+      mix && `fig=${mix.figClause} :: ot=${mix.clause}`);
+    ok('83 example-overtime: D — it is ABOVE the employer caveat, which is the weaker claim',
+      !!mix && mix.idxClause >= 0 && mix.idxEmployer >= 0 && mix.idxClause < mix.idxEmployer,
+      mix && `clause@${mix.idxClause} employer@${mix.idxEmployer}`);
+    /* Invariant 3's line, asserted rather than claimed in a comment: the clause qualifies the
+       cause and never prices the counterfactual. What this paycheck would be without the examples
+       is `periodPaycheck` on a filtered set -- `BACKLOG.md`, a dedicated session. */
+    ok('83 example-overtime: E — the clause carries NO dollar figure and no hours count of its own',
+      !!mix && !/\$/.test(mix.clause || '') && !/\b\d+ hrs?\b/.test(mix.clause || ''),
+      mix && String(mix.clause));
+    ok('83 example-overtime: F — legible where it actually renders (AA 4.5:1, alpha composited)',
+      !!mix && typeof mix.ratio === 'number' && mix.ratio >= 4.5,
+      mix && `ratio=${mix.ratio}:1`);
+    /* TWO renders, which this row has to CREATE: on a phone only the embedded card is mounted, so
+       `new Set(one).size === 1` is forced and the row would test nothing (the 12-13b rule -- ask
+       what else already decides the outcome, because no break will say). Opening "Your paycheck
+       math" mounts the second Breakdown, and only then is "they are identical" a claim. */
+    const openedMath = bootedMix
+      ? await pg83.getByRole('button', { name: /See the full breakdown/i }).first()
+          .click({ timeout: 5000 }).then(() => true).catch(() => false)
+      : false;
+    if (openedMath) await pg83.waitForTimeout(300);
+    const mix2 = openedMath ? await read83() : null;
+    ok('83 example-overtime: G — the second Breakdown render is reachable, so the next row is a claim',
+      openedMath === true && !!mix2 && mix2.allClauses.length === 2,
+      mix2 ? `${mix2.allClauses.length} render(s)` : `opened=${openedMath}`);
+    ok('83 example-overtime: G2 — one sentence reaches BOTH renders and they are IDENTICAL',
+      !!mix2 && mix2.allClauses.length === 2 && new Set(mix2.allClauses).size === 1,
+      mix2 && `${mix2.allClauses.length} render(s): ${JSON.stringify([...new Set(mix2.allClauses)])}`);
+
+    /* --- B. every shift in the paycheck is an example --------------------------------------- */
+    const bootedAll = await load83(seed83({ sample: 4, hers: 0 }));
+    const all = bootedAll ? await read83() : null;
+    ok('83 example-overtime: FLOOR — the all-example paycheck still renders the paragraph',
+      !!all && all.hasOtNote === true && /^\$\d/.test(all.otMoney || ''),
+      all && `note=${all.hasOtNote} money=${all.otMoney}`);
+    /* DERIVED, not a template with a number poured in: when none of the hours are hers, "your 4
+       example shifts count toward these too" is the wrong sentence -- there is no "too". The
+       single hardcoded shape fails exactly this row. */
+    ok('83 example-overtime: H — an all-example paycheck says so outright, not "count toward these too"',
+      !!all && /^Those are example hours, not hours you logged\.$/.test(all.clause || ''),
+      all && String(all.clause));
+
+    /* --- C. CONTROLS: the two ways the obvious implementation gets this wrong ---------------- */
+    /* Gated on EXAMPLES, not on overtime. Four of her own 12h shifts is the same 8 overtime hours
+       and the same paragraph, and a clause that renders whenever overtime does would tell her her
+       own logged hours are the app's guess -- which is the opposite lie. */
+    const bootedNone = await load83(seed83({ sample: 0, hers: 4 }));
+    const none = bootedNone ? await read83() : null;
+    ok('83 example-overtime: FLOOR — a paycheck of only her own shifts still renders the paragraph',
+      !!none && none.hasOtNote === true && /^\$\d/.test(none.otMoney || ''),
+      none && `note=${none.hasOtNote} money=${none.otMoney}`);
+    ok('83 example-overtime: I — CONTROL: overtime with no examples in it carries NO clause',
+      !!none && none.clause === null, none && String(none.clause));
+
+    /* The §76 lesson, re-earned: a seeded shift elsewhere in the blob keeps `hasSampleShifts`
+       true, so gating on it renders this clause over a paycheck with no example in it. That is
+       the edit anyone would reach for -- the flag is right there beside the count. */
+    const bootedOut = await load83(seed83({ sample: 0, hers: 4, outside: true }));
+    const outp = bootedOut ? await read83() : null;
+    ok('83 example-overtime: FLOOR — the examples-elsewhere paycheck still renders the paragraph',
+      !!outp && outp.hasOtNote === true && /^\$\d/.test(outp.otMoney || ''),
+      outp && `note=${outp.hasOtNote} money=${outp.otMoney}`);
+    ok('83 example-overtime: J — CONTROL: examples in the blob but NOT in this paycheck carry no clause',
+      !!outp && outp.clause === null, outp && String(outp.clause));
+
+    await cx83.close();
+    const real83 = err83.filter((e) => !isExpectedNetwork(e));
+    ok('83 example-overtime: no page errors across section 83', real83.length === 0, real83[0] || '');
+  }
+
 
 
 
@@ -14073,8 +14280,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 81 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 81,
+    ok('roll-call: a full run means all 82 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 82,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58

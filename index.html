@@ -4902,6 +4902,31 @@ function App(){
                                : `${periodSampleCount} of these ${periodShiftCount} shifts are examples`);
     return `${lead}, not ${periodSampleCount===1?'one':'shifts'} you logged.`;
   },[periodSampleCount,periodShiftCount]);
+  /* The same qualification, for the one note in the breakdown that states a thing the app CANNOT
+     know as a flat fact: "Includes $713.00 of overtime -- 20 hrs past 40 in a week". The blind
+     eval of section 76 found that paragraph 100% sample-generated and presented as history, which
+     for a nurse fuzzy on overtime rules teaches a confident and fictional thing about her own
+     schedule -- worse than an unqualified figure, because a figure she can sanity-check and a
+     stated cause she cannot.
+     Built HERE and not in Breakdown, for the identity reason section 76 shipped: the count she
+     reads on the figure, in the clear-the-sample confirm, on the calendar legend and now on the
+     overtime line all come off `periodSampleCount`, so they cannot drift apart. Scoped to the
+     ACTIVE PAY PERIOD for the same reason too -- `hasSampleShifts` stays true while she pages to
+     a paycheck holding none of the seeded fortnight, and this clause is attached to THIS
+     paycheck's overtime.
+     Counts of ROWS, never money. How much of the premium the examples are responsible for is
+     `periodPaycheck` on a filtered shift set, which moves a displayed dollar figure and is
+     Invariant 3's dedicated session (BACKLOG.md). This says the hours are not hers; it never
+     says what the number would be without them, and it must not start predicting a direction
+     either -- "clearing them lowers this" is a claim about a figure. */
+  const periodSampleOtNote = useMemo(()=>{
+    if(!periodSampleCount) return null;
+    return periodSampleCount===periodShiftCount
+      ? (periodShiftCount===1
+          ? 'That is an example shift, not an hour you logged.'
+          : 'Those are example hours, not hours you logged.')
+      : `Your ${periodSampleCount} example shift${periodSampleCount===1?'':'s'} count${periodSampleCount===1?'s':''} toward these hours too — they are not all hours you logged.`;
+  },[periodSampleCount,periodShiftCount]);
 
   /* effective per-shift take-home ratio (for live previews) — keepRatioOf() at module level */
   const keepRatio = keepRatioOf(taxInputs);
@@ -6128,7 +6153,7 @@ function App(){
 
           {/* RIGHT */}
           <div className="col">
-            <Breakdown calc={calc} embedded federalTaxRate={federalTaxRate} stateTaxRate={stateTaxRate} sampleNote={periodSampleNote} />
+            <Breakdown calc={calc} embedded federalTaxRate={federalTaxRate} stateTaxRate={stateTaxRate} sampleNote={periodSampleNote} sampleOtNote={periodSampleOtNote} />
             {shiftCount===0 &&
               <div className="card" style={{textAlign:'center',padding:'26px 18px'}}>
                 <div style={{fontFamily:"'Bricolage Grotesque'",fontWeight:700,fontSize:17}}>No shifts yet</div>
@@ -6180,7 +6205,7 @@ function App(){
           <div className="modal" onClick={e=>e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Your paycheck math">
             <div className="sheet-h"><div className="t">Your paycheck math</div><button className="back" onClick={()=>setShowBreakdown(false)} aria-label="Close">{Ic.x}</button></div>
             <div className="sub" style={{fontSize:13,color:'var(--muted-2)',marginBottom:16}}>{periodLabel} · here's where it goes</div>
-            <Breakdown calc={calc} federalTaxRate={federalTaxRate} stateTaxRate={stateTaxRate} sampleNote={periodSampleNote} />
+            <Breakdown calc={calc} federalTaxRate={federalTaxRate} stateTaxRate={stateTaxRate} sampleNote={periodSampleNote} sampleOtNote={periodSampleOtNote} />
             <div className="disclaimer">Estimates for planning. Always verify against your real paystub.</div>
           </div>
         </div>}
@@ -6697,7 +6722,7 @@ function YearList({months,onPick}){
 }
 
 /* ---------- Breakdown ---------- */
-function Breakdown({calc,embedded,federalTaxRate,stateTaxRate,sampleNote}){
+function Breakdown({calc,embedded,federalTaxRate,stateTaxRate,sampleNote,sampleOtNote}){
   const g=calc.gross||0;
   const ot = calc.ot;
   const rule = calc.otRule;
@@ -6781,6 +6806,16 @@ function Breakdown({calc,embedded,federalTaxRate,stateTaxRate,sampleNote}){
           Includes <b>{fmt2(ot.premiumCents/100)}</b> of overtime — {ot.otHours} hrs past{' '}
           {otLabel}, paid at half your {fmt2((ot.periods[0]||{}).regularRateCents/100 || 0)}/hr
           regular rate on top of straight time.
+          {/* FIRST, above the employer caveat, because this one says the stated CAUSE is the
+              app's own starter schedule while the other says the arithmetic may differ: a nurse
+              who reads one line of a note reads the first. `.ex-note` is the class the figure's
+              own sample clause already carries (section 76), so the two read as one treatment.
+              Colour is `--muted-2` on `.bd-note`'s `--glass`, which is the cream family this card
+              belongs to -- NOT the hero's dark card, where the same token is 2.70:1 and was the
+              12-14b finding. Asserted, not assumed: section 83 computes the ratio off what
+              actually renders. */}
+          {sampleOtNote &&
+            <span className="ex-note" style={{display:'block',marginTop:3,color:'var(--muted-2)'}}>{sampleOtNote}</span>}
           <span style={{display:'block',marginTop:3,color:'var(--muted-2)'}}>
             Employers calculate this differently — check it against your stub, and change the rule in Settings if it doesn't match.
           </span>

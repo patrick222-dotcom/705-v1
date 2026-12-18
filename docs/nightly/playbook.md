@@ -112,3 +112,6 @@ the goals, the schedule, or the first five minutes. Gate-hardening, test-only an
   banner, equal cells by `aspect-ratio`. (2026-12-13b, 2026-12-13, 2026-12-12)
 - When an existing FLOOR fires, it is telling you what your change cost a neighbour: raise it or
   move its question, never re-base it to zero — §75's `>=2` became `===4`. (2026-12-17b, 2026-12-14)
+- Price the top idea's remaining DOSE against its own named victim before building it, and let the
+  pick fall through when it does not reach: both 7.5s bought 68px or nothing of the 416px that
+  keeps HOURS off a 320 screen. (2026-12-18, 2026-12-14, 2026-12-16b)
