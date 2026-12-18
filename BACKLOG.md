@@ -7808,6 +7808,28 @@ positioning (sync, paycheck) are failing her in them.
   words. Needs the `wage-core` protocol. One design note to carry in: §68 clause K already refuses
   a counterpart that pays LESS, by comparing two stored `amount`s of the same `type` and pricing
   nothing — so the *gate* stays display-only and only the sentence needs the math.
+  **Re-confirmed 2026-12-18b by a second, independent blind eval** (of §84, which also scored 8 and
+  named this as the one thing between it and a 10 — same persona, different build, arrived at
+  unprompted). Its sharpest new figure is the ceiling: `Day (regular)` with a 7:00 PM start on a
+  Saturday goes `+$744 / +$579` → `+$942 / +$733`, **+$154 take-home from one tap**, and the app
+  states none of it. So the ask now has two measurements six builds apart and is the highest-value
+  wage-core item the nightly keeps bouncing off.
+
+- [ ] **The weekend offer is silent when the honest correction would LOWER the figure** (P2 ·
+  wage-core · found 2026-12-15 by the blind eval of §77, re-found 2026-12-18b by the blind eval of
+  §84, which called it the worse of the two directions *because* she decides whether a pickup is
+  worth her time off that number — an inflated one costs a wasted shift, a low one costs a tap).
+  §68's clause K refuses a counterpart that pays LESS, on purpose: the first build of that offer
+  handed her a **$140 loss** on a 12h Saturday. The cost of the refusal is that the app can KNOW
+  the figure is too high and say nothing — measured 2026-12-18b on default rates: Sat, `Weekend
+  night` lit (one careless tap from the default), a real `07:00` start typed, the card holds
+  `+$942 gross · about +$733 take-home` and `.wk-hint`/`.wk-done` are both empty, while the app's
+  own clock rule says a 7:00 AM Saturday earns `Weekend day` at `+$882 / +$687`. **$46/shift too
+  much take-home, stated by the app and contradicted by the app.** §84 row E is the control that
+  keeps the current silence deliberate rather than accidental. **Not a nightly item**: saying "this
+  is priced too high" means naming the lower figure, which is `shiftGross` on a different type and
+  Invariant 3. Needs the `wage-core` protocol, and it is the same session as the two items below —
+  all three are one question (what would the alternatives pay?) asked from three directions.
 
 - [ ] **Nothing answers "which type on this day pays most"** (P2 · wage-core · found 2026-12-17 by
   the blind eval of §81). `weekendSuggestion` offers the counterpart of the type she TYPED, which

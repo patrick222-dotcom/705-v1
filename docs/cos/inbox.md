@@ -7,6 +7,23 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-18b · nightly · **A lit weekend chip can now be told by the clock that it is the wrong
+  half of the pair.** `weekendCounterpart` went silent the moment a weekend chip was lit, and that
+  gate's recorded reason was *retirement* — a job `weekendSuggestion` already does — so it was
+  refusing a case it was never written to refuse. Measured before anything was written: on a
+  Saturday she taps `Weekend day` (the obvious chip, and the one its own label invites) and types
+  her real 7:00 PM start; the sheet reads `+$882 gross · about +$687 take-home` and says nothing,
+  while `Weekend night` is both the chip the clock names and the one that pays, at `+$942 / +$733`
+  — **$60 gross / $46 take-home per shift**, with the app holding both facts. Display only; the
+  extracted core is byte-identical. Blind eval **8 vs a predicted 7**. **The decision worth Pat's
+  eye:** all three of that eval's findings are the same wage-core question asked three ways — the
+  offer never says HOW much more (it measured the ceiling at **+$154 take-home from one tap**, and
+  the card replaces the old figure rather than showing both), the app stays silent when it knows
+  the figure is too HIGH (clause K, which exists because the first draft of this offer handed her a
+  $140 loss), and nothing answers *"which type pays most"*. All three are now filed together in
+  `BACKLOG.md` under *Needs a dedicated session*; the nightly has bounced off them four times and
+  cannot ship any of them. #289.
+
 - 2026-12-18 · nightly · **The breakdown's overtime paragraph stops presenting the starter
   schedule as her own history.** It read `Includes $288.00 of overtime — 8 hrs past 40 in a week,
   paid at half your $72.00/hr regular rate on top of straight time` on a paycheck where every one
