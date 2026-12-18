@@ -136,7 +136,18 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   is `periodPaycheck` on a filtered set, so **the item stays OPEN** for its headline ask (the
   $3,306-of-$4,558 split) and for the Take-home row 414px below, both of which are Invariant 3.
   **bet**: "It told me the overtime in this paycheck came off the example shifts, so I stopped
-  believing I'd worked eight hours of overtime I don't remember." Predicted eval **7**.
+  believing I'd worked eight hours of overtime I don't remember." Predicted eval **7**, scored
+  **5** — and the eval was right: the first build also spoke on a MIXED paycheck and that claim is
+  false, measured (four of her own 12h shifts plus one 4h example in the next week printed the
+  clause over `$288.00 / 8 hrs` that the example contributed *nothing* to). The clause now fires
+  only on an all-example paycheck, where it is true by construction. **The mixed case is still
+  open and is the item above**: naming how many of the overtime hours are examples needs the
+  threshold arithmetic, so it is Invariant 3 and belongs to the same dedicated session as the
+  $3,306-of-$4,558 split. Its two smaller findings are filed rather than fixed: the sample sentence
+  now renders **five times** on one pay period (hero, "Where it goes", modal, plus this note twice),
+  and the paragraph it sits under still reads *"paid at half your $72.00/hr regular rate on top of
+  straight time"* — two terms a first-year nurse would have to google, directly above the plain
+  sentence this build added.
 
 ## Shipped / dropped (newest first, max 30 lines)
 

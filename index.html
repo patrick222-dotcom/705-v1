@@ -4918,14 +4918,26 @@ function App(){
      `periodPaycheck` on a filtered shift set, which moves a displayed dollar figure and is
      Invariant 3's dedicated session (BACKLOG.md). This says the hours are not hers; it never
      says what the number would be without them, and it must not start predicting a direction
-     either -- "clearing them lowers this" is a claim about a figure. */
+     either -- "clearing them lowers this" is a claim about a figure.
+
+     ONLY when every shift in the paycheck is an example, and that is the whole gate. The first
+     build of this also spoke up on a MIXED paycheck ("Your 4 example shifts count toward these
+     hours too"), and the blind eval measured that claim FALSE in the direction that matters:
+     four of her OWN 12h shifts in one week (48h, 8 overtime hours) plus a single 4h example in
+     the NEXT week printed `$288.00 of overtime -- 8 hrs past 40 in a week` with the clause
+     attached, and deleting that example left the figure and the hours IDENTICAL. The example
+     contributed nothing and the app said it counted, which is this note's own defect inverted:
+     it teaches her to doubt overtime she really worked.
+     Whether the examples contributed is the threshold arithmetic -- which hours crossed 40, in
+     which work period -- and that is wage core, so the honest answer on a mixed paycheck is
+     SILENCE, the same rule as the weekend hint's clause K. When every shift is an example every
+     paid hour is an example hour, so every overtime hour is too, by construction and with no
+     arithmetic: overtime is computed from `shifts` alone (PTO never enters
+     `overtimePremiumCents`), so there is nothing else in the period for a premium to come from.
+     The mixed case is the figure's own clause's job, and it already says so twice. */
   const periodSampleOtNote = useMemo(()=>{
-    if(!periodSampleCount) return null;
-    return periodSampleCount===periodShiftCount
-      ? (periodShiftCount===1
-          ? 'That is an example shift, not an hour you logged.'
-          : 'Those are example hours, not hours you logged.')
-      : `Your ${periodSampleCount} example shift${periodSampleCount===1?'':'s'} count${periodSampleCount===1?'s':''} toward these hours too — they are not all hours you logged.`;
+    if(!periodSampleCount || periodSampleCount!==periodShiftCount) return null;
+    return 'All of this overtime comes from the example shifts, not from hours you logged.';
   },[periodSampleCount,periodShiftCount]);
 
   /* effective per-shift take-home ratio (for live previews) — keepRatioOf() at module level */

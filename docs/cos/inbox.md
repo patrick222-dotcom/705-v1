@@ -7,6 +7,20 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-18 · nightly · **The breakdown's overtime paragraph stops presenting the starter
+  schedule as her own history.** It read `Includes $288.00 of overtime — 8 hrs past 40 in a week,
+  paid at half your $72.00/hr regular rate on top of straight time` on a paycheck where every one
+  of those hours was seeded by the app. It now carries one clause, on an all-example paycheck only:
+  *"All of this overtime comes from the example shifts, not from hours you logged."* Display only —
+  the extracted core is byte-identical. **The decision worth Pat's eye:** the blind eval (5 vs a
+  predicted 7) proved the first build's MIXED-paycheck sentence false — an example in the period
+  that contributed zero overtime hours was told to her as contributing — so the mixed case is now
+  silent, because naming how many of the overtime hours are examples needs the threshold
+  arithmetic and is therefore Invariant 3. That lands in the same dedicated session as the
+  $3,306-of-$4,558 split already queued in `BACKLOG.md`: the paycheck figure admits a COUNT of
+  example shifts and never an AMOUNT, and clearing the sample is currently the only way to learn
+  it (no undo). #287.
+
 - 2026-12-17b · nightly · **The save button is now in the sheet's footer, where she already is.**
   The primary action of the Add-a-shift sheet (`Add shift` / `Save day` / `Save changes`) was the
   LAST thing in the scroll content, so measured before anything was written it was **never on

@@ -214,7 +214,7 @@ never looks at `rule.days`, and the Breakdown's label is the hard-coded string `
 they are dead data, not because the suite is blind**, so the mutations are on the literals the
 engine really reads (all four caught) and anyone who "fixes" the 8/80 threshold in the obvious
 place changes nothing. Five deliberate breaks, measured in both directions |
-| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1432 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79, §80, §81 and §82 (read "1,415" until §83 stopped the overtime paragraph
+| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1435 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79, §80, §81 and §82 (read "1,415" until §83 stopped the overtime paragraph
 stating the app's own guess as her history 2026-12-18 — §76 put one sentence on the paycheck
 FIGURE and its blind eval found the surface that sentence never reached: the breakdown's overtime
 note, measured here reading `Includes $288.00 of overtime — 8 hrs past 40 in a week, paid at half
@@ -235,13 +235,33 @@ PERIOD and that is the load-bearing gate**, re-earned from §76: `hasSampleShift
 she pages to a paycheck holding none of the seeded fortnight, and the flag sits right beside the
 count, so the obvious edit passes every other row here and fails exactly row J — printing *"Your
 **0** example shifts count toward these hours too"* over a paycheck with no example in it.
+**The blind eval scored it 5 against a predicted 7 and overturned the build's own scope, which is
+the half worth keeping.** The first version also spoke on a MIXED paycheck — *"Your 4 example
+shifts count toward these hours too"* — and that claim is **false in the direction that matters**,
+verified here rather than relayed: four of her OWN 12h shifts in one week (48h, 8 overtime hours)
+plus a single 4h example in the NEXT week printed `$288.00 of overtime — 8 hrs past 40 in a week`
+**with the clause attached**, and deleting that example left the figure and the hours
+byte-identical. The example contributed **nothing** and the app said it counted — this note's own
+defect inverted, teaching her to doubt overtime she really worked, which is strictly worse than the
+unqualified paragraph it replaced. Whether the examples contributed is the threshold arithmetic and
+therefore wage core, so on a mixed paycheck the honest answer is **silence** (§68's clause K, one
+surface over) and the figure's own clause already says it twice. The clause now fires **only when
+every shift in the paycheck is an example**, where it is true by construction and with no
+arithmetic — every paid hour is an example hour and so is every overtime hour, because
+`overtimePremiumCents` iterates `shifts` alone and PTO never enters it — and it says the thing
+plainly: *"All of this overtime comes from the example shifts, not from hours you logged."* Three
+mixed shapes are now CONTROLS (rows A, I, J) and the eval's own seed is kept as regression **row
+K**, which is a distinct shape from row A: the example is IN the paycheck and still contributes
+nothing, so a gate that merely asks "are there examples in this period" passes J and fails K.
+**Break 1 restores the first build and reds exactly A and K.** The n=1 grammar slip the eval also
+found (*"Your 1 example shift counts … they are not all hours"*) went with that sentence.
 Display only (Invariant 3): counts of ROWS, not one expression moved, the extracted core
 **byte-identical**, and row E pins the clause as carrying no `$` and no hours count of its own, so
 the wage-core-creep direction fails in this band and nowhere else — how much of the premium the
 examples are responsible for is `periodPaycheck` on a filtered shift set, which is Invariant 3's
 dedicated session and stays in `BACKLOG.md`. It must not start predicting a DIRECTION either:
-"clearing them lowers this" is a claim about a figure. Seventeen assertions, **ten measured
-breaks**, every substantive row covered, two of them CONTROLS — and the controls are the point,
+"clearing them lowers this" is a claim about a figure. Twenty-one assertions, **eleven measured
+breaks**, every substantive row covered, four of them CONTROLS — and the controls are the point,
 because the clause is gated on EXAMPLES and not on overtime: four of her own 12h shifts produce
 the identical paragraph, and a clause that renders whenever overtime does would tell her her own
 logged hours are the app's guess, which is the opposite lie (break 2 reds both controls).
@@ -1596,7 +1616,7 @@ measured breaks, and case 30 runs the regex it replaced and requires it to come 
 "simplify this back to a grep" fails there rather than silently dropping eight event names),
 `node tests/core.test.mjs` (207, the extracted core, no browser — 24 of those are a mutation
 band that re-runs the suite against a one-line break of the core and requires it to be caught, so
-since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1432,
+since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1435,
 iPhone 13 — §58 is its own roll-call: 82 declared sections, and a section that never ran or
 asserted nothing fails the suite; since 2026-12-01 it also holds the **condition guard**, so an
 assertion whose condition is not a boolean — above all an un-awaited Promise, which is truthy and

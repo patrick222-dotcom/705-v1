@@ -13966,7 +13966,23 @@ const run = async () => {
      Gated on the ACTIVE PAY PERIOD's own count, never on the blob's. `hasSampleShifts` stays true
      while she pages to a paycheck holding none of the seeded fortnight, so a clause attached to
      THIS paycheck's overtime has to be scoped to THIS paycheck -- the load-bearing lesson of §76,
-     re-earned here by row E, and the gate the obvious implementation gets wrong.
+     re-earned here by row J, and the gate the obvious implementation gets wrong.
+
+     AND gated on the paycheck being ENTIRELY examples, which this section's first version was not
+     and which the blind eval is what bought. That version also spoke on a MIXED paycheck ("Your 4
+     example shifts count toward these hours too") and the eval measured the claim FALSE in the
+     direction that matters -- re-verified here rather than relayed: four of her OWN 12h shifts in
+     one week (48h, 8 overtime hours) plus a single 4h example in the NEXT week printed
+     `$288.00 of overtime - 8 hrs past 40 in a week` WITH the clause, and deleting that example left
+     the figure and the hours byte-identical. The example contributed nothing and the app said it
+     counted, which is this note's own defect inverted: it teaches her to doubt overtime she really
+     worked, which is strictly worse than the unqualified paragraph it replaced.
+     Whether the examples contributed is the threshold arithmetic and therefore wage core, so on a
+     mixed paycheck the honest answer is SILENCE (§68's clause K, one surface over). When every
+     shift is an example, every paid hour is an example hour and so is every overtime hour, by
+     construction and with no arithmetic -- `overtimePremiumCents` iterates `shifts` alone, so there
+     is nothing else in the period a premium could come from. Rows A, K and I are the three mixed
+     shapes that must now be silent, and K is the eval's own seed kept as a regression row.
      Measured before anything was written: the clause existed nowhere, at any width, on any day. */
   if (want(83)) {
     const err83 = [];
@@ -14071,61 +14087,61 @@ const run = async () => {
     ok('83 example-overtime: FLOOR — the overtime paragraph still renders, with its figure',
       !!mix && mix.hasOtNote === true && /^\$\d/.test(mix.otMoney || ''),
       mix && `note=${mix.hasOtNote} money=${mix.otMoney}`);
-    ok('83 example-overtime: A — the paragraph no longer states the app\u2019s guess as her history',
-      !!mix && !!mix.clause && /example shift/.test(mix.clause) && /not all hours you logged/.test(mix.clause),
-      mix && String(mix.clause));
-    /* The count is DERIVED from this paycheck's rows, and this seed is what makes that provable:
-       4 examples of 6 shifts, so a hardcoded literal and the likelier wrong-variable edit
-       (`periodShiftCount`, 6) both read a number this row refuses (the §74 row-H shape). */
-    ok('83 example-overtime: B — it names THIS paycheck\u2019s example count, not a literal and not the shift count',
-      !!mix && /\b4 example shifts\b/.test(mix.clause || '') && !/\b6 example/.test(mix.clause || ''),
-      mix && String(mix.clause));
-    /* IDENTITY, not merely "both say something": the figure's clause and the overtime clause come
-       off one `periodSampleCount`, so a count that differs between them is worse than no count. */
-    ok('83 example-overtime: C — the figure\u2019s own clause and this one agree about the count',
-      !!mix && /4 of these 6 shifts are examples/.test(mix.figClause || '') && /\b4 example shifts\b/.test(mix.clause || ''),
-      mix && `fig=${mix.figClause} :: ot=${mix.clause}`);
-    ok('83 example-overtime: D — it is ABOVE the employer caveat, which is the weaker claim',
-      !!mix && mix.idxClause >= 0 && mix.idxEmployer >= 0 && mix.idxClause < mix.idxEmployer,
-      mix && `clause@${mix.idxClause} employer@${mix.idxEmployer}`);
-    /* Invariant 3's line, asserted rather than claimed in a comment: the clause qualifies the
-       cause and never prices the counterfactual. What this paycheck would be without the examples
-       is `periodPaycheck` on a filtered set -- `BACKLOG.md`, a dedicated session. */
-    ok('83 example-overtime: E — the clause carries NO dollar figure and no hours count of its own',
-      !!mix && !/\$/.test(mix.clause || '') && !/\b\d+ hrs?\b/.test(mix.clause || ''),
-      mix && String(mix.clause));
-    ok('83 example-overtime: F — legible where it actually renders (AA 4.5:1, alpha composited)',
-      !!mix && typeof mix.ratio === 'number' && mix.ratio >= 4.5,
-      mix && `ratio=${mix.ratio}:1`);
-    /* TWO renders, which this row has to CREATE: on a phone only the embedded card is mounted, so
-       `new Set(one).size === 1` is forced and the row would test nothing (the 12-13b rule -- ask
-       what else already decides the outcome, because no break will say). Opening "Your paycheck
-       math" mounts the second Breakdown, and only then is "they are identical" a claim. */
-    const openedMath = bootedMix
-      ? await pg83.getByRole('button', { name: /See the full breakdown/i }).first()
-          .click({ timeout: 5000 }).then(() => true).catch(() => false)
-      : false;
-    if (openedMath) await pg83.waitForTimeout(300);
-    const mix2 = openedMath ? await read83() : null;
-    ok('83 example-overtime: G — the second Breakdown render is reachable, so the next row is a claim',
-      openedMath === true && !!mix2 && mix2.allClauses.length === 2,
-      mix2 ? `${mix2.allClauses.length} render(s)` : `opened=${openedMath}`);
-    ok('83 example-overtime: G2 — one sentence reaches BOTH renders and they are IDENTICAL',
-      !!mix2 && mix2.allClauses.length === 2 && new Set(mix2.allClauses).size === 1,
-      mix2 && `${mix2.allClauses.length} render(s): ${JSON.stringify([...new Set(mix2.allClauses)])}`);
+    /* CONTROL, and it is the row the blind eval bought. A mixed paycheck must be SILENT here: the
+       figure's own clause already says 4 of these 6 are examples, and anything this note could add
+       about the OVERTIME is a contribution claim the app cannot support without wage core. The
+       first build's sentence lives on in break 1, which reds exactly this row and rows K and I. */
+    ok('83 example-overtime: A — CONTROL: a MIXED paycheck says nothing about its overtime',
+      !!mix && mix.clause === null, mix && String(mix.clause));
+    /* The figure's clause is still there and still carries the count, so the silence above is this
+       note standing down rather than the whole sample treatment going missing. */
+    ok('83 example-overtime: B — and the FIGURE\u2019s clause still names the count on that paycheck',
+      !!mix && /4 of these 6 shifts are examples/.test(mix.figClause || ''),
+      mix && String(mix.figClause));
 
-    /* --- B. every shift in the paycheck is an example --------------------------------------- */
+    /* --- B. every shift in the paycheck is an example — the one state it may speak in -------- */
     const bootedAll = await load83(seed83({ sample: 4, hers: 0 }));
+    ok('83 example-overtime: the app boots on an all-example paycheck', bootedAll === true);
     const all = bootedAll ? await read83() : null;
     ok('83 example-overtime: FLOOR — the all-example paycheck still renders the paragraph',
       !!all && all.hasOtNote === true && /^\$\d/.test(all.otMoney || ''),
       all && `note=${all.hasOtNote} money=${all.otMoney}`);
-    /* DERIVED, not a template with a number poured in: when none of the hours are hers, "your 4
-       example shifts count toward these too" is the wrong sentence -- there is no "too". The
-       single hardcoded shape fails exactly this row. */
-    ok('83 example-overtime: H — an all-example paycheck says so outright, not "count toward these too"',
-      !!all && /^Those are example hours, not hours you logged\.$/.test(all.clause || ''),
+    ok('83 example-overtime: C — it names the CAUSE outright, which is the only true claim here',
+      !!all && /^All of this overtime comes from the example shifts, not from hours you logged\.$/.test(all.clause || ''),
       all && String(all.clause));
+    ok('83 example-overtime: D — it is ABOVE the employer caveat, which is the weaker claim',
+      !!all && all.idxClause >= 0 && all.idxEmployer >= 0 && all.idxClause < all.idxEmployer,
+      all && `clause@${all.idxClause} employer@${all.idxEmployer}`);
+    /* Invariant 3's line, asserted rather than claimed in a comment: the clause names the cause and
+       never prices the counterfactual. What this paycheck would be without the examples is
+       `periodPaycheck` on a filtered set -- `BACKLOG.md`, a dedicated session. */
+    ok('83 example-overtime: E — the clause carries NO dollar figure and no hours count of its own',
+      !!all && !/\$/.test(all.clause || '') && !/\b\d+ hrs?\b/.test(all.clause || ''),
+      all && String(all.clause));
+    ok('83 example-overtime: F — legible where it actually renders (AA 4.5:1, alpha composited)',
+      !!all && typeof all.ratio === 'number' && all.ratio >= 4.5,
+      all && `ratio=${all.ratio}:1`);
+    /* TWO renders, which this row has to CREATE: on a phone only the embedded card is mounted, so
+       `new Set(one).size === 1` is forced and the row would test nothing (the 12-13b rule -- ask
+       what else already decides the outcome, because no break will say). Opening "Your paycheck
+       math" mounts the second Breakdown, and only then is "they are identical" a claim. */
+    const openedMath = bootedAll
+      ? await pg83.getByRole('button', { name: /See the full breakdown/i }).first()
+          .click({ timeout: 5000 }).then(() => true).catch(() => false)
+      : false;
+    if (openedMath) await pg83.waitForTimeout(300);
+    const all2 = openedMath ? await read83() : null;
+    ok('83 example-overtime: G — the second Breakdown render is reachable, so the next row is a claim',
+      openedMath === true && !!all2 && all2.allClauses.length === 2,
+      all2 ? `${all2.allClauses.length} render(s)` : `opened=${openedMath}`);
+    ok('83 example-overtime: G2 — one sentence reaches BOTH renders and they are IDENTICAL',
+      !!all2 && all2.allClauses.length === 2 && new Set(all2.allClauses).size === 1,
+      all2 && `${all2.allClauses.length} render(s): ${JSON.stringify([...new Set(all2.allClauses)])}`);
+    /* And the figure's clause agrees it is the all-example shape, so the two surfaces cannot say
+       different things about the same paycheck. */
+    ok('83 example-overtime: H — the figure\u2019s clause reads all-example on the same paycheck',
+      !!all && /All 4 shifts here are examples/.test(all.figClause || ''),
+      all && String(all.figClause));
 
     /* --- C. CONTROLS: the two ways the obvious implementation gets this wrong ---------------- */
     /* Gated on EXAMPLES, not on overtime. Four of her own 12h shifts is the same 8 overtime hours
@@ -14149,6 +14165,23 @@ const run = async () => {
       outp && `note=${outp.hasOtNote} money=${outp.otMoney}`);
     ok('83 example-overtime: J — CONTROL: examples in the blob but NOT in this paycheck carry no clause',
       !!outp && outp.clause === null, outp && String(outp.clause));
+
+    /* --- D. the blind eval's own seed, kept as a REGRESSION row ----------------------------- */
+    /* Four of her OWN 12h shifts in week one (48h, 8 overtime hours) and a single 4h example in
+       week TWO, which cannot produce or contribute to any overtime. The first build printed
+       `Your 1 example shift counts toward these hours too` over this, and deleting the example
+       left `$288.00 / 8 hrs` byte-identical -- measured, twice. It is a distinct shape from row A:
+       the example is IN the paycheck and still contributes nothing, so a gate that merely checks
+       "are there examples in this period" passes row J and fails here. */
+    const bootedEval = await load83({ ...SEEDED_STATE, baseRate: 62, payPeriodStart: PPS83,
+      shifts: { '2026-12-07': sh83(1), '2026-12-08': sh83(2), '2026-12-09': sh83(3),
+        '2026-12-10': sh83(4), '2026-12-19': sh83(5, { hours: 4, patternId: '__sample__' }) } });
+    const ev = bootedEval ? await read83() : null;
+    ok('83 example-overtime: FLOOR — her own overtime still renders, with its figure',
+      !!ev && ev.hasOtNote === true && /^\$\d/.test(ev.otMoney || ''),
+      ev && `note=${ev.hasOtNote} money=${ev.otMoney}`);
+    ok('83 example-overtime: K — an example that contributes NO overtime hour claims none',
+      !!ev && ev.clause === null, ev && `${ev.otMoney} :: ${ev.clause}`);
 
     await cx83.close();
     const real83 = err83.filter((e) => !isExpectedNetwork(e));
