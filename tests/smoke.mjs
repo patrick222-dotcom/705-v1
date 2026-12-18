@@ -142,6 +142,7 @@ const SECTIONS = [
   [81, 'correcting a logged shift gets the same weekend offer'],
   [82, 'the save button is where she is, not 900px below it'],
   [83, 'the overtime paragraph stops stating the app\u2019s guess as her history'],
+  [84, 'a lit weekend chip can still be the wrong half of the pair'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -9361,6 +9362,16 @@ const run = async () => {
           holiday: { name: 'Holiday', amount: 5, type: 'dollar', active: true } })),
         satAlreadyEve: r('2026-09-05', 'weekend-eve'),
         satAlreadyDay: r('2026-09-05', 'weekend-day'),
+        /* CHEAP, for the reason `satHolidayCheap` is cheap: on the default numbers
+           `weekend-day` (+$11.50) pays less than `weekend-eve` (+$16.50), so the pays-more
+           clause would refuse a widened map and mask it. Since 2026-12-18b a lit weekend chip
+           is answerable BY THE CLOCK (section 84), so what these two still hold is the half that
+           did not change -- with no start there is no evidence and the answer is silence. The
+           break that puts the weekend pair into the map itself fails exactly here. */
+        satAlreadyEveCheap: r('2026-09-05', 'weekend-eve', D({
+          'weekend-eve': { name: 'Weekend night', amount: 5, type: 'dollar', active: true } })),
+        satAlreadyDayCheap: r('2026-09-05', 'weekend-day', D({
+          'weekend-day': { name: 'Weekend day', amount: 5, type: 'dollar', active: true } })),
         satEveOff: r('2026-09-05', 'night', D({ 'weekend-eve': { name: 'Weekend night', amount: 16.5, type: 'dollar', active: false } })),
         satDayOff: r('2026-09-05', 'base', D({ 'weekend-day': { name: 'Weekend day', amount: 11.5, type: 'dollar', active: false } })),
         satEveMissing: r('2026-09-05', 'night', { night: { name: 'Night', amount: 10, type: 'dollar', active: true } }),
@@ -9406,7 +9417,6 @@ const run = async () => {
         /* CONTROLS: the redirect must not let a start walk past any of the six silences. */
         wedNight7am: rs('2026-09-02', 'night', '07:00'),
         satHoliday7am: rs('2026-09-05', 'holiday', '07:00'),
-        satAlreadyEve7am: rs('2026-09-05', 'weekend-eve', '07:00'),
         /* CHEAP, for the reason `satHolidayCheap` is cheap one block up, and measured the same
            way: at the default +$20 Holiday every weekend chip pays less than it, so the break
            that lets a start pick a chip for an UNKNOWABLE type is refused by the pays-more
@@ -9414,8 +9424,6 @@ const run = async () => {
            instance of the same masking, so the probe is the pattern now and not the one case. */
         satHolidayCheap7am: rs('2026-09-05', 'holiday', '07:00', D({
           holiday: { name: 'Holiday', amount: 5, type: 'dollar', active: true } })),
-        satAlreadyEveCheap7am: rs('2026-09-05', 'weekend-eve', '07:00', D({
-          'weekend-eve': { name: 'Weekend night', amount: 5, type: 'dollar', active: true } })),
         /* The two that matter most: the chip the START picks is still subject to K and to J.
            On these numbers `weekend-day` is the right KIND of chip and still the wrong offer. */
         satDayWorseViaStart: rs('2026-09-05', 'night', '07:00', D({
@@ -9443,9 +9451,11 @@ const run = async () => {
       && unit.satHolidayCheap === null,
       JSON.stringify({ holiday: unit.satHoliday, bonus: unit.satBonus, custom: unit.satCustom,
         cheap: unit.satHolidayCheap }));
-    ok('68 rule: CONTROL — a weekend type never suggests itself or its sibling',
-      unit.satAlreadyEve === null && unit.satAlreadyDay === null,
-      JSON.stringify({ eve: unit.satAlreadyEve, day: unit.satAlreadyDay }));
+    ok('68 rule: CONTROL — a weekend type with NO start never suggests itself or its sibling',
+      unit.satAlreadyEve === null && unit.satAlreadyDay === null
+      && unit.satAlreadyEveCheap === null && unit.satAlreadyDayCheap === null,
+      JSON.stringify({ eve: unit.satAlreadyEve, day: unit.satAlreadyDay,
+        eveCheap: unit.satAlreadyEveCheap, dayCheap: unit.satAlreadyDayCheap }));
     ok('68 rule: CONTROL — active:false means "do not offer me this", for both pairs',
       unit.satEveOff === null && unit.satDayOff === null,
       JSON.stringify({ eve: unit.satEveOff, day: unit.satDayOff }));
@@ -9495,12 +9505,16 @@ const run = async () => {
       unit.satNoStart === 'weekend-eve|Weekend night|-' && unit.satNullStart === 'weekend-eve|Weekend night|-'
       && unit.satJunkStart === 'weekend-eve|Weekend night|-' && unit.satHourOut === 'weekend-eve|Weekend night|-',
       JSON.stringify({ none: unit.satNoStart, nul: unit.satNullStart, junk: unit.satJunkStart, out: unit.satHourOut }));
-    /* CONTROL — a start is evidence about WHICH chip, never a reason to speak at all. */
-    ok('68 start: CONTROL — a start never talks the hint past the weekday, Holiday or lit-weekend silences',
-      unit.wedNight7am === null && unit.satHoliday7am === null && unit.satAlreadyEve7am === null
-      && unit.satHolidayCheap7am === null && unit.satAlreadyEveCheap7am === null,
-      JSON.stringify({ wed: unit.wedNight7am, hol: unit.satHoliday7am, eve: unit.satAlreadyEve7am,
-        holCheap: unit.satHolidayCheap7am, eveCheap: unit.satAlreadyEveCheap7am }));
+    /* CONTROL — a start is evidence about WHICH chip, never a reason to speak at all.
+       The lit-weekend pair USED to sit in this row, and 2026-12-18b took it out on purpose
+       rather than quietly: a lit weekend chip is the one case the clock really can resolve, so
+       section 84 owns it and asserts it in both directions. The weekday and Holiday silences
+       are untouched, and `satHolidayCheap7am` is still what stops the pays-more clause masking
+       them — guessing "Holiday, but weekend" is still worse than silence. */
+    ok('68 start: CONTROL — a start never talks the hint past the weekday or Holiday silences',
+      unit.wedNight7am === null && unit.satHoliday7am === null && unit.satHolidayCheap7am === null,
+      JSON.stringify({ wed: unit.wedNight7am, hol: unit.satHoliday7am,
+        holCheap: unit.satHolidayCheap7am }));
     /* CONTROL — and the chip the start picks faces the same two tests the mapped one did. The
        obvious implementation returns the start's answer and prices nothing: that passes every
        row above and hands her a $5 LOSS on the first of these. */
@@ -9589,7 +9603,10 @@ const run = async () => {
     await page68.locator('.sheet .chips-grid .chip-sel', { hasText: /Weekend day/ }).first().click();
     await page68.waitForTimeout(350);
     const gTook = await page68.evaluate(() => !!document.querySelector('.sheet .wk-hint'));
-    ok('68 weekend: CONTROL — and it retires when the lit type IS a weekend one, so it cannot nag',
+    /* With no start typed, which is the state this draft is in. Since 2026-12-18b a lit weekend
+       chip IS answerable once a clock disagrees with it (section 84), so what this row holds is
+       the half that did not change: with no evidence, nothing is said and nothing nags. */
+    ok('68 weekend: CONTROL — and with no start it retires once a weekend type is lit, so it cannot nag',
       gTook === false, String(gTook));
 
     /* I — the cost of §67's pinned money card, hit-tested. A hint she cannot tap is not a hint,
@@ -9651,7 +9668,8 @@ const run = async () => {
     ok('68 weekend: CONTROL — a type with no knowable weekend counterpart gets NO hint (Holiday)',
       gHol.up && gHol.lit[0] === 'Holiday' && gHol.hint === null, JSON.stringify(gHol));
 
-    /* G — a weekend type already lit must not offer itself, or anything else. */
+    /* G — a weekend type already lit, with no start typed, must not offer itself or its
+       sibling. Section 84 owns the case where a clock disagrees with it. */
     const gWk = await seeded(diffSeed({
       base: { name: 'Day (regular)', amount: 0, type: 'dollar', active: false, color: '#8A93A6' },
       night: { name: 'Night', amount: 10, type: 'dollar', active: false, color: '#5B4FE9' },
@@ -14188,6 +14206,320 @@ const run = async () => {
     ok('83 example-overtime: no page errors across section 83', real83.length === 0, real83[0] || '');
   }
 
+  /* ---- 84. a lit WEEKEND chip can still be the wrong half of the pair ------------------
+     `weekendCounterpart` used to end the question the moment a weekend chip was lit, and that
+     gate's recorded reason was RETIREMENT -- it is what stops the offer repeating once she has
+     taken it. `k === shiftType` one function down already does that job alone, so the gate was
+     refusing a case it was never written to refuse, and 2026-12-18b is where that cost her money.
+
+     Measured on the iPhone 13 profile before anything was written, on Sat 2026-09-05: she taps
+     `Weekend day` -- the obvious chip on a Saturday, and the one its own label invites -- and
+     types her real 7:00 PM start. The sheet reads `+$882 gross · about +$687 take-home` and the
+     strip is NULL, while `Weekend night` is both the chip the clock names and the one that pays,
+     at `+$942 / +$733`. That is $60 gross and $46 take-home per shift, and since section 77 pins
+     this sentence 16px from the figure its silence reads as "we checked, Weekend day is right".
+     The app had both facts: it is a Saturday, and she starts at 7:00 PM.
+
+     The narrowness is the whole safety argument, and row C is what holds it: a lit weekend chip
+     gets an answer ONLY from the clock. With no start there is no evidence the other half is
+     right, and guessing is worse than silence -- the same ruling Holiday still gets, unchanged
+     (section 68). The obvious over-reach is putting the pair into `WEEKEND_COUNTERPART` itself,
+     which passes every other row here and fails section 68's own no-start control.
+
+     Termination is row D plus row J: with a start in hand the offered chip is a function of the
+     START ALONE, never of what is lit, so taking the offer lands on a chip that offers nothing
+     further. At most one tap, no dismissal key, nothing to mute -- exactly as section 68
+     designed it. WHICH clause holds that was a finding rather than a reading: the break that
+     deletes `k === shiftType` fails ZERO rows, because the offered chip and the lit chip are
+     then the same stored record and the pays-more test is `x > x`. The comparison is what holds
+     it; the early return is defence in depth. So the break for rows D and J is the COMBINED
+     edit -- the early return gone and the comparison relaxed to `>=` -- which is the only shape
+     that can really offer her the chip she is already on, and reds exactly those two rows plus
+     the tap row that follows them.
+
+     Display only (Invariant 3): the same button calling the same `setType` the chips call,
+     `weekendSuggestion` compares two stored `amount`s of the same `type` and prices nothing, and
+     the extracted core is BYTE-IDENTICAL. Row P pins the figure as unmoved by the offer
+     APPEARING and row Q pins the strip as carrying no `$` of its own, so the wage-core-creep
+     direction fails in this band and nowhere else -- naming how much more it would pay is
+     `shiftGross` on a different type and stays in `BACKLOG.md`. */
+  if (want(84)) {
+    const err84 = [], rows84 = [];
+    const SAT84 = '2026-09-05';   // a Saturday; split-and-built everywhere, never `new Date(key)`
+    const SUN84 = '2026-09-06';
+    const cx84 = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York' });
+    const pg84 = await cx84.newPage();
+    if (STEP_TIMEOUT) { pg84.setDefaultTimeout(STEP_TIMEOUT); pg84.setDefaultNavigationTimeout(30000); }
+    pg84.on('pageerror', (e) => err84.push(e.message));
+    await pg84.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+      [STORAGE_KEY, { ...SEEDED_STATE, baseRate: 62 }]);
+    await pg84.goto(url, { waitUntil: 'domcontentloaded' });
+    const booted84 = await pg84.waitForSelector('.avatar', { timeout: 20000 }).then(() => true).catch(() => false);
+    ok('84 weekend-half: FLOOR — the app booted, so every row below is a claim', booted84 === true);
+
+    /* ---- PART A: the rule, driven directly -----------------------------------------------
+       Section 68's own note records why this half exists: `applyData` rebuilds differentials as
+       `{...DIFF_DEFAULTS}`, so three of the silences below cannot be reached through a seeded
+       sheet at all. Several probes are deliberately CHEAP -- on the default numbers
+       `weekend-day` (+$11.50) pays less than `weekend-eve` (+$16.50), so the pays-more clause
+       refuses a widened map for the wrong reason and masks it, which section 68 measured twice
+       at 41/0 and once more at 2-red-to-0-red. */
+    const u84 = await pg84.evaluate(() => {
+      const D = (over) => ({
+        base: { name: 'Day (regular)', amount: 0, type: 'dollar', active: true },
+        night: { name: 'Night', amount: 10, type: 'dollar', active: true },
+        'weekend-day': { name: 'Weekend day', amount: 11.5, type: 'dollar', active: true },
+        'weekend-eve': { name: 'Weekend night', amount: 16.5, type: 'dollar', active: true },
+        holiday: { name: 'Holiday', amount: 20, type: 'dollar', active: true },
+        ...over });
+      const rs = (k, t, st, d) => { const o = weekendSuggestion(k, t, d || D(), st);
+        return o ? `${o.key}|${o.name}|${o.startLabel || '-'}` : null; };
+      /* `weekend-eve` cheapened, so the clock's answer (`weekend-day`) really does pay more and
+         the pays-more clause cannot be what lets these rows through. */
+      const cheapEve = D({ 'weekend-eve': { name: 'Weekend night', amount: 5, type: 'dollar', active: true } });
+      return {
+        /* A. the case this build exists for: a weekend chip lit, and the clock disagrees. */
+        satDay7pm: rs('2026-09-05', 'weekend-day', '19:00'),
+        sunDay10pm: rs('2026-09-06', 'weekend-day', '22:00'),
+        /* B. and the mirror, which is what stops the fix being a one-way special case. */
+        satEve7amCheap: rs('2026-09-05', 'weekend-eve', '07:00', cheapEve),
+        /* C. a start that cannot be READ is no evidence, so a lit weekend chip stays silent --
+           the clause `return clock` makes unconditional, and the one a `clock || mapped`
+           fallback would quietly undo. (Section 68 holds the no-start-argument-at-all case.) */
+        satDayEmpty: rs('2026-09-05', 'weekend-day', ''),
+        satDayNull: rs('2026-09-05', 'weekend-day', null),
+        satDayJunk: rs('2026-09-05', 'weekend-day', 'lunchtime'),
+        satDayOut: rs('2026-09-05', 'weekend-day', '99:00'),
+        satEveJunkCheap: rs('2026-09-05', 'weekend-eve', 'lunchtime', cheapEve),
+        /* D. the clock AGREES, so there is nothing to say -- and this is also what retires the
+           offer the instant she takes it. */
+        satDay9am: rs('2026-09-05', 'weekend-day', '09:00'),
+        satEve7pm: rs('2026-09-05', 'weekend-eve', '19:00'),
+        /* E. clause K, unchanged and still load-bearing: on the DEFAULT numbers the honest
+           correction for a 7:00 AM Saturday with `Weekend night` lit pays $5/hr LESS, so the
+           answer is silence. This is the half of the 12-15 backlog item that is Invariant 3 --
+           saying "this is priced too high" means naming the lower figure -- and it stays
+           refused. It used to be section 68's `satAlreadyEve7am`. */
+        satEve7am: rs('2026-09-05', 'weekend-eve', '07:00'),
+        /* F. "do not offer me this" still wins over the clock. */
+        satDay7pmOff: rs('2026-09-05', 'weekend-day', '19:00', D({
+          'weekend-eve': { name: 'Weekend night', amount: 16.5, type: 'dollar', active: false } })),
+        /* G. two different KINDS of differential are not comparable, so silence, not a guess. */
+        satDay7pmKind: rs('2026-09-05', 'weekend-day', '19:00', D({
+          'weekend-eve': { name: 'Weekend night', amount: 99, type: 'multiplier', active: true } })),
+        /* H. a lit WEEKEND chip does not make a Wednesday a weekend. */
+        wedDay7pm: rs('2026-09-02', 'weekend-day', '19:00'),
+        wedEve7amCheap: rs('2026-09-02', 'weekend-eve', '07:00', cheapEve),
+        /* I. FLOOR: section 68's two original answers are untouched, so nothing above is green
+           because the function stopped working. */
+        satNightNoStart: rs('2026-09-05', 'night', ''),
+        satNight7am: rs('2026-09-05', 'night', '07:00'),
+      };
+    });
+    ok('84 weekend-half: A — Weekend DAY lit on a 7:00 PM Saturday is offered Weekend NIGHT, clock named',
+      u84.satDay7pm === 'weekend-eve|Weekend night|7:00 PM'
+      && u84.sunDay10pm === 'weekend-eve|Weekend night|10:00 PM',
+      JSON.stringify({ sat: u84.satDay7pm, sun: u84.sunDay10pm }));
+    ok('84 weekend-half: B — and the mirror, so the fix is the clock and not a one-way case',
+      u84.satEve7amCheap === 'weekend-day|Weekend day|7:00 AM', String(u84.satEve7amCheap));
+    ok('84 weekend-half: C — CONTROL — a start it cannot READ is no evidence: a lit weekend chip stays silent',
+      u84.satDayEmpty === null && u84.satDayNull === null && u84.satDayJunk === null
+      && u84.satDayOut === null && u84.satEveJunkCheap === null,
+      JSON.stringify({ empty: u84.satDayEmpty, nul: u84.satDayNull, junk: u84.satDayJunk,
+        out: u84.satDayOut, eveCheap: u84.satEveJunkCheap }));
+    ok('84 weekend-half: D — CONTROL — a clock that AGREES says nothing, which is what retires the offer',
+      u84.satDay9am === null && u84.satEve7pm === null,
+      JSON.stringify({ day9: u84.satDay9am, eve7: u84.satEve7pm }));
+    ok('84 weekend-half: E — CONTROL — clause K holds: the honest correction that pays LESS is silent',
+      u84.satEve7am === null, String(u84.satEve7am));
+    ok('84 weekend-half: F — CONTROL — active:false still means "do not offer me this"',
+      u84.satDay7pmOff === null, String(u84.satDay7pmOff));
+    ok('84 weekend-half: G — CONTROL — two different KINDS are not compared, they are silent',
+      u84.satDay7pmKind === null, String(u84.satDay7pmKind));
+    ok('84 weekend-half: H — CONTROL — a lit weekend chip does not make a Wednesday a weekend',
+      u84.wedDay7pm === null && u84.wedEve7amCheap === null,
+      JSON.stringify({ day: u84.wedDay7pm, eve: u84.wedEve7amCheap }));
+    ok('84 weekend-half: I — FLOOR — section 68\u2019s two original answers are untouched',
+      u84.satNightNoStart === 'weekend-eve|Weekend night|-'
+      && u84.satNight7am === 'weekend-day|Weekend day|7:00 AM',
+      JSON.stringify({ noStart: u84.satNightNoStart, am: u84.satNight7am }));
+    /* J. TERMINATION as a property rather than as two spot checks: with a start in hand the
+       offered chip is a function of the START alone, so taking the offer always lands on a chip
+       that offers nothing further. Driven as the loop it would be: offer -> take -> re-ask. */
+    const term84 = await pg84.evaluate(() => {
+      const D = { base: { name: 'Day (regular)', amount: 0, type: 'dollar', active: true },
+        night: { name: 'Night', amount: 10, type: 'dollar', active: true },
+        'weekend-day': { name: 'Weekend day', amount: 11.5, type: 'dollar', active: true },
+        'weekend-eve': { name: 'Weekend night', amount: 16.5, type: 'dollar', active: true } };
+      const trail = [];
+      for (const start of ['19:00', '07:00']) {
+        let lit = 'weekend-day', hops = 0;
+        for (; hops < 6; hops++) {
+          const o = weekendSuggestion('2026-09-05', lit, D, start);
+          if (!o) break;
+          lit = o.key;
+        }
+        trail.push(`${start}:${hops}`);
+      }
+      return trail.join(' ');
+    });
+    ok('84 weekend-half: J — one tap at most: the offer is a function of the START, so it cannot ping-pong',
+      term84 === '19:00:1 07:00:0', term84);
+
+    /* ---- PART B: and it is WIRED into the sheet she actually opens ------------------------
+       Both widths (the 12-15 rule). The strip is the same node sections 80 and 82 placed in the
+       footer, so this half asserts the new STATE reaches it, not the geometry those sections
+       already hold. */
+    await pg84.route('**/rest/v1/events*', async (route) => {
+      try {
+        const body = JSON.parse(route.request().postData() || 'null');
+        (Array.isArray(body) ? body : [body]).forEach((r) => {
+          if (r && r.name === 'shift_weekend_hint') rows84.push(JSON.stringify(r.props || null));
+        });
+      } catch (_) {}
+      await route.fulfill({ status: 201, contentType: 'application/json', body: '' });
+    });
+    for (const [w, h] of [[320, 568], [390, 664]]) {
+      const cxw = await browser.newContext({ ...devices['iPhone 13'], viewport: { width: w, height: h },
+        timezoneId: 'America/New_York' });
+      const pw = await cxw.newPage();
+      if (STEP_TIMEOUT) { pw.setDefaultTimeout(STEP_TIMEOUT); pw.setDefaultNavigationTimeout(30000); }
+      pw.on('pageerror', (e) => err84.push(e.message));
+      await pw.route('**/rest/v1/events*', async (route) => {
+        try {
+          const body = JSON.parse(route.request().postData() || 'null');
+          (Array.isArray(body) ? body : [body]).forEach((r) => {
+            if (r && r.name === 'shift_weekend_hint') rows84.push(JSON.stringify(r.props || null));
+          });
+        } catch (_) {}
+        await route.fulfill({ status: 201, contentType: 'application/json', body: '' });
+      });
+      /* A SAVED Saturday row typed `Weekend day` with a 7:00 PM start, for row K: section 81
+         opened the offer in edit mode, and this is the state it could not reach, because a
+         weekend chip being lit ended the question. */
+      await pw.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+        [STORAGE_KEY, { ...SEEDED_STATE, baseRate: 62,
+          shifts: { ['2026-09-06']: [{ id: 841, shiftType: 'weekend-day', hours: 12, bonusType: 'none',
+            customBonus: 0, isOvertime: false, start: '19:00', icsUid: 'ng-84-abc' }] } }]);
+      await pw.goto(url, { waitUntil: 'domcontentloaded' });
+      const up = await pw.waitForSelector('.avatar', { timeout: 20000 }).then(() => true).catch(() => false);
+      /* Every wait is swallowed through a boolean, so a break that REMOVES the offer fails its
+         row rather than aborting the run on a 30s locator timeout (sections 50, 51, 80, 81). */
+      const openKey = async (key) => {
+        const hit = await pw.evaluate((d) => { const c = document.querySelector(`.cell[data-date="${d}"]`);
+          if (!c) return false; c.click(); return true; }, key);
+        if (!hit) return false;
+        const seen = await pw.waitForSelector('.sheet.sheet-col .preview', { timeout: 8000 })
+          .then(() => true).catch(() => false);
+        /* `.sheet` animates up from translateY(40px) over .26s, so a geometry read taken the
+           moment `.preview` exists is 40px low (sections 68, 69, 75, 77, 80, 81). */
+        if (seen) await pw.waitForTimeout(350);
+        return seen;
+      };
+      const read = () => pw.evaluate(() => {
+        const sh = document.querySelector('.sheet.sheet-col');
+        if (!sh) return null;
+        const strip = sh.querySelector('.wk-hint'), done = sh.querySelector('.wk-done');
+        const at = (x, y) => { const e = document.elementFromPoint(x, y);
+          return e ? ((e.className || e.tagName) + '').trim().slice(0, 26) : 'none'; };
+        const box = (el) => { const r = el.getBoundingClientRect();
+          return { y: [Math.round(r.top), Math.round(r.bottom)], h: Math.round(r.height),
+            onScreen: r.top >= 0 && r.bottom <= window.innerHeight && r.height > 0,
+            hit: at(r.left + r.width / 2, r.top + r.height / 2) }; };
+        return {
+          strip: strip ? { ...box(strip), tag: strip.tagName,
+            text: (strip.innerText || '').replace(/\s+/g, ' ').trim() } : null,
+          done: done ? { ...box(done), tag: done.tagName,
+            text: (done.innerText || '').replace(/\s+/g, ' ').trim() } : null,
+          /* A STRING, not a number: what the card SAYS is this band's business, what it computes
+             is wage core's (sections 68, 77, 80 row F, 81 row B). */
+          money: ((sh.querySelector('.preview') || {}).innerText || '').replace(/\s+/g, ' ').trim(),
+          lit: [...sh.querySelectorAll('.chips-grid .chip-sel.on')]
+            .map((b) => (b.innerText || '').trim().split('\n')[0].trim()),
+        };
+      });
+      const tapChip = (name) => pw.evaluate((n) => {
+        const b = [...document.querySelectorAll('.sheet.sheet-col .chips-grid .chip-sel')]
+          .find((x) => (x.innerText || '').trim().startsWith(n));
+        if (!b) return false; b.click(); return true;
+      }, name);
+
+      /* --- the add draft: tap Weekend day, then type the start that disagrees with it --- */
+      const openedAdd = up ? await openKey(SAT84) : false;
+      const tapped = openedAdd ? await tapChip('Weekend day') : false;
+      await pw.waitForTimeout(250);
+      const before = openedAdd ? await read() : null;
+      ok(`84 weekend-half: FLOOR @${w} — Weekend day is lit and section 68\u2019s offer has retired`,
+        !!before && before.lit.join() === 'Weekend day' && before.strip === null,
+        `${openedAdd}/${tapped} lit=${before && before.lit.join()} strip=${before && before.strip}`);
+      const tf = openedAdd ? await pw.$('.sheet.sheet-col input[type="time"]') : null;
+      if (tf) await tf.fill('19:00');
+      await pw.waitForTimeout(350);
+      const after = openedAdd ? await read() : null;
+      ok(`84 weekend-half: K @${w} — typing the 7:00 PM start raises the offer, naming the clock`,
+        !!after && !!after.strip && after.strip.tag === 'BUTTON'
+        && after.strip.text === "It's a Saturday and you start at 7:00 PM. Tap to price this as Weekend night."
+        && after.strip.onScreen === true && after.strip.hit.includes('wk-hint'),
+        after && JSON.stringify(after.strip));
+      /* Invariant 3's direction. The offer APPEARING must not move one cent: it is a sentence
+         about a chip she has not tapped yet. Pinned as the two strings being identical, which is
+         strictly stronger than re-reading one of them. */
+      ok(`84 weekend-half: P @${w} — the figure is BYTE-IDENTICAL before and after the offer appears`,
+        !!before && !!after && before.money === after.money && /\+\$[\d,]+ gross/.test(after.money),
+        `${before && before.money}  ->  ${after && after.money}`);
+      /* The wage-core-creep direction fails HERE and nowhere else: the strip may name the chip
+         and the clock, never a figure or an hours count of its own. */
+      ok(`84 weekend-half: Q @${w} — the strip carries no $ and no hours count of its own`,
+        !!after && !!after.strip && !/[$\u00a3\u20ac]/.test(after.strip.text)
+        && !/\d+\s*(hrs?|hours)/i.test(after.strip.text), after && after.strip && after.strip.text);
+      /* A real finger, not a selector click: the strip is the one node in a
+         `pointer-events:none` footer that re-enables them (sections 79 rows D/E, 80, 82). */
+      let took = null;
+      if (after && after.strip) {
+        const c = await pw.evaluate(() => { const r = document.querySelector('.sheet.sheet-col .wk-hint')
+          .getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+        await pw.mouse.click(c[0], c[1]);
+        await pw.waitForTimeout(350);
+        took = await read();
+      }
+      ok(`84 weekend-half: L @${w} — a real tap re-prices to Weekend night and confirms in the same slot`,
+        !!took && took.lit.join() === 'Weekend night'
+        && took.money.includes('+$942 gross · about +$733 take-home')
+        && !!took.done && took.done.tag === 'DIV' && took.strip === null
+        && took.done.text.includes('Now priced as Weekend night'),
+        took && `lit=${took.lit.join()} money=${took.money} done=${took.done && took.done.text}`);
+
+      /* --- row M: section 81's surface, in the state it could not reach ---------------- */
+      await pw.keyboard.press('Escape');
+      await pw.waitForSelector('.sheet.sheet-col', { state: 'detached', timeout: 5000 }).catch(() => {});
+      const openedEdit = up ? await openKey('2026-09-06') : false;
+      const hitEdit = openedEdit ? await pw.evaluate(() => {
+        const b = [...document.querySelectorAll('.sheet.sheet-col .row-item')]
+          .map((r) => [...r.querySelectorAll('button')].find((x) => /^Edit$/i.test((x.innerText || '').trim())))
+          .filter(Boolean)[0];
+        if (!b) return false; b.click(); return true;
+      }) : false;
+      await pw.waitForTimeout(350);
+      const ed = openedEdit ? await read() : null;
+      ok(`84 weekend-half: M @${w} — correcting a SAVED Weekend day 7:00 PM row meets the offer too`,
+        !!ed && hitEdit === true && ed.lit.join() === 'Weekend day' && !!ed.strip
+        && ed.strip.text === "It's a Sunday and you start at 7:00 PM. Tap to price this as Weekend night."
+        && ed.strip.hit.includes('wk-hint'),
+        `${openedEdit}/${hitEdit} lit=${ed && ed.lit.join()} strip=${ed && ed.strip && ed.strip.text}`);
+      await cxw.close();
+    }
+    /* The only signal that would ever tell Pat whether this path runs at all. `swap:true` is
+       what separates it from section 68's original offer, which also carries `start:true` --
+       and it is here because this path shipped on an argument rather than on a row in `events`. */
+    ok('84 weekend-half: N — the tap files shift_weekend_hint carrying swap:true AND start:true',
+      rows84.length >= 2 && rows84.every((r) => /"swap":true/.test(r) && /"start":true/.test(r)),
+      `${rows84.length} rows :: ${rows84.join(' | ')}`);
+
+    await cx84.close();
+    const real84 = err84.filter((e) => !isExpectedNetwork(e));
+    ok('84 weekend-half: no page errors across section 84', real84.length === 0, real84[0] || '');
+  }
+
 
 
 
@@ -14313,8 +14645,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 82 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 82,
+    ok('roll-call: a full run means all 83 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 83,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58

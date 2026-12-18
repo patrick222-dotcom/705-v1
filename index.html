@@ -6972,8 +6972,11 @@ const withPayEvent = (o, src) => {
    knows what its weekend equivalent would be, and guessing one would be worse than silence.
    Four reasons to stay silent, and every one of them is a measured defect of an earlier draft
    rather than a hypothetical: no knowable counterpart, the counterpart switched off, the
-   counterpart paying no more than what is lit, and a lit type that is already a weekend one. */
+   counterpart paying no more than what is lit, and a lit weekend type the clock AGREES with. */
 const WEEKEND_COUNTERPART = { night:'weekend-eve', base:'weekend-day' };
+/* The two halves of the weekend pair. A lit chip in here is already a weekend answer, so the
+   map above has nothing to add -- only the clock can say it is the WRONG half. */
+const WEEKEND_TYPES = { 'weekend-day':true, 'weekend-eve':true };
 /* WHICH weekend chip to offer. The map above answers it from the lit chip alone, which is the
    only evidence there is until she types a start time -- and once she has, it is the worse
    evidence of the two. Measured 2026-12-11 on the iPhone 13 profile: a Saturday with `Night`
@@ -6988,13 +6991,34 @@ const WEEKEND_COUNTERPART = { night:'weekend-eve', base:'weekend-day' };
    is the whole fix: no new threshold is invented here, and a future change to what counts as a
    night reaches this hint for free.
    A missing start, or one that does not parse, falls back to the map -- the behaviour this hint
-   shipped with, and the right answer whenever nothing better is known. */
+   shipped with, and the right answer whenever nothing better is known.
+   A lit WEEKEND chip used to end the question outright, and 2026-12-18b is where that cost her
+   money. The gate's recorded reason was RETIREMENT -- it is what stops the offer repeating once
+   she has taken it -- and that job is already done one function down, so the gate was refusing a
+   case it was never written to refuse. Which clause does it was checked rather than assumed, and
+   the obvious answer is wrong: deleting `k===shiftType` fails ZERO assertions, because when the
+   offered chip IS the lit one `cand` and `cur` are the SAME stored record and the pays-more test
+   is `x > x`. So the comparison is what holds termination and the early return is defence in
+   depth -- relax that test to `>=`, the plausible "offer it even when equal" tidy, and this
+   little clause is the only thing left between her and an offer of the chip she is already on.
+   Measured on the iPhone 13 profile
+   before this changed: Sat 2026-09-05, she taps `Weekend day` (the obvious chip on a Saturday,
+   and the one its own label invites) and types her real 7:00 PM start -- the sheet reads
+   `+$882 gross · about +$687 take-home` and says NOTHING, while `Weekend night` is both the chip
+   the clock names and the one that pays, at `+$942 / +$733`. That is $60 gross and $46 take-home
+   per shift, on a surface that since section 77 pins this sentence 16px from the figure, so its
+   silence reads as "we checked, Weekend day is right".
+   Narrow on purpose, and the narrowness is the whole safety argument: a lit weekend chip gets an
+   answer ONLY from the clock. With no start there is no evidence that the other half is right,
+   and guessing is worse than silence -- the same ruling Holiday gets, which is unchanged. */
 function weekendCounterpart(shiftType, startStr){
+  const hh = startStr ? Number(String(startStr).split(':')[0]) : NaN;
+  const clock = (Number.isFinite(hh) && hh>=0 && hh<=23)
+    ? inferShiftType({ isWeekend:true, start:startStr }) : null;
+  if(WEEKEND_TYPES[shiftType]) return clock;
   const mapped = WEEKEND_COUNTERPART[shiftType];
   if(!mapped) return null;
-  const hh = startStr ? Number(String(startStr).split(':')[0]) : NaN;
-  if(!Number.isFinite(hh) || hh<0 || hh>23) return mapped;
-  return inferShiftType({ isWeekend:true, start:startStr });
+  return clock !== null ? clock : mapped;
 }
 function weekendSuggestion(dateKeyStr, shiftType, differentials, startStr){
   if(!dateKeyStr) return null;
@@ -7026,7 +7050,10 @@ function weekendSuggestion(dateKeyStr, shiftType, differentials, startStr){
   /* Named only when the START is what chose this chip, i.e. the answer differs from the one the
      lit chip alone would have given. Offering `Weekend day` while `Night` is lit reads like a
      downgrade until she sees the reason, and when the two agree the extra clause is noise -- so
-     the sentence grows exactly when it is doing work, and is byte-identical otherwise. */
+     the sentence grows exactly when it is doing work, and is byte-identical otherwise.
+     A lit WEEKEND chip has no entry in the map, so the lookup is `undefined` and the clock is
+     ALWAYS what chose the answer -- which is exactly right, and is the only reason that case
+     says anything at all. */
   const startLabel = k===WEEKEND_COUNTERPART[shiftType] ? null : fmtTime12(startStr);
   return { key:k, name:cand.name, day: dow===6 ? 'Saturday' : 'Sunday', startLabel };
 }
@@ -7156,7 +7183,10 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
      named the cost: picking `Day (regular)` on a Sunday is a choice about day vs night, not about
      weekday vs weekend, and it is exactly the case where she is leaving the weekend differential
      on the table -- so that is the moment the offer is worth most, and it was the moment it went
-     quiet. It still retires itself the instant the lit type IS a weekend type. */
+     quiet. It still retires itself the instant the lit type IS the one it would offer -- which
+   since 2026-12-18b is the ONLY thing that retires it, and is why a lit weekend chip can now be
+   told by the clock that it is the wrong half of the pair. One tap at most, because with a start
+   in hand the offered chip is a function of the START alone, never of what is lit. */
   const wkHint = ((list.length>0 && !editing) || events.some(e=>e.kind==='off'))
     ? null : weekendSuggestion(dateKey, shiftType, differentials, start);
   const startEdit = (s,src)=>{
@@ -7604,10 +7634,15 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
                    before today predates the distinction and a null has to keep meaning
                    "not known". It is the only signal that would say whether this path ever runs.
                    `edit:true` follows the same rule and names the surface, the convention
-                   `ics_autosync_pref` uses for Settings vs the banner: a row with neither prop
-                   came from the add draft with no start time. */
+                   `ics_autosync_pref` uses for Settings vs the banner: a row with no prop at all
+                   came from the add draft with no start time.
+                   `swap:true` is the 2026-12-18b case -- a weekend chip was already lit and the
+                   clock said it was the wrong half. It is the only way to tell that path apart
+                   from the original one, which also carries `start:true`, and it exists because
+                   that path shipped on an argument rather than on a row in `events`. */
                 track('shift_weekend_hint', (wkHint.startLabel || editing)
-                  ? {...(wkHint.startLabel ? {start:true} : {}), ...(editing ? {edit:true} : {})}
+                  ? {...(wkHint.startLabel ? {start:true} : {}), ...(editing ? {edit:true} : {}),
+                     ...(WEEKEND_TYPES[shiftType] ? {swap:true} : {})}
                   : null, userId); }}>
               <b>{wkHint.startLabel ? `It's a ${wkHint.day} and you start at ${wkHint.startLabel}.`
                                     : `It's a ${wkHint.day}.`}</b> Tap to price this as {wkHint.name}.
