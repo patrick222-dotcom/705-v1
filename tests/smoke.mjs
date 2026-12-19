@@ -14890,8 +14890,11 @@ const run = async () => {
         const p = document.querySelector('.sheet .prog');
         return p && p.parentElement ? p.parentElement.innerText.replace(/\s+/g, ' ').trim() : null;
       });
-      ok(`86 plan size: the first card names the entries behind the questions ${tag}`,
-        prog86 === '1 of 9 · 51 entries', String(prog86));
+      /* "new" is load-bearing: the blind eval seeded a plan that also REMOVED two logged shifts
+         and the bare figure read as the size of the whole plan, so the one screen she sees first
+         said nothing about the destructive half. The classify items really are the new ones. */
+      ok(`86 plan size: the first card names the NEW entries behind the questions ${tag}`,
+        prog86 === '1 of 9 · 51 new', String(prog86));
 
       // --- F. the mix is DERIVED from her own differential names, and sums to the add count --
       // (read after the jump, below — the counts come from the same groups either way)
@@ -14935,7 +14938,8 @@ const run = async () => {
         const n = document.querySelector('.sheet .ics-mix');
         return n ? n.innerText.replace(/\s+/g, ' ').trim() : null;
       });
-      const nums86 = (mix86 || '').match(/\b(\d+) /g) || [];
+      const list86 = (mix86 || '').replace(/^Adding:\s*/, '').split(' — ')[0];
+      const nums86 = list86.match(/\b(\d+) /g) || [];
       const sum86 = nums86.reduce((a, x) => a + Number(x.trim()), 0);
       ok('86 plan size: the summary names what the adds will be priced as, and the parts sum to 51',
         !!mix86 && sum86 === 51, `${sum86} :: ${mix86}`);
@@ -14947,6 +14951,21 @@ const run = async () => {
       // --- I. CONTROL: display only. No figure of its own. ----------------------------------
       ok('86 plan size: the mix states types and counts and no money — the figure stays in wage core',
         !!mix86 && !/\$/.test(mix86) && !/\bhrs?\b/.test(mix86), String(mix86));
+      /* The route it names must EXIST and must be described truthfully. Its first draft read
+         "Tap ‘‹’ to change any of them", which the blind eval falsified twice over: ‹ lands on the
+         LAST question (eight taps from the first) and the four type labels do not map one-for-one
+         onto the eight cards, so the biggest number in the sentence had no single destination —
+         and a screen-reader user was told to tap a glyph that is never announced, since that
+         control's accessible name is "Back". So the clause must name that name, must state how
+         many questions sit behind the mix, and must NOT promise direct access to a type. */
+      const backName86 = await page.evaluate(() => {
+        const b = document.querySelector('.sheet .back[aria-label="Back"]');
+        return b ? b.getAttribute('aria-label') : null;
+      });
+      ok('86 plan size: the mix names a control that exists, by the name a screen reader announces',
+        /\bBack\b/.test(mix86 || '') && /\b8 questions\b/.test(mix86 || '')
+        && !/change any of them/.test(mix86 || '') && backName86 === 'Back',
+        `${backName86} :: ${mix86}`);
 
       // --- E. the jump WROTE NOTHING: read off the persisted blob, not off the sheet ---------
       /* Past the 500ms save debounce on purpose: read any sooner and a jump that CONFIRMED would
@@ -15024,6 +15043,47 @@ const run = async () => {
          44px target (section 30's floor). */
       ok(`86 plan size: the jump is a 44px target and never wider than Next @${w}`,
         g86.skipH >= 44 && g86.skipW < g86.nextW, `skip ${g86.skipW}x${g86.skipH} / next ${g86.nextW}`);
+      await ctx.close();
+    }
+
+    /* The fourth question an added string has to answer (the 12-09/12-14 rule): can she READ it?
+       Composited rather than read raw, and that is the whole measurement — `.sheet` is
+       `rgba(246,245,241,.88)` over the scrim, so it RENDERS at about rgb(217,217,214) while the
+       cream its CSS declares would flatter every ratio taken off it. The blind eval measured
+       `--muted-2` here at 3.64:1 (320) and 3.83:1 (390) off real screenshot pixels, under the AA
+       floor, on the one sentence that says what Confirm is about to accept. Both strings take ONE
+       ink (`.plan-note`), so they cannot drift apart about that. */
+    for (const [w, h] of [[390, 664], [320, 568]]) {
+      const { ctx, page } = await open86(w, h);
+      const measure86 = (sel) => page.evaluate((s) => {
+        const px = (c) => (c.match(/[\d.]+/g) || []).map(Number);
+        const over = (fg, bg) => { const a = fg.length > 3 ? fg[3] : 1;
+          return [0, 1, 2].map((i) => fg[i] * a + bg[i] * (1 - a)); };
+        const lin = (v) => { const t = v / 255; return t <= 0.03928 ? t / 12.92 : ((t + 0.055) / 1.055) ** 2.4; };
+        const lum = (c) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
+        const n = document.querySelector(s);
+        if (!n) return null;
+        /* Collect every background from the node up to the root, then composite from the BOTTOM
+           opaque layer upward — which is what the browser paints and what a raw read misses. */
+        const stack = [];
+        for (let e = n.parentElement; e; e = e.parentElement) {
+          const b = px(getComputedStyle(e).backgroundColor);
+          if (b.length >= 3 && (b.length < 4 || b[3] > 0)) stack.push(b);
+        }
+        let bg = [255, 255, 255];
+        for (let i = stack.length - 1; i >= 0; i -= 1) bg = over(stack[i], bg);
+        const fg = over(px(getComputedStyle(n).color), bg);
+        const [a, b] = [lum(fg), lum(bg)].sort((x, y) => y - x);
+        return { r: Math.round(((a + 0.05) / (b + 0.05)) * 100) / 100, bg: bg.map(Math.round) };
+      }, sel);
+      const cCount = await measure86('.sheet .prog + .plan-note, .sheet .plan-note');
+      ok(`86 plan size: the entry count is legible on the sheet it renders on — AA 4.5:1 @${w}`,
+        !!cCount && cCount.r >= 4.5, `${cCount && cCount.r}:1 on rgb(${cCount && cCount.bg})`);
+      await tap86(page, '.sheet .ics-skip');
+      await page.waitForTimeout(350);
+      const cMix = await measure86('.sheet .ics-mix');
+      ok(`86 plan size: and so is the sentence that says what Confirm accepts @${w}`,
+        !!cMix && cMix.r >= 4.5, `${cMix && cMix.r}:1 on rgb(${cMix && cMix.bg})`);
       await ctx.close();
     }
 
