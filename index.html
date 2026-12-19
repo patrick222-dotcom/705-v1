@@ -203,6 +203,14 @@
      thing on the card to hit by accident, not a peer of the primary button. Shrink-to-fit
      keeps the 44px tap target (tests/smoke.mjs 30) while giving a mis-tap far less area. */
   .sheet button.opt{background:transparent;color:#474DA0;border:0;padding:6px 0 0;min-height:44px;font-weight:600;font-size:12px;text-align:left;text-decoration:underline}
+  /* The ink for the two strings the stepper gained on 2026-12-19b -- the entry count on the first
+     card and the pay-type mix on the summary. ONE definition read by both, so they cannot drift
+     apart about how legible "what you are about to accept" has to be. Darker than `--muted-2` on
+     purpose and the figure is the reason: the blind eval measured that token at 3.64:1 (320) and
+     3.83:1 (390) here against the sheet's real composited backdrop, under the 4.5:1 AA floor, and
+     `--muted` is 4.03/4.24 -- also under, which is pre-existing and belongs to every dialog in
+     the app rather than to this card. This reads 5.5:1. */
+  .sheet .plan-note{color:#565248}
   /* "See the summary" on the import stepper's first question (2026-12-19b). Shrink-to-fit in the
      Back slot, so it costs the card no height at all -- at 320x568 that sheet is 514px of a
      522px cap. Quiet next to the primary button: this is the route to the decision, not the
@@ -6569,8 +6577,8 @@ function IcsImportSheet({state,differentials,onAnswer,onBack,onNext,onJump,onCon
               Above the removals/updates blocks because it is about the shifts being ADDED, which
               is the first clause of the sentence it sits under. */}
           {mixNote &&
-            <div className="ics-mix" style={{fontSize:12.5,color:'var(--muted-2)',lineHeight:1.5,margin:'0 0 20px'}}>
-              Adding: {mixNote} — set from each start time. Tap &lsquo;&lsaquo;&rsquo; to change any of them.
+            <div className="ics-mix plan-note" style={{fontSize:12.5,lineHeight:1.5,margin:'0 0 20px'}}>
+              Adding: {mixNote} — set from each start time. Back steps through the {total} {total===1?'question':'questions'} behind them.
             </div>}
           {/* Removals delete logged shifts, so they are spelled out by date rather than folded
               into the count — this is the only destructive thing the stepper does. */}
@@ -6637,7 +6645,7 @@ function IcsImportSheet({state,differentials,onAnswer,onBack,onNext,onJump,onCon
               nothing on this card said so, which is the difference between a short form and an
               unknown one. Appended rather than given its own line: the sheet is 514px of a 522px
               cap at 320x568, so this card's height budget is 8px. */}
-          <span style={{fontSize:12,fontWeight:600,color:'var(--muted-2)',flex:'0 0 auto'}}>{stepIdx+1} of {total+1} &middot; {itemTotal} {itemTotal===1?'entry':'entries'}</span>
+          <span className="plan-note" style={{fontSize:12,fontWeight:600,flex:'0 0 auto'}}>{stepIdx+1} of {total+1} &middot; {itemTotal} new</span>
         </div>
         <div className="display" style={{fontWeight:700,fontSize:19,marginBottom:6}}>{groupLabel(g)}</div>
         <div style={{fontSize:13.5,color:'var(--muted)',marginBottom:18}}>

@@ -92,9 +92,9 @@ the goals, the schedule, or the first five minutes. Gate-hardening, test-only an
 - A narrowed run hides what the change broke elsewhere, and a break that fails ZERO rows is a
   FINDING: an unapplied patch, a sibling clause masking it, an assertion it cannot move — or the
   clause you NAMED holds nothing, so the COMMENT is wrong (`x > x`). (2026-12-10b, 2026-12-12b, 2026-12-18b)
-- The pulse's "fresh devices" are CRAWLERS until a user-agent says otherwise: 7 of 7 across two
-  nights were AhrefsBot, bitdiscovery and headless Chrome, and a row had read them as a funnel
-  signal. (2026-12-11, 2026-12-11b)
+- The pulse's "fresh devices" are CRAWLERS until a user-agent says otherwise (36 of 36 over eight
+  nights) — but read the SIGNED-IN account's session SHAPE, not just the feedback table: three
+  identical 5s bounces off a 50-item plan outranked the whole pool. (2026-12-11, 2026-12-19b)
 - A seed that OMITS a field is not one that CHANGES a field: `sanitizeData` fills the gap, so a
   control passes for the wrong reason — `{active:false}` alone read `base rate`, hiding a dead guard at 40/0. (2026-12-09b, 2026-12-11)
 - Price the WRONG direction before carrying a neighbouring surface's rule across: "dismiss never

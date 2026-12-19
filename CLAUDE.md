@@ -214,7 +214,7 @@ never looks at `rule.days`, and the Breakdown's label is the hard-coded string `
 they are dead data, not because the suite is blind**, so the mutations are on the literals the
 engine really reads (all four caught) and anyone who "fixes" the 8/80 threshold in the obvious
 place changes nothing. Five deliberate breaks, measured in both directions |
-| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1507 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
+| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1512 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
 §80, §81, §82, §84, §85 and §86 (read "1,487" until §86 told the import stepper's first card how
 big the plan behind it is 2026-12-19b — **the PULSE found this one, not a persona, and it is three
 visits deep on the ONE real account**: her last three sessions are identical in shape
@@ -264,7 +264,38 @@ declaration, with nothing visual saying so) did the same thing for a different r
 guards PRESENCE, not **actionability**, so Playwright's own wait hung and the section reported
 **0 red**. The tap is `force`d now, which is the more faithful gesture rather than a shortcut — a
 real finger lands at that point and whatever is painted there receives it — and break 12 reds
-**7**, §80's measured defect caught on a new control; read "1,460" until §85 gave the SAVED ROW the same answer at rest
+**7**, §80's measured defect caught on a new control.
+**The blind eval scored it 7 against a predicted 8, and three of its four findings were about
+strings this build had just added — all three fixed the same night.** (a) The mix note read
+*"Tap &lsquo;&lsaquo;&rsquo; to change any of them"*, and that route is **false twice over**:
+`‹` lands on the **LAST** question (eight taps from the first), and the four type labels do not map
+one-for-one onto the eight cards — the fixture's `25 Day (regular)` is three separate cards — so
+the biggest number in the sentence had no single destination. It also told a screen-reader user to
+tap a glyph that is **never announced**, since that control's accessible name is `Back`. It names
+that name now and states how many questions sit behind the mix, with break 14 (the first draft's
+own copy restored) and break 15 (the plausible `Edit` wording) each reding that row alone. (b) The
+two new strings were **the faintest text on the card** — `--muted-2` measured **3.64:1 at 320 and
+3.83:1 at 390** off real screenshot pixels, under the 4.5:1 AA floor, on the one sentence that says
+what Confirm is about to accept. Both take ONE ink now (`.plan-note`, so they cannot drift apart
+about it) at **6.23:1**, and break 13 — the "match the quiet labels" tidy — reds all four contrast
+rows at **4.12:1**. The suite's own composite is **honestly optimistic** and says so: it composites
+every ancestor background but not `backdrop-filter`, so it reads the backdrop as rgb(231,230,226)
+where the eval's screenshot read rgb(217,217,214), about 0.7 of a ratio apart — the margin here
+(5.5 by the stricter method) clears either way, and the neighbouring `Add 51 shifts?` line at
+`--muted` is **4.03/4.24, also under**, which is PRE-EXISTING, belongs to every dialog in the app
+rather than to this card, and is filed rather than silently restyled. (c) The entry count omitted
+the destructive half: on a seed that also removes two logged shifts the first card read
+`1 of 11 · 54 entries` while the summary read `… remove 2 no longer on your calendar`, so nothing
+on the first screen hinted the plan **deletes** anything. It reads `51 new` now, which is what the
+classify items actually are. **The fourth finding was verified and filed rather than fixed**
+(`docs/nightly/ideas.md`): the escape hatch is card-1 only, so one habitual tap on the solid
+primary button destroys it and the remaining route is seven more `Next` taps — the gate is
+deliberate (nothing new is ever adjacent to the primary button on cards 2..n, and a third control
+in a 276px row at 320 is the cost of widening it), which is exactly the kind of recorded reason
+the 12-16 rule says to re-read rather than trust. One pre-existing hazard it also measured, filed
+with it: at 320 `Only sync when I tap "Sync now"` begins **0px** below `Confirm`, and
+`elementFromPoint` 4px and 8px below Confirm's bottom edge both return `BUTTON.opt`, so a low tap
+on Confirm silently turns automatic syncing off; read "1,460" until §85 gave the SAVED ROW the same answer at rest
 2026-12-19 — the footer offer has been the only voice on this question since §68, and it
 structurally cannot reach a row she has already logged: `list.length>0 && !editing` silences it on
 any populated day, for a reason that is still good — on such a day its tap re-types the blank

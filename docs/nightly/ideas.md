@@ -10,6 +10,42 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Open
 
+- [ ] **The one-tap route out of the import questionnaire exists on card 1 only** —
+  per-diem-priya · `See the summary` sits in the empty Back slot on the first question, so one
+  habitual tap on the solid primary button destroys it and the remaining route is **seven more
+  `Next` taps** at both widths · V3/C5/E2 = 7.5 · added 2026-12-19b (blind eval of §86, which
+  verified it: on card 2 `document.querySelectorAll('.sheet button.ics-skip').length === 0`).
+  **The gate is deliberate and its reason should be re-read rather than trusted** (the 12-16 rule):
+  card 1's Back slot is empty, so the route costs that card no height and nothing new is ever
+  adjacent to the primary button on cards 2..n — widening it means a THREE-control row in 276px at
+  320 (Back 44 + skip 131 + Next 81), which is the measurement to take first. The eval's own words:
+  *"'Didn't have to answer nine questions on a bus' holds only if she notices the smaller button
+  first"* — `Next` is solid terracotta at `flex:1`, the jump is a 131px indigo outline.
+  Cheaper alternatives to price against it: keep the route on every card but as the LAST element of
+  the row, or let the summary be reached from the progress line rather than from a button.
+
+- [ ] **A low tap on Confirm silently turns automatic syncing off** — per-diem-priya · at 320x568
+  `Only sync when I tap "Sync now"` (x 22, y 500, 188x44) begins **0px** below `Confirm`
+  (y 451–500), and `elementFromPoint` 4px AND 8px below Confirm's bottom edge both return
+  `BUTTON.opt` · V3/C5/E1 = 15 · added 2026-12-19b (blind eval of §86, measured, **pre-existing**).
+  At 390 the same gap is 0px but Confirm's centre x (222) falls outside the opt button's 22–210
+  span, so it misses — which is why this is a 320-only defect and why nothing has caught it. The
+  §80 fix is the precedent and the dose is known: that port took **14px of bottom padding as a tap
+  guard**, measured at 19–20px of real separation. Note before building: this control was placed
+  below Confirm and made shrink-to-fit *on purpose* (2026-10-22, "the hardest thing on the card to
+  hit by accident"), so the fix is separation, never moving or enlarging it.
+
+- [ ] **`--muted` is under AA on every dialog in the app** — new-grad-nia · the sheet renders at
+  about rgb(217,217,214) (`rgba(246,245,241,.88)` over the scrim), where `--muted:#6B665C` measures
+  **4.03:1 at 320 and 4.24:1 at 390** and `--muted-2:#726D62` measures **3.64/3.83** — both under
+  the 4.5:1 floor · V3/C4/E3 = 4 · added 2026-12-19b (blind eval of §86, measured off real
+  screenshot pixels). §86 gave its own two strings a passing ink (`.plan-note`, 6.23:1) rather than
+  restyle the token, because `--muted` is on every sheet, modal, confirm dialog and banner in the
+  app and the ~30 geometry rows across §67–§86 are not what would catch a global restyle. Note
+  before building: the CSS-declared cream flatters every ratio taken off it, so any measurement
+  here must composite the sheet's own alpha — and ideally sample real pixels, since even a full
+  ancestor composite misses `backdrop-filter` and reads ~0.7 of a ratio optimistic.
+
 - [ ] **The import stepper opens on question 1 of 9 and never says it is 51 shifts** —
   real-user pulse (not a persona) · she opens the app, the NurseGrid sync builds a plan, and the
   stepper asks an open question about group 1 with no statement of the size, no statement that
@@ -199,6 +235,13 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Shipped / dropped (newest first, max 30 lines)
 
+- [x] _(2026-12-19b: the import stepper names the size of the plan and offers one tap to the
+  decision, eval 7 vs predicted 8 — §86; **bet**: "I opened it, saw it was 51 shifts in 8 kinds
+  with the types already worked out from my start times, tapped once to the summary and hit
+  Confirm." **The PULSE found this, not a persona**, and three visits deep: 11-15, 11-19 and 12-19
+  all read `ics_sync_done` → `ics_sync_result {changes}` → `session_end` at 4s, 41s and 5s, with
+  `shifts:69` unchanged and zero `ics_import_done` since 2026-10-10. Its three residues are the
+  items kept above, all three found by the eval)_
 - [x] _(2026-12-19: the saved row says AT REST that the app disagrees about its pay type, eval 8 vs
   predicted 7 — §85; **bet**: "I opened the Saturday I'd already logged and the row itself told me
   Weekend night pays more — I hadn't even tapped anything yet." The footer offer cannot reach a
@@ -221,11 +264,3 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   §81; **bet**: "I fixed the shift I'd typed wrong and it told me right there that the Saturday
   pays more — I didn't have to delete it and start over." Its residue is the item kept above)_
 - [x] _(2026-12-16: the money card became the sheet's footer, eval 8 vs predicted 8 — §79)_
-- [x] _(2026-12-15b: the money card stopped burying the controls, eval 3 vs predicted 6 — §78; its
-  residue is the item shipped above)_
-- [x] _(2026-12-15: the weekend hint rides next to the figure, eval 6 vs predicted 7 — §77)_
-- [x] _(2026-12-14b: the paycheck figure says part of it is an example, eval 7 vs predicted 7 — §76)_
-- [x] _(2026-12-14: order the Add-a-shift sheet by how often she touches it, eval 5 vs predicted 7 — §75)_
-- [x] _(2026-12-13b: the banner says what the examples look like, eval 7 vs predicted 6 — §74)_
-- [x] _(2026-12-13: mark the starter schedule as examples, eval 7 vs predicted 7 — §73)_
-- [x] _(2026-12-12b: the shift-row tap, eval 3 vs predicted 7 — detail in CLAUDE.md §72 and the scorecard)_
