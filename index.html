@@ -7187,8 +7187,35 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
    since 2026-12-18b is the ONLY thing that retires it, and is why a lit weekend chip can now be
    told by the clock that it is the wrong half of the pair. One tap at most, because with a start
    in hand the offered chip is a function of the START alone, never of what is lit. */
-  const wkHint = ((list.length>0 && !editing) || events.some(e=>e.kind==='off'))
+  /* ONE definition, two readers: the footer offer below and the saved rows' tags above it read
+     the same "has she marked this day off" fact, so they cannot drift apart. */
+  const offDay = events.some(e=>e.kind==='off');
+  const wkHint = ((list.length>0 && !editing) || offDay)
     ? null : weekendSuggestion(dateKey, shiftType, differentials, start);
+  /* The SAVED rows' own answer to the same question, and the surface where the contradiction is
+     already printed: a row reading `7:00 AM · Night ×12h` on a Saturday sits beside differentials
+     SHE typed that say a weekend chip pays more, and until now nothing on it said so. Measured
+     2026-12-19 before this was written, on an iPhone 13 at both widths: a saved `Night ×12h` and
+     a saved `7:00 AM · Night ×12h` Saturday both read exactly that, with `.wk-hint` NULL -- the
+     footer offer does not reach them, by design and for a good reason (`list.length>0`: on a
+     populated day its tap re-types the blank DRAFT and the only way to act on it stages a SECOND
+     shift, the 24-paid-hours harm section 68 measured). So the gap is not a bug in that gate, it
+     is the half that gate was never able to cover, and it closes with information rather than with
+     a second tap target: the tag STATES the chip, and the row tap she already has (section 72b)
+     opens the edit where the real offer lives (section 81).
+     Three reasons to stay quiet, each narrower than the footer's:
+     - the row being edited gets NO tag -- the footer strip is already making that exact claim
+       about that exact row, and two copies of one sentence are two things that can disagree
+       (sections 77 and 80);
+     - `off` is unconditional, the same ruling the footer takes: a day she marked off is one she
+       is telling the app not to price, and that is still true for a row sitting on it;
+     - everything else is `weekendSuggestion`'s own silence, unchanged and reused rather than
+       restated -- no start is no evidence on a lit weekend chip, a counterpart that pays LESS or
+       is `active:false` or is a different KIND says nothing, and a clock that AGREES retires it.
+     Display only (Invariant 3): it names a stored differential and computes nothing. How much
+     more is `periodPaycheck`/`shiftGross` on another type and belongs to a dedicated session. */
+  const wkRowHint = (s)=> (offDay || s.id===editingId)
+    ? null : weekendSuggestion(dateKey, s.shiftType, differentials, s.start);
   const startEdit = (s,src)=>{
     setEditingId(s.id);
     setType(s.shiftType); setHours(s.hours);
@@ -7337,7 +7364,9 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
         {list.length>0 &&
           <div style={{marginBottom:16}}>
             <div className="sec-lab">ON THIS DAY</div>
-            {list.map(s=>(
+            {list.map(s=>{
+             const wkRow = wkRowHint(s);
+             return (
               /* Tapping the row IS the correction -- a 20-year nurse's first instinct, and until now
                  a dead tap. Gated on no edit being in progress, and that gate is about her data,
                  not tidiness: re-tapping the row she is ALREADY correcting would reload the stored
@@ -7363,6 +7392,14 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
                       it will remove. */}
                   {s.patternId===SAMPLE_PATTERN_ID && <span className="ex-tag" style={{fontSize:11.5,fontWeight:700,color:'var(--muted-2)'}}>Example</span>}
                   {s.id===editingId && <span className="edit-tag" style={{fontSize:11.5,fontWeight:700,color:'var(--sage)'}}>Editing below</span>}
+                  {/* LAST in the wrap line on purpose. Every tag before it is a fact about the
+                      shift; this one is advice, and at 320 it is the one that should take the
+                      second line rather than pushing the bold label or a pay tag onto it. It
+                      borrows `--wheat-ink`, the footer offer's own ink, so the row and the strip
+                      read as one voice rather than two features -- 5.9:1 on this white card,
+                      which row G asserts rather than assumes (the 2026-12-14b lesson: a token
+                      borrowed from the wrong colour family is invisible to every other row). */}
+                  {wkRow && <span className="wk-tag" style={{fontSize:11.5,fontWeight:700,color:'var(--wheat-ink)'}}>{wkRow.name} pays more</span>}
                 </span>
                 <span style={{display:'flex',alignItems:'center',gap:10,flex:'0 0 auto'}}>
                   {/* Correcting a shift used to mean Remove + retype all four taps, which lost its
@@ -7382,7 +7419,7 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
                   <button className="danger-link" onClick={e=>{ e.stopPropagation(); remove(s.id); }} aria-label={'Remove '+(differentials[s.shiftType]?.name||s.shiftType)+' ×'+s.hours+'h shift'}>Remove</button>
                 </span>
               </div>
-            ))}
+             ); })}
           </div>}
 
         <div className="sec-lab">SHIFT TYPE</div>

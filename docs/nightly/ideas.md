@@ -111,23 +111,6 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   a 7:00 AM Saturday), because saying "this is priced too high" means naming the lower figure.
   That is unchanged and deliberate.
 
-- [ ] **The saved row prints the contradiction with nothing flagging it AT REST** — per-diem-priya ·
-  the residue of the item shipped 2026-12-17 (§81), which opened the Edit path: the offer is now
-  live while she is correcting a row, but she has to tap `Edit` first to meet it, and the row
-  sitting in her list still reads `7:00 AM · Night ×12h` with nothing on it saying the app
-  disagrees · V3/C4/E2 = 6 · added 2026-12-15, **cut back 2026-12-17**: its sharper half shipped.
-  Measured while building §81, on the build before it: reopening the day gave `button.wk-hint` =
-  **null** and tapping `Edit` gave `null` too — the second of those is fixed. What is left is a
-  badge or tag on the row itself, which is a different surface from the footer strip and needs its
-  own design: the row is already carrying up to five tags (`Example`, `Editing below`, the OT and
-  minimum tags, the bonus label) and a sixth competing for one `flex-wrap` line is how §73's
-  day-sheet tag reflowed to two lines at 320. Display only if it names the chip and computes no
-  second figure.
-
-- [ ] **A percent-type differential can be created in Settings** — float-pool-frank · the pay math
-  and the sanitizer already support it, but only `+$` and `×` are offered, and a stored one renders
-  as `+$12` · V3/C4/E2 = 6 · added 2026-12-09 (12-04 persona pass). Check first: display only, or
-  does any figure move? If one moves, it is wage core and goes to a dedicated session.
 - [ ] **The import stepper can mark a synced shift as overtime** — swap-savvy-sam · on "only the
   shifts I mark as overtime", a picked-up shift from the feed can never be marked · V4/C3/E3 = 4 ·
   added 2026-12-09 (12-04 persona pass). Check first: marking sets a field the pay math reads, so
@@ -170,6 +153,20 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Shipped / dropped (newest first, max 30 lines)
 
+- [x] _(2026-12-19: the saved row says AT REST that the app disagrees about its pay type, eval PENDING vs
+  predicted 7 — §85; **bet**: "I opened the Saturday I'd already logged and the row itself told me
+  Weekend night pays more — I hadn't even tapped anything yet." The footer offer cannot reach a
+  saved row by design, so this is the half that gate was never able to cover, closed with
+  information rather than a second tap target. Its headline residue — how MUCH more — stays in
+  `BACKLOG.md` under *Needs a dedicated session*, because it is Invariant 3)_
+- [x] _(2026-12-19: **a percent-type differential** moved OUT of the pool to `BACKLOG.md` →
+  *Needs a dedicated session*. It was the night's pick on score and age, and pricing it against
+  hard line 2 BEFORE building found the half nobody had read: `differentialsFromStub` writes a
+  dollar delta over whatever type a key carries and skips only `multiplier`, so the paystub reader
+  would reprice a percent differential at `base × (1 + 7.44/100)`. That guard sits inside
+  `@core:begin money`, so the idea cannot ship without the wage-core protocol — and its own
+  "the row-renderer half is pure display" note was true as far as it went and not the whole
+  question)_
 - [x] _(2026-12-17b: the save button moved into the sheet's footer, eval 8 vs predicted 8 — §82;
   **bet**: "I tapped the one chip I needed and Add shift was right there under the money — I
   didn't have to swipe through the whole form to find it." Both 7.5-scored items pointed here;

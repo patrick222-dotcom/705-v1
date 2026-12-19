@@ -4068,15 +4068,13 @@ the first time since 2026-10-14.
   **Split:** widening the classifier changes what amount is written into a differential and
   therefore moves figures — wage-core, dedicated session; **saying on the review sheet which
   differentials were left at a default is copy** and is the nightly-safe half.
-- [ ] **A percent-type differential is priced and sanitized but no UI can create one, and one in
-  the blob renders as `+$12`** (P2 · source:persona (float-pool-frank) · `harness:drivable`) —
-  `addDiff` hardcodes `type:'dollar'` (`index.html`:7311) and the Settings row has only two
-  branches, multiplier `×` else `+$` (7384), while the capability is fully present: the sanitizer
-  accepts `'percent'` (1643), `hourlyRateCents` prices `base × (1 + amt/100)` (2143) and the funnel
-  label already renders `+N%` (8805). So `12% night` displays as `+$12`, and a one-character amount
-  edit then reprices every shift of that type by ~100×. The **row-renderer half is pure display**;
-  adding a type picker writes an already-sanitized value. Float-pool and contract differentials are
-  commonly quoted as a percentage.
+- [x] **A percent-type differential is priced and sanitized but no UI can create one** — moved to
+  `## Needs a dedicated session` 2026-12-19 with its reason, by the nightly pick that priced it
+  against hard line 2 before building. Its own note read *"the row-renderer half is pure
+  display"*, and that is true as far as it goes and was not the whole question: the pricing pass
+  found a THIRD half nobody had read, `differentialsFromStub` writing a dollar delta over a
+  percent type inside the `@core:begin money` region. The row renderer cannot ship alone either —
+  it is a label for a shape no nurse can reach.
 - [ ] **`.whatif` is the only banner family with no 44px floor, and its two "Not now" buttons
   override to ~23px** (P2 · source:persona (veteran-charge-val) · `harness:drivable`) —
   `index.html`:162 carries no `min-height`, unlike `.est-banner button` (175), `.sync-banner
@@ -7779,6 +7777,29 @@ positioning (sync, paycheck) are failing her in them.
   question is whether the estimate card is a result or an obstacle, which is a design call.
 
 ## Needs a dedicated session (NOT for the nightly loop)
+
+- [ ] **A percent-type differential can be created in Settings** (P3 · wage-core ·
+  `harness:drivable`, sent here 2026-12-19 by the nightly pick, which priced it against hard line 2
+  before building rather than after). The idea is real and the value is clear: a contract that
+  states *"night differential = 12% of base"* has to be hand-converted to `+$7.44/hr` today and
+  re-converted on every raise, which effective-dated rates (#187) make worse rather than better —
+  a percent one would follow the rate by itself. `hourlyRateCents` already prices it
+  (`baseCents * (1 + amt/100)`), `sanitizeData` already accepts `type:'percent'`, `diffRateLabel`
+  already renders `+12% of rate` and `EXTRA_SHORT` already prints `+12%`. **Three findings from
+  the pricing pass, and the third is why it is here rather than in the pool:**
+  (a) the Settings row's amount control tests `type==='multiplier'` and falls everything else into
+  the `+$` branch, so a stored percent differential renders as **`+$12`** — her 12% reads as
+  $12/hr, in the one place she edits it;
+  (b) `addDiff` hardcodes `type:'dollar'`, so there is no route to one at all, and the same is true
+  of `multiplier` (the two defaults that carry it are seeded, never created);
+  (c) **`differentialsFromStub` writes a DOLLAR delta over whatever type the key already carries**
+  and skips only `multiplier` — so the paystub reader would overwrite a percent differential's
+  `amount` with `rate - base` and leave `type:'percent'`, pricing her shifts at
+  `base × (1 + 7.44/100)` instead of `base + $7.44`. That is a wrong displayed dollar figure by the
+  app's own hand, it is latent only because nothing can create a percent differential today, and
+  the guard for it sits inside the `@core:begin money` region — Invariant 3, and the `wage-core`
+  protocol's equality check against the deployed build. Build (a), (b) and (c) together or not at
+  all; (a) alone would ship a label for a shape no nurse can reach.
 
 - [ ] **The number she is deciding on is a LUMP SUM, and her question is a rate** (P2 · wage-core ·
   `harness:drivable`, found 2026-12-17b by the blind eval of §82, which scored the build 8 against
