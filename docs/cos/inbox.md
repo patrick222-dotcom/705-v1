@@ -7,6 +7,19 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-19b · nightly · **The one real account has now opened a 50-item import questionnaire
+  three times running and walked away from it every time.** 11-15, 11-19 and 12-19 are identical in
+  shape — `ics_sync_done` → `ics_sync_result {changes, nursegrid}` → `session_end` — staying **4s,
+  41s and 5s**, with `shifts:69` unchanged across all three and **zero `ics_import_done` since
+  2026-10-10**. The 12-19 feed carried 85 events and built `classify:51` in `cards:8`. **Pat's
+  call, not mine:** this is the substitution half of the positioning (replace NurseGrid for
+  schedule) failing in the field, and it has been failing for 34+ days with every check green —
+  her BadgeBudget schedule is frozen while her NurseGrid one moves. Tonight shipped the cheap half
+  (the first card now names the 51 entries behind the 9 questions, and one tap reaches the summary,
+  which now names the pay types it would accept). Whether that is enough is unknown until she opens
+  it again, which on this cadence is ~30 days away. The expensive half, if it is not, is that a
+  50-item plan should probably not open as a questionnaire at all. → no outcome yet
+
 - 2026-12-19 · nightly · **A shift she has already logged now says, at rest, that the app
   disagrees about its pay type.** The weekend offer has lived in the sheet's footer since §68 and
   structurally cannot reach a saved row — `list.length>0 && !editing` silences it on any populated

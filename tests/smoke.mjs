@@ -144,6 +144,7 @@ const SECTIONS = [
   [83, 'the overtime paragraph stops stating the app\u2019s guess as her history'],
   [84, 'a lit weekend chip can still be the wrong half of the pair'],
   [85, 'the saved row says, at rest, that the app disagrees about its pay type'],
+  [86, 'the import stepper names the size of the plan and offers one tap to the decision'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -14744,6 +14745,292 @@ const run = async () => {
     ok('85 row-at-rest: no page errors across section 85', real85.length === 0, real85[0] || '');
   }
 
+  /* ---- 86. the import stepper says how big the plan is, and offers one tap to the decision --
+   *
+   * The pulse found this, not a persona, and it is three visits deep on the ONE real account.
+   * Her last three sessions are byte-identical in shape — `ics_sync_done` → `ics_sync_result
+   * {changes, nursegrid}` → `session_end`, staying 4s (11-15), 41s (11-19) and 5s (12-19), with
+   * `shifts:69` unchanged across all three and **zero `ics_import_done` since 2026-10-10**. The
+   * 12-19 feed carried 85 events and built `classify:51` in `cards:8`. So the substitution half
+   * of the positioning is dead in the field: her schedule has been frozen for 34+ days while the
+   * feed keeps offering ~50 entries, one questionnaire card at a time.
+   *
+   * Measured here before anything was written, at both widths: card 1 reads `Import schedule /
+   * 1 of 9 / 9 shifts like Mon, Dec 21 · 6:00 AM · 12h / What kind of shift is this?` over seven
+   * chips and `Next`. Nothing on it says **51**; nothing says the chip is **already chosen**; and
+   * the card that does say what will happen (`Add 51 shifts…`) is **eight taps away**. "1 of 9"
+   * counts QUESTIONS, which is why it reads as a short form rather than an unknown one.
+   *
+   * Three changes, one feature: the progress line names the entries behind the questions, the
+   * first card carries the route to the summary, and the summary names the pay types it is about
+   * to accept. That third part is what makes the second honest — a jump to an uninformative
+   * summary is worse than no jump at all.
+   *
+   * THE SAFETY PROPERTY, and row D is what holds it: every card arrives ALREADY answered
+   * (`answers` is seeded with `icsDefaultAnswer(g)` for every group at both mount sites), so
+   * tapping `Next` eight times without touching a chip commits exactly what the jump commits.
+   * Row D asserts the two summaries are the SAME STRING rather than merely that each says
+   * something, because a jump that reached a different plan would be a data change wearing a
+   * navigation change's clothes (hard line 4). Row E is the other half: the jump writes nothing,
+   * read off the persisted blob rather than off the sheet.
+   *
+   * Display only (Invariant 3): nothing is computed, the mix is `g.items.length` summed per
+   * answered type, the extracted core is byte-identical, and row I pins the mix line as carrying
+   * no `$` — what those 51 shifts are WORTH is `periodPaycheck` and stays out of the nightly.
+   *
+   * Zero height cost, which is not a nicety here: at 320x568 the classify sheet is **514px of a
+   * 522px cap** (`max-height:92dvh`), so a lead line of its own would push `Next` out of the
+   * drawn window. Row G reads that as "the sheet still does not scroll" at both widths, which is
+   * what break 5 (the obvious implementation — the size on its own line) turns red.
+   */
+  if (want(86)) {
+    const err86 = [];
+    const F86 = 'https://app.nursegrid.com/calendars/86/6f1c8e2a-0000-4a11-9c33-aaaaaaaaaaaa';
+    const dk86 = (n) => { const d = new Date(); d.setDate(d.getDate() + n);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+    const st86 = (n) => dk86(n).replace(/-/g, '');
+    const ve86 = (uid, n, from, to) => ['BEGIN:VEVENT', `UID:${uid}`,
+      `DTSTART:${st86(n)}T${from}00Z`, `DTEND:${st86(n)}T${to}00Z`, 'SUMMARY:ICU', 'END:VEVENT'];
+    /* Her shape, reproduced: 51 new entries collapsing to 8 cards. Four start/length shapes over
+       ~80 days, so weekend-ness splits each into its own group and the count is a real 8 rather
+       than a fixture tuned to it. */
+    const SHAPES86 = [['1100', '2300'], ['2300', '1100'], ['1200', '2000'], ['0700', '1900']];
+    const evs86 = []; let made86 = 0, n86 = 2;
+    while (made86 < 51) {
+      const [a, b] = SHAPES86[made86 % SHAPES86.length];
+      evs86.push(...ve86(`ng86-new-${made86}`, n86, a, b));
+      made86 += 1; n86 += 1; if (n86 > 84) n86 = 2 + (made86 % 3);
+    }
+    const FEED86 = ['BEGIN:VCALENDAR', 'VERSION:2.0', ...evs86, 'END:VCALENDAR'].join('\r\n');
+    /* A one-group feed for the CONTROL (row H): with a single question `Next` already reads
+       "Review", so the jump would save no tap and must not be offered. */
+    const FEED86_ONE = ['BEGIN:VCALENDAR', 'VERSION:2.0', ...ve86('ng86-solo', 7, '1100', '2300'), 'END:VCALENDAR'].join('\r\n');
+
+    const stub86 = (page, body, feedUrl) => page.addInitScript(([b, f]) => {
+      window.__ev = [];
+      const A = { user: { id: '11111111-1111-4111-8111-111111111111', email: 'a@example.com' },
+        access_token: 'a', refresh_token: 'a' };
+      let real;
+      Object.defineProperty(window, 'supabase', { configurable: true,
+        get() { return real; },
+        set(v) {
+          if (v && v.createClient) {
+            const orig = v.createClient.bind(v);
+            v.createClient = (...a) => {
+              const c = orig(...a);
+              try {
+                c.auth.getSession = async () => ({ data: { session: A }, error: null });
+                c.auth.onAuthStateChange = () => ({ data: { subscription: { unsubscribe() {} } } });
+                c.from = (table) => {
+                  const q = { _op: 'select' };
+                  for (const m of ['select', 'eq', 'order', 'limit', 'maybeSingle', 'single', 'update', 'delete']) q[m] = () => q;
+                  q.insert = (row) => { q._op = 'insert'; if (table === 'events') window.__ev.push(row); return q; };
+                  q.upsert = () => { q._op = 'upsert'; return q; };
+                  q.then = (res, rej) => {
+                    if (q._op !== 'select') return Promise.resolve({ error: null }).then(res, rej);
+                    if (table === 'ical_subscriptions') {
+                      return Promise.resolve({ data: { ical_url: f, provider: 'nursegrid', last_synced: null }, error: null }).then(res, rej);
+                    }
+                    return Promise.resolve({ data: null, error: { code: 'PGRST116', message: 'no row' } }).then(res, rej);
+                  };
+                  return q;
+                };
+                Object.defineProperty(c, 'functions', {
+                  value: { invoke: async () => ({ data: b, error: null }) }, configurable: true });
+              } catch (_) {}
+              return c;
+            };
+          }
+          real = v;
+        } });
+    }, [body, feedUrl]);
+
+    /* Opens the stepper on a given viewport and returns a driver. The sheet animates up from
+       translateY(40px) over .26s, so every geometry read here waits it out (section 69's lesson). */
+    const open86 = async (w, h, body = FEED86) => {
+      const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1,
+        isMobile: true, hasTouch: true, timezoneId: 'America/New_York',
+        userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' });
+      const page = await ctx.newPage();
+      if (STEP_TIMEOUT) { page.setDefaultTimeout(STEP_TIMEOUT); page.setDefaultNavigationTimeout(30000); }
+      page.on('pageerror', (e) => err86.push(e.message));
+      await page.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+        [STORAGE_KEY, { ...SEEDED_STATE, baseRate: 62 }]);
+      await stub86(page, body, F86);
+      await page.goto(url, { waitUntil: 'domcontentloaded' });
+      await page.waitForSelector('.avatar', { timeout: 20000 });
+      await page.waitForFunction(() => (window.__ev || []).some((r) => r && r.name === 'ics_sync_done'),
+        null, { timeout: 20000 }).catch(() => {});
+      await page.waitForSelector('.sheet .chips-grid', { timeout: 15000 }).catch(() => {});
+      await page.waitForTimeout(450);
+      return { ctx, page };
+    };
+    /* `force` is not a shortcut here, it is the more faithful gesture: Playwright's actionability
+       wait HANGS for 30s on a control that is drawn but has `pointer-events:none`, which aborts
+       the run, while a real finger lands at that point and whatever is painted there receives it.
+       Measured — break 12 (the jump drawn, labelled and inert) reported 0 red and no tally at all
+       until this stopped waiting, and reds the hit-test row and the one-tap row with it. */
+    const tap86 = async (page, sel) => {
+      const l = page.locator(sel);
+      if (await l.count()) {
+        try { await l.click({ force: true, timeout: 5000 }); } catch (_) { /* reported by the rows */ }
+      }
+    };
+    const sheetText86 = (page) => page.evaluate(() => {
+      const sh = document.querySelector('.sheet');
+      return sh ? sh.innerText.replace(/\s+/g, ' ').trim() : '';
+    });
+
+    for (const [w, h] of [[390, 664], [320, 568]]) {
+      const tag = `@${w}`;
+      const { ctx, page } = await open86(w, h);
+
+      // --- A. the first card names the SIZE of the plan, not just the question count ---------
+      const prog86 = await page.evaluate(() => {
+        const p = document.querySelector('.sheet .prog');
+        return p && p.parentElement ? p.parentElement.innerText.replace(/\s+/g, ' ').trim() : null;
+      });
+      ok(`86 plan size: the first card names the entries behind the questions ${tag}`,
+        prog86 === '1 of 9 · 51 entries', String(prog86));
+
+      // --- F. the mix is DERIVED from her own differential names, and sums to the add count --
+      // (read after the jump, below — the counts come from the same groups either way)
+
+      // --- B. the route is on the FIRST card and nowhere else -------------------------------
+      const skip0 = await page.locator('.sheet .ics-skip').count();
+      await page.locator('.sheet .btn-primary').click();
+      await page.waitForTimeout(200);
+      const skip1 = await page.locator('.sheet .ics-skip').count();
+      const row1 = await page.evaluate(() => {
+        const sh = document.querySelector('.sheet');
+        const row = sh && sh.querySelector('.chips-grid') ? sh.querySelector('.chips-grid').nextElementSibling : null;
+        return row ? [...row.querySelectorAll('button')].map((b) => (b.getAttribute('aria-label') || b.innerText || '').trim()) : null;
+      });
+      ok(`86 plan size: the summary route is on the first question only ${tag}`,
+        skip0 === 1 && skip1 === 0, `card1 ${skip0} / card2 ${skip1}`);
+      // --- J. and cards 2..n keep the row they already had: nothing new beside the primary ---
+      ok(`86 plan size: a later card's button row is untouched — Back and Next, nothing else ${tag}`,
+        JSON.stringify(row1) === JSON.stringify(['Back', 'Next']), JSON.stringify(row1));
+      await ctx.close();
+    }
+
+    /* The remaining rows read at 390 only, because they are about text and persistence rather
+       than geometry; row G below is the one that re-asks a geometry question at both widths. */
+    {
+      const { ctx, page } = await open86(390, 664);
+      // --- C. one tap reaches the decision --------------------------------------------------
+      /* Swallowed through a `.count()` guard, which is sections 50/51's lesson adopted rather
+         than re-learned: a locator matching nothing times out at 30s and ABORTS the run, and an
+         aborted run is not a failed assertion. Measured — break 1 (the jump button deleted
+         outright) reported 2 red and no tally at all until this guard was written, hiding the
+         six rows it really breaks. */
+      await tap86(page, '.sheet .ics-skip');
+      await page.waitForTimeout(350);
+      const jumped = await sheetText86(page);
+      ok('86 plan size: one tap on the first question reaches "Ready to import"',
+        /Ready to import/.test(jumped) && /Add 51 shifts/.test(jumped), jumped.slice(0, 120));
+
+      // --- F. the mix names the types, derived from HER names, summing to the add count ------
+      const mix86 = await page.evaluate(() => {
+        const n = document.querySelector('.sheet .ics-mix');
+        return n ? n.innerText.replace(/\s+/g, ' ').trim() : null;
+      });
+      const nums86 = (mix86 || '').match(/\b(\d+) /g) || [];
+      const sum86 = nums86.reduce((a, x) => a + Number(x.trim()), 0);
+      ok('86 plan size: the summary names what the adds will be priced as, and the parts sum to 51',
+        !!mix86 && sum86 === 51, `${sum86} :: ${mix86}`);
+      /* `Day (regular)` is HER name for `base` — the chip label is `Day`. So this row fails the
+         obvious implementation that prints CHIP_OPTS labels, which is the same resolution
+         movedTypeNote already makes and the one Settings and the Breakdown show her. */
+      ok('86 plan size: it uses her own differential name, not the stepper\'s chip label',
+        /Day \(regular\)/.test(mix86 || ''), String(mix86));
+      // --- I. CONTROL: display only. No figure of its own. ----------------------------------
+      ok('86 plan size: the mix states types and counts and no money — the figure stays in wage core',
+        !!mix86 && !/\$/.test(mix86) && !/\bhrs?\b/.test(mix86), String(mix86));
+
+      // --- E. the jump WROTE NOTHING: read off the persisted blob, not off the sheet ---------
+      /* Past the 500ms save debounce on purpose: read any sooner and a jump that CONFIRMED would
+         still report an empty blob, and this row would be carried entirely by the sheet still
+         being mounted. Measured — break 9 reds both clauses with the wait and only one without. */
+      await page.waitForTimeout(900);
+      const blob86 = await page.evaluate((k) => {
+        try { return JSON.parse(localStorage.getItem(k) || '{}'); } catch (_) { return {}; }
+      }, STORAGE_KEY);
+      const stillOpen = await page.locator('.sheet').count();
+      ok('86 plan size: the jump saved nothing — the sheet is still open and no shift was written',
+        Object.keys(blob86.shifts || {}).length === 0 && stillOpen === 1,
+        `${Object.keys(blob86.shifts || {}).length} days saved / sheet ${stillOpen}`);
+      await ctx.close();
+    }
+
+    // --- D. THE EQUIVALENCE: the jump commits exactly what eight Nexts commit -----------------
+    {
+      const { ctx, page } = await open86(390, 664);
+      for (let i = 0; i < 8; i += 1) {
+        const b = page.locator('.sheet .btn-primary');
+        if (await b.count()) { await b.click(); await page.waitForTimeout(110); }
+      }
+      await page.waitForTimeout(350);
+      const walked = await sheetText86(page);
+      await ctx.close();
+      const { ctx: c2, page: p2 } = await open86(390, 664);
+      await tap86(p2, '.sheet .ics-skip');
+      await p2.waitForTimeout(350);
+      const jumped = await sheetText86(p2);
+      await c2.close();
+      ok('86 plan size: the summary a jump reaches is the SAME STRING eight Nexts reach',
+        walked.length > 60 && walked === jumped,
+        walked === jumped ? `identical, ${walked.length} chars` : `walked: ${walked.slice(0, 90)} || jumped: ${jumped.slice(0, 90)}`);
+    }
+
+    // --- H. CONTROL: a one-question plan is not offered a jump -------------------------------
+    {
+      const { ctx, page } = await open86(390, 664, FEED86_ONE);
+      const skipSolo = await page.locator('.sheet .ics-skip').count();
+      const primary = await page.locator('.sheet .btn-primary').innerText().catch(() => '');
+      ok('86 plan size: CONTROL — one question gets no jump, because Next already reads "Review"',
+        skipSolo === 0 && /Review/.test(primary), `${skipSolo} jump / primary "${primary.trim()}"`);
+      await ctx.close();
+    }
+
+    // --- G. the height budget: the classify sheet still does not scroll at either width -------
+    for (const [w, h] of [[390, 664], [320, 568]]) {
+      const { ctx, page } = await open86(w, h);
+      const g86 = await page.evaluate(() => {
+        const sh = document.querySelector('.sheet');
+        const next = sh && [...sh.querySelectorAll('button.btn-primary')][0];
+        const skip = sh && sh.querySelector('.ics-skip');
+        const r = (n) => n && n.getBoundingClientRect();
+        const nr = r(next), sr = r(skip);
+        return { scrollH: sh.scrollHeight, clientH: sh.clientHeight, vh: innerHeight,
+          nextBottom: nr && nr.bottom, nextTop: nr && nr.top, nextW: nr && Math.round(nr.width),
+          skipW: sr && Math.round(sr.width), skipH: sr && Math.round(sr.height),
+          skipBottom: sr && sr.bottom, skipTop: sr && sr.top,
+          skipHit: sr && document.elementFromPoint(sr.left + sr.width / 2, sr.top + sr.height / 2)?.className,
+          hit: next && document.elementFromPoint(nr.left + nr.width / 2, nr.top + nr.height / 2)?.className };
+      });
+      ok(`86 plan size: the sheet still does not scroll — the size cost it no height @${w}`,
+        g86.scrollH === g86.clientH, `scrollH ${g86.scrollH} / clientH ${g86.clientH}`);
+      /* BOTH controls, hit-tested rather than read off the CSS: a route to the decision that is
+         drawn and whose tap lands on the sheet is section 80's measured defect, and `Next`'s own
+         drawn-ness is close to forced here (it is the sheet's last element child, flush with the
+         bottom padding), so the jump's is the half that can really move. */
+      ok(`86 plan size: both controls are fully drawn and each takes its own tap @${w}`,
+        g86.nextBottom <= g86.vh && g86.nextTop >= 0 && /btn-primary/.test(g86.hit || '')
+        && g86.skipBottom <= g86.vh && g86.skipTop >= 0 && /ics-skip/.test(g86.skipHit || ''),
+        `next [${Math.round(g86.nextTop)},${Math.round(g86.nextBottom)}] hit=${g86.hit}`
+        + ` / jump [${Math.round(g86.skipTop)},${Math.round(g86.skipBottom)}] hit=${g86.skipHit} of ${g86.vh}`);
+      /* The jump is quiet next to the primary: shrink-to-fit, never wider than it, and still a
+         44px target (section 30's floor). */
+      ok(`86 plan size: the jump is a 44px target and never wider than Next @${w}`,
+        g86.skipH >= 44 && g86.skipW < g86.nextW, `skip ${g86.skipW}x${g86.skipH} / next ${g86.nextW}`);
+      await ctx.close();
+    }
+
+    const real86 = err86.filter((e) => !isExpectedNetwork(e));
+    ok('86 plan size: no page errors across section 86', real86.length === 0, real86[0] || '');
+  }
+
 
 
 
@@ -14869,8 +15156,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 84 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 84,
+    ok('roll-call: a full run means all 85 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 85,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58

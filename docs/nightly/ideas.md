@@ -10,6 +10,25 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Open
 
+- [ ] **The import stepper opens on question 1 of 9 and never says it is 51 shifts** —
+  real-user pulse (not a persona) · she opens the app, the NurseGrid sync builds a plan, and the
+  stepper asks an open question about group 1 with no statement of the size, no statement that
+  every answer is already pre-filled from the start times, and no route to the decision except
+  eight taps of `Next` · V5/C5/E2 = 12.5 · added 2026-12-19b from the pulse.
+  **This is the only idea in the pool with production evidence behind it, and it is three visits
+  deep.** Her last three sessions (11-15, 11-19, 12-19) are byte-identical in shape:
+  `ics_sync_done` → `ics_sync_result {changes, nursegrid}` → `session_end`, staying **4s, 41s and
+  5s**, with `shifts:69` unchanged across all three and **zero `ics_import_done` since
+  2026-10-10**. Tonight's feed carried 85 events and built `classify:51` in `cards:8`. So the
+  substitution half of the positioning — replace NurseGrid for schedule — is dead in the field:
+  her BadgeBudget schedule has been frozen for 34+ days while the feed keeps offering her 50-odd
+  entries one questionnaire card at a time.
+  Reproduced in the harness tonight at both widths (`cards:8, classify:51`): card 1 reads
+  `Import schedule / 1 of 9 / 9 shifts like Mon, Dec 21 · 6:00 AM · 12h / What kind of shift is
+  this?` over seven chips and `Next`. Nothing on it says 51, nothing says the chip is already
+  chosen, and the card that does say what will happen (`Add 51 shifts…`) is **eight taps away**.
+  The sheet is **514px of a 522px cap at 320x568**, so the fix has an 8px height budget.
+
 - [ ] **On a small phone the footer is now 39% of the screen** — veteran-charge-val · at 320x568
   the Saturday footer is **222px** of a 568px screen (was 165px), leaving a **300px** window for
   1,238px of sheet — **4.1 screens** of swiping — and at the opening scroll only `Close` and the
