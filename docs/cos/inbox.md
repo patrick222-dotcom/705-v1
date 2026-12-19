@@ -7,6 +7,26 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-19 · nightly · **A shift she has already logged now says, at rest, that the app
+  disagrees about its pay type.** The weekend offer has lived in the sheet's footer since §68 and
+  structurally cannot reach a saved row — `list.length>0 && !editing` silences it on any populated
+  day, and **that reason is still correct** (on such a day its tap re-types the blank draft and the
+  only way to act on it stages a second shift, 24 paid hours on one Saturday). So this was the half
+  that gate was never able to cover, not a bug in it. Measured before anything was written, both
+  widths: a saved `Night ×12h` and a saved `7:00 AM · Night ×12h` Saturday rendered as exactly
+  those strings while the differentials she typed say a weekend chip pays more. The row carries
+  `Weekend night pays more` now, and tapping it opens the edit where the offer already lives.
+  Display only; the extracted core is byte-identical. Blind eval **8 vs a predicted 7**.
+  **Two things for Pat's eye.** (1) The eval's main finding is the FIFTH arrival of one wage-core
+  question in four nights — the app says *"pays more"* and never *how much* — and in its words a
+  confident direction with no figure *"makes it easier to leave on the table than a silent row
+  did"*. Three surfaces (§81, §84, §85) and three independent evals now point at the same session.
+  (2) Tonight's pick was the percent-type differential, and pricing it against the no-wage-core
+  line BEFORE building found a **latent figure-corrupting path**: `differentialsFromStub` writes a
+  dollar delta over whatever type a key carries and skips only `multiplier`, so the paystub reader
+  would reprice a percent differential at `base × (1 + 7.44/100)`. Unreachable today only because
+  nothing can create one; filed with that reason rather than built. #291.
+
 - 2026-12-18b · nightly · **A lit weekend chip can now be told by the clock that it is the wrong
   half of the pair.** `weekendCounterpart` went silent the moment a weekend chip was lit, and that
   gate's recorded reason was *retirement* — a job `weekendSuggestion` already does — so it was

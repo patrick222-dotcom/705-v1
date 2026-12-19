@@ -14675,6 +14675,26 @@ const run = async () => {
       }) : null;
       ok(`85 row-at-rest: G @${w} — the tag's ink is legible on the card it sits on (AA 4.5:1)`,
         typeof contrast85 === 'number' && contrast85 >= 4.5, `${contrast85}:1`);
+      /* L: and can she HEAR it? The tag is text, not a control, so navigating by controls -- the
+         buttons rotor, a swipe through focusables -- never reaches it. Found by the blind eval of
+         this build, which read `role`, `aria-label`, `aria-hidden` and `title` all null on the tag
+         and `Edit Night ×12h shift` on the only control that acts on the row. Built from the SAME
+         `wkRow` as the visible tag, so the two cannot disagree about the chip (section 80), and
+         asserted as a PAIRING -- the suffix is on exactly the rows that carry a tag, which is what
+         makes it derived rather than a second sentence someone has to maintain. */
+      const names85 = openedSat ? await pg.evaluate(() => {
+        const sh = document.querySelector('.sheet.sheet-col');
+        return [...sh.querySelectorAll('.sheet-scroll .row-item')].filter((r) => !r.closest('.sheet-h'))
+          .map((r) => { const b = r.querySelector('.edit-link'), t = r.querySelector('.wk-tag');
+            return { name: b ? b.getAttribute('aria-label') : null,
+              tag: t ? (t.innerText || '').replace(/\s+/g, ' ').trim() : null }; });
+      }) : null;
+      ok(`85 row-at-rest: L @${w} — the Edit control NAMES the better-paying chip, on exactly the tagged rows`,
+        Array.isArray(names85) && names85.length === 4
+        && names85.every((r) => (r.tag === null)
+          ? /\u00d712h shift$/.test(String(r.name))
+          : String(r.name).endsWith(' \u2014 ' + r.tag)),
+        JSON.stringify(names85));
 
       /* F + I: the claim MOVES to the footer, it does not vanish. Tapping the tagged row is the
          whole chain this build exists for -- tag at rest -> row tap (section 72b) -> the real
