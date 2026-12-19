@@ -203,6 +203,11 @@
      thing on the card to hit by accident, not a peer of the primary button. Shrink-to-fit
      keeps the 44px tap target (tests/smoke.mjs 30) while giving a mis-tap far less area. */
   .sheet button.opt{background:transparent;color:#474DA0;border:0;padding:6px 0 0;min-height:44px;font-weight:600;font-size:12px;text-align:left;text-decoration:underline}
+  /* "See the summary" on the import stepper's first question (2026-12-19b). Shrink-to-fit in the
+     Back slot, so it costs the card no height at all -- at 320x568 that sheet is 514px of a
+     522px cap. Quiet next to the primary button: this is the route to the decision, not the
+     decision. */
+  .sheet button.ics-skip{flex:0 0 auto;background:transparent;color:#474DA0;border:1px solid rgba(71,77,160,.34);border-radius:13px;padding:0 13px;min-height:44px;height:49px;font-weight:600;font-size:12.5px;white-space:nowrap}
   .sheet .opt-done{font-size:12px;color:var(--muted-2);line-height:1.45;padding-top:12px}
   /* An exhausted cloud LOAD, not a failed save — see the `cloudLoad` state. Danger palette on
      purpose: nothing she types is being kept while this is up, which is worse than the stale-row
@@ -5296,6 +5301,14 @@ function App(){
   const icsAnswer = (key,val)=> setIcsImport(prev=> prev && ({...prev, answers:{...prev.answers, [key]:val}}));
   const icsNext = ()=> setIcsImport(prev=> prev && ({...prev, stepIdx: Math.min(prev.groups.length, prev.stepIdx+1)}));
   const icsBack = ()=> setIcsImport(prev=> prev && ({...prev, stepIdx: Math.max(0, prev.stepIdx-1)}));
+  /* Jump straight to the "Ready to import" card (2026-12-19b). Every card arrives ALREADY
+     answered -- `answers` is seeded with icsDefaultAnswer(g) for every group at both mount sites
+     -- so tapping Next through the questionnaire without touching a chip commits exactly what
+     this jump commits. It writes nothing: the summary still needs Confirm, and its own Back walks
+     into the last card. Measured reason, from the one real account: three visits in a row
+     (11-15, 11-19, 12-19) each opened a 50-odd-item plan and ended in 4s, 41s and 5s with
+     `shifts:69` unchanged and no ics_import_done since 2026-10-10. */
+  const icsJumpToReview = ()=> setIcsImport(prev=> prev && ({...prev, stepIdx: prev.groups.length}));
   const icsDismissNotices = ()=> setIcsImport(prev=> prev && ({...prev, dropNotice:''}));
   const icsCancelImport = ()=> setIcsImport(null);
   /* Already-imported entries that look like time off rather than a shift (longSyncedShifts).
@@ -6277,7 +6290,7 @@ function App(){
 
       {icsImport &&
         <IcsImportSheet state={icsImport} differentials={differentials}
-          onAnswer={icsAnswer} onBack={icsBack} onNext={icsNext}
+          onAnswer={icsAnswer} onBack={icsBack} onNext={icsNext} onJump={icsJumpToReview}
           onConfirm={icsConfirmImport} onCancel={icsCancelImport} onDismissNotices={icsDismissNotices}
           syncManualOnly={syncManualOnly}
           onManualOnly={icalSub ? ()=>{
@@ -6436,7 +6449,7 @@ function fmtShiftUpdate(u){
   if((u.prevStart||null)!==(u.start||null)) parts.push(`${ps||'no start time'} → ${ns||'no start time'}`);
   return parts.join(', ');
 }
-function IcsImportSheet({state,differentials,onAnswer,onBack,onNext,onConfirm,onCancel,onDismissNotices,syncManualOnly,onManualOnly}){
+function IcsImportSheet({state,differentials,onAnswer,onBack,onNext,onJump,onConfirm,onCancel,onDismissNotices,syncManualOnly,onManualOnly}){
   const {groups,toUpdate,answers,stepIdx,dropNotice} = state;
   /* Local, because the prop flips to true the moment she taps and the button would vanish with
      no acknowledgement. This remembers that the tap happened HERE, so the card can say so. */
@@ -6447,6 +6460,11 @@ function IcsImportSheet({state,differentials,onAnswer,onBack,onNext,onConfirm,on
   useEscape(onCancel);
   const total = groups.length;
   const isFinal = stepIdx >= total;
+  /* How many calendar ENTRIES this questionnaire is about -- `cards` collapses same-shape events,
+     so "1 of 9" is a count of questions and says nothing about the size of the plan. Her 12-19
+     sync was 8 cards over 51 entries. Rows, never money: this is `g.items.length` summed. */
+  const itemTotal = groups.reduce((n,g)=> n + g.items.length, 0);
+  const isShiftKey = k => k!=='skip' && k!=='event';
   /* 'event' and 'skip' are both "this isn't a shift" answers, and BOTH are remembered by uid so the
      app-open sync never re-asks: 'event' keeps it visible on the calendar (wage-neutral), 'skip'
      hides it entirely. Without them, one personal appointment reopens this stepper every launch. */
@@ -6466,7 +6484,7 @@ function IcsImportSheet({state,differentials,onAnswer,onBack,onNext,onConfirm,on
   );
 
   if(isFinal){
-    const isShift = k => k!=='skip' && k!=='event';
+    const isShift = isShiftKey;
     const toAdd = groups.reduce((n,g)=> n + (isShift(answers[g.key]) ? g.items.length : 0), 0);
     const toSkip = groups.reduce((n,g)=> n + (answers[g.key]==='skip' ? g.items.length : 0), 0);
     const toShow = groups.reduce((n,g)=> n + (answers[g.key]==='event' ? g.items.length : 0), 0);
@@ -6506,6 +6524,28 @@ function IcsImportSheet({state,differentials,onAnswer,onBack,onNext,onConfirm,on
       + ' the pay type you picked'
       + (movedTypes.length ? ' \u2014 ' + movedTypes.slice(0,3).join(', ') + (movedTypes.length>3 ? ' and more' : '') : '')
       + '. Check it still fits the new day.';
+    /* What the 51 will be PRICED as, by type (2026-12-19b). `Add 51 shifts?` is the only thing
+       this card has ever said about them, and with the questionnaire now skippable in one tap
+       that sentence is no longer enough on its own: she can reach Confirm without having seen a
+       single chip, so the card has to name what it is about to accept on her behalf.
+       Counts of ROWS, never money -- `g.items.length` summed per answered type, with her own
+       differential name first and the chip label as the fallback, exactly as movedTypeNote
+       resolves it (Settings and the Breakdown show her that name, and she can rename it).
+       Rendered whenever there is anything to add, not only after a jump: a walker who tapped
+       Next eight times benefits from the same tally, and "did she jump" is state this component
+       does not have and should not grow. */
+    const mix = [];
+    groups.forEach(g=>{
+      const k = answers[g.key];
+      if(!isShift(k)) return;
+      const d = differentials && differentials[k];
+      const chip = CHIP_OPTS.find(o=>o[0]===k);
+      const lab = (d && d.name) || (chip && chip[1]) || k;
+      const hit = mix.find(m=>m.label===lab);
+      if(hit) hit.n += g.items.length; else mix.push({label:lab, n:g.items.length});
+    });
+    mix.sort((a,b)=> b.n-a.n);
+    const mixNote = mix.length ? mix.map(m=>`${m.n} ${m.label}`).join(', ') : '';
     const clauses = [];
     if(toAdd>0) clauses.push(`add ${toAdd} ${toAdd===1?'shift':'shifts'}`);
     if(toUpdate.length>0) clauses.push(`update ${toUpdate.length} that changed`);
@@ -6525,6 +6565,13 @@ function IcsImportSheet({state,differentials,onAnswer,onBack,onNext,onConfirm,on
             {sentence}
             {toSkip>0 && ` (${toSkip} ignored)`}
           </p>
+          {/* The pay types the adds will carry, so Confirm is never a blind tap (2026-12-19b).
+              Above the removals/updates blocks because it is about the shifts being ADDED, which
+              is the first clause of the sentence it sits under. */}
+          {mixNote &&
+            <div className="ics-mix" style={{fontSize:12.5,color:'var(--muted-2)',lineHeight:1.5,margin:'0 0 20px'}}>
+              Adding: {mixNote} — set from each start time. Tap &lsquo;&lsaquo;&rsquo; to change any of them.
+            </div>}
           {/* Removals delete logged shifts, so they are spelled out by date rather than folded
               into the count — this is the only destructive thing the stepper does. */}
           {removals.length>0 &&
@@ -6586,7 +6633,11 @@ function IcsImportSheet({state,differentials,onAnswer,onBack,onNext,onConfirm,on
         {noticeBanner}
         <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:18}}>
           <div className="prog"><i style={{width:((stepIdx+1)/(total+1)*100)+'%'}}></i></div>
-          <span style={{fontSize:12,fontWeight:600,color:'var(--muted-2)',flex:'0 0 auto'}}>{stepIdx+1} of {total+1}</span>
+          {/* "1 of 9" counts QUESTIONS. The plan behind them was 51 entries on her 12-19 sync and
+              nothing on this card said so, which is the difference between a short form and an
+              unknown one. Appended rather than given its own line: the sheet is 514px of a 522px
+              cap at 320x568, so this card's height budget is 8px. */}
+          <span style={{fontSize:12,fontWeight:600,color:'var(--muted-2)',flex:'0 0 auto'}}>{stepIdx+1} of {total+1} &middot; {itemTotal} {itemTotal===1?'entry':'entries'}</span>
         </div>
         <div className="display" style={{fontWeight:700,fontSize:19,marginBottom:6}}>{groupLabel(g)}</div>
         <div style={{fontSize:13.5,color:'var(--muted)',marginBottom:18}}>
@@ -6607,8 +6658,17 @@ function IcsImportSheet({state,differentials,onAnswer,onBack,onNext,onConfirm,on
             </button>
           ))}
         </div>
+        {/* On the FIRST card only, and only while there is more than one question, the empty Back
+            slot carries the route to the decision (2026-12-19b). It takes the Back slot rather
+            than sitting beside Next as a new control, so cards 2..n keep the exact row they have
+            today and nothing new is ever adjacent to the primary button. Non-destructive by
+            construction: it writes nothing, the summary still needs Confirm, and that card's own
+            Back lands on the last question. Gated on total>1 because with one question Next
+            already reads "Review" and the jump would save no tap at all. */}
         <div style={{display:'flex',gap:10}}>
           {stepIdx>0 && <button className="back" style={{width:44,height:44}} onClick={onBack} aria-label="Back">‹</button>}
+          {stepIdx===0 && total>1 && onJump &&
+            <button className="ics-skip" onClick={onJump}>See the summary</button>}
           <button className="btn btn-primary" style={{flex:1}} onClick={onNext}>{stepIdx+1===total ? 'Review':'Next'}</button>
         </div>
       </div>

@@ -214,8 +214,57 @@ never looks at `rule.days`, and the Breakdown's label is the hard-coded string `
 they are dead data, not because the suite is blind**, so the mutations are on the literals the
 engine really reads (all four caught) and anyone who "fixes" the 8/80 threshold in the obvious
 place changes nothing. Five deliberate breaks, measured in both directions |
-| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1487 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
-§80, §81, §82, §84 and §85 (read "1,460" until §85 gave the SAVED ROW the same answer at rest
+| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1507 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
+§80, §81, §82, §84, §85 and §86 (read "1,487" until §86 told the import stepper's first card how
+big the plan behind it is 2026-12-19b — **the PULSE found this one, not a persona, and it is three
+visits deep on the ONE real account**: her last three sessions are identical in shape
+(`ics_sync_done` → `ics_sync_result {changes, nursegrid}` → `session_end`), staying **4s on 11-15,
+41s on 11-19 and 5s on 12-19**, with `shifts:69` unchanged across all three and **zero
+`ics_import_done` since 2026-10-10**. The 12-19 feed carried 85 events and built `classify:51` in
+`cards:8`. So the **substitution half of the positioning is dead in the field** — her BadgeBudget
+schedule has been frozen for 34+ days while the feed keeps offering ~50 entries, one questionnaire
+card at a time. Reproduced here at both widths before anything was written: card 1 reads
+`Import schedule / 1 of 9 / 9 shifts like Mon, Dec 21 · 6:00 AM · 12h / What kind of shift is
+this?` over seven chips and `Next`. **Nothing on it says 51**, nothing says the chip is **already
+chosen** — `answers` is seeded with `icsDefaultAnswer(g)` for every group at both mount sites — and
+the card that does say what will happen (`Add 51 shifts?`) is **eight taps away**. "1 of 9" counts
+QUESTIONS, which is the difference between a short form and an unknown one. Three changes, one
+feature: the progress line names the entries behind the questions, the first card carries the route
+to the summary, and the summary names the pay types it is about to accept — and that third part is
+what makes the second honest, because a jump to an uninformative summary is worse than no jump.
+**The safety property is the headline row**: every card arrives already answered, so eight `Next`
+taps without touching a chip commit exactly what the jump commits, and row D asserts the two
+summaries are the **SAME STRING** rather than that each says something — a jump reaching a
+different plan would be a data change wearing a navigation change's clothes (hard line 4). Break 10
+is that edit (`answers:{}` on the way through) and reds D with the mix row. Row E is the other
+half, read off the **persisted blob** past the 500ms save debounce rather than off the sheet: the
+jump writes nothing, Confirm is still hers. Break 9 — the jump wired to `onConfirm`, a write
+wearing navigation's clothes — reds six rows including both of E's clauses, and only one of them
+before the debounce wait was added. Display only (Invariant 3): the mix is `g.items.length` summed
+per answered type, resolved through **her own differential name** first exactly as `movedTypeNote`
+does (break 6, printing the stepper's chip label, reds that row alone — the fixture reads
+`28 Day (regular)` where the chip says `Day`), the extracted core is **byte-identical**, and row I
+pins the mix as carrying no `$` and no hours count, so the wage-core-creep direction fails in this
+band and nowhere else (break 8 reds it and the sum row). **Zero height cost, and that is a
+constraint rather than a nicety**: at 320x568 the classify sheet is **514px of a 522px cap**
+(`max-height:92dvh`), so the size rides the progress row rather than taking a line of its own —
+after, the sheet is **479px at 390 and 514px at 320, byte-identical to before**, and break 4 (the
+obvious implementation, the size on its own line) reds the no-scroll row at 320 alone at
+`scrollH 546 / clientH 523`. The route takes the **empty Back slot** on card 1 only, so cards 2..n
+keep the exact row they have today and nothing new is ever adjacent to the primary button (break 2,
+offering it on every card, reds the gate row and the untouched-row row at both widths); it is gated
+on `total>1` because with one question `Next` already reads "Review" and the jump would save no tap
+(break 3 reds that CONTROL alone). Twenty assertions, **twelve measured breaks**, every row covered
+by at least one, one of them a CONTROL. **Two breaks were findings about the ASSERTIONS rather than
+about the app, and both are §50/§51's lesson arriving by doors that guard did not cover.** Break 1
+(the jump deleted outright) reported **2 red and no tally at all** — the run ABORTED on a 30s
+locator timeout, and an aborted run is not a failed assertion; swallowed through a `.count()` guard
+it reds **11**. Then break 12 (the jump drawn, labelled and **INERT** — one `pointer-events:none`
+declaration, with nothing visual saying so) did the same thing for a different reason: `.count()`
+guards PRESENCE, not **actionability**, so Playwright's own wait hung and the section reported
+**0 red**. The tap is `force`d now, which is the more faithful gesture rather than a shortcut — a
+real finger lands at that point and whatever is painted there receives it — and break 12 reds
+**7**, §80's measured defect caught on a new control; read "1,460" until §85 gave the SAVED ROW the same answer at rest
 2026-12-19 — the footer offer has been the only voice on this question since §68, and it
 structurally cannot reach a row she has already logged: `list.length>0 && !editing` silences it on
 any populated day, for a reason that is still good — on such a day its tap re-types the blank
