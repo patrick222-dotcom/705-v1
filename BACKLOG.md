@@ -7835,6 +7835,17 @@ positioning (sync, paycheck) are failing her in them.
   Saturday goes `+$744 / +$579` → `+$942 / +$733`, **+$154 take-home from one tap**, and the app
   states none of it. So the ask now has two measurements six builds apart and is the highest-value
   wage-core item the nightly keeps bouncing off.
+  **Re-confirmed a THIRD time 2026-12-19, by the blind eval of §85, and this is the one that moves
+  its priority**: that build put the claim on the SAVED ROW, so the direction now reaches her
+  without a tap while the magnitude still needs three — tap the row, tap the offer, and have
+  memorised the figure before the card replaced it. The eval scored §85 **8 against a predicted
+  7** and named this as the single reason it is not higher, in words worth keeping: *"it says 'pays
+  more' and never says how much, which I had to extract with two more taps"*, and *"'which pays
+  most' is a number, and the app already knows it."* Measured on the row surface, `night` 12h at a
+  $62 base with a 7:00 PM start: `+$864 / +$673` → `+$942 / +$733`, **+$78 gross, +$60 take-home**.
+  Its own observation about the cost of shipping the direction alone: a confident *"pays more"*
+  with no figure *"makes it easier to leave on the table than a silent row did"*. Three surfaces
+  (§81, §84, §85) and three evals have now converged on one wage-core session.
 
 - [ ] **The weekend offer is silent when the honest correction would LOWER the figure** (P2 ·
   wage-core · found 2026-12-15 by the blind eval of §77, re-found 2026-12-18b by the blind eval of

@@ -7405,10 +7405,21 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
                   {/* Correcting a shift used to mean Remove + retype all four taps, which lost its
                       start time and told the feed to stop tracking it. This loads the row into the
                       controls below; the row itself is not touched until she saves. */}
+                  {/* The tag above is TEXT, not a control, so a screen-reader user navigating by
+                      controls -- the buttons rotor, a swipe through focusables -- never meets it:
+                      this region's focusables are `Close`, `Edit <type> ×Nh shift` and
+                      `Remove <type> ×Nh shift`, and not one of them named the better-paying chip.
+                      Found by the blind eval of this very build, and it is the same hole section
+                      81's eval closed one surface over. The control that ACTS on the row names
+                      what is on it, built from the SAME `wkRow`, so the two cannot disagree about
+                      the chip (section 80's rule about a second copy). Deliberately not on
+                      `Remove`: naming a better-paying type on a destructive control is an
+                      invitation to the wrong button. */}
                   {s.id!==editingId &&
                     <button className="edit-link"
                       onClick={e=>{ e.stopPropagation(); startEdit(s); }}
-                      aria-label={'Edit '+(differentials[s.shiftType]?.name||s.shiftType)+' ×'+s.hours+'h shift'}>Edit</button>}
+                      aria-label={'Edit '+(differentials[s.shiftType]?.name||s.shiftType)+' ×'+s.hours+'h shift'
+                        +(wkRow ? ' — '+wkRow.name+' pays more' : '')}>Edit</button>}
                   {/* `stopPropagation` is load-bearing, not hygiene, and it was MEASURED: without it
                       the tap bubbles to the row, `startEdit` runs on the shift just deleted, the
                       draft is pre-filled with it, `draftIsPristine` goes false, `commitDraft` flips

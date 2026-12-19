@@ -151,9 +151,36 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   straight time"* — two terms a first-year nurse would have to google, directly above the plain
   sentence this build added.
 
+- [ ] **The day sheet's shift row runs out of width at 320, and the tag made it visible** —
+  per-diem-priya · the row is two flex spans and the left one does not shrink below min-content,
+  so at 320 `Edit [192,169,232,213]` and `Remove [226,169,291,213]` **already overlap by 6px** on a
+  default UNTAGGED row, and §85's tag is the only node in that row whose width is user-data-driven:
+  rename `weekend-eve` to a 42-character label and the tag wraps to three lines, the row grows
+  **69px → 99px**, and the tag's right edge (200) crosses `Edit`'s left (192) · V2/C5/E2 = 5 · added
+  2026-12-19 (blind eval of §85, which verified it and graded it cosmetic). **Nothing is stolen and
+  that was hit-tested, not assumed**: `elementFromPoint` at `Edit`'s centre, at 8% from its left and
+  at its top-left all return `BUTTON.edit-link`, and a real `mouse.click` still opens the edit. So
+  this is a layout debt item, not a defect, and it is filed rather than fixed because the obvious
+  one-declaration repairs (`minWidth:0` on the left span, `overflowWrap:'anywhere'` on the tag)
+  change wrap behaviour for every row and would need the ~30 geometry rows across §68–§85 re-read.
+  Note before building: the 6px is PRE-EXISTING and is the half that matters, since every nurse
+  has it and only a long rename reaches the other.
+
+- [ ] **Right after she banks a corrected shift, the card prices a shift that does not exist** —
+  per-diem-priya · save the weekend correction, reopen the day, and the pinned card reads
+  `This shift adds +$864 gross · about +$673 take-home` — the blank ADD draft, defaulting to `Night`
+  on a Saturday — so the first figure she sees after banking the $733 one is the $673 one, for a
+  shift nobody logged · V3/C4/E2 = 6 · added 2026-12-19 (blind eval of §85, flagged by it as
+  pre-existing rather than scored). Verified as by-design rather than broken: `list.length>0 &&
+  !editing` suppresses the footer offer there for the 24-paid-hours reason (§68), and §85's tag
+  correctly retires on the now-weekend row, so the screen is consistent and still misleading.
+  Check first: the honest fixes are a quieter heading for a pristine draft or no card until she
+  touches a control, both of which are display — anything that RE-PRICES the blank draft by day is
+  `firstActiveShiftType`, which Invariant 3 names.
+
 ## Shipped / dropped (newest first, max 30 lines)
 
-- [x] _(2026-12-19: the saved row says AT REST that the app disagrees about its pay type, eval PENDING vs
+- [x] _(2026-12-19: the saved row says AT REST that the app disagrees about its pay type, eval 8 vs
   predicted 7 — §85; **bet**: "I opened the Saturday I'd already logged and the row itself told me
   Weekend night pays more — I hadn't even tapped anything yet." The footer offer cannot reach a
   saved row by design, so this is the half that gate was never able to cover, closed with

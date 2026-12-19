@@ -214,7 +214,7 @@ never looks at `rule.days`, and the Breakdown's label is the hard-coded string `
 they are dead data, not because the suite is blind**, so the mutations are on the literals the
 engine really reads (all four caught) and anyone who "fixes" the 8/80 threshold in the obvious
 place changes nothing. Five deliberate breaks, measured in both directions |
-| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1485 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
+| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1487 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
 §80, §81, §82, §84 and §85 (read "1,460" until §85 gave the SAVED ROW the same answer at rest
 2026-12-19 — the footer offer has been the only voice on this question since §68, and it
 structurally cannot reach a row she has already logged: `list.length>0 && !editing` silences it on
@@ -263,7 +263,38 @@ one CONTROL had no break that could red it until one was written for it:** row C
 clock AGREES is silent) is held by `k===shiftType` AND by the pays-more comparison, so every
 single-clause break left it green — the same shape §84 break 5 found one surface over, where
 deleting `k===shiftType` alone failed **zero** rows. Break 12 is the COMBINED edit (the early
-return dropped and clause K relaxed to `>=`), and it reds C at both widths; read "1,435" until §84
+return dropped and clause K relaxed to `>=`), and it reds C at both widths. 
+**The blind eval scored it 8 against a predicted 7 — beating the prediction for the second time in
+three nights — and its two findings split cleanly on Invariant 3.** The first was FILED rather
+than fixed and is now that item's THIRD independent confirmation (`BACKLOG.md` → *Needs a
+dedicated session*): the tag states a DIRECTION and never a magnitude, so *"which pays most"*
+still takes three taps and a memory test — tap the row, tap the offer, and have memorised `+$673`
+before the card **replaces** it with `+$733` (**+$78 gross / +$60 take-home**, measured on the row
+surface at a $62 base). Its own sentence is the sharpest thing said about this build: a confident
+*"pays more"* with no figure *"makes it easier to leave on the table than a silent row did"*.
+Naming the delta is `shiftGross`/`keepRatio` differenced across two types and printed, which is
+the one thing the nightly may not ship. **The second was fixed the same night and is an a11y hole
+this build created**: the tag is TEXT, not a control, so a screen-reader user navigating by
+controls — the buttons rotor, a swipe through focusables — never meets it. The eval read `role`,
+`aria-label`, `aria-hidden` and `title` all **null** on the tag, and this region's only focusables
+are `Close`, `Edit Night ×12h shift` and `Remove Night ×12h shift`, not one of which named the
+better-paying chip. The control that ACTS on the row names what is on it now, built from the SAME
+`wkRow`, so the two cannot disagree (§80's rule about a second copy) — and deliberately **not** on
+`Remove`, because naming a better-paying type on a destructive control is an invitation to the
+wrong button. Row L asserts it as a **PAIRING** rather than as a presence (the suffix sits on
+exactly the rows carrying a tag), which is what makes it derived: **break 13** drops the clause
+and **break 14** is the "say it always" tidy, and each reds row L at both widths alone. The eval's
+two remaining findings were verified and filed rather than fixed, both in `docs/nightly/ideas.md`:
+an **8px box overlap** between the tag and `Edit` at 320 when a differential is renamed to 42
+characters (the row grows 69px → 99px) — graded cosmetic by the eval itself, which hit-tested
+`Edit` at three points and got `BUTTON.edit-link` from all of them, and whose PRE-EXISTING half is
+the one that matters, since `Edit` and `Remove` already overlap by **6px** at 320 on a default
+untagged row; and the blank add draft pricing `+$864 / +$673` for a shift that does not exist
+right after she banks the corrected one, which is `list.length>0 && !editing` behaving exactly as
+§68 intends and still misleading. Fourteen breaks measured in all, and **all fourteen were re-run
+after the a11y clause landed** (the 12-09b rule) — break 1 reds 16 rows now rather than 14,
+because row L fails on a build where `wkRow` still resolves and the tag is gone.
+ read "1,435" until §84
 let the CLOCK tell a lit weekend chip it is the wrong half of the pair 2026-12-18b — `weekendCounterpart` returned null the moment a weekend chip was lit, and that gate’s recorded reason was **retirement**, which `weekendSuggestion` already holds on its own: measured, deleting the early return `k===shiftType` fails **zero** assertions, because the offered chip and the lit chip are then the SAME stored record and the pays-more test is `x > x` — so the gate was refusing a case it was never written to refuse, the **fourth** night running that the binding constraint was a recorded reason that had outlived the thing it described. Measured before anything was written, on Sat 2026-09-05: she taps `Weekend day` — the obvious chip on a Saturday, and the one its own label invites — and types her real **7:00 PM** start; the sheet reads `+$882 gross · about +$687 take-home` with `.wk-hint` **null**, while `Weekend night` is both the chip the clock names and the one that pays, at `+$942 / +$733`. **$60 gross and $46 take-home per shift**, with the app holding both facts — and since §77 pinned that sentence 16px from the figure, its SILENCE reads as *"we checked, Weekend day is right"*. `inferShiftType` is reused rather than restated (>=19 or <5 is a night), so no new threshold is invented and §68’s four boundary rows still hold. **The narrowness is the whole safety argument and row C is what holds it**: a lit weekend chip gets an answer ONLY from the clock — with no start there is no evidence the other half is right, and guessing is worse than silence, the same ruling Holiday still gets. The obvious over-reach is putting the pair into `WEEKEND_COUNTERPART` itself, which passes every row in §84 **except** C and the two FLOORs and fails §68’s own no-start controls — two of which were **cheap probes added here**, because on the default numbers `weekend-day` (+$11.50) pays less than `weekend-eve` (+$16.50), so the pays-more clause refuses a widened map for the wrong reason and masks it, which is the masking §68 already measured twice at 41/0. Display only (Invariant 3): the same button calling the same `setType` the chips call, `weekendSuggestion` compares two stored `amount`s of the same `type` and prices nothing, the extracted core is **byte-identical**, and row P pins the figure as BYTE-IDENTICAL before and after the offer appears while row Q pins the strip as carrying no `$` and no hours count of its own — so the wage-core-creep direction fails in this band and nowhere else (break 12, the time input’s `onChange` calling `setType`, reds both at both widths). **Clause K is untouched and that is deliberate**: the correction that pays LESS stays silent (row E, `Weekend night` lit on a 7:00 AM Saturday), because saying *"this is priced too high"* means naming the lower figure, which is Invariant 3 and stays in `BACKLOG.md`. Twenty-five assertions, **twelve measured breaks**, every substantive row covered, nine of them CONTROLS and two FLOORs. **One break was a finding about my own CLAIM rather than about the app**, and it is the 12-13b rule arriving by the zero-rows door: break 5 deleted `k===shiftType`, the clause both this file and §84’s own comment named as what retires the offer, and it failed **zero** rows — the comparison is what holds termination and the early return is defence in depth, load-bearing only if that test is ever relaxed to `>=` (the plausible *"offer it even when equal"* tidy). Both comments were corrected and the break is now the COMBINED edit, which reds exactly rows D, J and L. **And two §68 rows had their premise changed by this build, which was done out loud rather than quietly**: the lit-weekend pair WITH a start moved out of §68’s *"a start never talks the hint past..."* control into §84, where both directions are asserted, while the weekday and Holiday silences in that row are untouched. `shift_weekend_hint` carries **`swap:true`** on this path — absent otherwise, the `app_open`/`fresh` rule — because it is the only way to tell it apart from §68’s original offer, which also carries `start:true`, and because this path shipped on an argument rather than on a row in `events`; read "1,415" until §83 stopped the overtime paragraph
 stating the app's own guess as her history 2026-12-18 — §76 put one sentence on the paycheck
 FIGURE and its blind eval found the surface that sentence never reached: the breakdown's overtime
@@ -1666,7 +1697,7 @@ measured breaks, and case 30 runs the regex it replaced and requires it to come 
 "simplify this back to a grep" fails there rather than silently dropping eight event names),
 `node tests/core.test.mjs` (207, the extracted core, no browser — 24 of those are a mutation
 band that re-runs the suite against a one-line break of the core and requires it to be caught, so
-since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1485,
+since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1487,
 iPhone 13 — §58 is its own roll-call: 84 declared sections, and a section that never ran or
 asserted nothing fails the suite; since 2026-12-01 it also holds the **condition guard**, so an
 assertion whose condition is not a boolean — above all an un-awaited Promise, which is truthy and
