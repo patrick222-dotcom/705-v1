@@ -143,6 +143,7 @@ const SECTIONS = [
   [82, 'the save button is where she is, not 900px below it'],
   [83, 'the overtime paragraph stops stating the app\u2019s guess as her history'],
   [84, 'a lit weekend chip can still be the wrong half of the pair'],
+  [85, 'the saved row says, at rest, that the app disagrees about its pay type'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -14520,6 +14521,209 @@ const run = async () => {
     ok('84 weekend-half: no page errors across section 84', real84.length === 0, real84[0] || '');
   }
 
+  /* ---- 85. the saved row says, AT REST, that the app disagrees about its pay type ----------
+     The residue of the 2026-12-15 backlog item, after section 81 opened the edit path and
+     section 84 taught a lit weekend chip to be told it is the wrong half. Both of those live in
+     the sheet's FOOTER, and the footer offer cannot reach a saved row: `list.length>0 && !editing`
+     silences it on any populated day, for a reason that is still good -- on such a day its tap
+     re-types the blank DRAFT, her saved row keeps its own type, and the only way to act on it is
+     "+ Add to this day", which stages a SECOND shift (section 68 measured 24 paid hours on one
+     Saturday). So the gap is the half that gate was never able to cover.
+     Measured 2026-12-19 before anything was written, on an iPhone 13 at BOTH widths: a saved
+     `Night ×12h` and a saved `7:00 AM · Night ×12h` Saturday rendered as exactly those strings
+     with `.wk-hint` NULL -- the app holding differentials SHE typed that say a weekend chip pays
+     more ($6.50/hr and $1.50/hr on today's defaults; section 77 records a real unit where the
+     same shape is worth $140 a shift) and printing the contradiction with nothing on it saying so.
+     It closes with INFORMATION, not a second tap target: the tag states the chip, and the row tap
+     she already has (section 72b) opens the edit where the real offer lives (section 81).
+     Display only (Invariant 3): `weekendSuggestion` compares two stored `amount`s of the same
+     `type` and prices nothing, the tag names a stored differential, the extracted core is
+     byte-identical, and row J pins the tag as carrying no `$` and no figure of its own, so the
+     wage-core-creep direction fails in this band and nowhere else. */
+  if (want(85)) {
+    const err85 = [];
+    const SAT85 = '2026-09-05';   // a Saturday, split-and-built (section 84's ECMA-262 trap)
+    const WED85 = '2026-09-02';
+    const OFF85 = '2026-09-12';   // a Saturday she has marked OFF
+    /* Four saved rows on one Saturday, which is what makes rows A/B/D/E read off ONE screen:
+       the two the tag is for, and the two `weekendSuggestion` must stay silent about. */
+    const seed85 = {
+      ...SEEDED_STATE, baseRate: 62,
+      shifts: {
+        [SAT85]: [
+          { id: 851, shiftType: 'night', hours: 12, bonusType: 'none', customBonus: 0, isOvertime: false },
+          { id: 852, shiftType: 'night', hours: 12, bonusType: 'none', customBonus: 0, isOvertime: false, start: '07:00' },
+          { id: 853, shiftType: 'weekend-eve', hours: 12, bonusType: 'none', customBonus: 0, isOvertime: false, start: '19:00' },
+          { id: 854, shiftType: 'weekend-eve', hours: 12, bonusType: 'none', customBonus: 0, isOvertime: false, start: '07:00' },
+        ],
+        [WED85]: [{ id: 855, shiftType: 'night', hours: 12, bonusType: 'none', customBonus: 0, isOvertime: false }],
+        [OFF85]: [{ id: 856, shiftType: 'night', hours: 12, bonusType: 'none', customBonus: 0, isOvertime: false }],
+      },
+      dayEvents: { [OFF85]: [{ id: 857, kind: 'off' }] },
+    };
+    for (const [w, h] of [[320, 568], [390, 664]]) {
+      const cx85 = await browser.newContext({ ...devices['iPhone 13'], viewport: { width: w, height: h },
+        timezoneId: 'America/New_York' });
+      const pg = await cx85.newPage();
+      if (STEP_TIMEOUT) { pg.setDefaultTimeout(STEP_TIMEOUT); pg.setDefaultNavigationTimeout(30000); }
+      pg.on('pageerror', (e) => err85.push(e.message));
+      await pg.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+        [STORAGE_KEY, seed85]);
+      await pg.goto(url, { waitUntil: 'domcontentloaded' });
+      const up85 = await pg.waitForSelector('.avatar', { timeout: 20000 }).then(() => true).catch(() => false);
+      /* Every wait is swallowed through a boolean, so a break that REMOVES the tag fails its own
+         row instead of aborting the run on a 30s locator timeout (sections 50, 51, 80, 81, 84). */
+      const openKey = async (key) => {
+        const hit = await pg.evaluate((d) => { const c = document.querySelector(`.cell[data-date="${d}"]`);
+          if (!c) return false; c.click(); return true; }, key);
+        if (!hit) return false;
+        const seen = await pg.waitForSelector('.sheet.sheet-col .preview', { timeout: 8000 })
+          .then(() => true).catch(() => false);
+        /* `.sheet` animates up from translateY(40px) over .26s, so a geometry read taken the
+           moment `.preview` exists is 40px low (sections 68, 69, 75, 77, 80, 81, 84). */
+        if (seen) await pg.waitForTimeout(350);
+        return seen;
+      };
+      const closeSheet = () => pg.evaluate(() => {
+        const b = [...document.querySelectorAll('.sheet.sheet-col .btn-ghost, .sheet.sheet-col .sheet-x')]
+          .find((x) => /close/i.test((x.innerText || '') + (x.getAttribute('aria-label') || '')));
+        if (b) { b.click(); return true; }
+        const sc = document.querySelector('.scrim'); if (sc) { sc.click(); return true; }
+        return false;
+      });
+      /* One read of the whole sheet: every saved row, its tag, where that tag SITS, and the
+         footer's own state -- so "the tag says it" and "the footer does not" are one measurement
+         rather than two that could be taken on different screens. */
+      const readRows = () => pg.evaluate(() => {
+        const sh = document.querySelector('.sheet.sheet-col');
+        if (!sh) return null;
+        const rows = [...sh.querySelectorAll('.sheet-scroll .row-item')].filter((r) => !r.closest('.sheet-h'));
+        return {
+          strip: (() => { const s = sh.querySelector('.wk-hint');
+            return s ? (s.innerText || '').replace(/\s+/g, ' ').trim() : null; })(),
+          rows: rows.map((r) => {
+            const tag = r.querySelector('.wk-tag'), lbl = r.querySelector('b');
+            const rr = r.getBoundingClientRect();
+            return {
+              text: (r.innerText || '').replace(/\s+/g, ' ').trim(),
+              tag: tag ? (tag.innerText || '').replace(/\s+/g, ' ').trim() : null,
+              h: Math.round(rr.height),
+              editing: r.className.includes('editing'),
+              /* The design claim, read as geometry rather than as DOM order: the bold label keeps
+                 the first line and the advice takes the second. Reversing the two in the markup
+                 turns this red at both widths, because neither fits beside the other. */
+              tagBelowLabel: !!(tag && lbl)
+                && Math.round(tag.getBoundingClientRect().top) > Math.round(lbl.getBoundingClientRect().top),
+            };
+          }),
+        };
+      });
+
+      const openedSat = up85 ? await openKey(SAT85) : false;
+      const sat = openedSat ? await readRows() : null;
+      const satRows = (sat && sat.rows) || [];
+      ok(`85 row-at-rest: FLOOR @${w} — the Saturday sheet opened with its four saved rows, so every absence below is a claim`,
+        openedSat === true && satRows.length === 4,
+        `${openedSat} rows=${satRows.length}`);
+      ok(`85 row-at-rest: A @${w} — the saved Night Saturday row SAYS Weekend night pays more, with the footer silent`,
+        satRows.length === 4 && satRows[0].tag === 'Weekend night pays more' && sat.strip === null,
+        `${satRows[0] && satRows[0].text} :: tag=${satRows[0] && satRows[0].tag} strip=${sat && sat.strip}`);
+      /* DERIVED, not a constant: the same chip on the same day with a 7:00 AM start earns the
+         OTHER half of the pair, so the two rows disagree ON ONE SCREEN. A hardcoded
+         `Weekend night` passes row A and fails here. */
+      ok(`85 row-at-rest: B @${w} — and the 7:00 AM row names Weekend DAY, off the clock, on the same screen`,
+        satRows.length === 4 && satRows[1].tag === 'Weekend day pays more'
+        && satRows[1].text.startsWith('7:00 AM \u00b7 Night'),
+        `${satRows[1] && satRows[1].text} :: tag=${satRows[1] && satRows[1].tag}`);
+      ok(`85 row-at-rest: C @${w} — CONTROL — a row whose clock AGREES says nothing (Weekend night at 7:00 PM)`,
+        satRows.length === 4 && satRows[2].tag === null,
+        `${satRows[2] && satRows[2].text} :: tag=${satRows[2] && satRows[2].tag}`);
+      /* Clause K at rest. Saying "this is priced too HIGH" means naming the lower figure, which
+         is Invariant 3 -- so the correction that costs her money stays silent here exactly as it
+         does in the footer (section 84 row E). */
+      ok(`85 row-at-rest: D @${w} — CONTROL — clause K: the correction that pays LESS is silent on the row too`,
+        satRows.length === 4 && satRows[3].tag === null,
+        `${satRows[3] && satRows[3].text} :: tag=${satRows[3] && satRows[3].tag}`);
+      ok(`85 row-at-rest: E @${w} — the advice takes the SECOND line; the bold label keeps the first`,
+        satRows.length === 4 && satRows[0].tagBelowLabel === true && satRows[1].tagBelowLabel === true,
+        JSON.stringify(satRows.map((r) => r.tagBelowLabel)));
+      /* The wage-core-creep direction, and the only row that fails on it: the tag may name the
+         chip and must never carry a figure. "Weekend night pays $78 more" is `shiftGross` on
+         another type and belongs to a dedicated session. */
+      ok(`85 row-at-rest: J @${w} — the tag carries no $ and no figure of its own`,
+        satRows.length === 4 && [satRows[0].tag, satRows[1].tag]
+          .every((t) => typeof t === 'string' && /^[A-Za-z][A-Za-z ]+ pays more$/.test(t)),
+        JSON.stringify([satRows[0] && satRows[0].tag, satRows[1] && satRows[1].tag]));
+      /* Can she READ it? The 2026-12-14b lesson, one surface over: `--wheat-ink` is borrowed from
+         the footer offer so the two read as one voice, and a token borrowed from the wrong colour
+         family is invisible to every other row in this band. Composited against the first ancestor
+         with a real background, because `.row-item` is white and the sheet behind it is not. */
+      const contrast85 = openedSat ? await pg.evaluate(() => {
+        const tag = document.querySelector('.sheet.sheet-col .sheet-scroll .row-item .wk-tag');
+        if (!tag) return null;
+        const px = (c) => (c.match(/[\d.]+/g) || []).map(Number);
+        const over = (fg, bg) => { const a = fg.length > 3 ? fg[3] : 1;
+          return [0, 1, 2].map((i) => fg[i] * a + bg[i] * (1 - a)); };
+        const lin = (v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; };
+        const lum = (c) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
+        let bg = [255, 255, 255], n = tag;
+        while (n) { const b = px(getComputedStyle(n).backgroundColor);
+          if (b.length >= 3 && (b.length < 4 || b[3] > 0)) { bg = b.slice(0, 3); break; } n = n.parentElement; }
+        const fg = over(px(getComputedStyle(tag).color), bg);
+        const [a, b] = [lum(fg), lum(bg)].sort((x, y) => y - x);
+        return Math.round(((a + 0.05) / (b + 0.05)) * 100) / 100;
+      }) : null;
+      ok(`85 row-at-rest: G @${w} — the tag's ink is legible on the card it sits on (AA 4.5:1)`,
+        typeof contrast85 === 'number' && contrast85 >= 4.5, `${contrast85}:1`);
+
+      /* F + I: the claim MOVES to the footer, it does not vanish. Tapping the tagged row is the
+         whole chain this build exists for -- tag at rest -> row tap (section 72b) -> the real
+         offer in the footer (section 81) -> one tap reprices it. Two rows, because "the tag went"
+         and "the strip arrived naming the SAME chip" are different failures. */
+      const tappedRow = openedSat ? await pg.evaluate(() => {
+        const r = [...document.querySelectorAll('.sheet.sheet-col .sheet-scroll .row-item')]
+          .filter((x) => !x.closest('.sheet-h')).find((x) => x.querySelector('.wk-tag'));
+        if (!r) return false; r.click(); return true;
+      }) : false;
+      await pg.waitForTimeout(350);
+      const afterTap = openedSat ? await readRows() : null;
+      const edRow = afterTap && afterTap.rows.find((r) => r.editing);
+      ok(`85 row-at-rest: F @${w} — the row being corrected drops its tag, so one claim is on screen and not two`,
+        tappedRow === true && !!edRow && edRow.tag === null
+        && afterTap.rows.filter((r) => r.tag !== null).length === 1,
+        `${tappedRow} editingTag=${edRow && edRow.tag} tagsLeft=${afterTap && afterTap.rows.filter((r) => r.tag !== null).length}`);
+      ok(`85 row-at-rest: I @${w} — and the footer now offers the SAME chip the tag named`,
+        !!afterTap && typeof afterTap.strip === 'string'
+        && afterTap.strip.includes('Tap to price this as Weekend night'),
+        String(afterTap && afterTap.strip));
+
+      /* H: a day she marked OFF is one she is telling the app not to price, and that is still true
+         for a row sitting on it -- the same unconditional ruling the footer offer takes. */
+      if (openedSat) await closeSheet();
+      await pg.waitForTimeout(300);
+      const openedOff = up85 ? await openKey(OFF85) : false;
+      const offSheet = openedOff ? await readRows() : null;
+      ok(`85 row-at-rest: H @${w} — CONTROL — a day marked OFF gets no tag and no strip`,
+        openedOff === true && !!offSheet && offSheet.rows.length === 1
+        && offSheet.rows[0].tag === null && offSheet.strip === null,
+        `${openedOff} rows=${offSheet && offSheet.rows.length} tag=${offSheet && offSheet.rows[0] && offSheet.rows[0].tag}`);
+
+      /* K: and a WEEKDAY row is silent, which is the cheapest way this could have gone wrong --
+         a tag keyed on "the counterpart pays more" with the day forgotten fires on every Night
+         shift she has ever logged. */
+      if (openedOff) await closeSheet();
+      await pg.waitForTimeout(300);
+      const openedWed = up85 ? await openKey(WED85) : false;
+      const wed = openedWed ? await readRows() : null;
+      ok(`85 row-at-rest: K @${w} — CONTROL — the same Night row on a WEDNESDAY says nothing`,
+        openedWed === true && !!wed && wed.rows.length === 1 && wed.rows[0].tag === null,
+        `${openedWed} rows=${wed && wed.rows.length} tag=${wed && wed.rows[0] && wed.rows[0].tag}`);
+      await cx85.close();
+    }
+    const real85 = err85.filter((e) => !isExpectedNetwork(e));
+    ok('85 row-at-rest: no page errors across section 85', real85.length === 0, real85[0] || '');
+  }
+
 
 
 
@@ -14645,8 +14849,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 83 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 83,
+    ok('roll-call: a full run means all 84 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 84,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58
