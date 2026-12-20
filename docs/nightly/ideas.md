@@ -24,17 +24,6 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   Cheaper alternatives to price against it: keep the route on every card but as the LAST element of
   the row, or let the summary be reached from the progress line rather than from a button.
 
-- [ ] **A low tap on Confirm silently turns automatic syncing off** — per-diem-priya · at 320x568
-  `Only sync when I tap "Sync now"` (x 22, y 500, 188x44) begins **0px** below `Confirm`
-  (y 451–500), and `elementFromPoint` 4px AND 8px below Confirm's bottom edge both return
-  `BUTTON.opt` · V3/C5/E1 = 15 · added 2026-12-19b (blind eval of §86, measured, **pre-existing**).
-  At 390 the same gap is 0px but Confirm's centre x (222) falls outside the opt button's 22–210
-  span, so it misses — which is why this is a 320-only defect and why nothing has caught it. The
-  §80 fix is the precedent and the dose is known: that port took **14px of bottom padding as a tap
-  guard**, measured at 19–20px of real separation. Note before building: this control was placed
-  below Confirm and made shrink-to-fit *on purpose* (2026-10-22, "the hardest thing on the card to
-  hit by accident"), so the fix is separation, never moving or enlarging it.
-
 - [ ] **`--muted` is under AA on every dialog in the app** — new-grad-nia · the sheet renders at
   about rgb(217,217,214) (`rgba(246,245,241,.88)` over the scrim), where `--muted:#6B665C` measures
   **4.03:1 at 320 and 4.24:1 at 390** and `--muted-2:#726D62` measures **3.64/3.83** — both under
@@ -45,25 +34,6 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   before building: the CSS-declared cream flatters every ratio taken off it, so any measurement
   here must composite the sheet's own alpha — and ideally sample real pixels, since even a full
   ancestor composite misses `backdrop-filter` and reads ~0.7 of a ratio optimistic.
-
-- [ ] **The import stepper opens on question 1 of 9 and never says it is 51 shifts** —
-  real-user pulse (not a persona) · she opens the app, the NurseGrid sync builds a plan, and the
-  stepper asks an open question about group 1 with no statement of the size, no statement that
-  every answer is already pre-filled from the start times, and no route to the decision except
-  eight taps of `Next` · V5/C5/E2 = 12.5 · added 2026-12-19b from the pulse.
-  **This is the only idea in the pool with production evidence behind it, and it is three visits
-  deep.** Her last three sessions (11-15, 11-19, 12-19) are byte-identical in shape:
-  `ics_sync_done` → `ics_sync_result {changes, nursegrid}` → `session_end`, staying **4s, 41s and
-  5s**, with `shifts:69` unchanged across all three and **zero `ics_import_done` since
-  2026-10-10**. Tonight's feed carried 85 events and built `classify:51` in `cards:8`. So the
-  substitution half of the positioning — replace NurseGrid for schedule — is dead in the field:
-  her BadgeBudget schedule has been frozen for 34+ days while the feed keeps offering her 50-odd
-  entries one questionnaire card at a time.
-  Reproduced in the harness tonight at both widths (`cards:8, classify:51`): card 1 reads
-  `Import schedule / 1 of 9 / 9 shifts like Mon, Dec 21 · 6:00 AM · 12h / What kind of shift is
-  this?` over seven chips and `Next`. Nothing on it says 51, nothing says the chip is already
-  chosen, and the card that does say what will happen (`Add 51 shifts…`) is **eight taps away**.
-  The sheet is **514px of a 522px cap at 320x568**, so the fix has an 8px height budget.
 
 - [ ] **On a small phone the footer is now 39% of the screen** — veteran-charge-val · at 320x568
   the Saturday footer is **222px** of a 568px screen (was 165px), leaving a **300px** window for
@@ -234,33 +204,31 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   `firstActiveShiftType`, which Invariant 3 names.
 
 ## Shipped / dropped (newest first, max 30 lines)
-
-- [x] _(2026-12-19b: the import stepper names the size of the plan and offers one tap to the
-  decision, eval 7 vs predicted 8 — §86; **bet**: "I opened it, saw it was 51 shifts in 8 kinds
-  with the types already worked out from my start times, tapped once to the summary and hit
-  Confirm." **The PULSE found this, not a persona**, and three visits deep: 11-15, 11-19 and 12-19
-  all read `ics_sync_done` → `ics_sync_result {changes}` → `session_end` at 4s, 41s and 5s, with
-  `shifts:69` unchanged and zero `ics_import_done` since 2026-10-10. Its three residues are the
-  items kept above, all three found by the eval)_
-- [x] _(2026-12-19: the saved row says AT REST that the app disagrees about its pay type, eval 8 vs
-  predicted 7 — §85; **bet**: "I opened the Saturday I'd already logged and the row itself told me
-  Weekend night pays more — I hadn't even tapped anything yet." The footer offer cannot reach a
-  saved row by design, so this is the half that gate was never able to cover, closed with
-  information rather than a second tap target. Its headline residue — how MUCH more — stays in
-  `BACKLOG.md` under *Needs a dedicated session*, because it is Invariant 3)_
-- [x] _(2026-12-19: **a percent-type differential** moved OUT of the pool to `BACKLOG.md` →
-  *Needs a dedicated session*. It was the night's pick on score and age, and pricing it against
-  hard line 2 BEFORE building found the half nobody had read: `differentialsFromStub` writes a
-  dollar delta over whatever type a key carries and skips only `multiplier`, so the paystub reader
-  would reprice a percent differential at `base × (1 + 7.44/100)`. That guard sits inside
-  `@core:begin money`, so the idea cannot ship without the wage-core protocol — and its own
-  "the row-renderer half is pure display" note was true as far as it went and not the whole
-  question)_
-- [x] _(2026-12-17b: the save button moved into the sheet's footer, eval 8 vs predicted 8 — §82;
-  **bet**: "I tapped the one chip I needed and Add shift was right there under the money — I
-  didn't have to swipe through the whole form to find it." Both 7.5-scored items pointed here;
-  the residue of each is kept above, re-measured)_
-- [x] _(2026-12-17: correcting a logged shift gets the same weekend offer, eval 8 vs predicted 7 —
-  §81; **bet**: "I fixed the shift I'd typed wrong and it told me right there that the Saturday
-  pays more — I didn't have to delete it and start over." Its residue is the item kept above)_
-- [x] _(2026-12-16: the money card became the sheet's footer, eval 8 vs predicted 8 — §79)_
+- [x] _(2026-12-20: the "stop asking" control is no longer adjacent to the primary action, §87 —
+  **bet**: "I hit Confirm on the import and it confirmed, instead of quietly switching my calendar
+  sync off with the edge of my thumb." Predicted **6**, low on purpose: a tap guard that works is
+  INVISIBLE. Top-scored open idea by a wide margin (15) and the only one whose consequence is her
+  DATA. **The pool's framing was corrected by the measurement** — "320-only" was true of Confirm's
+  centre column and false of the control: at x = 8% and 25% of its width the same 0-16px band
+  returned `BUTTON.opt` at 390 too, and break 1 reds it as a real gesture at BOTH widths. The
+  banner's copy of the control had the same 0px seam and was fixed and asserted with it)_
+- [x] _(2026-12-20: the 51-shifts item was a DUPLICATE and is closed — its headline shipped as §86
+  on 12-19b. Not re-filed: card 1 still does not SAY the chips arrive pre-answered, and §86 put
+  that on the summary instead, where it is actionable)_
+- [x] _(2026-12-20: the "stop asking" control is no longer adjacent to the primary action, §87 —
+  **bet**: "I hit Confirm on the import and it confirmed, instead of quietly switching my calendar
+  sync off with the edge of my thumb." Predicted eval **6**, and the prediction is low on purpose:
+  a tap guard that works is INVISIBLE, which is the one thing this pool's evals have never
+  rewarded. It was the top-scored open idea by a wide margin (V3/C5/E1 = 15) and the only one whose
+  consequence is her DATA rather than her patience. **The pool's framing was corrected by the
+  measurement**: it called this 320-only because Confirm's centre x (222) falls outside the opt
+  button's 22-210 span at 390 — true of the centre column and false of the control, since at x = 8%
+  and 25% of Confirm's width the same 0-16px band returned `BUTTON.opt` at 390 too. Break 1 reds it
+  as a real gesture at BOTH widths. The banner's copy of the control had the same 0px seam and was
+  fixed and asserted with it (§50, break 9: `12/12 land on the opt-out`))_
+- [x] _(2026-12-20: **the 51-shifts item was a DUPLICATE and is closed** — its headline shipped as
+  §86 on 12-19b, which is already recorded below; the three residues the eval found were split out
+  as their own items and two of them are still open above. Considered and deliberately not re-filed:
+  card 1 still does not SAY the chips arrive pre-answered. §86 put that fact on the summary instead,
+  which is where it is actionable, and a second copy of it on card 1 is a sentence that can disagree
+  with the first)_

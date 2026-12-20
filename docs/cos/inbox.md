@@ -7,6 +7,26 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-20 · nightly · **A low tap on `Confirm` in the import stepper silently turned automatic
+  calendar syncing off, at both widths, for 59 days.** The opt-out began at exactly `Confirm`'s
+  bottom edge (gap 0px, its 6px of padding being hit area), so a real `mouse.click` 8px below the
+  button filed `ics_autosync_pref {manual:true, src:'stepper'}` — and because that tap deliberately
+  does not dismiss the sheet, `Confirm` still worked and nothing on screen contradicted her. Fixed
+  with 14px of separation and 20 assertions (§87); the banner's copy of the control had the same
+  0px seam and took the same fix. **Worth one minute of Pat's attention for one reason only**: the
+  one real account's schedule has been frozen at `shifts:69` since 2026-10-20 with zero
+  `ics_import_done` since 10-10, and a silently-off sync is one of the shapes that produces exactly
+  that. It is **not** the explanation — her `events` show `ics_sync_done` on every visit including
+  12-19, so automatic syncing is demonstrably still ON for her — so this is a hazard closed, not a
+  mystery solved. → no outcome yet
+
+- 2026-12-20 · nightly · §83's fixture expired at midnight and turned the suite red on a commit
+  whose CI was green nine hours earlier: it pinned `payPeriodStart` to 2026-12-06 while the app
+  renders the period containing TODAY. Repaired to a today-relative anchor read in the browser's
+  timezone (the runner is UTC, the context is New York, so Node's "today" is tomorrow in the page
+  for five hours of every night — precisely the window this loop runs in). No build was at fault
+  and nothing shipped broken. → no outcome yet
+
 - 2026-12-19b · nightly · **The one real account has now opened a 50-item import questionnaire
   three times running and walked away from it every time.** 11-15, 11-19 and 12-19 are identical in
   shape — `ics_sync_done` → `ics_sync_result {changes, nursegrid}` → `session_end` — staying **4s,
