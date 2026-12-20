@@ -10,6 +10,32 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Open
 
+- [ ] **On a populated day the primary button discards the shift the card just priced, silently** —
+  per-diem-priya · the sheet says three things at once — heading `Add a shift`, card `Another shift
+  here would add +$1,256 gross · about +$978 take-home`, button **`Save day`** — and that button
+  closes the sheet having written **nothing**, no toast, with the day's one original row intact;
+  the only control that honours the card is the ghost `+ Add to this day`, at y **1228-1279** at
+  390x664 against a 475px scrollport and **1305-1356** at 320x568, so **753px / 937px below the
+  fold** at the scroll the sheet opens at and named nowhere in the footer · V5/C5/E3 = 8.3 · added
+  2026-12-20b (blind eval of §88, which scored that build **3/10** against a predicted 6 and was
+  right: §88 made the card TRUTHFUL about this and did not make the screen coherent). **This is now
+  the highest-scoring item in the pool and it is bigger than what §88 shipped.** Two honest doses,
+  and the choice between them is the measurement to take first:
+  (a) **the button** — a populated day whose primary action banks the configured draft. This is the
+  product answer and it is NOT display-only: `commitDraft`'s `!list.length` clause is what the
+  primary button reads, and its sibling clause `!(removedAny && draftIsPristine)` is the fix for
+  the 2026-10-15 phantom-hours report, so re-read that reasoning before touching either (the 12-16
+  rule). A pristine draft must still never be auto-added — that is the whole of the 10-15 report —
+  so the dose is at most "a CONFIGURED draft on a populated day commits", which is exactly the
+  state §88 row E drives.
+  (b) **the route** — `+ Add to this day` reachable at the opening scroll. That is §82's footer
+  budget (222px of 568 at 320, capped at 245px by §82 row E), so price it against the open footer
+  item below before building: 753px of scroll is not reachable by moving one ghost button.
+  Note before either: the heading `Add a shift` is a THIRD voice on that screen and is the cheapest
+  of the three to correct, but a card, a button and a heading that merely stop contradicting each
+  other still leave the tap doing nothing — do not ship the cheap third of this and call it closed,
+  which is precisely what §88 did.
+
 - [ ] **The one-tap route out of the import questionnaire exists on card 1 only** —
   per-diem-priya · `See the summary` sits in the empty Back slot on the first question, so one
   habitual tap on the solid primary button destroys it · **V2/C4/E2 = 4, cut from 7.5 on
@@ -215,7 +241,11 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   the 320 footer's cheap dose reaches 60px of a 160px gap (HOURS chips at rel 416 in a 300px port),
   the start-time item's options are spent, and the one-tap route's "seven `Next` taps" was measured
   to be TWO. The heading is derived from the same `commitDraft` the primary button reads, so the
-  card and its own control cannot disagree; zero height cost, `.k` 15px in all five states)_
+  card cannot contradict what the app DOES; zero height cost, `.k` 15px in all five states.
+  **Scored 3 against a predicted 6** — the eval overturned the bet's own second clause: "the two
+  finally agree" is false of the SCREEN, because `Save day` still discards the priced draft in
+  silence. The card is honest now and the sheet is still incoherent; the rest is the new top item
+  above)_
 - [x] _(2026-12-20: the "stop asking" control is no longer adjacent to the primary action, §87 —
   **bet**: "I hit Confirm on the import and it confirmed, instead of quietly switching my calendar
   sync off with the edge of my thumb." Predicted **6**, low on purpose: a tap guard that works is

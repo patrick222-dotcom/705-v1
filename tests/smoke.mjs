@@ -15692,10 +15692,28 @@ const run = async () => {
           !!pristine && pristine.rows === 1 && pristine.k === 'Another shift here would add',
           pristine ? `${pristine.rows} row(s) / ${JSON.stringify(pristine.k)}` : 'no sheet');
 
-        // --- B. the card and the button beneath it agree about whether the tap creates it ----
+        // --- B. the heading hedges exactly when the primary tap will NOT create the shift ----
         /* One measurement, not two: a heading that hedges while the button says `Add shift`, or a
-           definite heading over `Save day`, are each a card disagreeing with its own control. */
-        ok(`88 phantom card: the heading's voice matches the primary button ${tag}`,
+           definite heading over `Save day`, are each a card contradicting what the app will do.
+           CORRECTED 2026-12-20b, after the blind eval of this very build scored it 3/10 and
+           overturned the claim this row originally carried. It was labelled "the heading's voice
+           MATCHES the primary button" and its comment said the two "cannot disagree" -- and that
+           is a stronger thing than this measurement holds, and it is false of the SCREEN. The eval
+           drove the state the build is about and found the sheet still saying three different
+           things at once: heading `Add a shift`, card `Another shift here would add +$1,256`,
+           button `Save day` -- and `Save day` then closed the sheet having written NOTHING, with
+           no toast, while `shifts[<that day>]` still held the one original row. The only control
+           that honours the card is the ghost `+ Add to this day`, measured by the eval at y
+           1228-1279 at 390x664 against a 475px scrollport and 1305-1356 at 320x568: 753px and
+           937px below the fold at the scroll the sheet opens at, named nowhere in the footer.
+           So what shipped here made the card TRUTHFUL about the app's behaviour; it did not make
+           the screen coherent, and calling it agreement was the build's own over-claim. The honest
+           repair is the BUTTON (a populated day whose primary action banks the shift the card just
+           priced) or the ROUTE (`+ Add to this day` reachable at the opening scroll) -- the first
+           changes what a save writes and the second is §82's footer budget, so both are their own
+           night with their own measurement, and both are filed in `docs/nightly/ideas.md` as the
+           pool's top item rather than patched over with a third sentence on this card. */
+        ok(`88 phantom card: the heading hedges exactly when the tap will not create it ${tag}`,
           !!pristine && pristine.btn === 'Save day' && /would add$/.test(String(pristine.k)),
           pristine ? `${JSON.stringify(pristine.k)} over "${pristine.btn}"` : 'no sheet');
 

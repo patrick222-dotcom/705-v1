@@ -253,7 +253,32 @@ footer-unmoved row, is satisfied by construction while every state's heading is 
 11 lengthens ONLY the `list.length` branch and reds it at `169/154/154` and `151/136/136`. Every
 date in this band is read off the **rendered grid** rather than pinned, which is the 2026-12-20
 lesson applied rather than re-learned, and the weekday is chosen mid-week so the weekend offer's
-own height can never move the footer H2 compares; read "1,512" until §87 moved the "stop asking" control off
+own height can never move the footer H2 compares.
+**The blind eval scored that build 3 against a predicted 6 — the worst gap in the loop's history —
+and it overturned the bet's own second clause rather than its execution, which is the half worth
+keeping.** The bet ended *"the button under it says Save day, so the two finally agree"*, and that
+is **false of the SCREEN**. Driven by the eval in exactly the state this band is about: the sheet
+says **three** things at once — heading `Add a shift`, card `Another shift here would add +$1,256
+gross · about +$978 take-home`, button `Save day` — and that button then **closes the sheet having
+written nothing**, with no toast, the day's one original row intact, and the ghost `+ Add to this
+day` (the only control that honours the card) measured at y **1228-1279** at 390 against a 475px
+scrollport and **1305-1356** at 320: **753px and 937px below the fold** at the opening scroll,
+named nowhere in the footer. So §88 made the card **truthful about what the app does** and did not
+make the screen **coherent**, and row B's original label — *"the heading's voice MATCHES the
+primary button"* — asserted the stronger, false thing while its measurement only ever held the
+weaker, true one. The row is renamed to what it holds and its comment records the drive; the
+measurement itself is unchanged, so all eleven breaks still bind. This is the same shape as
+2026-12-20's own lesson arriving one surface later: a hazard that was **documented in the fix's own
+comment** and then shipped as a label for itself. The honest repair is the BUTTON (a populated day
+whose primary action banks the configured draft — not display-only, because `commitDraft`'s
+sibling clause is the 2026-10-15 phantom-hours fix) or the ROUTE (`+ Add to this day` reachable at
+the opening scroll — §82's footer budget), and both are `docs/nightly/ideas.md`'s new top item at
+**8.3**, above anything §88 closed. The eval's second finding was **verified and filed rather than
+fixed** (`BACKLOG.md` → *Needs a dedicated session*): the card says *"adds"* and is **$193 light,
+33%**, once the week passes 40 hours — 36h seeded, the card reading `+$744 gross · about +$579
+take-home` while adding it moved the hero `$1,738 → $2,510`, **+$772** — which is
+`keepRatioOf`'s recorded rates-only approximation meeting the one word that turns it into a
+marginal claim, in the direction that makes a per-diem turn a pickup down; read "1,512" until §87 moved the "stop asking" control off
 the primary action's edge 2026-12-20 — the import stepper's confirm card carries the manual-sync
 opt-out directly under `Confirm`, placed there and made shrink-to-fit on purpose in 2026-10-22 as
 *"the hardest thing on the card to hit by accident"*, and the one thing nobody had measured was the
