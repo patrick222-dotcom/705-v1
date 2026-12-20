@@ -7802,7 +7802,31 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
               </div>
             : null}
         <div className="preview" aria-live="polite" aria-atomic="true">
-          <div className="k">{editing ? 'This shift pays' : 'This shift adds'}</div>
+          {/* The heading is DERIVED from the same `commitDraft` the primary button two nodes down
+              reads, so the card and that button cannot disagree about whether this figure is
+              about to become real -- one binding read by both, the rule section 85 took for
+              `offDay`. Measured before this (2026-12-20b): a Saturday already holding
+              `7:00 PM · Weekend night x12h` ($942 gross / $733 take-home) opened with the pinned
+              card reading `This shift adds +$864 gross · about +$673 take-home` -- the blank ADD
+              draft, lit on `Night` -- directly above a button reading `Save day`, which commits
+              `listWithEdit()` and DISCARDS that draft. So the one figure this sheet exists to
+              produce described a shift nobody logged, in a definite voice ("This shift"), lower
+              than the shift she actually has, with the control beneath it doing something else.
+              `commitDraft` is false in exactly the states where the tap will not create it:
+              a day that already holds a row (even with the draft configured -- the trap is that a
+              16h draft there is silently dropped unless she taps "+ Add to this day"), a PTO-only
+              or note-only day (`hasOtherContent`, whose own comment names the phantom
+              `Night x12h`), and a day she just emptied and has not touched since (the 2026-10-15
+              phantom-hours report). "Another" only where a shift really exists, so the sentence
+              is derived rather than one string with a conditional word poured in.
+              Display only (Invariant 3): `previewGross`/`previewNet` are untouched, no expression
+              moved, and the heading names no figure and no hours count -- what the day she is
+              looking at is already worth is `statOf`, a displayed dollar figure, and stays in
+              `BACKLOG.md`. */}
+          <div className="k">{editing ? 'This shift pays'
+            : commitDraft ? 'This shift adds'
+            : list.length ? 'Another shift here would add'
+            : 'A shift here would add'}</div>
           <div className="v">+{fmt(previewGross)} gross · about <b>+{fmt(previewNet)}</b> take-home{isOvertime && <span className="ot-tag" style={{fontWeight:700,color:'var(--money-ink)'}}> · incl. {otTagOf(draft)}</span>}{minHoursOf(draft)>0 && <span className="min-tag" style={{fontWeight:700,color:'var(--money-ink)'}}> · incl. {(PAY_EVENT_LABEL[draft.payEvent]||'').toLowerCase()} minimum ({minHoursOf(draft)}h)</span>}{noMeal && <span className="meal-tag" style={{fontWeight:700,color:'#8A5A05'}}> · incl. missed lunch</span>}</div>
         </div>
         {/* THE PRIMARY ACTION, in the footer since 2026-12-17b, and it is the SAME node moved --

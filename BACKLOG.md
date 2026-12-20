@@ -7778,6 +7778,39 @@ positioning (sync, paycheck) are failing her in them.
 
 ## Needs a dedicated session (NOT for the nightly loop)
 
+- [ ] **The Add-a-shift card says "adds" and is off by a third once the week passes 40 hours**
+  (P2 · wage-core · `harness:drivable`, filed 2026-12-20b by §88's blind eval, which measured it
+  rather than inferring it). Seeded Mon/Tue/Wed at 12h each (36h), opened the following Saturday and
+  picked `Day (regular)`: the pinned card read **`This shift adds +$744 gross · about +$579
+  take-home`**, and adding that shift moved the hero **$1,738 → $2,510, i.e. +$772**, 36 → 48 hrs,
+  with the breakdown then reading *"Includes $248.00 of overtime — 8 hrs past 40 in a week"*. So
+  the figure is **$193 light, 33%**, in the direction that makes her **turn a pickup down** — and
+  for a per-diem "is this shift worth my time?" is the only question she asks. **It is a recorded,
+  deliberate approximation, not a bug**: `keepRatioOf`'s own comment says this preview is a
+  rate-of-thumb and *"the hero prices them exactly"*, which is true and is also invisible on the one
+  screen where she decides. The word **"adds"** is what turns a per-shift rate into a checkable
+  marginal claim the math does not make. Two separable pieces, and the first may be nearly free:
+  (a) the WORD — a per-shift figure stated as a per-shift figure costs no arithmetic at all;
+  (b) the FIGURE — a true marginal number is `periodPaycheck` run with and without the draft, which
+  is Invariant 3 outright and needs the `wage-core` protocol's equality check against the deployed
+  build. Note that §83 already ruled on the neighbouring version of (b) for the overtime paragraph:
+  whether a given shift's hours crossed the threshold is the threshold arithmetic, so no nightly may
+  state it. Do (a) and (b) in the same session or (a) alone will read as a downgrade.
+
+- [ ] **The day sheet never says what the day she is looking at is already worth** (P3 · wage-core ·
+  `harness:drivable`, sent here 2026-12-20b by §88, which fixed the half that is display and filed
+  this half rather than reaching for it). §88 stopped the pinned footer card calling the blank draft
+  "this shift", so a populated day now honestly reads `Another shift here would add +$864 gross ·
+  about +$673 take-home`. What it still does not say is that the shift she HAS on that date is worth
+  `+$942 / +$733` — measured, a saved `7:00 PM · Weekend night ×12h` at a $62 base. So the one
+  surface that holds both facts prints the hypothetical one and stays silent about hers, which is
+  the same shape as the weekend-offer items above. A day total is `statOf`, a displayed dollar
+  figure, hence Invariant 3 and the `wage-core` protocol's equality check against the deployed
+  build. **One note that may make this the cheapest item in that session rather than the dearest:**
+  the calendar cell for that day already prints the figure (`.cell .amt`), so this is re-displaying
+  a number the app computes today, not a new computation — price that reading first, because if it
+  holds, the diff is a render and not arithmetic.
+
 - [ ] **A percent-type differential can be created in Settings** (P3 · wage-core ·
   `harness:drivable`, sent here 2026-12-19 by the nightly pick, which priced it against hard line 2
   before building rather than after). The idea is real and the value is clear: a contract that

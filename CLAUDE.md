@@ -214,8 +214,71 @@ never looks at `rule.days`, and the Breakdown's label is the hard-coded string `
 they are dead data, not because the suite is blind**, so the mutations are on the literals the
 engine really reads (all four caught) and anyone who "fixes" the 8/80 threshold in the obvious
 place changes nothing. Five deliberate breaks, measured in both directions |
-| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1534 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
-§80, §81, §82, §84, §85, §86 and §87 (read "1,512" until §87 moved the "stop asking" control off
+| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1560 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
+§80, §81, §82, §84, §85, §86, §87 and §88 (read "1,534" until §88 stopped the pinned money card
+calling a phantom shift "this shift" 2026-12-20b — `.preview` is the one figure this sheet exists
+to produce (§67 pinned it, §79 made it the footer, §82 put the primary button under it) and its
+heading was `editing ? 'This shift pays' : 'This shift adds'`, whose second branch is false on any
+day that already holds a row. Measured at both widths before anything was written, on a day holding
+one saved `7:00 PM · Weekend night ×12h` worth `+$942 / +$733`: the card read **`This shift adds
++$864 gross · about +$673 take-home`** — the blank ADD draft, lit on `Night`, for a shift nobody
+logged, LOWER than the shift she actually has, in a definite voice, directly above a button reading
+**`Save day`**, which commits `listWithEdit()` and DISCARDS that draft. **The sharpest case is not
+the pristine one**: tap `16h` on that same day and the card promises `+$1,152 gross · about +$897
+take-home` while the button still says `Save day`, so a configured draft on a populated day is
+silently dropped unless she taps "+ Add to this day" (§68's measured 24-paid-hours route) — the
+heading was a definite promise in exactly the state the app was about to break it. The fix is
+**DERIVATION, not new copy**: the heading reads the same `commitDraft` the primary button two nodes
+down reads, so the card and its own control cannot disagree about whether this figure is about to
+become real — one binding read by both, §85's rule for `offDay`. `commitDraft` is false in
+precisely the three states where the tap will not create it: a populated day (rows A and E), a
+PTO-only or note-only day (`hasOtherContent`, whose own comment names the phantom `Night ×12h` —
+row F), and a day she just emptied and has not touched since (the 2026-10-15 phantom-hours report —
+row I). "Another" only where a shift really exists, so the sentence is **derived** rather than one
+string with a conditional word poured in (break 3 is that string and reds F and I alone). Display
+only (Invariant 3): `previewGross`/`previewNet` untouched, not one expression moved, the extracted
+core **byte-identical**, and the band fails in the wage-core-creep direction and nowhere else — row
+G pins the heading as carrying no `$` and no hours count (break 5) and the populated day's figure as
+**byte-identical to the blank day's**, which **break 6 reds ALONE at both widths** by pricing the
+draft at the saved row's type (`+$942` against `+$864`). **ZERO height cost, measured rather than
+claimed**: `.preview .k` is 15px in every one of the five states at both widths and the footer is
+byte-identical at 154px (320) and 136px (390), because the longest heading still fits one 12px line
+in 242px of content. Twenty-six assertions, **eleven measured breaks**, every row covered, two of
+them CONTROLS. **Break 2 is the one worth keeping**: the plausible implementation — gate on
+`draftIsPristine` rather than on `commitDraft` — reds row E *and* **CONTROL C**, because on a blank
+day the pristine draft then falls through and §67's own `This shift adds` becomes `A shift here
+would add`, so the obvious repair breaks the case it gets wrong AND the case that was right. **And
+one row had no break that could red it until one was written for it** (the 12-13b rule): H2, the
+footer-unmoved row, is satisfied by construction while every state's heading is one line, so break
+11 lengthens ONLY the `list.length` branch and reds it at `169/154/154` and `151/136/136`. Every
+date in this band is read off the **rendered grid** rather than pinned, which is the 2026-12-20
+lesson applied rather than re-learned, and the weekday is chosen mid-week so the weekend offer's
+own height can never move the footer H2 compares.
+**The blind eval scored that build 3 against a predicted 6 — the worst gap in the loop's history —
+and it overturned the bet's own second clause rather than its execution, which is the half worth
+keeping.** The bet ended *"the button under it says Save day, so the two finally agree"*, and that
+is **false of the SCREEN**. Driven by the eval in exactly the state this band is about: the sheet
+says **three** things at once — heading `Add a shift`, card `Another shift here would add +$1,256
+gross · about +$978 take-home`, button `Save day` — and that button then **closes the sheet having
+written nothing**, with no toast, the day's one original row intact, and the ghost `+ Add to this
+day` (the only control that honours the card) measured at y **1228-1279** at 390 against a 475px
+scrollport and **1305-1356** at 320: **753px and 937px below the fold** at the opening scroll,
+named nowhere in the footer. So §88 made the card **truthful about what the app does** and did not
+make the screen **coherent**, and row B's original label — *"the heading's voice MATCHES the
+primary button"* — asserted the stronger, false thing while its measurement only ever held the
+weaker, true one. The row is renamed to what it holds and its comment records the drive; the
+measurement itself is unchanged, so all eleven breaks still bind. This is the same shape as
+2026-12-20's own lesson arriving one surface later: a hazard that was **documented in the fix's own
+comment** and then shipped as a label for itself. The honest repair is the BUTTON (a populated day
+whose primary action banks the configured draft — not display-only, because `commitDraft`'s
+sibling clause is the 2026-10-15 phantom-hours fix) or the ROUTE (`+ Add to this day` reachable at
+the opening scroll — §82's footer budget), and both are `docs/nightly/ideas.md`'s new top item at
+**8.3**, above anything §88 closed. The eval's second finding was **verified and filed rather than
+fixed** (`BACKLOG.md` → *Needs a dedicated session*): the card says *"adds"* and is **$193 light,
+33%**, once the week passes 40 hours — 36h seeded, the card reading `+$744 gross · about +$579
+take-home` while adding it moved the hero `$1,738 → $2,510`, **+$772** — which is
+`keepRatioOf`'s recorded rates-only approximation meeting the one word that turns it into a
+marginal claim, in the direction that makes a per-diem turn a pickup down; read "1,512" until §87 moved the "stop asking" control off
 the primary action's edge 2026-12-20 — the import stepper's confirm card carries the manual-sync
 opt-out directly under `Confirm`, placed there and made shrink-to-fit on purpose in 2026-10-22 as
 *"the hardest thing on the card to hit by accident"*, and the one thing nobody had measured was the
@@ -1881,8 +1944,8 @@ measured breaks, and case 30 runs the regex it replaced and requires it to come 
 "simplify this back to a grep" fails there rather than silently dropping eight event names),
 `node tests/core.test.mjs` (207, the extracted core, no browser — 24 of those are a mutation
 band that re-runs the suite against a one-line break of the core and requires it to be caught, so
-since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1534,
-iPhone 13 — §58 is its own roll-call: 86 declared sections, and a section that never ran or
+since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1560,
+iPhone 13 — §58 is its own roll-call: 87 declared sections, and a section that never ran or
 asserted nothing fails the suite; since 2026-12-01 it also holds the **condition guard**, so an
 assertion whose condition is not a boolean — above all an un-awaited Promise, which is truthy and
 therefore permanently green — is recorded as a FAILURE rather than a pass). `tests/equality.mjs` is the wage-core check against

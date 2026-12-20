@@ -7,6 +7,17 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-20b · nightly · **The Add-a-shift sheet's pinned money card promised an addition its own
+  button refuses.** On any day already holding a shift the card read `This shift adds +$864 gross ·
+  about +$673 take-home` — the blank draft, for a shift nobody logged, lower than the one she has
+  ($942/$733) — directly above a button reading `Save day`, which discards that draft. Worse with
+  the draft configured: it promised `+$1,152` while `Save day` still dropped it. The heading now
+  reads the same `commitDraft` the button reads, so the two cannot disagree (§88, 26 assertions,
+  11 breaks, zero height cost). **Nothing for Pat to decide** — display only, no figure moved, the
+  extracted core byte-identical. The residue IS his call and is filed in `BACKLOG.md` → *Needs a
+  dedicated session*: the sheet still never says what the day she is looking at is already worth,
+  which is `statOf` and therefore Invariant 3. → no outcome yet
+
 - 2026-12-20 · nightly · **A low tap on `Confirm` in the import stepper silently turned automatic
   calendar syncing off, at both widths, for 59 days.** The opt-out began at exactly `Confirm`'s
   bottom edge (gap 0px, its 6px of padding being hit area), so a real `mouse.click` 8px below the
