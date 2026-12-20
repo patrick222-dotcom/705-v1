@@ -196,13 +196,13 @@
   .sync-banner button.ghost{background:transparent;color:#474DA0;border:1px solid #CFD5FA}
   /* The manual-sync opt-out. Lower weight than "Not now" on purpose: "not this plan" is the
      common answer and must stay the easy one. Keeps the 44px tap target (tests/smoke.mjs 30). */
-  .sync-banner button.opt{background:transparent;color:#474DA0;border:0;padding:6px 0 0;min-height:44px;font-weight:600;font-size:12px;text-align:left;text-decoration:underline}
+  .sync-banner button.opt{background:transparent;color:#474DA0;border:0;margin-top:14px;padding:6px 0 0;min-height:44px;font-weight:600;font-size:12px;text-align:left;text-decoration:underline}
   /* The same opt-out on the import stepper's confirm card (2026-10-22). Deliberately NOT
      full-width and deliberately below the Confirm row: this sheet's job is confirming
      wage-affecting changes, so the affordance that turns syncing off must be the hardest
      thing on the card to hit by accident, not a peer of the primary button. Shrink-to-fit
      keeps the 44px tap target (tests/smoke.mjs 30) while giving a mis-tap far less area. */
-  .sheet button.opt{background:transparent;color:#474DA0;border:0;padding:6px 0 0;min-height:44px;font-weight:600;font-size:12px;text-align:left;text-decoration:underline}
+  .sheet button.opt{background:transparent;color:#474DA0;border:0;margin-top:14px;padding:6px 0 0;min-height:44px;font-weight:600;font-size:12px;text-align:left;text-decoration:underline}
   /* The ink for the two strings the stepper gained on 2026-12-19b -- the entry count on the first
      card and the pay-type mix on the summary. ONE definition read by both, so they cannot drift
      apart about how legible "what you are about to accept" has to be. Darker than `--muted-2` on
@@ -216,7 +216,7 @@
      522px cap. Quiet next to the primary button: this is the route to the decision, not the
      decision. */
   .sheet button.ics-skip{flex:0 0 auto;background:transparent;color:#474DA0;border:1px solid rgba(71,77,160,.34);border-radius:13px;padding:0 13px;min-height:44px;height:49px;font-weight:600;font-size:12.5px;white-space:nowrap}
-  .sheet .opt-done{font-size:12px;color:var(--muted-2);line-height:1.45;padding-top:12px}
+  .sheet .opt-done{font-size:12px;color:var(--muted-2);line-height:1.45;margin-top:14px;padding-top:12px}
   /* An exhausted cloud LOAD, not a failed save — see the `cloudLoad` state. Danger palette on
      purpose: nothing she types is being kept while this is up, which is worse than the stale-row
      case the top-bar sync link covers. */

@@ -145,6 +145,7 @@ const SECTIONS = [
   [84, 'a lit weekend chip can still be the wrong half of the pair'],
   [85, 'the saved row says, at rest, that the app disagrees about its pay type'],
   [86, 'the import stepper names the size of the plan and offers one tap to the decision'],
+  [87, 'the "stop asking" control is never adjacent to the primary action'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -7445,6 +7446,37 @@ const run = async () => {
     const optBox = optCount ? await opt.boundingBox() : null;
     ok('banner opt-out: it keeps a 44pt tap target', optBox && optBox.height >= 44, JSON.stringify(optBox));
 
+    /* The SEAM (2026-12-20, §87's sibling). This control sits under the banner's own primary
+       action, and `.sync-banner .row` carries no bottom margin, so before that build the opt-out
+       began at exactly `Review`'s bottom edge here too -- the same 0px adjacency §87 measured on
+       the confirm card, on the other of the two doors this preference is offered at. A low tap on
+       `Review` is the cheapest possible mistake (its consequence is "open the plan I was going to
+       open anyway"), and landing it on "stop asking" instead turns automatic syncing off with
+       nothing on screen saying so. Fixed with the same `margin-top:14px`, asserted here rather
+       than in §87 because the banner is already mounted at this exact state, and hit-tested
+       rather than read off the CSS -- padding would satisfy a rect comparison and buys no
+       separation at all. */
+    const seam50 = await page.evaluate(() => {
+      const b = document.querySelector('.sync-banner');
+      const rev = b && [...b.querySelectorAll('.row button')].find((x) => !x.classList.contains('ghost'));
+      const o = b && b.querySelector('button.opt');
+      if (!rev || !o) return null;
+      const rb = rev.getBoundingClientRect();
+      const hits = [];
+      for (const dy of [0, 4, 8, 12]) {
+        for (const fx of [0.15, 0.5, 0.85]) {
+          const el = document.elementFromPoint(Math.round(rb.left + rb.width * fx), Math.round(rb.bottom) + dy);
+          hits.push({ dy, fx, opt: !!(el && (el === o || o.contains(el))), cls: el ? `${el.tagName}.${(el.className || '').toString().trim()}` : 'null' });
+        }
+      }
+      return { gap: o.getBoundingClientRect().top - rb.bottom, hits };
+    });
+    const bad50 = seam50 ? seam50.hits.filter((x) => x.opt) : [];
+    ok('banner opt-out: a tap just below "Review" never lands on "stop asking"',
+      !!seam50 && seam50.hits.length === 12 && bad50.length === 0 && seam50.gap >= 12,
+      seam50 ? `gap ${Math.round(seam50.gap)}px / ${bad50.length}/12 land on the opt-out`
+        + ` — ${bad50.slice(0, 3).map((x) => `dy${x.dy} x${x.fx}=${x.cls}`).join(', ')}` : 'no banner');
+
     const dismissedBefore = (await ev()).filter((n) => n === 'ics_resync_dismissed').length;
     if (optCount) await opt.click();
     /* Same reason as the copy read: with the button gone this wait must not abort the run. The
@@ -14011,20 +14043,45 @@ const run = async () => {
     if (STEP_TIMEOUT) { pg83.setDefaultTimeout(STEP_TIMEOUT); pg83.setDefaultNavigationTimeout(30000); }
     pg83.on('pageerror', (e) => err83.push(e.message));
 
-    /* A fortnight from 2026-12-06. A 40-hour workweek is seven consecutive days from the first
-       key, so four 12h shifts inside the FIRST week is 48 hours and 8 of derived overtime -- the
-       only branch that renders this paragraph at all (a 'flagged' rule returns no periods, so
-       `premiumCents` is 0 and the note never mounts). */
-    const PPS83 = '2026-12-06';
+    /* A fortnight anchored two days BEFORE today. A 40-hour workweek is seven consecutive days
+       from the first key, so four 12h shifts inside the FIRST week is 48 hours and 8 of derived
+       overtime -- the only branch that renders this paragraph at all (a 'flagged' rule returns no
+       periods, so `premiumCents` is 0 and the note never mounts).
+
+       RELATIVE, not pinned, since 2026-12-20, and the reason is a red CI run nobody caused. This
+       band shipped on 12-18 with `payPeriodStart` hardcoded to '2026-12-06' and its shifts on
+       '2026-12-07'..'2026-12-12'. The app renders the pay period that CONTAINS TODAY, so that
+       fortnight was the visible paycheck from 12-06 to 12-19 and stopped being it at midnight:
+       on 12-20 all twelve rows went red with `note=false`, because the seeded shifts had fallen
+       into the PREVIOUS paycheck and the one on screen held nothing. Measured against the
+       unmodified deploy tip, so it is the fixture and not any build -- CI was green at
+       2026-12-19T21:09Z on the same commit that fails locally today. A fixture pinned to a
+       calendar month is a test with an expiry date on it.
+
+       The anchor is read in the BROWSER's timezone, never Node's, which is the other half of the
+       same trap (§68's, arriving in a fixture rather than in the app): this context is
+       America/New_York and the runner is UTC, so for five hours every night Node's "today" is
+       already tomorrow in the page -- at the moment this was written Node read 2026-12-20 and the
+       page read 2026-12-19. Anchoring to Node's date would have re-broken the band in exactly the
+       window the nightly loop runs in. Day arithmetic goes through `Date.UTC`, which carries
+       month and year overflow and cannot be moved by a DST transition. */
+    const NY83 = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+    const d83 = (n) => { const [y, m, dd] = NY83.split('-').map(Number);
+      const t = new Date(Date.UTC(y, m - 1, dd + n));
+      return `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, '0')}-${String(t.getUTCDate()).padStart(2, '0')}`; };
+    /* Week one of the period is d83(-2)..d83(4), and the deepest seed below is six shifts, so
+       they start at d83(-1) and every one of them lands inside that week whatever the date is. */
+    const PPS83 = d83(-2);
     const sh83 = (n, opts) => { const o = { id: n, shiftType: 'night', hours: 12, bonusType: 'none',
       customBonus: 0, isOvertime: false, ...(opts || {}) }; return [o]; };
     const seed83 = ({ sample = 0, hers = 0, outside = false }) => {
       const shifts = {};
-      let d = 7;
-      for (let i = 0; i < sample; i++, d++) shifts[`2026-12-${String(d).padStart(2, '0')}`] = sh83(100 + i, { patternId: '__sample__' });
-      for (let i = 0; i < hers; i++, d++) shifts[`2026-12-${String(d).padStart(2, '0')}`] = sh83(200 + i);
-      /* A seeded shift in a DIFFERENT paycheck: `hasSampleShifts` is true, `periodSampleCount` 0. */
-      if (outside) shifts['2026-11-10'] = sh83(9, { patternId: '__sample__' });
+      let d = -1;
+      for (let i = 0; i < sample; i++, d++) shifts[d83(d)] = sh83(100 + i, { patternId: '__sample__' });
+      for (let i = 0; i < hers; i++, d++) shifts[d83(d)] = sh83(200 + i);
+      /* A seeded shift in a DIFFERENT paycheck: `hasSampleShifts` is true, `periodSampleCount` 0.
+         28 days back is two whole fortnights before this period's first day. */
+      if (outside) shifts[d83(-30)] = sh83(9, { patternId: '__sample__' });
       return { ...SEEDED_STATE, baseRate: 62, payPeriodStart: PPS83, shifts };
     };
 
@@ -14194,8 +14251,9 @@ const run = async () => {
        the example is IN the paycheck and still contributes nothing, so a gate that merely checks
        "are there examples in this period" passes row J and fails here. */
     const bootedEval = await load83({ ...SEEDED_STATE, baseRate: 62, payPeriodStart: PPS83,
-      shifts: { '2026-12-07': sh83(1), '2026-12-08': sh83(2), '2026-12-09': sh83(3),
-        '2026-12-10': sh83(4), '2026-12-19': sh83(5, { hours: 4, patternId: '__sample__' }) } });
+      shifts: { [d83(-1)]: sh83(1), [d83(0)]: sh83(2), [d83(1)]: sh83(3),
+        /* d83(8) is day 11 of the fortnight, i.e. week TWO -- the whole point of this shape. */
+        [d83(2)]: sh83(4), [d83(8)]: sh83(5, { hours: 4, patternId: '__sample__' }) } });
     const ev = bootedEval ? await read83() : null;
     ok('83 example-overtime: FLOOR — her own overtime still renders, with its figure',
       !!ev && ev.hasOtNote === true && /^\$\d/.test(ev.otMoney || ''),
@@ -15091,6 +15149,289 @@ const run = async () => {
     ok('86 plan size: no page errors across section 86', real86.length === 0, real86[0] || '');
   }
 
+  /* ---- 87. the "stop asking" control is never adjacent to the primary action ----------------
+     The import stepper's confirm card carries the manual-sync opt-out directly under `Confirm`
+     (2026-10-22, the door the banner could not reach). It was placed there and made shrink-to-fit
+     on purpose -- "the hardest thing on the card to hit by accident" -- and the one thing nobody
+     measured is the SEAM. Before this build, at both widths, `.sheet button.opt` began at exactly
+     `Confirm`'s bottom edge: gap 0px, with the button's own `padding:6px 0 0` INSIDE its box and
+     therefore inside its hit area.
+
+     Measured here before anything was written, at the scroll the card opens at:
+       320x568  Confirm [451,500] x 76-298 (centre 187), opt [500,544] x 22-210, gap 0 --
+                `elementFromPoint` at dy 0,2,4,8,12,16 below Confirm returned BUTTON.opt at EVERY
+                x sampled across Confirm's width, the centre included (its 22-210 span covers 60%
+                of Confirm's 222px).
+       390x664  Confirm [547,596] x 76-368 (centre 222), opt [596,640] x 22-210, gap 0 -- the
+                CENTRE misses (222 > 210) but the left 46% does not: at x = 8% and 25% of
+                Confirm's width the same dy band returned BUTTON.opt.
+     So the pool's framing of this as a 320-only defect was right about the CENTRE COLUMN and
+     wrong about the control: a thumb landing on the left of `Confirm` reaches it at 390 too.
+     That correction is why this section sweeps x rather than reading one point.
+
+     What the mis-tap costs is the whole reason it outranks tidier items: it silently turns
+     automatic syncing OFF. The tap does not dismiss the sheet (§51, on purpose), so `Confirm`
+     still works and nothing on screen contradicts her -- she has turned off the one mechanism
+     that brings her schedule in, while trying to accept a schedule. The real account's own
+     schedule has been frozen at `shifts:69` since 2026-10-20 with zero `ics_import_done` since
+     10-10, which is what a silently-off sync looks like from the outside.
+
+     The fix is SEPARATION, never moving or enlarging the control (its placement and its size are
+     a recorded decision). `margin-top:14px`, the dose §80 took for the same shape one surface
+     over -- and `margin`, not `padding`, is the load-bearing half: padding is inside the box and
+     buys no separation at all, which is what the 6px already there proves. Break 2 is exactly
+     that plausible repair and row A is what reds it.
+
+     Display only (Invariant 3): one CSS declaration on two rules, no expression moved, no figure
+     recomputed, and the extracted core is byte-identical. */
+  if (want(87)) {
+    const err87 = [];
+    const F87 = 'https://app.nursegrid.com/calendars/87/6f1c8e2a-0000-4a11-9c33-bbbbbbbbbbbb';
+    const dk87 = (n) => { const d = new Date(); d.setDate(d.getDate() + n);
+      return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; };
+    const ve87 = (uid, n, from, to) => ['BEGIN:VEVENT', `UID:${uid}`,
+      `DTSTART:${dk87(n)}T${from}00Z`, `DTEND:${dk87(n)}T${to}00Z`, 'SUMMARY:ICU', 'END:VEVENT'];
+    /* Four shapes over four days, so there is more than one question and the card under test is
+       reached the way she reaches it -- by answering. Deliberately small: this section is about
+       one seam, and §86 already drives the 51-entry plan. */
+    const FEED87 = ['BEGIN:VCALENDAR', 'VERSION:2.0',
+      ...ve87('ng87-a', 3, '0700', '1900'), ...ve87('ng87-b', 4, '1900', '0700'),
+      ...ve87('ng87-c', 5, '1100', '2300'), ...ve87('ng87-d', 6, '1200', '2000'),
+      'END:VCALENDAR'].join('\r\n');
+
+    const stub87 = (page) => page.addInitScript(([b, f]) => {
+      window.__ev = [];
+      const A = { user: { id: '11111111-1111-4111-8111-111111111111', email: 'a@example.com' },
+        access_token: 'a', refresh_token: 'a' };
+      let real;
+      Object.defineProperty(window, 'supabase', { configurable: true,
+        get() { return real; },
+        set(v) {
+          if (v && v.createClient) {
+            const orig = v.createClient.bind(v);
+            v.createClient = (...a) => {
+              const c = orig(...a);
+              try {
+                c.auth.getSession = async () => ({ data: { session: A }, error: null });
+                c.auth.onAuthStateChange = () => ({ data: { subscription: { unsubscribe() {} } } });
+                c.from = (table) => {
+                  const q = { _op: 'select' };
+                  for (const m of ['select', 'eq', 'order', 'limit', 'maybeSingle', 'single', 'update', 'delete']) q[m] = () => q;
+                  q.insert = (row) => { q._op = 'insert'; if (table === 'events') window.__ev.push(row); return q; };
+                  q.upsert = (row) => { q._op = 'upsert'; if (table === 'user_data') window.__blob = row; return q; };
+                  q.then = (res, rej) => {
+                    if (q._op !== 'select') return Promise.resolve({ error: null }).then(res, rej);
+                    if (table === 'ical_subscriptions') {
+                      return Promise.resolve({ data: { ical_url: f, provider: 'nursegrid', last_synced: null }, error: null }).then(res, rej);
+                    }
+                    return Promise.resolve({ data: null, error: { code: 'PGRST116', message: 'no row' } }).then(res, rej);
+                  };
+                  return q;
+                };
+                Object.defineProperty(c, 'functions', {
+                  value: { invoke: async () => ({ data: b, error: null }) }, configurable: true });
+              } catch (_) {}
+              return c;
+            };
+          }
+          real = v;
+        } });
+    }, [FEED87, F87]);
+
+    /* Opens the stepper and walks to the confirm card by ANSWERING, bounded, so this section does
+       not depend on §86's jump button existing -- a break over there must not silently take these
+       rows with it. The sheet animates up from translateY(40px) over .26s, so every geometry read
+       waits it out (§69's lesson). */
+    const open87 = async (w, h) => {
+      const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1,
+        isMobile: true, hasTouch: true, timezoneId: 'America/New_York',
+        userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' });
+      const page = await ctx.newPage();
+      if (STEP_TIMEOUT) { page.setDefaultTimeout(STEP_TIMEOUT); page.setDefaultNavigationTimeout(30000); }
+      page.on('pageerror', (e) => err87.push(e.message));
+      await page.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+        [STORAGE_KEY, { ...SEEDED_STATE, baseRate: 62 }]);
+      await stub87(page);
+      await page.goto(url, { waitUntil: 'domcontentloaded' });
+      await page.waitForSelector('.avatar', { timeout: 20000 });
+      await page.waitForSelector('.sheet .chips-grid', { timeout: 15000 }).catch(() => {});
+      await page.waitForTimeout(450);
+      for (let i = 0; i < 14; i += 1) {
+        const txt = await page.evaluate(() => {
+          const sh = document.querySelector('.sheet');
+          return sh ? sh.innerText : '';
+        });
+        if (/Ready to import/.test(txt)) break;
+        const b = page.locator('.sheet .btn-primary');
+        if (!(await b.count())) break;
+        await b.click({ force: true, timeout: 5000 }).catch(() => {});
+        await page.waitForTimeout(120);
+      }
+      await page.waitForTimeout(400);
+      return { ctx, page };
+    };
+
+    /* The seam, read as geometry AND as paint. `elementFromPoint` is the only honest reading of
+       "what receives this tap" -- a rect comparison cannot see z-order, and the 6px of padding
+       that made this defect invisible to the eye is inside the rect either way. */
+    const seam87 = (page) => page.evaluate(() => {
+      const sh = document.querySelector('.sheet');
+      if (!sh) return null;
+      const conf = [...sh.querySelectorAll('button')].find((b) => /^Confirm$/.test((b.innerText || '').trim()));
+      const opt = sh.querySelector('button.opt') || sh.querySelector('.opt-done');
+      if (!conf) return { conf: null };
+      const cb = conf.getBoundingClientRect();
+      const back = sh.querySelector('.back[aria-label="Back"]');
+      const hits = [];
+      for (const dy of [0, 4, 8, 12]) {
+        for (const fx of [0.08, 0.25, 0.5, 0.75, 0.92]) {
+          const x = Math.round(cb.left + cb.width * fx);
+          const el = document.elementFromPoint(x, Math.round(cb.bottom) + dy);
+          const cls = el ? `${el.tagName}.${(el.className || '').toString().trim()}` : 'null';
+          hits.push({ dy, fx, cls, opt: !!(el && opt && (el === opt || opt.contains(el))) });
+        }
+      }
+      return {
+        hits,
+        confirm: { t: cb.top, b: cb.bottom, l: cb.left, w: cb.width, h: cb.height },
+        opt: opt ? (() => { const r = opt.getBoundingClientRect();
+          return { t: r.top, b: r.bottom, l: r.left, rt: r.right, h: r.height, tag: opt.tagName }; })() : null,
+        optText: opt ? (opt.innerText || opt.textContent || '').replace(/\s+/g, ' ').trim() : null,
+        /* The floor's own reading. `querySelector` finds a `display:none` button and `innerText`
+           still reads its words, so PRESENCE is not the property -- measured, break 5 hid this
+           control and left both headline rows sweeping clean while the floor stayed green. What
+           carries them is that the control is really painted and really receives a tap at its own
+           centre (§80's presence-vs-actionability lesson, §82's drawn-labelled-inert shape). */
+        optSelfHit: opt ? (() => { const r = opt.getBoundingClientRect();
+          const el = document.elementFromPoint(Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2));
+          return !!(el && (el === opt || opt.contains(el))); })() : false,
+        backBox: back ? (() => { const r = back.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; })() : null,
+        gap: opt ? opt.getBoundingClientRect().top - cb.bottom : null,
+        scrollH: sh.scrollHeight, clientH: sh.clientHeight,
+        sheetH: Math.round(sh.getBoundingClientRect().height),
+      };
+    });
+    const ev87 = (page) => page.evaluate(() => (window.__ev || [])
+      .filter((r) => r && r.name === 'ics_autosync_pref').map((r) => JSON.stringify(r.props || {})));
+
+    for (const [w, h] of [[390, 664], [320, 568]]) {
+      const tag = `@${w}`;
+      const { ctx, page } = await open87(w, h);
+      const s = await seam87(page);
+
+      /* --- C. FLOOR: the control is THERE. Rows A and B assert that a band below `Confirm` is
+         not the opt-out, and an absence is vacuously true on a build where the opt-out is gone
+         (the 12-13b rule) -- so this is what carries them. It also pins the wording, because the
+         whole value of this control is that she meets ONE setting and not three (§26's rule). */
+      ok(`87 tap guard: FLOOR — the opt-out is there, DRAWN, and takes its own tap ${tag}`,
+        !!s && !!s.opt && s.opt.tag === 'BUTTON' && /Only sync when I tap/.test(s.optText || '')
+        && s.opt.h >= 44 && s.optSelfHit === true,
+        `${s && s.opt ? `${s.opt.tag} ${Math.round(s.opt.h)}px selfHit=${s.optSelfHit}` : 'none'} :: ${s ? s.optText : 'no card'}`);
+
+      /* --- A. THE HEADLINE: nothing in the 0-12px band below `Confirm`, at any x across its
+         width, receives the tap as the opt-out. Swept rather than centred, because the measured
+         defect at 390 lives entirely in the left half. */
+      const bad = (s && s.hits ? s.hits : []).filter((x) => x.opt);
+      ok(`87 tap guard: a tap 0-12px below Confirm never lands on "stop asking", at any x ${tag}`,
+        !!s && s.hits.length === 20 && bad.length === 0,
+        `${bad.length}/20 land on the opt-out — Confirm ${Math.round(s.confirm.w)}px wide,`
+        + ` opt x${s.opt ? `${Math.round(s.opt.l)}-${Math.round(s.opt.rt)}` : '?'}`
+        + ` ${bad.slice(0, 4).map((x) => `dy${x.dy} x${x.fx}=${x.cls}`).join(', ')}`);
+
+      /* --- B. and the seam is real space, not a coincidence of wrapping. A FLOOR of 12 rather
+         than an equality on 14: §80 asserted the declared figure and failed a correct build at one
+         width, because a button's bottom can land on a fractional y (the 12-14b lesson). */
+      ok(`87 tap guard: Confirm and the opt-out are separated by at least 12px ${tag}`,
+        !!s && s.gap !== null && s.gap >= 12, `gap ${s ? Math.round(s.gap) : 'n/a'}px`);
+
+      /* --- D. CONTROL: the guard was not paid for by shrinking the thing she is aiming at. The
+         tempting cheap variant is to trim `Confirm`'s height or the Back target instead of
+         spending 14px of sheet, which would trade a mis-tap for a smaller tap target (§30's
+         44px floor). */
+      ok(`87 tap guard: CONTROL — Confirm and Back keep their size; the space came from the sheet ${tag}`,
+        !!s && s.confirm.h >= 44 && (!s.backBox || (s.backBox.w >= 44 && s.backBox.h >= 44)),
+        `confirm ${Math.round(s.confirm.h)}px / back ${s.backBox ? `${s.backBox.w}x${s.backBox.h}` : 'none'}`);
+
+      /* --- E. CONTROL: and it was not paid for by the card, either. The sheet is capped at
+         92dvh and this card sat 190px (320) / 298px (390) under that cap, so the 14px comes out
+         of headroom and nothing scrolls. A build that puts this card into overflow has moved the
+         cost onto her thumb instead of onto empty space. */
+      ok(`87 tap guard: CONTROL — the confirm card still does not scroll ${tag}`,
+        !!s && s.scrollH === s.clientH, `scrollH ${s ? s.scrollH : '?'} / clientH ${s ? s.clientH : '?'} / sheet ${s ? s.sheetH : '?'}px`);
+
+      /* --- F. THE GESTURE: the hit test above says what is painted there; this says what happens
+         when a finger really lands. Left of centre on purpose -- that is where the 390 defect is,
+         and at 320 it is inside the opt's span either way. A real `mouse.click`, then the app's
+         own record of the setting: `ics_autosync_pref` is what it files when automatic syncing
+         goes off, so an empty list is the app saying it did not happen. */
+      const cb = s.confirm;
+      await page.mouse.click(Math.round(cb.l + cb.w * 0.15), Math.round(cb.b + 8));
+      await page.waitForTimeout(300);
+      const after = await ev87(page);
+      const stillThere = await page.evaluate(() => {
+        const sh = document.querySelector('.sheet');
+        return sh ? /Ready to import/.test(sh.innerText) : false;
+      });
+      ok(`87 tap guard: a real tap 8px below Confirm turns NOTHING off, and the card stays ${tag}`,
+        after.length === 0 && stillThere === true,
+        `${after.length} ics_autosync_pref row(s) ${JSON.stringify(after)} / card ${stillThere}`);
+
+      await ctx.close();
+    }
+
+    /* The other half of the seam: the control still works, and answering it does not move the
+       button she was aiming at. §80 measured that exact hazard one surface over -- answering the
+       weekend offer dropped the footer 165px -> 97px and slid `Add shift` onto the pixel her
+       finger had just left, so a second impatient tap saved the shift. Here the confirmation
+       replaces the button IN PLACE, and it carries the same 14px guard for that reason: without
+       it on `.opt-done` the slot shrinks and `Confirm` slides 11px toward her finger (measured).
+       Read at BOTH widths, because a slot is geometry. */
+    for (const [w, h] of [[390, 664], [320, 568]]) {
+      const tag = `@${w}`;
+      const { ctx, page } = await open87(w, h);
+      const before = await seam87(page);
+      await page.locator('.sheet button.opt').click({ force: true, timeout: 5000 }).catch(() => {});
+      await page.waitForTimeout(350);
+      const rows = await ev87(page);
+      const post = await seam87(page);
+      const openStill = await page.locator('.sheet').count();
+
+      /* --- G. it still does its job, and it still does NOT dismiss the plan. That second half is
+         the recorded decision this card differs from the banner on (2026-10-22): a tap meaning
+         "stop asking" must not also throw away shifts she wants. */
+      ok(`87 tap guard: the opt-out still turns automatic syncing off, and keeps the plan ${tag}`,
+        rows.length === 1 && /"manual":true/.test(rows[0]) && /"src":"stepper"/.test(rows[0]) && openStill === 1,
+        `${JSON.stringify(rows)} / sheet ${openStill}`);
+
+      /* --- H. the slot holds: the confirmation takes the button's place with the same guard, so
+         `Confirm` does not travel and the seam is still a seam in the answered state. */
+      const moved = post && before ? Math.abs(post.confirm.t - before.confirm.t) : 999;
+      ok(`87 tap guard: answering it moves Confirm by at most 6px and keeps the 12px seam ${tag}`,
+        !!post && moved <= 6 && post.gap !== null && post.gap >= 12,
+        `Confirm moved ${Math.round(moved)}px / seam ${post ? Math.round(post.gap) : 'n/a'}px`);
+
+      /* --- I. and the primary action still is the primary action: a real click on `Confirm`
+         commits the plan. This is the row that refuses a "guard" that works by making the button
+         unreachable -- the §82 break-2 shape, where a control is drawn, labelled and inert. */
+      const cb2 = post && post.confirm ? post.confirm : before.confirm;
+      await page.mouse.click(Math.round(cb2.l + cb2.w * 0.5), Math.round(cb2.t + cb2.h * 0.5));
+      await page.waitForTimeout(900);
+      const committed = await page.evaluate(() => {
+        const b = window.__blob && window.__blob.data ? window.__blob.data : null;
+        const n = b && b.shifts ? Object.keys(b.shifts).length : 0;
+        return { n, sheet: document.querySelectorAll('.sheet').length };
+      });
+      ok(`87 tap guard: Confirm still confirms — a real tap on it commits the plan ${tag}`,
+        committed.n >= 3 && committed.sheet === 0,
+        `${committed.n} day(s) saved / ${committed.sheet} sheet(s) still open`);
+      await ctx.close();
+    }
+
+    const real87 = err87.filter((e) => !isExpectedNetwork(e));
+    ok('87 tap guard: no page errors across section 87', real87.length === 0, real87[0] || '');
+  }
+
+
 
 
 
@@ -15216,8 +15557,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 85 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 85,
+    ok('roll-call: a full run means all 86 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 86,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58

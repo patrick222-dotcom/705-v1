@@ -214,8 +214,56 @@ never looks at `rule.days`, and the Breakdown's label is the hard-coded string `
 they are dead data, not because the suite is blind**, so the mutations are on the literals the
 engine really reads (all four caught) and anyone who "fixes" the 8/80 threshold in the obvious
 place changes nothing. Five deliberate breaks, measured in both directions |
-| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1512 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
-§80, §81, §82, §84, §85 and §86 (read "1,487" until §86 told the import stepper's first card how
+| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1532 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
+§80, §81, §82, §84, §85, §86 and §87 (read "1,512" until §87 moved the "stop asking" control off
+the primary action's edge 2026-12-20 — the import stepper's confirm card carries the manual-sync
+opt-out directly under `Confirm`, placed there and made shrink-to-fit on purpose in 2026-10-22 as
+*"the hardest thing on the card to hit by accident"*, and the one thing nobody had measured was the
+SEAM. Measured here before anything was written, at the scroll the card opens at: `.sheet
+button.opt` began at **exactly** `Confirm`'s bottom edge at both widths — **gap 0px** — with its own
+`padding:6px 0 0` INSIDE its box and therefore inside its hit area, so `elementFromPoint` at dy 0,
+2, 4, 8, 12 and 16 below `Confirm` returned `BUTTON.opt`. **The pool's framing of this as a
+320-only defect was right about the CENTRE COLUMN and wrong about the control**: at 320 Confirm
+`[451,500]` x 76-298 sits centred over the opt's 22-210 span (60% of its 222px width, the centre
+included), while at 390 Confirm `[547,596]` x 76-368 has a centre at 222 that misses — and its
+**left 46% does not**, so at x = 8% and 25% of its width the same band returned `BUTTON.opt` there
+too. That correction is why this band sweeps x rather than reading one point, and **break 1 reds it
+as a real gesture at BOTH widths**, filing `ics_autosync_pref {manual:true, src:"stepper"}` from a
+`mouse.click` 8px below `Confirm`. What the mis-tap costs is why it outranked every tidier item in
+the pool (V3/C5/E1 = 15, the top score by a wide margin): it **silently turns automatic syncing
+off**, and because the tap deliberately does not dismiss the sheet (§51), `Confirm` still works and
+nothing on screen contradicts her — she has switched off the one mechanism that brings her
+schedule in, while in the act of accepting a schedule. The real account's own schedule has been
+frozen at `shifts:69` since 2026-10-20 with zero `ics_import_done` since 10-10, which is what a
+silently-off sync looks like from outside. The fix is **separation, never moving or enlarging the
+control** — its placement and its shrink-to-fit size are a recorded decision — so `margin-top:14px`,
+the dose §80 took for the same shape one surface over. **`margin`, not `padding`, is the
+load-bearing half**, and the 6px already there is the proof: padding is inside the box, so it buys
+no separation at all. **Break 2 is exactly that plausible repair** (`padding:20px 0 0`, which
+visually pushes the text down and reads like a fix) and it leaves the hit area starting at 0px and
+the real tap still turning syncing off at both widths. Display only (Invariant 3): one declaration
+on two rules, no expression moved, no figure recomputed, the extracted core **byte-identical**.
+**The cost is stated rather than hidden** and it is paid out of headroom, not out of her reading:
+the card sat 190px (320) and 298px (390) under the 92dvh cap, so the sheet grows 332 → 346px at 320
+and 313 → 327px at 390 and **nothing scrolls** (row E), with `Confirm` and `Back` keeping their
+49px and 44x44 (row D, and break 7 — buying the seam by shrinking `Confirm` to 30px — reds it at
+both widths). **The confirmation carries the same guard**, which is §80's rule rather than a
+nicety: `.opt-done` replaces the button in place, and without the margin on it too the slot shrinks
+and `Confirm` slides **11px toward the pixel her finger just left** — break 3 is that edit and reds
+row H **alone** at both widths, reading `Confirm moved 11px / seam 0px`. Twenty assertions, **ten
+measured breaks**, every substantive row covered, three of them CONTROLS. **One break was a finding
+about my own FLOOR row rather than about the app, and it is §80's presence-vs-actionability lesson
+arriving by the vacuity door**: break 5 hid the control with `display:none`, and `querySelector`
+still finds it while `innerText` still reads its words, so the FLOOR stayed **green** while both
+headline rows — the hit sweep and the real gesture — swept clean **vacuously** on a build with no
+opt-out on screen at all. The FLOOR asserts that it is **drawn** and **takes its own tap** now
+(`elementFromPoint` at its own centre), and break 5 reds it at both widths while **break 6** — one
+`pointer-events:none`, the §82 drawn-labelled-inert shape — reds it with row G. **And the sibling
+surface had the same 0px seam**: `.sync-banner .row` carries no bottom margin, so the banner's copy
+of this control began at exactly `Review`'s bottom edge too. Fixed with the same declaration and
+asserted in §50, where the banner is already mounted at that state — **break 9 reds that row alone
+at `gap 0px / 12/12 land on the opt-out`**;
+read "1,487" until §86 told the import stepper's first card how
 big the plan behind it is 2026-12-19b — **the PULSE found this one, not a persona, and it is three
 visits deep on the ONE real account**: her last three sessions are identical in shape
 (`ics_sync_done` → `ics_sync_result {changes, nursegrid}` → `session_end`), staying **4s on 11-15,
@@ -1446,7 +1494,16 @@ break is worth nothing against a break nobody sees, and the 47-day sync outage i
   this sheet's plan may hold changes she wants, so a tap meaning "stop asking" must not also throw
   the plan away — it sets the preference, acknowledges itself in place, and leaves Confirm working.
   It sits below the primary row and is narrower than it, because a mis-tap on the sheet that
-  confirms wage-affecting changes is the one real risk here. Offered only when a feed subscription
+  confirms wage-affecting changes is the one real risk here. **That reasoning was right and the
+  SEAM went unmeasured for 59 days** (fixed 2026-12-20, §87): `.sheet button.opt` began at exactly
+  `Confirm`'s bottom edge, gap **0px**, with its own `padding:6px 0 0` inside its hit area — so a
+  real `mouse.click` 8px below `Confirm` filed `ics_autosync_pref {manual:true, src:'stepper'}` at
+  **both** widths, not just at 320, because Confirm's left 46% overlaps the opt's x-span at 390 too.
+  It now carries `margin-top:14px`, the dose §80 took; **padding buys nothing here, because padding
+  is hit area**. Never close that seam by moving or enlarging this control, and never pay for it out
+  of `Confirm`'s own size — the space comes from the sheet's headroom, which this card had 190px
+  (320) and 298px (390) of. The banner's copy of the control had the identical 0px seam under
+  `Review` and took the same fix. Offered only when a feed subscription
   exists — a file import has nothing to stop. Pinned by `tests/smoke.mjs` §51, whose own first
   draft repeated §50's mistake one layer down: the dismiss-on-tap break printed a single failure
   and then **aborted** on a detached-locator timeout, so the sheet-open check is captured once and
@@ -1777,8 +1834,8 @@ measured breaks, and case 30 runs the regex it replaced and requires it to come 
 "simplify this back to a grep" fails there rather than silently dropping eight event names),
 `node tests/core.test.mjs` (207, the extracted core, no browser — 24 of those are a mutation
 band that re-runs the suite against a one-line break of the core and requires it to be caught, so
-since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1487,
-iPhone 13 — §58 is its own roll-call: 84 declared sections, and a section that never ran or
+since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1532,
+iPhone 13 — §58 is its own roll-call: 86 declared sections, and a section that never ran or
 asserted nothing fails the suite; since 2026-12-01 it also holds the **condition guard**, so an
 assertion whose condition is not a boolean — above all an un-awaited Promise, which is truthy and
 therefore permanently green — is recorded as a FAILURE rather than a pass). `tests/equality.mjs` is the wage-core check against
@@ -1787,6 +1844,21 @@ copies point `SUPABASE_URL` at `.invalid` so the harness can never write to prod
 **gated since 2026-11-27**, derived from the writes rather than grepped for; before that, seven edits
 that put the suite back on production left the gate green, including the neutraliser neutered to the
 identity function and the neutral host repointed at the real project.
+**A fixture pinned to a calendar date is a test with an expiry date on it** (2026-12-20). §83
+seeded `payPeriodStart: '2026-12-06'` with its shifts on 12-07..12-12 and the app renders the pay
+period that **contains today**, so that fortnight was the visible paycheck from 12-06 to 12-19 and
+stopped being it at midnight: all twelve of the band's rows went red with `note=false` on a commit
+whose CI had been **green at 2026-12-19T21:09Z**, and the unmodified deploy tip failed identically,
+so it was the fixture and no build. It is anchored to today now — and the anchor is read in the
+**browser's** timezone with `Intl.DateTimeFormat(..., {timeZone:'America/New_York'})`, never Node's,
+which is the other half of the same trap (§68's, arriving in a fixture rather than in the app): the
+runner is UTC and the context is New York, so for five hours every night Node's "today" is already
+tomorrow in the page — at the moment this was written Node read 2026-12-20 and the page read
+2026-12-19, so anchoring to Node's date would have re-broken the band in exactly the window the
+nightly loop runs in. Day arithmetic goes through `Date.UTC`, which carries month and year overflow
+and cannot be moved by a DST transition. The two surviving pinned seeds (`payPeriodStart:
+'2026-09-07'` at smoke.mjs:2737 and :2847) are pattern-CYCLE fixtures whose metrics are computed
+over the cycle rather than over the period containing today, which is why they have not expired.
 Not in git: the swap-matching suite and `rls_audit.js`, so those Done-log figures are unreproducible.
 
 ## Open items
