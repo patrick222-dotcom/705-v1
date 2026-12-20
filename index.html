@@ -202,7 +202,7 @@
      wage-affecting changes, so the affordance that turns syncing off must be the hardest
      thing on the card to hit by accident, not a peer of the primary button. Shrink-to-fit
      keeps the 44px tap target (tests/smoke.mjs 30) while giving a mis-tap far less area. */
-  .sheet button.opt{background:transparent;color:#474DA0;border:0;margin-top:14px;padding:6px 0 0;min-height:44px;font-weight:600;font-size:12px;text-align:left;text-decoration:underline}
+  .sheet button.opt{background:transparent;color:#474DA0;border:0;margin-bottom:14px;padding:6px 0 0;min-height:44px;font-weight:600;font-size:12px;text-align:left;text-decoration:underline}
   /* The ink for the two strings the stepper gained on 2026-12-19b -- the entry count on the first
      card and the pay-type mix on the summary. ONE definition read by both, so they cannot drift
      apart about how legible "what you are about to accept" has to be. Darker than `--muted-2` on
@@ -216,7 +216,7 @@
      522px cap. Quiet next to the primary button: this is the route to the decision, not the
      decision. */
   .sheet button.ics-skip{flex:0 0 auto;background:transparent;color:#474DA0;border:1px solid rgba(71,77,160,.34);border-radius:13px;padding:0 13px;min-height:44px;height:49px;font-weight:600;font-size:12.5px;white-space:nowrap}
-  .sheet .opt-done{font-size:12px;color:var(--muted-2);line-height:1.45;margin-top:14px;padding-top:12px}
+  .sheet .opt-done{font-size:12px;color:var(--muted-2);line-height:1.45;margin-bottom:14px;padding-top:12px}
   /* An exhausted cloud LOAD, not a failed save — see the `cloudLoad` state. Danger palette on
      purpose: nothing she types is being kept while this is up, which is worse than the stale-row
      case the top-bar sync link covers. */
@@ -6600,10 +6600,26 @@ function IcsImportSheet({state,differentials,onAnswer,onBack,onNext,onJump,onCon
                 {toUpdate.length>4 ? ` +${toUpdate.length-4} more` : ''}
               </div>
             </div>}
-          <div style={{display:'flex',gap:10}}>
-            {total>0 && <button className="back" style={{width:44,height:44}} onClick={onBack} aria-label="Back">‹</button>}
-            <button className="btn btn-primary" style={{flex:1}} onClick={onConfirm}>Confirm</button>
-          </div>
+          {/* ABOVE the primary row since 2026-12-20, and the move is the whole fix. It shipped
+              below it on 2026-10-22 to keep it away from `Confirm`, which was the right instinct
+              aimed at the wrong edge: "below the primary row" on this sheet means "the bottom-most
+              element in the sheet", and on all eight classify cards the bottom-most element is the
+              primary button. Measured -- every one of those cards puts `Next` at the IDENTICAL rect
+              (591-640 at 390, 495-544 at 320, `Review` included), and the opt-out then occupied
+              exactly that band (596-640 / 500-544), taking 20/45 of that button's face at 390 and
+              30/45 at 320. So after eight taps of muscle memory at one pixel, the ninth landed on
+              "stop asking": a real click at `Review`'s own centre fired
+              `ics_autosync_pref {manual:true, src:'stepper'}` at 320, and at 390 only missed
+              because the centre x (222) falls outside the control's 22-210 span.
+              A margin cannot reach this. The opt-out sits above the sheet's bottom padding, so
+              `margin-top` moves `Confirm` up and leaves the control exactly where it was -- which
+              is why 2026-12-20's first build widened the overlap with that button from 35px to 44px
+              while correctly closing the static seam beneath `Confirm`.
+              With the block above it, `Confirm` is the bottom-most control on EVERY card of this
+              stepper, so the thing under her thumb never changes identity between two taps, and a
+              carry-over tap does the thing she walked here to do rather than silently killing her
+              feed. The 14px guard moves to this block's LOWER edge, so the seam `Confirm` needs is
+              still there, now on the side she approaches it from. */}
           {/* The manual-sync opt-out, on the door the banner could not reach (2026-10-22).
               The banner carried it from 2026-10-21, but the banner fired on ONE of her three
               2026-10-20 loads -- the other two were cold loads, and a cold load opens this
@@ -6626,6 +6642,10 @@ function IcsImportSheet({state,differentials,onAnswer,onBack,onNext,onJump,onCon
               <button className="opt" onClick={()=>{ setOptedOut(true); onManualOnly(); }}>
                 Only sync when I tap &ldquo;Sync now&rdquo;
               </button>)}
+          <div style={{display:'flex',gap:10}}>
+            {total>0 && <button className="back" style={{width:44,height:44}} onClick={onBack} aria-label="Back">‹</button>}
+            <button className="btn btn-primary" style={{flex:1}} onClick={onConfirm}>Confirm</button>
+          </div>
         </div>
       </div>
     );

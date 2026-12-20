@@ -7632,12 +7632,40 @@ const run = async () => {
       /Only sync when I tap "Sync now"/.test(optText), JSON.stringify(optText));
 
     /* The mis-tap rule: this sheet confirms wage-affecting changes, so the control that turns
-       syncing off must sit BELOW the primary row and must not be its full-width peer. */
+       syncing off must not be the one she reaches for, and must not be the primary row's
+       full-width peer.
+
+       RE-STATED 2026-12-20, and the old row is why this comment is long. It read
+       `optBox.y > confirmBox.y` -- "it sits BELOW Confirm, so it is not the button she reaches
+       for" -- which asserted a PROXY for that rule, and §87 measured the proxy backwards on this
+       sheet. "Below the primary row" here means "the bottom-most element in the sheet", and every
+       one of the eight classify cards puts its primary button in exactly that slot at exactly that
+       rect (591-640 at 390, 495-544 at 320). So the one placement this row demanded was the one
+       guaranteed to collide with the pixel she had just tapped eight times: the opt-out took 30/45
+       of that button's face at 320, and a real click at `Review`'s own centre fired the preference.
+       The rule was right and its proxy was wrong, so the row now asserts the rule itself -- the
+       bottom-most control is the PRIMARY action, and the opt-out is clear of `Confirm` by the same
+       12px seam §87 sweeps both edges for. That is strictly more than the inequality it replaces,
+       and it is deliberately NOT the mirror inequality: "sits above" would be a new proxy for the
+       same rule and would be just as blind to the next layout change. §87 rows A and J carry the
+       full measurement; this row is the one that fires in the band that owns this control. */
     const optBox = optCount ? await opt.boundingBox() : null;
     const confirmBox = await page.locator('.sheet .btn-primary').boundingBox();
     ok('stepper opt-out: it keeps a 44pt tap target', optBox && optBox.height >= 44, JSON.stringify(optBox));
-    ok('stepper opt-out: it sits BELOW Confirm, so it is not the button she reaches for',
-      optBox && confirmBox && optBox.y > confirmBox.y, JSON.stringify([optBox && optBox.y, confirmBox && confirmBox.y]));
+    const slot51 = await page.evaluate(() => {
+      const sh = document.querySelector('.sheet');
+      const conf = sh && sh.querySelector('.btn-primary');
+      const o = sh && sh.querySelector('button.opt');
+      if (!sh || !conf || !o) return null;
+      const k = [...sh.children]; const last = k[k.length - 1];
+      const cb = conf.getBoundingClientRect(); const ob = o.getBoundingClientRect();
+      return { primaryIsLast: !!(last && last.contains(conf)),
+        gap: Math.round(ob.top >= cb.bottom ? ob.top - cb.bottom : cb.top - ob.bottom),
+        last: last ? `${last.tagName}.${(last.className || '').toString().trim()}` : null };
+    });
+    ok('stepper opt-out: it is not the control she reaches for — the bottom-most one is the primary',
+      !!slot51 && slot51.primaryIsLast === true && slot51.gap >= 12,
+      slot51 ? `primary is last: ${slot51.primaryIsLast} (${slot51.last}) / seam ${slot51.gap}px` : 'not found');
     ok('stepper opt-out: and it is narrower than Confirm, not a full-width peer',
       optBox && confirmBox && optBox.width < confirmBox.width, JSON.stringify([optBox && optBox.width, confirmBox && confirmBox.width]));
 
@@ -15256,19 +15284,31 @@ const run = async () => {
       await page.waitForSelector('.avatar', { timeout: 20000 });
       await page.waitForSelector('.sheet .chips-grid', { timeout: 15000 }).catch(() => {});
       await page.waitForTimeout(450);
+      /* The walk remembers the primary button's rect on the LAST classify card, because the
+         sharpest thing about this seam is TEMPORAL rather than spatial: every classify card puts
+         that button at the identical rect, so the pixel she has just tapped eight times is a real
+         place and the question is what occupies it one card later. */
+      let lastNext = null;
       for (let i = 0; i < 14; i += 1) {
         const txt = await page.evaluate(() => {
           const sh = document.querySelector('.sheet');
           return sh ? sh.innerText : '';
         });
         if (/Ready to import/.test(txt)) break;
+        const r = await page.evaluate(() => {
+          const b = document.querySelector('.sheet .btn-primary');
+          if (!b) return null;
+          const q = b.getBoundingClientRect();
+          return { t: q.top, b: q.bottom, l: q.left, w: q.width, label: (b.innerText || '').trim() };
+        });
+        if (r) lastNext = r;
         const b = page.locator('.sheet .btn-primary');
         if (!(await b.count())) break;
         await b.click({ force: true, timeout: 5000 }).catch(() => {});
         await page.waitForTimeout(120);
       }
       await page.waitForTimeout(400);
-      return { ctx, page };
+      return { ctx, page, lastNext };
     };
 
     /* The seam, read as geometry AND as paint. `elementFromPoint` is the only honest reading of
@@ -15282,11 +15322,14 @@ const run = async () => {
       if (!conf) return { conf: null };
       const cb = conf.getBoundingClientRect();
       const back = sh.querySelector('.back[aria-label="Back"]');
+      /* BOTH edges, because the control moved to the other side of this button on 2026-12-20 and
+         a seam is a seam from whichever direction her thumb arrives. */
       const hits = [];
-      for (const dy of [0, 4, 8, 12]) {
+      for (const dy of [0, 4, 8, 12, -0, -4, -8, -12]) {
         for (const fx of [0.08, 0.25, 0.5, 0.75, 0.92]) {
           const x = Math.round(cb.left + cb.width * fx);
-          const el = document.elementFromPoint(x, Math.round(cb.bottom) + dy);
+          const y = dy >= 0 ? Math.round(cb.bottom) + dy : Math.round(cb.top) + dy;
+          const el = document.elementFromPoint(x, y);
           const cls = el ? `${el.tagName}.${(el.className || '').toString().trim()}` : 'null';
           hits.push({ dy, fx, cls, opt: !!(el && opt && (el === opt || opt.contains(el))) });
         }
@@ -15306,7 +15349,14 @@ const run = async () => {
           const el = document.elementFromPoint(Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2));
           return !!(el && (el === opt || opt.contains(el))); })() : false,
         backBox: back ? (() => { const r = back.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; })() : null,
-        gap: opt ? opt.getBoundingClientRect().top - cb.bottom : null,
+        /* Side-agnostic: the control sits ABOVE the primary row now, so the seam is measured on
+           whichever edges actually face each other. */
+        gap: opt ? (() => { const r = opt.getBoundingClientRect();
+          return r.top >= cb.bottom ? r.top - cb.bottom : cb.top - r.bottom; })() : null,
+        /* The primary action must be the bottom-most control in the sheet, which is what makes its
+           y the same on every card of the stepper. */
+        lastChild: (() => { const k = [...sh.children]; const l = k[k.length - 1];
+          return l ? (l.contains(conf) ? 'holds the primary' : `${l.tagName}.${(l.className || '').toString().trim()}`) : null; })(),
         scrollH: sh.scrollHeight, clientH: sh.clientHeight,
         sheetH: Math.round(sh.getBoundingClientRect().height),
       };
@@ -15316,7 +15366,7 @@ const run = async () => {
 
     for (const [w, h] of [[390, 664], [320, 568]]) {
       const tag = `@${w}`;
-      const { ctx, page } = await open87(w, h);
+      const { ctx, page, lastNext: lastNext87 } = await open87(w, h);
       const s = await seam87(page);
 
       /* --- C. FLOOR: the control is THERE. Rows A and B assert that a band below `Confirm` is
@@ -15332,9 +15382,9 @@ const run = async () => {
          width, receives the tap as the opt-out. Swept rather than centred, because the measured
          defect at 390 lives entirely in the left half. */
       const bad = (s && s.hits ? s.hits : []).filter((x) => x.opt);
-      ok(`87 tap guard: a tap 0-12px below Confirm never lands on "stop asking", at any x ${tag}`,
-        !!s && s.hits.length === 20 && bad.length === 0,
-        `${bad.length}/20 land on the opt-out — Confirm ${Math.round(s.confirm.w)}px wide,`
+      ok(`87 tap guard: a tap within 12px of EITHER Confirm edge never lands on "stop asking" ${tag}`,
+        !!s && s.hits.length === 40 && bad.length === 0,
+        `${bad.length}/40 land on the opt-out — Confirm ${Math.round(s.confirm.w)}px wide,`
         + ` opt x${s.opt ? `${Math.round(s.opt.l)}-${Math.round(s.opt.rt)}` : '?'}`
         + ` ${bad.slice(0, 4).map((x) => `dy${x.dy} x${x.fx}=${x.cls}`).join(', ')}`);
 
@@ -15376,6 +15426,58 @@ const run = async () => {
         after.length === 0 && stillThere === true,
         `${after.length} ics_autosync_pref row(s) ${JSON.stringify(after)} / card ${stillThere}`);
 
+      /* --- J. THE CARRY-OVER (2026-12-20, bought by the blind eval of the first build, which
+         scored it 4 against a predicted 6 and was right). The static seam below `Confirm` was only
+         half the hazard and the smaller half. Every one of the eight classify cards puts the
+         primary button at the IDENTICAL rect -- measured, 591-640 at 390 and 495-544 at 320,
+         `Review` included -- and the opt-out was the bottom-most element in the sheet, so it landed
+         in exactly that band on the card that follows them: 20/45 of that button's face at 390 and
+         30/45 at 320, and a real click at `Review`'s own centre filed
+         `ics_autosync_pref {manual:true, src:'stepper'}` at 320. After eight taps of muscle memory
+         at one pixel, the ninth switched her feed off.
+
+         A margin provably cannot reach this and the first build is the proof: the control sits
+         above the sheet's bottom padding, so `margin-top` moved `Confirm` up and left the control
+         where it was, widening the overlap with that button from 35px to 44px while correctly
+         closing the seam beneath `Confirm`. The fix is the ORDER -- the block moved above the
+         primary row -- so the bottom-most control is the primary action on every card and a
+         carry-over tap does the thing she walked here to do. Two clauses, because either alone is
+         cheap: the sheet's last child must hold the primary button, AND a real `mouse.click` at the
+         remembered pixel must turn nothing off. */
+      if (lastNext87) {
+        const cx0 = Math.round(lastNext87.l + lastNext87.w * 0.5);
+        const cy0 = Math.round(lastNext87.t + (lastNext87.b - lastNext87.t) * 0.5);
+        const face = await page.evaluate((ln) => {
+          const sh = document.querySelector('.sheet');
+          const opt = sh && (sh.querySelector('button.opt') || sh.querySelector('.opt-done'));
+          if (!opt) return null;
+          let hit = 0, tot = 0;
+          for (let fy = 0.1; fy <= 0.91; fy += 0.2) {
+            for (let fx = 0.1; fx <= 0.91; fx += 0.1) {
+              const el = document.elementFromPoint(Math.round(ln.l + ln.w * fx),
+                Math.round(ln.t + (ln.b - ln.t) * fy));
+              tot += 1; if (el && (el === opt || opt.contains(el))) hit += 1;
+            }
+          }
+          return { hit, tot };
+        }, lastNext87);
+        await page.mouse.click(cx0, cy0);
+        await page.waitForTimeout(300);
+        const carried = await ev87(page);
+        /* It must have done the PRIMARY action, not merely "not the opt-out": the sheet closing is
+           what makes a carry-over tap honest -- she gets the import she walked here for, visibly,
+           instead of a silent preference change she is never told about. */
+        const closed = (await page.locator('.sheet').count()) === 0;
+        ok(`87 tap guard: the pixel she tapped 8 times is still the PRIMARY action, not "stop asking" ${tag}`,
+          carried.length === 0 && closed && !!face && face.hit === 0 && s.lastChild === 'holds the primary',
+          `${carried.length} pref row(s) from a tap at (${cx0},${cy0}) [${lastNext87.label} ${Math.round(lastNext87.t)}-${Math.round(lastNext87.b)}]`
+          + ` / ${face ? `${face.hit}/${face.tot}` : '?'} of that button's face belongs to the opt-out`
+          + ` / sheet's last child ${s.lastChild} / sheet closed ${closed}`);
+      } else {
+        ok(`87 tap guard: the pixel she tapped 8 times is still the PRIMARY action, not "stop asking" ${tag}`,
+          false, 'the walk never saw a classify card, so this row could not be asked');
+      }
+
       await ctx.close();
     }
 
@@ -15406,8 +15508,12 @@ const run = async () => {
       /* --- H. the slot holds: the confirmation takes the button's place with the same guard, so
          `Confirm` does not travel and the seam is still a seam in the answered state. */
       const moved = post && before ? Math.abs(post.confirm.t - before.confirm.t) : 999;
-      ok(`87 tap guard: answering it moves Confirm by at most 6px and keeps the 12px seam ${tag}`,
-        !!post && moved <= 6 && post.gap !== null && post.gap >= 12,
+      /* Tightened from 6px to 2px on 2026-12-20: with the block above it, `Confirm` is the
+         bottom-most control and the sheet is bottom-anchored, so answering the opt-out cannot move
+         the primary button at all -- the sheet grows and shrinks at its TOP. A build that still
+         moves it has put something back underneath. */
+      ok(`87 tap guard: answering it does not move Confirm at all, and keeps the 12px seam ${tag}`,
+        !!post && moved <= 2 && post.gap !== null && post.gap >= 12,
         `Confirm moved ${Math.round(moved)}px / seam ${post ? Math.round(post.gap) : 'n/a'}px`);
 
       /* --- I. and the primary action still is the primary action: a real click on `Confirm`

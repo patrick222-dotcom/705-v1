@@ -214,7 +214,7 @@ never looks at `rule.days`, and the Breakdown's label is the hard-coded string `
 they are dead data, not because the suite is blind**, so the mutations are on the literals the
 engine really reads (all four caught) and anyone who "fixes" the 8/80 threshold in the obvious
 place changes nothing. Five deliberate breaks, measured in both directions |
-| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1532 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
+| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1534 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
 §80, §81, §82, §84, §85, §86 and §87 (read "1,512" until §87 moved the "stop asking" control off
 the primary action's edge 2026-12-20 — the import stepper's confirm card carries the manual-sync
 opt-out directly under `Confirm`, placed there and made shrink-to-fit on purpose in 2026-10-22 as
@@ -262,7 +262,45 @@ opt-out on screen at all. The FLOOR asserts that it is **drawn** and **takes its
 surface had the same 0px seam**: `.sync-banner .row` carries no bottom margin, so the banner's copy
 of this control began at exactly `Review`'s bottom edge too. Fixed with the same declaration and
 asserted in §50, where the banner is already mounted at that state — **break 9 reds that row alone
-at `gap 0px / 12/12 land on the opt-out`**;
+at `gap 0px / 12/12 land on the opt-out`**.
+**The blind eval scored that build 4 against a predicted 6 and it was right: the static seam was
+the smaller half of the hazard, and the fix for it made the bigger half 9px worse.** Reproduced
+here rather than relayed. Every one of the eight classify cards puts the primary button at the
+**IDENTICAL** rect — `Next@591-640` at 390 and `Next@495-544` at 320, the last card's `Review`
+included — and the opt-out was the sheet's **bottom-most element**, so on the card that follows
+them it occupied exactly that band (`596-640` / `500-544`), taking **20/45** of that button's face
+at 390 and **30/45** at 320. After eight taps of muscle memory at one pixel, the ninth landed on
+*"stop asking"*: a real `mouse.click` at `Review`'s own centre filed `ics_autosync_pref
+{manual:true, src:'stepper'}` at 320, and at 390 it missed only because the centre x (222) falls
+outside the control's 22-210 span — the same left/centre asymmetry as the static seam.
+**A margin provably cannot reach this, and the first build is the proof**: the control sits above
+the sheet's bottom padding, so `margin-top` moves `Confirm` UP and leaves the control exactly where
+it was — which is why that build widened the overlap with the previous card's button from 35px to
+**44px** while correctly closing the seam beneath `Confirm`. The fix is the **ORDER**: the block
+moved **above** the primary row, so `Confirm` is the bottom-most control on every card of this
+stepper and now sits at the *identical rect* `Next` and `Review` occupy (591-640 / 495-544).
+Carry-over face coverage **0/45** at both widths, and the tap does the thing she walked there to do
+— row J asserts that it **closes the sheet**, because "not the opt-out" is not enough: a visible
+import she was about to accept is the honest outcome of a carry-over tap, where a silent preference
+change is not. The 14px guard moved to the block's **lower** edge, and row A sweeps **both** edges
+of `Confirm` (40 samples) because a seam is a seam from whichever side her thumb arrives.
+**This also made row H's claim strictly stronger**: with the block above it, `Confirm` is bottom-
+anchored, so answering the opt-out cannot move it at all — `moved <= 6` became `moved <= 2` and
+measures **0px** at both widths. **Why the 2026-10-22 placement decision was overturned rather than
+worked around**: its stated reason was to keep this control away from `Confirm`, which was the right
+instinct aimed at the wrong edge — on this sheet *"below the primary row"* means *"the bottom-most
+element in the sheet"*, and that is the one slot guaranteed to collide with the previous card. That
+is this file's own rule about a guard whose recorded reason did not consider the case that kills it.
+**The banner keeps `margin-top` deliberately**: it is a single card with no card-to-card transition,
+so its only seam is the measured one under `Review`. Twenty-seven assertions across §87 and §50,
+**twelve measured breaks**, every row covered, and **break 11 — the order reverted — reds ten of
+them**, naming `36/45 of that button's face` and a real pref row at both widths. **Break 12** is the
+§82 drawn-labelled-inert shape aimed at the primary action (its handler no-opped rather than its
+`pointer-events`, because a CSS break there stops the walk ever reaching the card and an aborted run
+is not a failed assertion) and reds rows I and J. Re-measuring every break against the moved block
+is what showed the coverage shift: breaks 1, 2, 4 and 8 red **four** rows now rather than eight,
+because with the block above it neither the real-tap row nor the slot row depends on that margin any
+more — **the ORDER is what carries this property, and the margin is now defence in depth**;
 read "1,487" until §86 told the import stepper's first card how
 big the plan behind it is 2026-12-19b — **the PULSE found this one, not a persona, and it is three
 visits deep on the ONE real account**: her last three sessions are identical in shape
@@ -1499,11 +1537,20 @@ break is worth nothing against a break nobody sees, and the 47-day sync outage i
   `Confirm`'s bottom edge, gap **0px**, with its own `padding:6px 0 0` inside its hit area — so a
   real `mouse.click` 8px below `Confirm` filed `ics_autosync_pref {manual:true, src:'stepper'}` at
   **both** widths, not just at 320, because Confirm's left 46% overlaps the opt's x-span at 390 too.
-  It now carries `margin-top:14px`, the dose §80 took; **padding buys nothing here, because padding
-  is hit area**. Never close that seam by moving or enlarging this control, and never pay for it out
-  of `Confirm`'s own size — the space comes from the sheet's headroom, which this card had 190px
-  (320) and 298px (390) of. The banner's copy of the control had the identical 0px seam under
-  `Review` and took the same fix. Offered only when a feed subscription
+  **And "below the primary row" turned out to be the one slot that cannot be made safe**, which
+  that build's blind eval found and which is why this control now sits **above** it: every classify
+  card in the stepper puts its primary button at the identical rect (591-640 at 390, 495-544 at
+  320), and the opt-out was the sheet's bottom-most element, so it landed in exactly that band —
+  **30/45 of the previous button's face at 320** — and a real click at `Review`'s own centre fired
+  the preference. A margin cannot reach that (the control is pinned above the sheet's bottom
+  padding, so `margin-top` only moves `Confirm`), so the order is the fix: `Confirm` is now the
+  bottom-most control on every card and a carry-over tap confirms the import she came to accept.
+  The 14px guard sits on the block's **lower** edge; **padding buys nothing here, because padding is
+  hit area**. Never put this control back below the primary row, never close the seam by moving or
+  enlarging the control itself, and never pay for it out of `Confirm`'s own size — the space comes
+  from the sheet's headroom, which this card had 190px (320) and 298px (390) of. The banner's copy
+  had the identical 0px seam under `Review` and took the same fix, keeping `margin-top` because it
+  is a single card with no card-to-card transition. Offered only when a feed subscription
   exists — a file import has nothing to stop. Pinned by `tests/smoke.mjs` §51, whose own first
   draft repeated §50's mistake one layer down: the dismiss-on-tap break printed a single failure
   and then **aborted** on a detached-locator timeout, so the sheet-open check is captured once and
@@ -1834,7 +1881,7 @@ measured breaks, and case 30 runs the regex it replaced and requires it to come 
 "simplify this back to a grep" fails there rather than silently dropping eight event names),
 `node tests/core.test.mjs` (207, the extracted core, no browser — 24 of those are a mutation
 band that re-runs the suite against a one-line break of the core and requires it to be caught, so
-since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1532,
+since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1534,
 iPhone 13 — §58 is its own roll-call: 86 declared sections, and a section that never ran or
 asserted nothing fails the suite; since 2026-12-01 it also holds the **condition guard**, so an
 assertion whose condition is not a boolean — above all an un-awaited Promise, which is truthy and
