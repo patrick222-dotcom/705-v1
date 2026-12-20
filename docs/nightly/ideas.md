@@ -12,9 +12,15 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 - [ ] **The one-tap route out of the import questionnaire exists on card 1 only** —
   per-diem-priya · `See the summary` sits in the empty Back slot on the first question, so one
-  habitual tap on the solid primary button destroys it and the remaining route is **seven more
-  `Next` taps** at both widths · V3/C5/E2 = 7.5 · added 2026-12-19b (blind eval of §86, which
+  habitual tap on the solid primary button destroys it · **V2/C4/E2 = 4, cut from 7.5 on
+  2026-12-20b** · added 2026-12-19b (blind eval of §86, which
   verified it: on card 2 `document.querySelectorAll('.sheet button.ics-skip').length === 0`).
+  **Re-priced 2026-12-20b and the headline claim is FALSE, measured at 320**: after a stray `Next`
+  the route is **two** taps, not seven — `‹` on card 2 returns to card 1 and the jump is back
+  (`skip:1`, `1 of 9 · 51 new`), driven end to end rather than read off the source. The recovery is
+  non-obvious (a 44px `‹` glyph whose accessible name is `Back`), which is what keeps this open at
+  all, but "seven more `Next` taps" was the whole of its value and it is not what the app does. The
+  remaining ask is DISCOVERABILITY of the recovery, not its absence.
   **The gate is deliberate and its reason should be re-read rather than trusted** (the 12-16 rule):
   card 1's Back slot is empty, so the route costs that card no height and nothing new is ever
   adjacent to the primary button on cards 2..n — widening it means a THREE-control row in 276px at
@@ -191,19 +197,25 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   Note before building: the 6px is PRE-EXISTING and is the half that matters, since every nurse
   has it and only a long rename reaches the other.
 
-- [ ] **Right after she banks a corrected shift, the card prices a shift that does not exist** —
-  per-diem-priya · save the weekend correction, reopen the day, and the pinned card reads
-  `This shift adds +$864 gross · about +$673 take-home` — the blank ADD draft, defaulting to `Night`
-  on a Saturday — so the first figure she sees after banking the $733 one is the $673 one, for a
-  shift nobody logged · V3/C4/E2 = 6 · added 2026-12-19 (blind eval of §85, flagged by it as
-  pre-existing rather than scored). Verified as by-design rather than broken: `list.length>0 &&
-  !editing` suppresses the footer offer there for the 24-paid-hours reason (§68), and §85's tag
-  correctly retires on the now-weekend row, so the screen is consistent and still misleading.
-  Check first: the honest fixes are a quieter heading for a pristine draft or no card until she
-  touches a control, both of which are display — anything that RE-PRICES the blank draft by day is
-  `firstActiveShiftType`, which Invariant 3 names.
+- [ ] **The day sheet never says what the day she is looking at is already worth** —
+  per-diem-priya · §88 stopped the footer card calling the draft "this shift", so a populated day
+  now reads `Another shift here would add +$864 gross · about +$673 take-home` — honest, and still
+  silent about the `+$942 / +$733` she actually has on that date · V4/C5/E3 = 6.7 · added
+  2026-12-20b (the residue of the item §88 closed). **Almost certainly NOT a nightly**: a day total
+  is `statOf`, a displayed dollar figure, so it is Invariant 3's dedicated session. Note when it is
+  built: the calendar cell for that day ALREADY prints the figure (`.cell .amt`), so this is
+  re-displaying an existing number rather than a new computation, which may make it the cheapest
+  item in that session rather than the dearest.
 
 ## Shipped / dropped (newest first, max 30 lines)
+- [x] _(2026-12-20b: the pinned money card stops calling a phantom shift "this shift", §88 —
+  **bet**: "I opened my Saturday, saw a smaller number than the shift I'd logged, and the sheet
+  told me straight that another shift HERE would add that — the button under it says Save day, so
+  the two finally agree." Predicted **6**. Picked after the three 7.5s fell through on measurement:
+  the 320 footer's cheap dose reaches 60px of a 160px gap (HOURS chips at rel 416 in a 300px port),
+  the start-time item's options are spent, and the one-tap route's "seven `Next` taps" was measured
+  to be TWO. The heading is derived from the same `commitDraft` the primary button reads, so the
+  card and its own control cannot disagree; zero height cost, `.k` 15px in all five states)_
 - [x] _(2026-12-20: the "stop asking" control is no longer adjacent to the primary action, §87 —
   **bet**: "I hit Confirm on the import and it confirmed, instead of quietly switching my calendar
   sync off with the edge of my thumb." Predicted **6**, low on purpose: a tap guard that works is
@@ -215,20 +227,3 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 - [x] _(2026-12-20: the 51-shifts item was a DUPLICATE and is closed — its headline shipped as §86
   on 12-19b. Not re-filed: card 1 still does not SAY the chips arrive pre-answered, and §86 put
   that on the summary instead, where it is actionable)_
-- [x] _(2026-12-20: the "stop asking" control is no longer adjacent to the primary action, §87 —
-  **bet**: "I hit Confirm on the import and it confirmed, instead of quietly switching my calendar
-  sync off with the edge of my thumb." Predicted eval **6**, and the prediction is low on purpose:
-  a tap guard that works is INVISIBLE, which is the one thing this pool's evals have never
-  rewarded. It was the top-scored open idea by a wide margin (V3/C5/E1 = 15) and the only one whose
-  consequence is her DATA rather than her patience. **The pool's framing was corrected by the
-  measurement**: it called this 320-only because Confirm's centre x (222) falls outside the opt
-  button's 22-210 span at 390 — true of the centre column and false of the control, since at x = 8%
-  and 25% of Confirm's width the same 0-16px band returned `BUTTON.opt` at 390 too. Break 1 reds it
-  as a real gesture at BOTH widths. The banner's copy of the control had the same 0px seam and was
-  fixed and asserted with it (§50, break 9: `12/12 land on the opt-out`))_
-- [x] _(2026-12-20: **the 51-shifts item was a DUPLICATE and is closed** — its headline shipped as
-  §86 on 12-19b, which is already recorded below; the three residues the eval found were split out
-  as their own items and two of them are still open above. Considered and deliberately not re-filed:
-  card 1 still does not SAY the chips arrive pre-answered. §86 put that fact on the summary instead,
-  which is where it is actionable, and a second copy of it on card 1 is a sentence that can disagree
-  with the first)_

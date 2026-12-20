@@ -146,6 +146,7 @@ const SECTIONS = [
   [85, 'the saved row says, at rest, that the app disagrees about its pay type'],
   [86, 'the import stepper names the size of the plan and offers one tap to the decision'],
   [87, 'the "stop asking" control is never adjacent to the primary action'],
+  [88, 'the pinned money card stops calling a phantom shift "this shift"'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -15537,6 +15538,253 @@ const run = async () => {
     ok('87 tap guard: no page errors across section 87', real87.length === 0, real87[0] || '');
   }
 
+  /* ---------------------------------------------------------------- 88: the pinned money card
+     stops calling a phantom shift "this shift" (2026-12-20b)
+
+     `.preview` is the one figure this sheet exists to produce -- §67 pinned it to the screen, §79
+     made it the footer, §82 put the primary button directly under it. Its heading was
+     `editing ? 'This shift pays' : 'This shift adds'`, and on a day that ALREADY HOLDS a row the
+     second branch is false in the worst available way. Measured before anything was written, at
+     both widths, on a Saturday holding one saved `7:00 PM · Weekend night ×12h` (worth
+     `+$942 gross · about +$733 take-home`): the card read
+
+         This shift adds   +$864 gross · about +$673 take-home
+
+     -- the blank ADD draft, lit on `Night`, for a shift nobody logged, LOWER than the shift she
+     actually has, in a definite voice, with the button two nodes under it reading `Save day`.
+     `save` is `onSave(commitDraft ? [draftShift()] : listWithEdit(), …)`, so that tap commits the
+     existing list and DISCARDS the draft: the card promised an addition the control beneath it
+     will not make.
+
+     The sharpest case is not the pristine one. Tap `16h` on that same populated day and the card
+     reads `This shift adds +$1,152 gross · about +$897 take-home` while the button still says
+     `Save day` -- a configured draft on a populated day is silently dropped unless she taps
+     "+ Add to this day", which is §68's measured 24-paid-hours route. So the heading was a
+     definite promise in exactly the state the app is about to break it.
+
+     The fix is DERIVATION, not new copy: the heading reads the same `commitDraft` the primary
+     button reads, so the two cannot disagree about whether this figure is about to become real
+     (one binding read by both -- §85's rule for `offDay`). `commitDraft` is false in precisely
+     the three states where the tap will not create it: a populated day (row A, and row E with the
+     draft configured), a PTO-only or note-only day (`hasOtherContent`, whose own comment names
+     the phantom `Night ×12h` -- row F), and a day she just emptied and has not touched since (the
+     2026-10-15 phantom-hours report -- row I). "Another" only where a shift really exists, so the
+     sentence is derived rather than one string with a conditional word poured in: break 3 is that
+     string and reds F and I alone.
+
+     Display only (Invariant 3): `previewGross`/`previewNet` are untouched, not one expression
+     moved, the extracted core is byte-identical, and row G pins the heading as carrying no `$`
+     and no hours count AND the populated day's figure as byte-identical to the empty day's -- so
+     the wage-core-creep direction fails in this band and nowhere else (break 5, the heading
+     naming the figure, reds it). What the day she is looking at is already worth is `statOf`, a
+     displayed dollar figure, and stays in `BACKLOG.md`.
+
+     ZERO height cost, measured rather than claimed: `.preview .k` is 15px in every one of the five
+     states at both widths and the footer is byte-identical at 154px (320) and 136px (390), because
+     the longest heading still fits one 12px line in 242px of content. Row H is that claim and
+     break 6 reds it.
+
+     Every date here is read off the RENDERED GRID rather than pinned to a calendar date -- the
+     2026-12-20 lesson, which found §83 red at midnight on a commit whose CI was green four hours
+     earlier -- and the weekday is chosen so the weekend offer's own height can never move the
+     footer between the states row H compares. */
+  if (want(88)) {
+    const err88 = [];
+    /* The FLOOR is about PAINT, and `elementFromPoint` is deliberately NOT the question here:
+       `.sheet .preview` is `pointer-events:none` on purpose (#246, §79 rows D and E), so a point
+       over the card returns the sheet behind it on a correct build. A node with `display:none`
+       has no client rects at all, which is what break 8 removes. */
+    const read88 = (pg) => pg.evaluate(() => {
+      const sh = document.querySelector('.sheet.sheet-col');
+      if (!sh) return null;
+      const pv = sh.querySelector('.preview');
+      const k = pv && pv.querySelector('.k');
+      const v = pv && pv.querySelector('.v');
+      const kb = k ? k.getBoundingClientRect() : null;
+      const foot = sh.querySelector('.sheet-foot');
+      const btn = sh.querySelector('.sheet-foot .btn-primary');
+      const rows = [...sh.querySelectorAll('.sheet-scroll .row-item')].filter((r) => !r.closest('.sheet-h'));
+      return {
+        /* textContent, not innerText: the STRING rows are a claim about the words, and the FLOOR
+           below is the separate claim that they are drawn. Keeping them apart is what lets
+           break 8 red the floor ALONE and prove it earns its place (§87's measured lesson). */
+        k: k ? k.textContent.trim() : null,
+        v: v ? v.textContent.replace(/\s+/g, ' ').trim() : null,
+        kH: kb ? Math.round(kb.height) : null,
+        kRects: k ? k.getClientRects().length : 0,
+        kVis: k ? getComputedStyle(k).visibility : null,
+        footH: foot ? Math.round(foot.getBoundingClientRect().height) : null,
+        btn: btn ? btn.textContent.trim() : null,
+        rows: rows.length,
+      };
+    });
+    /* The sheet opens from the FAB, which always targets today and so needs no calendar
+       navigation; the SEEDED day is whichever grid cell the fixture picked, opened by its cell. */
+    const open88 = async (pg, key) => {
+      const hit = await pg.evaluate((d) => {
+        const c = document.querySelector(`.cell[data-date="${d}"]`);
+        if (!c) return false; c.click(); return true;
+      }, key);
+      if (!hit) return false;
+      const seen = await pg.waitForSelector('.sheet.sheet-col .preview', { timeout: 8000 })
+        .then(() => true).catch(() => false);
+      /* `.sheet` animates up from translateY(40px) over .26s (§§68, 69, 75, 77, 80, 81, 84). */
+      if (seen) await pg.waitForTimeout(380);
+      return seen;
+    };
+    const tap88 = async (pg, pred) => pg.evaluate((p) => {
+      const b = [...document.querySelectorAll('.sheet.sheet-col .sheet-scroll button')]
+        .find((x) => new RegExp(p).test((x.textContent || '').trim()));
+      if (!b) return false; b.click(); return true;
+    }, pred);
+
+    /* --- the three days, read off the rendered grid ------------------------------------- */
+    let DAYS88 = null;
+    {
+      const cx = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York' });
+      const pg = await cx.newPage();
+      if (STEP_TIMEOUT) { pg.setDefaultTimeout(STEP_TIMEOUT); pg.setDefaultNavigationTimeout(30000); }
+      await pg.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+        [STORAGE_KEY, { ...SEEDED_STATE, baseRate: 62 }]);
+      await pg.goto(url, { waitUntil: 'domcontentloaded' });
+      await pg.waitForSelector('.avatar', { timeout: 20000 }).catch(() => {});
+      const keys = await pg.evaluate(() =>
+        [...document.querySelectorAll('.cell[data-date]')].map((c) => c.getAttribute('data-date')));
+      /* Split-and-built, never `new Date(dateKey)`: an ISO date-only string is UTC midnight per
+         ECMA-262, which reads a Saturday as a Friday in this context (§84's trap). Mid-week only,
+         so the weekend offer is absent in every state and cannot move the footer row H compares. */
+      const mid = keys.filter((k) => {
+        const [y, m, d] = k.split('-').map(Number);
+        const wd = new Date(y, m - 1, d).getDay();
+        return wd >= 2 && wd <= 4;
+      });
+      DAYS88 = mid.length >= 3 ? { saved: mid[0], empty: mid[1], pto: mid[2] } : null;
+      await cx.close();
+    }
+    ok('88 phantom card: the fixture found three mid-week days in the rendered grid',
+      !!DAYS88, DAYS88 ? Object.values(DAYS88).join(' ') : 'none');
+
+    if (DAYS88) {
+      const seed88 = {
+        ...SEEDED_STATE, baseRate: 62,
+        shifts: { [DAYS88.saved]: [{ id: 8801, shiftType: 'weekend-eve', hours: 12, bonusType: 'none',
+          customBonus: 0, isOvertime: false, start: '19:00' }] },
+        dayEvents: { [DAYS88.pto]: [{ id: 8802, kind: 'pto', hours: 12 }] },
+      };
+      for (const [w, h] of [[320, 568], [390, 664]]) {
+        const tag = `@${w}`;
+        const cx88 = await browser.newContext({ ...devices['iPhone 13'],
+          viewport: { width: w, height: h }, timezoneId: 'America/New_York' });
+        const pg = await cx88.newPage();
+        if (STEP_TIMEOUT) { pg.setDefaultTimeout(STEP_TIMEOUT); pg.setDefaultNavigationTimeout(30000); }
+        pg.on('pageerror', (e) => err88.push(e.message));
+        await pg.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+          [STORAGE_KEY, seed88]);
+        await pg.goto(url, { waitUntil: 'domcontentloaded' });
+        const up = await pg.waitForSelector('.avatar', { timeout: 20000 }).then(() => true).catch(() => false);
+        const close88 = async () => { await pg.evaluate(() => {
+          const sc = document.querySelector('.scrim'); if (sc) sc.click(); }); await pg.waitForTimeout(380); };
+
+        // --- A. a day that already holds a row no longer calls the draft "this shift" --------
+        const openedSaved = up && await open88(pg, DAYS88.saved);
+        const pristine = openedSaved ? await read88(pg) : null;
+        ok(`88 phantom card: a populated day says the draft WOULD add, not that it adds ${tag}`,
+          !!pristine && pristine.rows === 1 && pristine.k === 'Another shift here would add',
+          pristine ? `${pristine.rows} row(s) / ${JSON.stringify(pristine.k)}` : 'no sheet');
+
+        // --- B. the card and the button beneath it agree about whether the tap creates it ----
+        /* One measurement, not two: a heading that hedges while the button says `Add shift`, or a
+           definite heading over `Save day`, are each a card disagreeing with its own control. */
+        ok(`88 phantom card: the heading's voice matches the primary button ${tag}`,
+          !!pristine && pristine.btn === 'Save day' && /would add$/.test(String(pristine.k)),
+          pristine ? `${JSON.stringify(pristine.k)} over "${pristine.btn}"` : 'no sheet');
+
+        // --- FLOOR. the heading is DRAWN, not merely present in the DOM ----------------------
+        ok(`88 phantom card: FLOOR — the heading is drawn, with a real box ${tag}`,
+          !!pristine && pristine.kRects > 0 && pristine.kH > 0 && pristine.kVis === 'visible',
+          pristine ? `${pristine.kRects} rect(s) / ${pristine.kH}px / ${pristine.kVis}` : 'no sheet');
+
+        // --- E. a CONFIGURED draft on a populated day is still only hypothetical --------------
+        /* The state the plausible `draftIsPristine` implementation gets wrong, and the one that
+           costs most: `Save day` discards this 16h draft, so a definite heading over a figure
+           that just MOVED is the app promising what its own button will refuse. */
+        const tapped16 = openedSaved && await tap88(pg, '^16h$');
+        if (tapped16) await pg.waitForTimeout(260);
+        const configured = tapped16 ? await read88(pg) : null;
+        ok(`88 phantom card: a CONFIGURED draft on a populated day is still hypothetical ${tag}`,
+          !!configured && configured.k === 'Another shift here would add'
+            && configured.btn === 'Save day' && configured.v !== (pristine && pristine.v),
+          configured ? `${JSON.stringify(configured.k)} / "${configured.btn}" / ${configured.v}` : 'no 16h chip');
+
+        // --- D. CONTROL — editing a saved row keeps §67's own words -------------------------
+        const edited = openedSaved && await tap88(pg, '^Edit');
+        if (edited) await pg.waitForTimeout(320);
+        const editing88 = edited ? await read88(pg) : null;
+        ok(`88 phantom card: CONTROL — editing a saved row still reads "This shift pays" ${tag}`,
+          !!editing88 && editing88.k === 'This shift pays' && editing88.btn === 'Save changes',
+          editing88 ? `${JSON.stringify(editing88.k)} / "${editing88.btn}"` : 'no Edit');
+
+        // --- I. she emptied the day herself and has touched nothing since ---------------------
+        /* The 2026-10-15 phantom-hours shape: `Remove` on the only row, nothing touched, and the
+           old heading said `This shift adds` over a day that now holds nothing at all. */
+        if (openedSaved) { await close88(); }
+        const reopened = up && await open88(pg, DAYS88.saved);
+        const removed = reopened && await tap88(pg, '^Remove');
+        if (removed) await pg.waitForTimeout(280);
+        const emptied = removed ? await read88(pg) : null;
+        ok(`88 phantom card: a day she just emptied says "A shift here would add" ${tag}`,
+          !!emptied && emptied.rows === 0 && emptied.k === 'A shift here would add',
+          emptied ? `${emptied.rows} row(s) / ${JSON.stringify(emptied.k)}` : 'no Remove');
+        if (reopened) await close88();
+
+        // --- C. CONTROL — a blank day keeps §67's words, because the tap DOES add it ---------
+        const openedEmpty = up && await open88(pg, DAYS88.empty);
+        const empty88 = openedEmpty ? await read88(pg) : null;
+        ok(`88 phantom card: CONTROL — a blank day still reads "This shift adds" ${tag}`,
+          !!empty88 && empty88.rows === 0 && empty88.k === 'This shift adds' && empty88.btn === 'Add shift',
+          empty88 ? `${JSON.stringify(empty88.k)} / "${empty88.btn}"` : 'no sheet');
+        if (openedEmpty) await close88();
+
+        // --- F. DERIVED, not one string with a conditional word poured in --------------------
+        /* A PTO-only day holds no shift, so "another" would be false; `hasOtherContent` is what
+           makes `commitDraft` false there, and its own comment names the phantom `Night ×12h`. */
+        const openedPto = up && await open88(pg, DAYS88.pto);
+        const pto88 = openedPto ? await read88(pg) : null;
+        ok(`88 phantom card: a PTO-only day says "A shift", never "Another" ${tag}`,
+          !!pto88 && pto88.rows === 0 && pto88.k === 'A shift here would add' && pto88.btn === 'Save day',
+          pto88 ? `${JSON.stringify(pto88.k)} / "${pto88.btn}"` : 'no sheet');
+
+        // --- G. Invariant 3: the heading names no money, and nothing was re-priced -----------
+        ok(`88 phantom card: the heading carries no figure and no hours count ${tag}`,
+          !!pristine && !!pto88
+            && ![pristine.k, pto88.k, empty88 && empty88.k, editing88 && editing88.k]
+              .some((s) => /[$\d]/.test(String(s))),
+          `${JSON.stringify([pristine && pristine.k, empty88 && empty88.k, pto88 && pto88.k])}`);
+        ok(`88 phantom card: the populated day prices the blank draft byte-identically ${tag}`,
+          !!pristine && !!empty88 && pristine.v === empty88.v
+            && /^\+\$864 gross · about \+\$673 take-home$/.test(String(pristine.v)),
+          `${pristine && pristine.v} vs ${empty88 && empty88.v}`);
+
+        // --- H. zero height cost, in every state ---------------------------------------------
+        /* The longest heading still fits one 12px line in 242px of content, so the footer is
+           byte-identical across the three states whose ONLY difference is this string. */
+        const states88 = [pristine, configured, editing88, empty88, pto88].filter(Boolean);
+        ok(`88 phantom card: the heading stays one line in every state ${tag}`,
+          states88.length === 5 && states88.every((s) => s.kH > 0 && s.kH <= 20),
+          states88.map((s) => s.kH).join('/'));
+        ok(`88 phantom card: the footer height is unmoved by the heading ${tag}`,
+          !!pristine && !!empty88 && !!pto88
+            && pristine.footH === empty88.footH && pristine.footH === pto88.footH,
+          `${pristine && pristine.footH}/${empty88 && empty88.footH}/${pto88 && pto88.footH}`);
+
+        await cx88.close();
+      }
+    }
+
+    const real88 = err88.filter((e) => !isExpectedNetwork(e));
+    ok('88 phantom card: no page errors across section 88', real88.length === 0, real88[0] || '');
+  }
+
 
 
 
@@ -15663,8 +15911,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 86 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 86,
+    ok('roll-call: a full run means all 87 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 87,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58

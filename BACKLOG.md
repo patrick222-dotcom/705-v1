@@ -7778,6 +7778,20 @@ positioning (sync, paycheck) are failing her in them.
 
 ## Needs a dedicated session (NOT for the nightly loop)
 
+- [ ] **The day sheet never says what the day she is looking at is already worth** (P3 · wage-core ·
+  `harness:drivable`, sent here 2026-12-20b by §88, which fixed the half that is display and filed
+  this half rather than reaching for it). §88 stopped the pinned footer card calling the blank draft
+  "this shift", so a populated day now honestly reads `Another shift here would add +$864 gross ·
+  about +$673 take-home`. What it still does not say is that the shift she HAS on that date is worth
+  `+$942 / +$733` — measured, a saved `7:00 PM · Weekend night ×12h` at a $62 base. So the one
+  surface that holds both facts prints the hypothetical one and stays silent about hers, which is
+  the same shape as the weekend-offer items above. A day total is `statOf`, a displayed dollar
+  figure, hence Invariant 3 and the `wage-core` protocol's equality check against the deployed
+  build. **One note that may make this the cheapest item in that session rather than the dearest:**
+  the calendar cell for that day already prints the figure (`.cell .amt`), so this is re-displaying
+  a number the app computes today, not a new computation — price that reading first, because if it
+  holds, the diff is a render and not arithmetic.
+
 - [ ] **A percent-type differential can be created in Settings** (P3 · wage-core ·
   `harness:drivable`, sent here 2026-12-19 by the nightly pick, which priced it against hard line 2
   before building rather than after). The idea is real and the value is clear: a contract that
