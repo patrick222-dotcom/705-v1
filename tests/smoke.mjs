@@ -15637,6 +15637,30 @@ const run = async () => {
         .find((x) => new RegExp(p).test((x.textContent || '').trim()));
       if (!b) return false; b.click(); return true;
     }, pred);
+    /* A REAL gesture on the primary action, not a selector click: this band's whole subject is
+       what a finger on that button writes, and §82 drove it the same way. Returns whether the
+       sheet closed, so a build where the tap does nothing is a FAIL rather than a stale read. */
+    const press88 = async (pg) => {
+      const b = await pg.$('.sheet.sheet-col .sheet-foot .btn-primary');
+      if (!b) return false;
+      const r = await b.boundingBox();
+      if (!r) return false;
+      await pg.mouse.click(r.x + r.width / 2, r.y + r.height / 2);
+      await pg.waitForTimeout(900);   // past the 500ms save debounce
+      return !(await pg.$('.sheet.sheet-col'));
+    };
+    const blob88 = async (pg) => pg.evaluate((k) => {
+      try {
+        const d = JSON.parse(localStorage.getItem(k) || '{}');
+        return { shifts: d.shifts || {}, dayEvents: d.dayEvents || {} };
+      } catch (_) { return null; }
+    }, STORAGE_KEY);
+    /* `addInitScript` re-applies the seed on every navigation, so a reload is a clean slate --
+       which is what lets the three gesture rows below each start from the same saved day. */
+    const reseed88 = async (pg) => {
+      await pg.goto(url, { waitUntil: 'domcontentloaded' });
+      return pg.waitForSelector('.avatar', { timeout: 20000 }).then(() => true).catch(() => false);
+    };
 
     /* --- the three days, read off the rendered grid ------------------------------------- */
     let DAYS88 = null;
@@ -15722,16 +15746,22 @@ const run = async () => {
           !!pristine && pristine.kRects > 0 && pristine.kH > 0 && pristine.kVis === 'visible',
           pristine ? `${pristine.kRects} rect(s) / ${pristine.kH}px / ${pristine.kVis}` : 'no sheet');
 
-        // --- E. a CONFIGURED draft on a populated day is still only hypothetical --------------
-        /* The state the plausible `draftIsPristine` implementation gets wrong, and the one that
-           costs most: `Save day` discards this 16h draft, so a definite heading over a figure
-           that just MOVED is the app promising what its own button will refuse. */
+        // --- E. a CONFIGURED draft on a populated day is about to become real ----------------
+        /* RE-STATED 2026-12-21. This row used to assert `Another shift here would add` over
+           `Save day` -- the behaviour §88's own blind eval scored 3/10 and named as the defect,
+           because that button then closed the sheet having written nothing. The build it was
+           written for made the CARD truthful about a tap that threw the draft away; this one
+           makes the tap bank it, so the row asserts the repair rather than the symptom. Both
+           halves of the sentence move together and that is the point: the voice goes definite
+           (`adds`, not `would add`) and the button says what it now does, because they are the
+           same binding -- a heading that hedges over `Add shift`, or a definite one over
+           `Save day`, is a card contradicting its own control either way round. */
         const tapped16 = openedSaved && await tap88(pg, '^16h$');
         if (tapped16) await pg.waitForTimeout(260);
         const configured = tapped16 ? await read88(pg) : null;
-        ok(`88 phantom card: a CONFIGURED draft on a populated day is still hypothetical ${tag}`,
-          !!configured && configured.k === 'Another shift here would add'
-            && configured.btn === 'Save day' && configured.v !== (pristine && pristine.v),
+        ok(`88 phantom card: a CONFIGURED draft on a populated day reads as real ${tag}`,
+          !!configured && configured.k === 'Another shift here adds'
+            && configured.btn === 'Add shift' && configured.v !== (pristine && pristine.v),
           configured ? `${JSON.stringify(configured.k)} / "${configured.btn}" / ${configured.v}` : 'no 16h chip');
 
         // --- D. CONTROL — editing a saved row keeps §67's own words -------------------------
@@ -15772,6 +15802,33 @@ const run = async () => {
           !!pto88 && pto88.rows === 0 && pto88.k === 'A shift here would add' && pto88.btn === 'Save day',
           pto88 ? `${JSON.stringify(pto88.k)} / "${pto88.btn}"` : 'no sheet');
 
+        // --- F2. the same day, once she has configured the draft -----------------------------
+        /* `hasOtherContent` silenced this day for the same reason `list.length` silenced row E,
+           and it was the same defect: `Save day` wrote NOTHING here, measured -- not the 16h
+           draft and not a shift of any kind. It commits now, and because the day holds no shift
+           the sentence is §67's own (`This shift adds`), which is what makes the copy derived
+           from two facts rather than special-cased per surface. The PRISTINE case directly above
+           is untouched, and it is the one the phantom `Night x12h` comment is about. */
+        const ptoTapped = openedPto && await tap88(pg, '^16h$');
+        if (ptoTapped) await pg.waitForTimeout(260);
+        const ptoCfg = ptoTapped ? await read88(pg) : null;
+        ok(`88 phantom card: a configured draft commits on a PTO-only day too ${tag}`,
+          !!ptoCfg && ptoCfg.rows === 0 && ptoCfg.k === 'This shift adds' && ptoCfg.btn === 'Add shift',
+          ptoCfg ? `${JSON.stringify(ptoCfg.k)} / "${ptoCfg.btn}"` : 'no 16h chip');
+
+        /* ...and the tap writes the shift WITHOUT dropping the PTO entry that was already on the
+           day (hard line 4). Read off the persisted blob past the 500ms save debounce, never off
+           the sheet: what the sheet shows is this build's claim, what localStorage holds is what
+           she keeps. */
+        const ptoWrote = ptoCfg ? await press88(pg) : null;
+        const ptoBlob = ptoWrote ? await blob88(pg) : null;
+        ok(`88 phantom card: that tap banks the shift and keeps the PTO entry ${tag}`,
+          !!ptoBlob && (ptoBlob.shifts[DAYS88.pto] || []).length === 1
+            && (ptoBlob.shifts[DAYS88.pto] || [])[0].hours === 16
+            && (ptoBlob.dayEvents[DAYS88.pto] || []).some((e) => e.kind === 'pto'),
+          ptoBlob ? `${JSON.stringify(ptoBlob.shifts[DAYS88.pto])} / events=${JSON.stringify(ptoBlob.dayEvents[DAYS88.pto])}`
+                  : (ptoCfg ? 'the tap did not close the sheet' : 'no 16h chip'));
+
         // --- G. Invariant 3: the heading names no money, and nothing was re-priced -----------
         ok(`88 phantom card: the heading carries no figure and no hours count ${tag}`,
           !!pristine && !!pto88
@@ -15794,6 +15851,92 @@ const run = async () => {
           !!pristine && !!empty88 && !!pto88
             && pristine.footH === empty88.footH && pristine.footH === pto88.footH,
           `${pristine && pristine.footH}/${empty88 && empty88.footH}/${pto88 && pto88.footH}`);
+        /* The configured state is in `states88` above for the one-line check; the footer is read
+           here too because `Save day` -> `Add shift` and `would add` -> `adds` are both shorter,
+           and a label change that reflows the footer would move the button under her thumb
+           (§80's measured hazard). */
+        ok(`88 phantom card: the footer height is unmoved by the configured state ${tag}`,
+          !!pristine && !!configured && pristine.footH === configured.footH,
+          `${pristine && pristine.footH}/${configured && configured.footH}`);
+
+        /* --- the gesture rows: what a finger on that button actually WRITES ----------------
+           Everything above reads the sheet, which is this build's claim about itself. These
+           three read the persisted blob past the save debounce, which is what she keeps, and
+           they are the reason the band exists at all: the card was already honest after §88 and
+           the tap still discarded her configured draft in silence. */
+
+        // --- J. the headline: the tap banks the draft AND keeps the row that was there -------
+        const upJ = await reseed88(pg);
+        const openJ = upJ && await open88(pg, DAYS88.saved);
+        const cfgJ = openJ && await tap88(pg, '^16h$');
+        if (cfgJ) await pg.waitForTimeout(260);
+        const closedJ = cfgJ ? await press88(pg) : false;
+        const blobJ = cfgJ ? await blob88(pg) : null;
+        const rowsJ = blobJ ? (blobJ.shifts[DAYS88.saved] || []) : [];
+        const origJ = rowsJ.find((r) => r.id === 8801);
+        ok(`88 phantom card: the tap banks the configured draft on a populated day ${tag}`,
+          closedJ && rowsJ.length === 2 && rowsJ.some((r) => r.hours === 16 && r.shiftType === 'night'),
+          `closed=${closedJ} rows=${JSON.stringify(rowsJ.map((r) => `${r.shiftType} x${r.hours}h`))}`);
+        /* Hard line 4, asserted field by field rather than by a count: the row she already had
+           keeps its id, its type, its hours and its start, so nothing was rewritten on the way. */
+        ok(`88 phantom card: the row that was already there is untouched ${tag}`,
+          !!origJ && origJ.shiftType === 'weekend-eve' && origJ.hours === 12 && origJ.start === '19:00',
+          origJ ? JSON.stringify(origJ) : `no id 8801 in ${JSON.stringify(rowsJ)}`);
+
+        // --- K. CONTROL — a PRISTINE draft on that day still adds NOTHING --------------------
+        /* The guard that stops this being "always add". `draftIsPristine` is what holds it, and
+           without that clause the mere act of opening a day and tapping its only button would
+           put a 12-hour night shift on it -- which is the 2026-10-15 phantom-hours report with
+           the Remove step taken out. */
+        const upK = await reseed88(pg);
+        const openK = upK && await open88(pg, DAYS88.saved);
+        const closedK = openK ? await press88(pg) : false;
+        const blobK = openK ? await blob88(pg) : null;
+        const rowsK = blobK ? (blobK.shifts[DAYS88.saved] || []) : [];
+        ok(`88 phantom card: CONTROL — an untouched draft on that day adds nothing ${tag}`,
+          closedK && rowsK.length === 1 && rowsK[0].id === 8801 && rowsK[0].hours === 12,
+          `closed=${closedK} rows=${JSON.stringify(rowsK)}`);
+
+        // --- L. CONTROL — a draft already banked by the ghost button is not added twice ------
+        /* The trap this build could have created, and the one `draftPending` exists for: `add()`
+           leaves `hours` and `shiftType` exactly as she set them, so after "+ Add to this day"
+           the draft is still non-pristine while describing a row that is ALREADY on the day. A
+           `commitDraft` keyed on `draftIsPristine` alone banks a second copy here -- 24 paid
+           hours on one day, which §68's own eval measured once already by a different route. */
+        const upL = await reseed88(pg);
+        const openL = upL && await open88(pg, DAYS88.empty);
+        const cfgL = openL && await tap88(pg, '^16h$');
+        if (cfgL) await pg.waitForTimeout(220);
+        const ghostL = cfgL && await tap88(pg, 'Add to this day');
+        if (ghostL) await pg.waitForTimeout(320);
+        const afterGhost = ghostL ? await read88(pg) : null;
+        const closedL = ghostL ? await press88(pg) : false;
+        const blobL = ghostL ? await blob88(pg) : null;
+        const rowsL = blobL ? (blobL.shifts[DAYS88.empty] || []) : [];
+        ok(`88 phantom card: CONTROL — the ghost-added shift is not banked twice ${tag}`,
+          closedL && rowsL.length === 1 && rowsL[0].hours === 16
+            && !!afterGhost && afterGhost.btn === 'Save day'
+            && afterGhost.k === 'Another shift here would add',
+          `${afterGhost ? `"${afterGhost.btn}" / ${JSON.stringify(afterGhost.k)} · ` : ''}rows=${JSON.stringify(rowsL.map((r) => `x${r.hours}h`))}`);
+
+        // --- M. CONTROL — an EDIT still replaces the row, it never appends a copy ------------
+        /* What `!editing` holds, and it is newly load-bearing: `startEdit` loads a saved row's
+           values into the draft, so the draft is never pristine while she is correcting one, and
+           the old clause was saved from that only by `list.length` holding the very row being
+           edited. Without the guard a landed correction keeps the edited row AND banks a second
+           copy of it under a new id -- §72's whole subject, inverted. */
+        const upM = await reseed88(pg);
+        const openM = upM && await open88(pg, DAYS88.saved);
+        const editM = openM && await tap88(pg, '^Edit');
+        if (editM) await pg.waitForTimeout(320);
+        const cfgM = editM && await tap88(pg, '^16h$');
+        if (cfgM) await pg.waitForTimeout(240);
+        const closedM = cfgM ? await press88(pg) : false;
+        const blobM = cfgM ? await blob88(pg) : null;
+        const rowsM = blobM ? (blobM.shifts[DAYS88.saved] || []) : [];
+        ok(`88 phantom card: CONTROL — a landed correction replaces the row, never doubles it ${tag}`,
+          closedM && rowsM.length === 1 && rowsM[0].id === 8801 && rowsM[0].hours === 16,
+          `closed=${closedM} rows=${JSON.stringify(rowsM.map((r) => `${r.id} ${r.shiftType} x${r.hours}h`))}`);
 
         await cx88.close();
       }

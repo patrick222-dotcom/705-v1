@@ -7,6 +7,18 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-21 · nightly · **On a day that already held a shift, the Add-a-shift sheet's primary
+  button threw away whatever she had just configured, in silence.** Measured at both widths: a day
+  holding one `7:00 PM · Weekend night ×12h`, tap `16h`, and the pinned card read `+$1,152 gross ·
+  about +$897 take-home` over a button reading `Save day` — which closed the sheet having written
+  only the original 12h row, no toast, nothing on screen saying so. A PTO-only day wrote nothing at
+  all. The only control that honoured the card was the ghost "+ Add to this day", 753px (390) and
+  937px (320) below the fold. The button banks it now, by APPENDING (the row she already had keeps
+  its id, type, hours and start — asserted field by field), with the pristine-draft guards untouched
+  so the 2026-10-15 phantom-hours shape is bit-for-bit as it was (§88, 8 new rows, 9 measured breaks,
+  zero height cost). **Nothing for Pat to decide** — no wage-core expression moved, the extracted
+  core byte-identical. → no outcome yet
+
 - 2026-12-20b · nightly · **The Add-a-shift sheet's pinned money card promised an addition its own
   button refuses.** On any day already holding a shift the card read `This shift adds +$864 gross ·
   about +$673 take-home` — the blank draft, for a shift nobody logged, lower than the one she has
