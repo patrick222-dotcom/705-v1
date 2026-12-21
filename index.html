@@ -7355,22 +7355,52 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
      the shift I just removed", which the primary button used to be unable to distinguish. */
   const draftIsPristine = hours===12 && bonusType==='none' && !customBonus && !start && !isOvertime
     && !payEvent && !minHours && !noMeal && shiftType===firstActiveShiftType(differentials);
-  /* Primary button: if no rows were explicitly added and there's nothing else to save, commit the
-     pending draft rather than saving nothing — the one-tap add on a blank day.
+  /* She configured the draft and has not banked it yet. `configDirtySinceAdd` is what makes this
+     a claim about PENDING work rather than about the control values: "+ Add to this day" and a
+     template tap both leave `hours`/`shiftType` exactly as she set them, so after either of those
+     the draft is still non-pristine while describing a row that is ALREADY on the day — and
+     without this clause the primary button would add a second copy of it, which is the
+     24-paid-hours-on-one-Saturday trap arriving by a new door. The ref is only ever written in a
+     handler that also sets state (every chip and field, `add`, `applyTemplateTap`, `resetDraft`,
+     `startEdit`), so a read during render always sees the current value. */
+  const draftPending = !draftIsPristine && configDirtySinceAdd.current;
+  /* Primary button: commit the pending draft rather than saving nothing.
      EXCEPT when she emptied the day herself and then touched nothing: "Remove" followed by the
      only button on screen is not a sequence anyone reads as "add a different one", and the old
      rule handed back a fresh 12-hour day shift, silently putting priced hours back into her
      estimate (reported 2026-10-15). Scrim-dismiss has always saved a cleared day as cleared
      (`dismiss` below); it is the button that disagreed. A *configured* draft still commits, so
-     the real edit flow — Remove, pick new hours, tap — is untouched. */
-  const commitDraft = !list.length && !hasOtherContent && !(removedAny && draftIsPristine);
+     the real edit flow — Remove, pick new hours, tap — is untouched.
+     SINCE 2026-12-21 a configured draft commits on a day that already holds something, too, and
+     that is the half this clause could not reach. It used to read `!list.length &&
+     !hasOtherContent && …`, so on a populated day the tap saved `listWithEdit()` and DISCARDED
+     whatever she had configured -- measured at both widths on a day holding one
+     `7:00 PM · Weekend night x12h`: tapping `16h` moved the pinned card to
+     `+$1,152 gross · about +$897 take-home` and the button beneath it still read `Save day`,
+     which closed the sheet having written only the original 12h row, with no toast and nothing on
+     screen saying so. A PTO-only day was the same (`hasOtherContent`), writing nothing at all.
+     The only control that honoured the card was the ghost "+ Add to this day", 753px (390) and
+     937px (320) below the fold at the scroll the sheet opens at. Section 88 made the card
+     TRUTHFUL about that and left the screen incoherent; this is the button half, and it is what
+     the blind eval of section 88 asked for after scoring it 3/10.
+     Two facts, never one: `draftPending` says whether the tap creates a shift, `list.length` says
+     whether one is already there. The pristine guards are untouched by construction -- every one
+     of them sits in the second disjunct, so the 2026-10-15 shape and the phantom `Night x12h` on
+     a PTO-only day behave bit for bit as they did. `!editing` is newly load-bearing: `startEdit`
+     loads a saved row's values into the draft, which is never pristine, and the old clause was
+     saved from that only by `list.length` holding the row being corrected. */
+  const commitDraft = !editing && (draftPending || (!list.length && !hasOtherContent && !removedAny));
   /* The sheet closes and drops her back at today, which on a September shift is three months
      from what she just changed -- so an edit that landed looked identical to one that did not,
      and the blind eval went back to reopen the day to believe it. Scoped to the edit path: the
      add path has the new row on the calendar as its own confirmation. */
   const save = ()=>{
     const wasEditing = !!editing;
-    onSave(commitDraft ? [draftShift()] : listWithEdit(), events, note.trim());
+    /* APPEND, never replace: `commitDraft` can now be true on a day that already holds rows, and
+       the old `[draftShift()]` would have thrown them away (hard line 4). On a blank day the
+       spread is byte-identical to what it replaced, and `commitDraft` implies `!editing`, so
+       `listWithEdit()` is `list` here. */
+    onSave(commitDraft ? [...listWithEdit(), draftShift()] : listWithEdit(), events, note.trim());
     if(wasEditing) toast('Shift updated.','success');
   };
   /* Scrim dismiss: never silently drop rows/events/note the user already set; a clean sheet just
@@ -7812,19 +7842,26 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
               `listWithEdit()` and DISCARDS that draft. So the one figure this sheet exists to
               produce described a shift nobody logged, in a definite voice ("This shift"), lower
               than the shift she actually has, with the control beneath it doing something else.
-              `commitDraft` is false in exactly the states where the tap will not create it:
-              a day that already holds a row (even with the draft configured -- the trap is that a
-              16h draft there is silently dropped unless she taps "+ Add to this day"), a PTO-only
-              or note-only day (`hasOtherContent`, whose own comment names the phantom
-              `Night x12h`), and a day she just emptied and has not touched since (the 2026-10-15
-              phantom-hours report). "Another" only where a shift really exists, so the sentence
-              is derived rather than one string with a conditional word poured in.
+              `commitDraft` is false in exactly the states where the tap will not create it: a
+              PTO-only or note-only day with an UNTOUCHED draft (`hasOtherContent`, whose own
+              comment names the phantom `Night x12h`), a day she just emptied and has not touched
+              since (the 2026-10-15 phantom-hours report), a draft that is a copy of a row already
+              banked by "+ Add to this day" or a template tap (`draftPending`), and any row being
+              edited. "Another" only where a shift really exists, so the sentence is derived from
+              TWO facts rather than being one string with a conditional word poured in: the voice
+              is `commitDraft` (definite when the tap creates it, "would" when it does not) and
+              the word "Another" is `list.length`.
+              UPDATED 2026-12-21: a day that already holds a row used to be in that list, which
+              was the defect this card was describing rather than a property worth keeping -- its
+              tap discarded a configured draft in silence. It now commits, so the heading there is
+              `Another shift here adds` (definite), while a PRISTINE draft on the same day still
+              reads `Another shift here would add` over `Save day` and still adds nothing.
               Display only (Invariant 3): `previewGross`/`previewNet` are untouched, no expression
               moved, and the heading names no figure and no hours count -- what the day she is
               looking at is already worth is `statOf`, a displayed dollar figure, and stays in
               `BACKLOG.md`. */}
           <div className="k">{editing ? 'This shift pays'
-            : commitDraft ? 'This shift adds'
+            : commitDraft ? (list.length ? 'Another shift here adds' : 'This shift adds')
             : list.length ? 'Another shift here would add'
             : 'A shift here would add'}</div>
           <div className="v">+{fmt(previewGross)} gross · about <b>+{fmt(previewNet)}</b> take-home{isOvertime && <span className="ot-tag" style={{fontWeight:700,color:'var(--money-ink)'}}> · incl. {otTagOf(draft)}</span>}{minHoursOf(draft)>0 && <span className="min-tag" style={{fontWeight:700,color:'var(--money-ink)'}}> · incl. {(PAY_EVENT_LABEL[draft.payEvent]||'').toLowerCase()} minimum ({minHoursOf(draft)}h)</span>}{noMeal && <span className="meal-tag" style={{fontWeight:700,color:'#8A5A05'}}> · incl. missed lunch</span>}</div>
