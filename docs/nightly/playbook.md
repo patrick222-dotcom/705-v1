@@ -99,9 +99,9 @@ the goals, the schedule, or the first five minutes. Gate-hardening, test-only an
   control passes for the wrong reason — `{active:false}` alone read `base rate`, hiding a dead guard at 40/0. (2026-12-09b, 2026-12-11)
 - Price the WRONG direction before carrying a neighbouring surface's rule across: "dismiss never
   drops what she set" became a dismiss that COMMITTED a correction, and I pinned it. (2026-12-12, 2026-12-09b)
-- A control OVER, BESIDE or IN THE SLOT OF another steals its taps (over it, only an inert one is
-  safe): in a multi-card flow the bottom-most slot is the SAME on every card, so sweep widths, sweep
-  x across the button, and tap the pixel the card before used. (2026-12-20, 12-15, 12-14)
+- A control OVER, BESIDE or IN THE SLOT OF another steals its taps — over it only an inert one is
+  safe (a toast took 70% of the footer's button); BESIDE, the overlap goes to whichever paints
+  LATER, so sweep the SEAM not the centre and let the RECOVERABLE one win. (2026-12-21b, 12-20, 12-15)
 - When two cheap fixes for one complaint both score low, the DIMENSION is wrong, not the dose — and
   re-measure the deferral's own cost before believing it: "~30 geometry rows" was 14. (2026-12-14, 2026-12-15b, 2026-12-16)
 - A guard's recorded REASON expires while the guard stays ("no in-place row edit yet" outlived §72
