@@ -15649,6 +15649,10 @@ const run = async () => {
       await pg.waitForTimeout(900);   // past the 500ms save debounce
       return !(await pg.$('.sheet.sheet-col'));
     };
+    /* The toaster is a global `role="status"` node OUTSIDE the sheet, so it is read after the
+       sheet has closed; it clears itself after 3600ms, which every read here is well inside. */
+    const toast88 = async (pg) => pg.evaluate(() =>
+      [...document.querySelectorAll('.toaster .toast')].map((t) => t.textContent.replace(/\s+/g, ' ').trim()));
     const blob88 = async (pg) => pg.evaluate((k) => {
       try {
         const d = JSON.parse(localStorage.getItem(k) || '{}');
@@ -15882,6 +15886,15 @@ const run = async () => {
         ok(`88 phantom card: the row that was already there is untouched ${tag}`,
           !!origJ && origJ.shiftType === 'weekend-eve' && origJ.hours === 12 && origJ.start === '19:00',
           origJ ? JSON.stringify(origJ) : `no id 8801 in ${JSON.stringify(rowsJ)}`);
+        /* N. ...and it SAYS so. The blind eval of the commit above measured zero `[role=status]`
+           nodes after a successful add and called it out: on a day that already held a row the
+           calendar cell only gains a second glyph and a bigger amount, so "the new row on the
+           calendar is its own confirmation" (§72's recorded reason for having no toast here) is
+           much weaker than it is on a blank day. */
+        const toastJ = cfgJ ? await toast88(pg) : null;
+        ok(`88 phantom card: a banked add says so ${tag}`,
+          !!toastJ && toastJ.some((t) => /Shift added\./.test(t)),
+          JSON.stringify(toastJ));
 
         // --- K. CONTROL — a PRISTINE draft on that day still adds NOTHING --------------------
         /* The guard that stops this being "always add". `draftIsPristine` is what holds it, and
@@ -15893,9 +15906,15 @@ const run = async () => {
         const closedK = openK ? await press88(pg) : false;
         const blobK = openK ? await blob88(pg) : null;
         const rowsK = blobK ? (blobK.shifts[DAYS88.saved] || []) : [];
+        const toastK = openK ? await toast88(pg) : null;
         ok(`88 phantom card: CONTROL — an untouched draft on that day adds nothing ${tag}`,
           closedK && rowsK.length === 1 && rowsK[0].id === 8801 && rowsK[0].hours === 12,
           `closed=${closedK} rows=${JSON.stringify(rowsK)}`);
+        /* ...and says nothing, which is what stops the acknowledgement being decoration: a toast
+           on every tap of this button would claim an add on the very state that adds nothing. */
+        ok(`88 phantom card: CONTROL — "Save day" claims no add ${tag}`,
+          !!toastK && !toastK.some((t) => /added/i.test(t)),
+          JSON.stringify(toastK));
 
         // --- L. CONTROL — a draft already banked by the ghost button is not added twice ------
         /* The trap this build could have created, and the one `draftPending` exists for: `add()`
