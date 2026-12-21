@@ -7796,6 +7796,21 @@ positioning (sync, paycheck) are failing her in them.
   build. Note that §83 already ruled on the neighbouring version of (b) for the overtime paragraph:
   whether a given shift's hours crossed the threshold is the threshold arithmetic, so no nightly may
   state it. Do (a) and (b) in the same session or (a) alone will read as a downgrade.
+  **2026-12-21: SECOND independent confirmation, and the ask was raised to P1 by the fix that
+  landed above it rather than by any new measurement of the math.** The blind eval of the
+  populated-day commit re-measured this without being pointed at it, at 390x664 on a $62 base with
+  a night differential, reading the hero before and after a real `Add shift` tap: on a quiet week a
+  +16h pickup is priced right (card `+$1,152 / +$897`, hero moves `+$1,152 / +$896`); on a week
+  already holding 48h the card reads **the identical `+$1,152 / +$897`** while the hero moves
+  **`+$1,728 / +$1,345`** — understated **$576 gross and $448 take-home, 33.3%** — and a +8h pickup
+  that crosses 40 by four hours is understated **$144 / $112, 20%**. Hand-tapping the
+  `Overtime — pays 1.5×` chip then prints `+$1,728 · about +$1,345 · incl. OT ×1.5`, so **the app
+  computes it correctly the moment it is told something it already knows from the same blob**,
+  which is the sharpest form this item has taken. What changed tonight is the stakes, not the
+  figure: that card's voice is now DEFINITE in this state (`Another shift here adds`) and the
+  button directly under it COMMITS the shift, so a per-diem reads a confident number and banks the
+  pickup on it in one tap. (a) is therefore no longer optional dressing for (b) — the word and the
+  number are now load-bearing together on a committing control.
 
 - [ ] **The day sheet never says what the day she is looking at is already worth** (P3 · wage-core ·
   `harness:drivable`, sent here 2026-12-20b by §88, which fixed the half that is display and filed

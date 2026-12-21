@@ -7396,12 +7396,22 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
      add path has the new row on the calendar as its own confirmation. */
   const save = ()=>{
     const wasEditing = !!editing;
+    /* Read off the SAME condition the primary button's label is, so the acknowledgement and the
+       control cannot disagree about what just happened: `commitDraft && !removedAny` is exactly
+       the state whose label reads `Add shift`. The blind eval of the commit above asked for this
+       -- "no confirmation that anything happened" -- and it matters more on a day that already
+       held a row, because there the calendar cell only gains a second glyph and a bigger amount
+       rather than appearing from nothing, which was the recorded reason the add path had no toast
+       (section 72). `removedAny` is deliberately excluded: that path's label says `Save changes`
+       and keeps the acknowledgement it already had. */
+    const wasAdd = commitDraft && !removedAny;
     /* APPEND, never replace: `commitDraft` can now be true on a day that already holds rows, and
        the old `[draftShift()]` would have thrown them away (hard line 4). On a blank day the
        spread is byte-identical to what it replaced, and `commitDraft` implies `!editing`, so
        `listWithEdit()` is `list` here. */
     onSave(commitDraft ? [...listWithEdit(), draftShift()] : listWithEdit(), events, note.trim());
     if(wasEditing) toast('Shift updated.','success');
+    else if(wasAdd) toast('Shift added.','success');
   };
   /* Scrim dismiss: never silently drop rows/events/note the user already set; a clean sheet just
      closes. A pending EDIT is deliberately NOT carried out here, and the first build of this

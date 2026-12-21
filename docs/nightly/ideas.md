@@ -10,6 +10,25 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Open
 
+- [ ] **A pristine draft on a populated day is a figure with no reachable button** —
+  per-diem-priya · the 2026-12-21 build banked the CONFIGURED draft, and the untouched one is the
+  half it could not reach: at the opening scroll the card reads `Another shift here would add +$864
+  gross · about +$673 take-home` over `Save day`, which persists one shift unchanged, and
+  **re-tapping the already-lit `12h` or `Night` chip does not arm it** (heading and button
+  byte-identical after both, measured) — so the exact default pickup, a second `Night ×12h`, is
+  priced on screen and addable only through `+ Add to this day` at top **1228** against a 664px
+  screen (**564px below it, 700px below the 475px scrollport**) and top **1270** against 568px
+  (**702px / 856px**) · V3/C5/E3 = 5 · added 2026-12-21 (blind eval of the build above, which
+  measured every figure here). **This was declined once on the night it shipped and the reason was
+  too quick** — "a duplicate of the shift already there should cost a deliberate control, not the
+  primary one" is still right about the TAP, and it is not an argument for the control being 564px
+  away from the figure that invites it (the 12-16 rule: a guard's recorded reason can be good and
+  still leave a half it does not cover). Note before building: arming the primary button on a
+  re-tap of the lit chip is the cheap version and it is the WRONG one — `draftIsPristine` is what
+  holds the 2026-10-15 phantom-hours report, so that edit reaches the guard rather than the route.
+  The route is §82's footer budget, which §82 row E caps at 245px at 320 against the 222px it
+  already uses.
+
 - [ ] **The one-tap route out of the import questionnaire exists on card 1 only** —
   per-diem-priya · `See the summary` sits in the empty Back slot on the first question, so one
   habitual tap on the solid primary button destroys it · **V2/C4/E2 = 4, cut from 7.5 on
