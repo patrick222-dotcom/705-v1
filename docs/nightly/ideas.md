@@ -10,6 +10,23 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Open
 
+- [ ] **`Remove` is an unconfirmed, irreversible delete 10px from `Edit`** — per-diem-priya ·
+  §89 made every pixel of `Edit` safe and the seam is now +2px, which the blind eval verified in
+  both directions and then called the smaller half: a 57x44 destructive control still sits 10px
+  from a 40px safe one, so a 3px overshoot of `Remove`'s own box still destroys a logged shift,
+  and §89 only moved the boundary rather than putting the destructive control somewhere a fast
+  thumb cannot reach · V4/C5/E2 = 10 · added 2026-12-21b (blind eval of §89, its one stated wish).
+  **The acknowledgement half already shipped** (rows L/M/N/P: both exits now say `Shift removed.`),
+  so what is left is reach, not silence. Three doses, to be priced in this order rather than
+  assumed: (a) a confirm on a synced shift only — the uid goes into `icsIgnored` and NurseGrid
+  stops tracking it, which is the one removal with a consequence she cannot see, and it adds
+  friction to nothing else; (b) move `Remove` out of the row into the edit sheet it already opens,
+  so the destructive control is one deliberate tap deeper and the row carries one control; (c) real
+  separation, which the 320 row can afford **13px** of and no more (measured — `space-between`
+  leaves that much on a default label, and §89 break 8 showed `gap:24` wraps the label). **Note
+  before building:** (b) is the honest one and the biggest; it is also the only one that changes a
+  flow rather than a declaration, so re-drive §72's row-tap rows and §85's tag geometry first.
+
 - [ ] **A pristine draft on a populated day is a figure with no reachable button** —
   per-diem-priya · the 2026-12-21 build banked the CONFIGURED draft, and the untouched one is the
   half it could not reach: at the opening scroll the card reads `Another shift here would add +$864

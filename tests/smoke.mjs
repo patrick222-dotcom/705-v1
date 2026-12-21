@@ -16263,6 +16263,232 @@ const run = async () => {
       await cxH.close();
     }
 
+
+    /* ---- the removal acknowledgement, from the blind eval of the fix above -------------------
+       It scored the seam 8/10 and then measured the half the seam does not reach: the one
+       IRREVERSIBLE action on this sheet was the only one with no acknowledgement. A benign hours
+       edit toasts `Shift updated.`; a removal closed the sheet with `toast` null and the shift
+       gone, 15 shifts -> 14. And BOTH exits commit it -- the primary button, and also the X,
+       because `remove` sets `dirty` and `dismiss` persists a dirty sheet -- so there was never a
+       "back out by closing" either. CLAUDE.md had recorded `removedAny` as deliberately excluded
+       because "that path keeps the acknowledgement it already had", and the sheet CLOSES, so
+       there was none: a recorded reason that did not survive a measurement (the 2026-12-16 rule).
+       Read once rather than per width -- a toast string is not a width fact, the same argument as
+       row H -- and off the rendered `.toaster`, never off a return value. */
+    {
+      const cxT = await browser.newContext({ ...devices['iPhone 13'], viewport: { width: 390, height: 664 },
+        timezoneId: 'America/New_York' });
+      const openT = async (seed) => {
+        const pg = await cxT.newPage();
+        if (STEP_TIMEOUT) { pg.setDefaultTimeout(STEP_TIMEOUT); pg.setDefaultNavigationTimeout(30000); }
+        pg.on('pageerror', (e) => err89.push(e.message));
+        await pg.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+          [STORAGE_KEY, seed]);
+        await pg.goto(url, { waitUntil: 'domcontentloaded' });
+        const up = await pg.waitForSelector('.avatar', { timeout: 20000 }).then(() => true).catch(() => false);
+        if (!up) return { pg, ok: false };
+        const hit = await pg.evaluate((d) => { const c = document.querySelector(`.cell[data-date="${d}"]`);
+          if (!c) return false; c.click(); return true; }, DAY89);
+        if (!hit) return { pg, ok: false };
+        const seen = await pg.waitForSelector('.sheet.sheet-col .preview', { timeout: 8000 })
+          .then(() => true).catch(() => false);
+        if (seen) await pg.waitForTimeout(350);
+        return { pg, ok: seen };
+      };
+      /* Clicks the Nth saved row's Remove through the DOM: these rows are about the MESSAGE, not
+         about where the control sits, which rows A..K already carry as real gestures. */
+      const rmNth = (pg, n) => pg.evaluate((i) => {
+        const sh = document.querySelector('.sheet.sheet-col');
+        const rows = [...sh.querySelectorAll('.sheet-scroll .row-item')].filter((r) => !r.closest('.sheet-h'));
+        const b = rows[i] && rows[i].querySelector('.danger-link');
+        if (!b) return false; b.click(); return true;
+      }, n);
+      const editNth = (pg, n) => pg.evaluate((i) => {
+        const sh = document.querySelector('.sheet.sheet-col');
+        const rows = [...sh.querySelectorAll('.sheet-scroll .row-item')].filter((r) => !r.closest('.sheet-h'));
+        const b = rows[i] && rows[i].querySelector('.edit-link');
+        if (!b) return false; b.click(); return true;
+      }, n);
+      const primary = (pg) => pg.evaluate(() => {
+        const b = document.querySelector('.sheet.sheet-col .sheet-foot .btn-primary');
+        if (!b) return false; b.click(); return true;
+      });
+      /* The X is `.sheet-h .back[aria-label="Close"]`, and it calls `dismiss`, not `onClose`. The
+         first draft of row M looked for `.btn-ghost`/`.sheet-x`, found nothing, clicked nothing
+         and read an unchanged blob -- which looks exactly like "closing does not persist" and is
+         really an assertion that never ran. Its return value is asserted now, so a control this
+         cannot reach is a FAIL rather than a vacuous pass (sections 50, 51, 86). */
+      const closeX = (pg) => pg.evaluate(() => {
+        const b = document.querySelector('.sheet.sheet-col .sheet-h .back')
+          || [...document.querySelectorAll('.sheet.sheet-col [aria-label]')]
+            .find((x) => /^close$/i.test(x.getAttribute('aria-label') || ''));
+        if (b) { b.click(); return true; } return false;
+      });
+      /* The rendered toast carries a `✓` glyph, so the text is matched after it rather than
+         anchored at the start of the node. */
+      const toastOf = (pg) => pg.evaluate(() => [...document.querySelectorAll('.toaster .toast')]
+        .map((t) => (t.innerText || '').replace(/\s+/g, ' ').trim()).join(' | '));
+      const shiftIds = (pg) => pg.evaluate((k) => { const b = JSON.parse(localStorage.getItem(k) || '{}');
+        return Object.values(b.shifts || {}).flat().map((s) => s.id); }, STORAGE_KEY);
+
+      const TWO89 = { ...mk89(false), shifts: { [DAY89]: [
+        { id: 8911, shiftType: 'night', hours: 12, bonusType: 'none', customBonus: 0, isOvertime: false, start: '19:00' },
+        { id: 8912, shiftType: 'night', hours: 8, bonusType: 'none', customBonus: 0, isOvertime: false, start: '07:00' },
+      ] } };
+
+      /* L. The primary-button exit. */
+      const tL = await openT(TWO89);
+      let toastL = '', idsL = [];
+      if (tL.ok && await rmNth(tL.pg, 0)) { await primary(tL.pg); await tL.pg.waitForTimeout(900);
+        toastL = await toastOf(tL.pg); idsL = await shiftIds(tL.pg); }
+      ok('89 edit-seam: L — a removal that lands SAYS SO, where it used to close in silence',
+        /(^|\s)Shift removed\.$/.test(toastL) && idsL.length === 1 && idsL[0] === 8912,
+        `toast="${toastL}" ids=[${idsL.join(',')}]`);
+      await tL.pg.close();
+
+      /* M. The X exit -- the path the eval measured, which persists the removal and said nothing
+         at all. `dirty` is set by `remove`, so this was never a way to back out. */
+      const tM = await openT(TWO89);
+      let toastM = '', idsM = [];
+      let closedM = false;
+      if (tM.ok && await rmNth(tM.pg, 0)) { closedM = await closeX(tM.pg); await tM.pg.waitForTimeout(900);
+        toastM = await toastOf(tM.pg); idsM = await shiftIds(tM.pg); }
+      ok('89 edit-seam: M — and so does one committed by CLOSING the sheet, which persists it too',
+        closedM === true && /(^|\s)Shift removed\.$/.test(toastM) && idsM.length === 1 && idsM[0] === 8912,
+        `clickedX=${closedM} toast="${toastM}" ids=[${idsM.join(',')}]`);
+      await tM.pg.close();
+
+      /* N. The count is derived from the rows actually WRITTEN, not from the `removedAny` flag,
+         which is a boolean and would say "Shift removed." about two. */
+      const tN = await openT(TWO89);
+      let toastN = '', idsN = [];
+      if (tN.ok && await rmNth(tN.pg, 0) && await rmNth(tN.pg, 0)) {
+        await primary(tN.pg); await tN.pg.waitForTimeout(900);
+        toastN = await toastOf(tN.pg); idsN = await shiftIds(tN.pg);
+      }
+      ok('89 edit-seam: N — two removals say TWO, because the count comes from the rows written',
+        /(^|\s)2 shifts removed\.$/.test(toastN) && idsN.length === 0,
+        `toast="${toastN}" ids=[${idsN.join(',')}]`);
+      await tN.pg.close();
+
+      /* P. Precedence: the IRREVERSIBLE outcome is named first. A removal plus a correction in one
+         tap used to say only `Shift updated.`, which names the recoverable half. */
+      const tP = await openT(TWO89);
+      let toastP = '', idsP = [];
+      if (tP.ok && await rmNth(tP.pg, 0) && await editNth(tP.pg, 0)) {
+        await tP.pg.waitForTimeout(250);
+        await primary(tP.pg); await tP.pg.waitForTimeout(900);
+        toastP = await toastOf(tP.pg); idsP = await shiftIds(tP.pg);
+      }
+      ok('89 edit-seam: P — a removal AND a correction in one tap names the removal, not the edit',
+        /(^|\s)Shift removed\.$/.test(toastP) && idsP.length === 1,
+        `toast="${toastP}" ids=[${idsP.join(',')}]`);
+      await tP.pg.close();
+
+      /* O. CONTROL -- the two acknowledgements that already existed are not stolen by the new
+         branch. A correction with NO removal still says `Shift updated.`, and an add on a blank
+         day still says `Shift added.` (section 88's own row, re-asked here because the chain
+         those two live in is what this change reordered). */
+      const tO = await openT(TWO89);
+      let toastO = '';
+      if (tO.ok && await editNth(tO.pg, 0)) { await tO.pg.waitForTimeout(250);
+        await primary(tO.pg); await tO.pg.waitForTimeout(900); toastO = await toastOf(tO.pg); }
+      await tO.pg.close();
+      const tO2 = await openT({ ...mk89(false), shifts: {} });
+      let toastO2 = '';
+      if (tO2.ok) { await primary(tO2.pg); await tO2.pg.waitForTimeout(900); toastO2 = await toastOf(tO2.pg); }
+      await tO2.pg.close();
+      ok('89 edit-seam: O — CONTROL — a plain correction still says "Shift updated." and a plain add "Shift added."',
+        /(^|\s)Shift updated\.$/.test(toastO) && /(^|\s)Shift added\.$/.test(toastO2),
+        `edit="${toastO}" add="${toastO2}"`);
+      await cxT.close();
+
+      /* Q. The toast must not swallow a tap aimed at the sheet's primary action. The toaster is
+         `position:fixed` at `bottom:22px`, and since section 79 made the footer a real sibling at
+         the bottom of the sheet -- and section 82 put the primary button in it -- a toast lands
+         directly ON that button. Measured 2026-12-21b at both widths BEFORE this was fixed: it
+         covered 35 of the button's 50 rows (70%), `elementFromPoint` at its centre returned
+         `toast success`, and a real tap on `Save day` did nothing with the sheet still open.
+         PRE-EXISTING -- `Shift added.` and `Shift updated.` sit in the same place -- and found
+         because the removal acknowledgement above made it reachable inside section 88's own flow
+         and turned two of its rows red. The sequence is ordinary: save or remove on one day, tap
+         the next day, tap the button, all inside the 3600ms a toast lives. */
+      const cxQ = await browser.newContext({ ...devices['iPhone 13'], viewport: { width: 390, height: 664 },
+        timezoneId: 'America/New_York' });
+      {
+        const DAY89B = new Date(Date.UTC(Y89, M89 - 1, D89 + off89 + 1)).toISOString().slice(0, 10);
+        const seedQ = { ...mk89(false), shifts: {
+          [DAY89]: [{ id: 8921, shiftType: 'night', hours: 12, bonusType: 'none', customBonus: 0, isOvertime: false, start: '19:00' }],
+          [DAY89B]: [{ id: 8922, shiftType: 'night', hours: 12, bonusType: 'none', customBonus: 0, isOvertime: false, start: '19:00' }],
+        } };
+        for (const [w, h] of [[320, 568], [390, 664]]) {
+          const cxQw = await browser.newContext({ ...devices['iPhone 13'], viewport: { width: w, height: h },
+            timezoneId: 'America/New_York' });
+          const pg = await cxQw.newPage();
+          if (STEP_TIMEOUT) { pg.setDefaultTimeout(STEP_TIMEOUT); pg.setDefaultNavigationTimeout(30000); }
+          pg.on('pageerror', (e) => err89.push(e.message));
+          await pg.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+            [STORAGE_KEY, seedQ]);
+          await pg.goto(url, { waitUntil: 'domcontentloaded' });
+          const up = await pg.waitForSelector('.avatar', { timeout: 20000 }).then(() => true).catch(() => false);
+          const openDay = async (d) => {
+            const hit = await pg.evaluate((k) => { const c = document.querySelector(`.cell[data-date="${k}"]`);
+              if (!c) return false; c.click(); return true; }, d);
+            if (!hit) return false;
+            const seen = await pg.waitForSelector('.sheet.sheet-col .preview', { timeout: 8000 })
+              .then(() => true).catch(() => false);
+            if (seen) await pg.waitForTimeout(350);
+            return seen;
+          };
+          let q = null, tapWorked = null;
+          if (up && await openDay(DAY89)) {
+            /* Day one: remove its row and commit, which raises the toast. */
+            await pg.evaluate(() => { const sh = document.querySelector('.sheet.sheet-col');
+              const r = [...sh.querySelectorAll('.sheet-scroll .row-item')].filter((x) => !x.closest('.sheet-h'))[0];
+              if (r) r.querySelector('.danger-link').click(); });
+            await pg.waitForTimeout(150);
+            await pg.evaluate(() => { document.querySelector('.sheet.sheet-col .sheet-foot .btn-primary')?.click(); });
+            await pg.waitForTimeout(700);
+            /* Day two, with that toast still on screen. */
+            if (await openDay(DAY89B)) {
+              q = await pg.evaluate(() => {
+                const b = document.querySelector('.sheet.sheet-col .sheet-foot .btn-primary');
+                const t = document.querySelector('.toaster .toast');
+                if (!b || !t) return null;
+                const br = b.getBoundingClientRect(), tr = t.getBoundingClientRect();
+                const cx2 = Math.round(br.left + br.width / 2);
+                let covered = 0, rows = 0;
+                for (let y = Math.round(br.top); y <= Math.round(br.bottom); y++) {
+                  rows++; const e = document.elementFromPoint(cx2, y);
+                  if (e && typeof e.className === 'string' && /\btoast\b/.test(e.className)) covered++;
+                }
+                const at = document.elementFromPoint(cx2, Math.round(br.top + br.height / 2));
+                return { overlap: Math.round(br.bottom) >= Math.round(tr.top) && Math.round(br.top) <= Math.round(tr.bottom),
+                  covered, rows, label: (b.innerText || '').trim(),
+                  at: at ? (typeof at.className === 'string' && at.className ? at.className : at.tagName) : 'null',
+                  toastText: (t.innerText || '').replace(/\s+/g, ' ').trim(),
+                  toastDrawn: tr.width > 0 && tr.height > 0 && getComputedStyle(t).visibility !== 'hidden'
+                    && getComputedStyle(t).display !== 'none' && Number(getComputedStyle(t).opacity) > 0.1,
+                  bx: cx2, by: Math.round(br.top + br.height / 2) };
+              });
+              if (q) { await pg.mouse.click(q.bx, q.by); await pg.waitForTimeout(900);
+                tapWorked = await pg.evaluate(() => !document.querySelector('.sheet.sheet-col')); }
+            }
+          }
+          ok(`89 edit-seam: Q @${w} — a toast cannot swallow a tap aimed at the sheet's primary action`,
+            !!q && q.overlap === true && q.at !== 'toast success' && /toast/.test(q.at) === false && tapWorked === true,
+            q ? `toast over the button=${q.overlap}, covers ${q.covered}/${q.rows} rows, centre=${q.at}, tap closed the sheet=${tapWorked}` : 'never reached that state');
+          /* R. CONTROL -- hiding the toast would also stop it stealing taps, and would throw away
+             the acknowledgement rows L..P exist for. It must still be DRAWN and readable there. */
+          ok(`89 edit-seam: R @${w} — CONTROL — and the toast is still drawn and readable while that happens`,
+            !!q && q.toastDrawn === true && /Shift removed\./.test(q.toastText),
+            q ? `drawn=${q.toastDrawn} text="${q.toastText}"` : 'no read');
+          await cxQw.close();
+        }
+      }
+      await cxQ.close();
+    }
+
     const real89 = err89.filter((e) => !isExpectedNetwork(e));
     ok('89 edit-seam: no page errors across section 89', real89.length === 0, real89[0] || '');
   }

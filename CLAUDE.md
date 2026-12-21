@@ -214,7 +214,11 @@ never looks at `rule.days`, and the Breakdown's label is the hard-coded string `
 they are dead data, not because the suite is blind**, so the mutations are on the literals the
 engine really reads (all four caught) and anyone who "fixes" the 8/80 threshold in the obvious
 place changes nothing. Five deliberate breaks, measured in both directions |
+<<<<<<< HEAD
+| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1611 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
+=======
 | `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1602 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
+>>>>>>> origin/claude/migrate-to-github-deploy-3F5RD
 §80, §81, §82, §84, §85, §86, §87, §88 and §89 (read "1,580" until §89 stopped a tap aimed at
 `Edit` deleting the shift 2026-12-21b — the day-sheet row is the only place in the app where TWO
 bleeding 44px controls sit side by side, and `Edit` and `Remove` were overlapping by **6px**,
@@ -264,7 +268,60 @@ was corrected rather than a row added. The break that earns its place instead is
 obvious "just add space" repair (`gap:24`): it reds the gap row and the wrapped-row row at both
 widths **and the zero-cost row at 320**, where the extra 14px exceeds the 13px of free space
 `space-between` leaves and wraps the label onto a second line — which is why the dose is the bleed
+<<<<<<< HEAD
+and not the gap.
+**The blind eval scored that build 8 against a predicted 6 — beating the prediction, and it
+verified the fix in BOTH directions by checking out the previous build**: on `0e910ad` it measured
+`Edit` 261.6-301.6 against `Remove` 295.6-361.0, `elementFromPoint(299,199)` → `BUTTON.danger-link`,
+and a real click there took `localStorage` from `[{id:112,…}]` to **`null`**; on this one all 40 of
+`Edit`'s pixels resolve to `BUTTON.edit-link`, four real taps across it each open the editor fully
+prefilled, and a save keeps `id`, `icsUid`, `templateId` and `jobId` with `icsIgnored` still `{}`.
+**Then it measured the half the seam does not reach, and that shipped the same night (rows L, M, N,
+P, O)**: the one IRREVERSIBLE action on this sheet was the only one with **no acknowledgement** —
+a benign hours edit toasts `✓ Shift updated.` while a removal closed the sheet with `toast` **null**
+and the shift gone, 15 → 14. And **both** exits commit it, the primary button *and* the X, because
+`remove` sets `dirty` and `dismiss` persists a dirty sheet — so "she can back out by closing" was
+never true. CLAUDE.md had recorded `removedAny` as deliberately excluded from that acknowledgement
+because *"that path keeps the acknowledgement it already had"*; the sheet CLOSES, so there was
+none — the **fifth** night running that a recorded reason did not survive a measurement (the 12-16
+rule). The count is **derived from the rows actually written** (`existing` minus what `onSave`
+receives) rather than from the `removedAny` flag, which is a boolean and would say "Shift removed."
+about two — break 11 is that edit and reds row N **alone**. The irreversible outcome is named
+**first** in the chain, because a removal plus a correction in one tap used to say only
+`Shift updated.`, which names the recoverable half; break 12 reverses the precedence and reds row P
+**alone**. Twelve measured breaks in all. **Row M was vacuous on its first measurement and said so
+by accident**: the X is `.sheet-h .back[aria-label="Close"]`, not `.btn-ghost`/`.sheet-x`, so the
+helper clicked nothing, read an unchanged blob, and looked exactly like *"closing does not
+persist"* — the §50/§51 abort lesson arriving as a false NEGATIVE rather than as a timeout. The
+click's return value is asserted now, and the row then **confirms the eval's finding
+independently**. The eval's own ask — *"real separation rather than 2px"* — is **filed, not taken**:
+`Remove` is still an unconfirmed irreversible delete 10px from `Edit`, and the remaining doses are
+a confirm (friction on a deliberate action) or moving the control (the 320 row has 13px of free
+space, measured), so it is `docs/nightly/ideas.md`'s business and not a declaration's.
+**And adding that acknowledgement turned two §88 rows RED, which is how a PRE-EXISTING
+tap-swallowing defect on the app's primary action was found** (rows Q and R). `.toaster` is
+`position:fixed` at `bottom:22px`, and since §79 made the Add-a-shift sheet's footer a real sibling
+at the bottom of the sheet — and §82 put the primary button in it — a toast lands directly **on**
+that button. Measured at BOTH widths before anything was written: it covers **35 of the button's 50
+rows (70%)**, `elementFromPoint` at its centre returns `toast success`, and a real `mouse.click` on
+`Save day` **did nothing**, with the sheet still open afterwards. The sequence is ordinary on a
+phone — save or remove on one day, tap the next day, tap the button, all inside the 3600ms a toast
+lives — and it has been live since §82, because `Shift added.` and `Shift updated.` sit in exactly
+the same place. **Nothing in this repo could see it**: no row read a toast and a sheet control on
+one screen, and the two existing toasts fire at the end of a flow rather than in the middle of the
+next one. The fix is §77's and §80's ruling applied rather than re-derived — a thing floating over
+a column of controls steals their taps whichever way you point it, and for an **announcement** the
+answer is to hand them through — so `.toast` is `pointer-events:none` and its `onClick` is gone,
+because a handler on an inert node reads as a control that does nothing. What is given up is
+dismissing a toast early; what is bought is that it can never swallow a tap aimed at the one
+control that sheet exists to produce. Row R is the CONTROL, because **hiding** the toast would also
+stop it stealing taps and would throw away rows L..P: break 14 is `opacity:0`, the naive repair, and
+reds R **alone** at both widths, while break 13 restores `pointer-events:auto` and reds Q at both
+widths reading `35/50 rows, centre=toast success, tap closed the sheet=false`. Fourteen measured
+breaks in all; read "1,534" until §88 stopped the pinned money card
+=======
 and not the gap; read "1,534" until §88 stopped the pinned money card
+>>>>>>> origin/claude/migrate-to-github-deploy-3F5RD
 calling a phantom shift "this shift" 2026-12-20b — `.preview` is the one figure this sheet exists
 to produce (§67 pinned it, §79 made it the footer, §82 put the primary button under it) and its
 heading was `editing ? 'This shift pays' : 'This shift adds'`, whose second branch is false on any
@@ -1993,7 +2050,11 @@ measured breaks, and case 30 runs the regex it replaced and requires it to come 
 "simplify this back to a grep" fails there rather than silently dropping eight event names),
 `node tests/core.test.mjs` (207, the extracted core, no browser — 24 of those are a mutation
 band that re-runs the suite against a one-line break of the core and requires it to be caught, so
+<<<<<<< HEAD
+since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1611,
+=======
 since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1602,
+>>>>>>> origin/claude/migrate-to-github-deploy-3F5RD
 iPhone 13 — §58 is its own roll-call: 88 declared sections, and a section that never ran or
 asserted nothing fails the suite; since 2026-12-01 it also holds the **condition guard**, so an
 assertion whose condition is not a boolean — above all an un-awaited Promise, which is truthy and

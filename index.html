@@ -544,7 +544,25 @@
   .modal{margin:auto;width:100%;max-width:560px;background:rgba(246,245,241,.88);backdrop-filter:blur(var(--blur)) saturate(1.5);-webkit-backdrop-filter:blur(var(--blur)) saturate(1.5);box-shadow:inset 0 1px 0 var(--glass-hi),0 24px 60px rgba(30,26,20,.18);border-radius:var(--r-lg);max-height:90dvh;overflow-y:auto;padding:24px;animation:up .24s ease}
   /* toast notifications (replace native alert) */
   .toaster{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));z-index:200;display:flex;flex-direction:column;gap:8px;width:calc(100% - 32px);max-width:400px;pointer-events:none}
-  .toast{pointer-events:auto;background:var(--ink);color:#fff;border-radius:13px;padding:13px 16px;font-size:14px;font-weight:500;box-shadow:0 10px 30px rgba(18,18,26,.28);display:flex;align-items:center;gap:10px;animation:up .22s ease;cursor:pointer}
+  /* INERT, and that is load-bearing rather than tidy. The toaster is `position:fixed` at
+     `bottom:22px`, and since section 79 made the Add-a-shift sheet's footer a real sibling at the
+     bottom of the sheet -- and section 82 put the primary button in it -- a toast lands directly
+     ON that button: measured 2026-12-21b at BOTH widths, it covers 35 of its 50 rows (70%),
+     `elementFromPoint` at the button's centre returns `toast success`, and a real tap on
+     `Save day` did NOTHING, with the sheet still open afterwards. The sequence is ordinary on a
+     phone: save or remove on one day, tap the next day, tap the button -- three taps inside the
+     3600ms a toast lives. PRE-EXISTING (`Shift added.` and `Shift updated.` sit in the same place
+     and have since section 82), found because the removal acknowledgement below made it reachable
+     inside section 88's own flow and turned two of its rows red.
+     This is section 77's and section 80's ruling applied rather than re-derived: a thing floating
+     over a column of controls steals their taps whichever way you point it, and for an
+     ANNOUNCEMENT the answer is to hand them straight through. The cost is tap-to-dismiss, which
+     is what `cursor:pointer` and the removed `onClick` offered; a toast clears itself after
+     3600ms, so what is lost is dismissing it early, and what is bought is that it can never
+     swallow a tap aimed at the one control this sheet exists to produce. Pinned by
+     tests/smoke.mjs section 89 rows Q and R -- R is the CONTROL, because hiding the toast would
+     also stop it stealing taps. */
+  .toast{pointer-events:none;background:var(--ink);color:#fff;border-radius:13px;padding:13px 16px;font-size:14px;font-weight:500;box-shadow:0 10px 30px rgba(18,18,26,.28);display:flex;align-items:center;gap:10px;animation:up .22s ease}
   .toast .ic{flex:0 0 auto;font-size:15px;line-height:1}
   .toast.success{background:#1F7A54}
   .toast.error{background:var(--danger)}
@@ -3957,8 +3975,10 @@ function Toaster(){
   const icon={success:'✓',error:'⚠️',info:'•'};
   return (
     <div className="toaster" role="status" aria-live="polite">
+      {/* No `onClick` on the toast: it is `pointer-events:none` (see the CSS), so a handler there
+          could never fire and would read as a control that does nothing. */}
       {items.map(t=>(
-        <div key={t.id} className={'toast '+(t.kind||'info')} onClick={()=>setItems(x=>x.filter(i=>i.id!==t.id))}>
+        <div key={t.id} className={'toast '+(t.kind||'info')}>
           <span className="ic" aria-hidden="true">{icon[t.kind]||'•'}</span><span>{t.msg}</span>
         </div>
       ))}
@@ -7416,6 +7436,18 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
      from what she just changed -- so an edit that landed looked identical to one that did not,
      and the blind eval went back to reopen the day to believe it. Scoped to the edit path: the
      add path has the new row on the calendar as its own confirmation. */
+  /* The one IRREVERSIBLE action on this sheet was the only one with no acknowledgement, and the
+     blind eval of the seam fix above measured it: a benign hours edit toasts `Shift updated.`,
+     while a removal closes the sheet with `toast` null and the shift gone (15 shifts -> 14). Both
+     exits commit it -- the primary button, and ALSO the X, because `remove` sets `dirty` and
+     `dismiss` persists a dirty sheet -- so "she can still back out" was never true. CLAUDE.md
+     recorded `removedAny` as deliberately excluded from the acknowledgement because "that path
+     keeps the acknowledgement it already had"; the sheet CLOSES, so there was none, which is a
+     recorded reason that did not survive a measurement (the 2026-12-16 rule).
+     Counted from the rows actually WRITTEN rather than from the `removedAny` flag, so the
+     sentence cannot disagree with what the save did, and the plural is right for two. */
+  const removedFrom = (written)=> existing.filter(s=> !written.some(w=> w.id===s.id)).length;
+  const removalToast = (n)=> toast(n===1 ? 'Shift removed.' : n+' shifts removed.','success');
   const save = ()=>{
     const wasEditing = !!editing;
     /* Read off the SAME condition the primary button's label is, so the acknowledgement and the
@@ -7431,8 +7463,14 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
        the old `[draftShift()]` would have thrown them away (hard line 4). On a blank day the
        spread is byte-identical to what it replaced, and `commitDraft` implies `!editing`, so
        `listWithEdit()` is `list` here. */
-    onSave(commitDraft ? [...listWithEdit(), draftShift()] : listWithEdit(), events, note.trim());
-    if(wasEditing) toast('Shift updated.','success');
+    const written = commitDraft ? [...listWithEdit(), draftShift()] : listWithEdit();
+    const gone = removedFrom(written);
+    onSave(written, events, note.trim());
+    /* The irreversible outcome is named FIRST: a removal plus a correction in one tap used to say
+       only `Shift updated.`, which names the recoverable half of what just happened. `wasAdd` is
+       already `commitDraft && !removedAny`, so it could never collide with this. */
+    if(gone) removalToast(gone);
+    else if(wasEditing) toast('Shift updated.','success');
     else if(wasAdd) toast('Shift added.','success');
   };
   /* Scrim dismiss: never silently drop rows/events/note the user already set; a clean sheet just
@@ -7443,7 +7481,15 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
      EDITING is an asymmetry nobody could predict. The cost of being wrong is not symmetric
      either -- a dropped correction is a re-tap, while a committed one rewrites a saved shift,
      and therefore a paycheck figure, with no tap that said so. */
-  const dismiss = ()=> dirty ? onSave(list, events, note.trim()) : onClose();
+  const dismiss = ()=>{
+    if(!dirty) return onClose();
+    /* `list`, not `listWithEdit()` -- a pending EDIT is still deliberately not carried out here
+       (see above). A pending REMOVAL already is, and has been since this sheet shipped, so the
+       acknowledgement belongs on this path too. */
+    const gone = removedFrom(list);
+    onSave(list, events, note.trim());
+    if(gone) removalToast(gone);
+  };
   useEscape(dismiss);
 
   // One-tap template apply: adds that template's shift to this day instantly.
