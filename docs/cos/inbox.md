@@ -7,6 +7,18 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-21b · nightly · **A tap aimed at `Edit` on a saved shift deleted the shift, on every row,
+  at both widths.** The day-sheet row is the only place in the app where two bleeding 44px controls
+  sit side by side, and `Edit`/`Remove` overlapped by 6px (`gap:10` against two `-8px` margins, so
+  width-independent). `Remove` paints later and won that band: of the 11 pixels between the two
+  words exactly one was `Edit`'s, `Edit`'s own box was 33/41 safe, and a real tap 4px inside its
+  right edge dropped the row with no toast and no undo — then relabelled the primary button
+  `Save day` → `Save changes`, which persisted `shifts:{}` **and** wrote the feed's uid into
+  `icsIgnored`, so NurseGrid stops tracking that shift for good. The 2026-12-19 blind eval had hit
+  tested `Edit`'s centre and graded it cosmetic. One scoped declaration; the two 8px values cancel,
+  so nothing visible moved and `Remove` keeps a 57x44 target (§89, 22 assertions, 8 breaks).
+  **Nothing for Pat to decide** — display only, extracted core byte-identical. → no outcome yet
+
 - 2026-12-21 · nightly · **On a day that already held a shift, the Add-a-shift sheet's primary
   button threw away whatever she had just configured, in silence.** Measured at both widths: a day
   holding one `7:00 PM · Weekend night ×12h`, tap `16h`, and the pinned card read `+$1,152 gross ·
