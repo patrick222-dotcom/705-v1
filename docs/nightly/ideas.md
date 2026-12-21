@@ -201,20 +201,20 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   straight time"* — two terms a first-year nurse would have to google, directly above the plain
   sentence this build added.
 
-- [ ] **The day sheet's shift row runs out of width at 320, and the tag made it visible** —
-  per-diem-priya · the row is two flex spans and the left one does not shrink below min-content,
-  so at 320 `Edit [192,169,232,213]` and `Remove [226,169,291,213]` **already overlap by 6px** on a
-  default UNTAGGED row, and §85's tag is the only node in that row whose width is user-data-driven:
-  rename `weekend-eve` to a 42-character label and the tag wraps to three lines, the row grows
-  **69px → 99px**, and the tag's right edge (200) crosses `Edit`'s left (192) · V2/C5/E2 = 5 · added
-  2026-12-19 (blind eval of §85, which verified it and graded it cosmetic). **Nothing is stolen and
-  that was hit-tested, not assumed**: `elementFromPoint` at `Edit`'s centre, at 8% from its left and
-  at its top-left all return `BUTTON.edit-link`, and a real `mouse.click` still opens the edit. So
-  this is a layout debt item, not a defect, and it is filed rather than fixed because the obvious
-  one-declaration repairs (`minWidth:0` on the left span, `overflowWrap:'anywhere'` on the tag)
-  change wrap behaviour for every row and would need the ~30 geometry rows across §68–§85 re-read.
-  Note before building: the 6px is PRE-EXISTING and is the half that matters, since every nurse
-  has it and only a long rename reaches the other.
+- [ ] **The day sheet's shift row runs out of width at 320 on a long rename** —
+  per-diem-priya · the row is two flex spans and the left one does not shrink below min-content:
+  rename `weekend-eve` to a 42-character label and §85's tag wraps to three lines, the row grows
+  **69px → 99px**, and the tag's right edge (200) crosses `Edit`'s left (192) · **V2/C5/E3 = 3.3,
+  cut from 5 on 2026-12-21b** · added 2026-12-19 (blind eval of §85, which verified it).
+  **The half that mattered SHIPPED tonight and the item's own framing of it was wrong twice over**
+  (§89). It called the 6px `Edit`/`Remove` overlap a 320 problem and graded it cosmetic because it
+  hit-tested `Edit`'s CENTRE, at 8% from its left and at its top-left. The overlap is
+  **width-independent** — `gap:10` against two `-8px` margins — and the band it creates belonged to
+  the DESTRUCTIVE control, so a real tap 4px inside `Edit`'s own box deleted the shift at both
+  widths. What is left here is pure width debt on a long rename, and the obvious repairs
+  (`minWidth:0` on the left span, `overflowWrap:'anywhere'` on the tag) still change wrap behaviour
+  for every row and would need the ~30 geometry rows across §68–§89 re-read — which is why the
+  effort went to 3.
 
 - [ ] **The day sheet never says what the day she is looking at is already worth** —
   per-diem-priya · §88 stopped the footer card calling the draft "this shift", so a populated day
@@ -227,6 +227,18 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   item in that session rather than the dearest.
 
 ## Shipped / dropped (newest first, max 30 lines)
+- [x] _(2026-12-21b: a tap aimed at Edit can no longer delete the shift, §89 — **bet**: "I reached
+  for Edit on my shift and the editor opened — it used to delete the shift, and I'd have had to
+  re-type the whole thing." Predicted **6**. The pool item filed this as cosmetic layout debt and
+  was wrong twice: the 6px `Edit`/`Remove` overlap is WIDTH-INDEPENDENT (`gap:10` against two
+  `-8px` margins, identical at 320 and 390), and the band it creates belonged to the DESTRUCTIVE
+  control, because `Remove` is later in document order. Measured before anything was written: 1 of
+  the 11 pixels between the two words was `Edit`'s, `Edit`'s own 40px box was 33/41 safe, and a
+  real tap 4px inside its right edge dropped the row with no `[role=status]` and no undo — then
+  relabelled the primary button `Save day` → `Save changes`, the word that persisted it
+  (`shifts:{}` plus the feed's uid in `icsIgnored`). `margin-left:0;padding-left:0` scoped to this
+  row: the two 8px values cancel, so `Edit`'s box, `Remove`'s text and the row's height are
+  byte-identical. Eight breaks; break 7 failed ZERO rows and is a finding about my own comment)_
 - [x] _(2026-12-21: on a populated day the primary button banks the shift the card just priced,
   §88 — **bet**: "I set 16 hours on a day I'd already logged, tapped the button, and it actually
   added the shift, instead of closing and quietly throwing it away." Predicted **7**. The pool's
@@ -243,15 +255,3 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   cost, footer byte-identical at 154/136. The residue is thin and is deliberately NOT re-filed: a
   PRISTINE draft on a populated day still needs the ghost button, which is correct — a duplicate
   of the shift already there should cost a deliberate control, not the primary one)_
-- [x] _(2026-12-20b: the pinned money card stops calling a phantom shift "this shift", §88 —
-  **bet**: "I opened my Saturday, saw a smaller number than the shift I'd logged, and the sheet
-  told me straight that another shift HERE would add that — the button under it says Save day, so
-  the two finally agree." Predicted **6**. Picked after the three 7.5s fell through on measurement:
-  the 320 footer's cheap dose reaches 60px of a 160px gap (HOURS chips at rel 416 in a 300px port),
-  the start-time item's options are spent, and the one-tap route's "seven `Next` taps" was measured
-  to be TWO. The heading is derived from the same `commitDraft` the primary button reads, so the
-  card cannot contradict what the app DOES; zero height cost, `.k` 15px in all five states.
-  **Scored 3 against a predicted 6** — the eval overturned the bet's own second clause: "the two
-  finally agree" is false of the SCREEN, because `Save day` still discards the priced draft in
-  silence. The card is honest now and the sheet is still incoherent; the rest is the new top item
-  above)_

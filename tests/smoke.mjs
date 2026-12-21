@@ -147,6 +147,7 @@ const SECTIONS = [
   [86, 'the import stepper names the size of the plan and offers one tap to the decision'],
   [87, 'the "stop asking" control is never adjacent to the primary action'],
   [88, 'the pinned money card stops calling a phantom shift "this shift"'],
+  [89, 'a tap aimed at Edit can no longer delete the shift'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -15965,6 +15966,307 @@ const run = async () => {
     ok('88 phantom card: no page errors across section 88', real88.length === 0, real88[0] || '');
   }
 
+  /* ---- 89. a tap aimed at Edit can no longer delete the shift ------------------------------
+     The 2026-12-19 blind eval of section 85 filed this as layout debt and graded it cosmetic,
+     because it hit-tested `Edit`'s CENTRE, at 8% from its left and at its top-left, and got
+     `BUTTON.edit-link` from all three. Nobody had swept the SEAM -- the same thing section 87
+     found one surface over, and the loop's own rule says a control BESIDE another steals its
+     taps. Measured here at BOTH widths before anything was written, on a day holding one
+     `7:00 PM · Night ×12h`:
+       `Edit` box [192,232] and `Remove` box [226,291] at 320, [262,302] and [296,361] at 390 --
+       a 6px overlap that is WIDTH-INDEPENDENT, because it is `gap:10` against two `-8px`
+       horizontal margins (the pool item framed it as a 320 problem; it is not). `Remove` is later
+       in document order, so it won that band: of the 11 pixels between the two WORDS exactly ONE
+       belonged to `Edit`, and `Edit`'s own 40px box was 33/41 safe -- its right 8px removed the
+       shift. A real `mouse.click` 4px inside `Edit`'s own right edge dropped the row, with no
+       `[role=status]`, no toast and no undo, and the primary button relabelled itself from
+       `Save day` to `Save changes` -- the word that completes the deletion. Tapping it persisted
+       `shifts:{}` AND wrote the feed's uid into `icsIgnored`, so NurseGrid stops tracking that
+       shift for good (the loss section 66 exists to mitigate). Hard line 4 arriving through the
+       layout, on every row, at every width.
+     The fix is `margin-left:0;padding-left:0` on this row's `Remove` alone. `margin-left` is the
+     load-bearing half -- break 3 drops only the padding and the 6px overlap comes straight back,
+     which is section 87's padding-is-hit-area lesson arriving inverted -- and the padding is what
+     makes it FREE: the two 8px values cancel, so `Edit`'s box, `Remove`'s text and the row's
+     height are byte-identical to before. Display only (Invariant 3): no expression moved, the
+     extracted core byte-identical, and nothing here reads or prints a figure.
+     Eight measured breaks, and ONE of them is a finding about my own claim rather than about the
+     app (the 2026-12-10b rule, by the zero-rows door): deleting the row's own `onClick` -- the
+     `.row-item` tap that the fix's comment named as what makes the leftover band recoverable --
+     fails ZERO rows, because the band a thumb lands in is `Edit`'s own right padding and the
+     fallback is only 2px wide. The comment in `index.html` was corrected rather than a row added,
+     because a row about a 2px strip would be geometry theatre. The break that earns its place
+     instead is the obvious "just add space" repair (`gap:24`): it reds B and G at both widths AND
+     F at 320, where the extra 14px exceeds the 13px of free space `space-between` leaves and wraps
+     the label onto a second line -- which is why the dose is the bleed and not the gap. */
+  if (want(89)) {
+    const err89 = [];
+    /* Anchored to TODAY in the BROWSER's zone, never Node's (the 2026-12-20 lesson): the runner
+       is UTC and the context is America/New_York, so for five hours every night Node's date is
+       already tomorrow in the page. Day arithmetic goes through Date.UTC, which carries month and
+       year overflow and cannot be moved by a DST transition. */
+    const todayNY89 = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York',
+      year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    const [Y89, M89, D89] = todayNY89.split('-').map(Number);
+    /* A day inside the month the calendar opens on, so the cell is in the rendered grid. */
+    let off89 = 0;
+    for (let i = 0; i < 12; i++) {
+      const d = new Date(Date.UTC(Y89, M89 - 1, D89 + i));
+      if (d.getUTCMonth() === M89 - 1 && d.getUTCDate() > 2) { off89 = i; break; }
+    }
+    const DAY89 = new Date(Date.UTC(Y89, M89 - 1, D89 + off89)).toISOString().slice(0, 10);
+    const UID89 = 'feed-seam-89@nursegrid';
+    /* The shift carries an `icsUid` on purpose: row K is about what a mis-tap COSTS, and the
+       uninstrumented half of that cost is `forgetRemovedIcsUids` telling the feed to forget it. */
+    const mk89 = (long) => ({
+      ...SEEDED_STATE,
+      baseRate: 62,
+      ...(long ? { differentials: {
+        base: { name: 'Day (regular)', amount: 0, type: 'flat', active: true, color: '#C8A882' },
+        night: { name: 'Night shift premium evenings', amount: 10, type: 'flat', active: true, color: '#7A8F7A' },
+      } } : {}),
+      shifts: { [DAY89]: [{ id: 8901, shiftType: 'night', hours: 12, bonusType: 'none',
+        customBonus: 0, isOvertime: false, start: '19:00', icsUid: UID89 }] },
+    });
+
+    for (const [w, h] of [[320, 568], [390, 664]]) {
+      /* One helper, three fresh pages per width: the gestures below DESTROY the state they are
+         about, so a row that reads after another row's click would be measuring the wrong build. */
+      const open89 = async (long) => {
+        const cx = await browser.newContext({ ...devices['iPhone 13'], viewport: { width: w, height: h },
+          timezoneId: 'America/New_York' });
+        const pg = await cx.newPage();
+        if (STEP_TIMEOUT) { pg.setDefaultTimeout(STEP_TIMEOUT); pg.setDefaultNavigationTimeout(30000); }
+        pg.on('pageerror', (e) => err89.push(e.message));
+        await pg.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+          [STORAGE_KEY, mk89(long)]);
+        await pg.goto(url, { waitUntil: 'domcontentloaded' });
+        const up = await pg.waitForSelector('.avatar', { timeout: 20000 }).then(() => true).catch(() => false);
+        if (!up) return { cx, pg, ok: false };
+        const hit = await pg.evaluate((d) => { const c = document.querySelector(`.cell[data-date="${d}"]`);
+          if (!c) return false; c.click(); return true; }, DAY89);
+        if (!hit) return { cx, pg, ok: false };
+        /* Swallowed through a boolean so a break that removes a control fails its own row instead
+           of aborting the run on a 30s locator timeout (sections 50, 51, 80, 81, 84, 86). */
+        const seen = await pg.waitForSelector('.sheet.sheet-col .preview', { timeout: 8000 })
+          .then(() => true).catch(() => false);
+        /* `.sheet` animates up from translateY(40px) over .26s, so a geometry read taken the
+           moment `.preview` exists is 40px low (sections 68, 69, 75, 77, 80, 81, 84). */
+        if (seen) await pg.waitForTimeout(350);
+        return { cx, pg, ok: seen };
+      };
+      /* Every number this band asserts, read in one pass off one screen: the two boxes, the two
+         WORD edges, who owns each pixel of Edit's own box, who owns each pixel between the words,
+         and whether each control takes its own tap. */
+      const read89 = (pg) => pg.evaluate(() => {
+        const sh = document.querySelector('.sheet.sheet-col');
+        if (!sh) return null;
+        const row = [...sh.querySelectorAll('.sheet-scroll .row-item')].filter((r) => !r.closest('.sheet-h'))[0];
+        if (!row) return null;
+        const e = row.querySelector('.edit-link'), r = row.querySelector('.danger-link');
+        if (!e || !r) return null;
+        const B = (n) => { const b = n.getBoundingClientRect();
+          return { l: Math.round(b.left), r: Math.round(b.right), w: Math.round(b.width), h: Math.round(b.height),
+            cx: Math.round(b.left + b.width / 2), cy: Math.round(b.top + b.height / 2) }; };
+        const T = (n) => { const g = document.createRange(); g.selectNodeContents(n);
+          const b = g.getBoundingClientRect(); return { l: Math.round(b.left), r: Math.round(b.right) }; };
+        const eb = B(e), rb = B(r), et = T(e), rt = T(r);
+        const y = eb.cy;
+        const cls = (x) => { const el = document.elementFromPoint(x, y);
+          if (!el) return 'null';
+          return (typeof el.className === 'string' && el.className) ? el.className.split(' ')[0] : el.tagName; };
+        const editBox = []; for (let x = eb.l; x <= eb.r; x++) editBox.push(cls(x));
+        const wordGap = []; for (let x = et.r; x <= rt.l; x++) wordGap.push(cls(x));
+        const rowRect = row.getBoundingClientRect();
+        return {
+          edit: eb, remove: rb, editText: et, removeText: rt, y,
+          /* "Drawn and actionable", not merely present: `display:none` keeps querySelector and
+             innerText working, which is how a FLOOR sweeps clean vacuously (section 87 break 5). */
+          editTakesOwnTap: cls(eb.cx) === 'edit-link',
+          removeTakesOwnTap: cls(rb.cx) === 'danger-link',
+          editBoxSafe: editBox.filter((c) => c !== 'danger-link').length,
+          editBoxN: editBox.length,
+          wordGapSafe: wordGap.filter((c) => c !== 'danger-link').length,
+          wordGapN: wordGap.length,
+          overlap: eb.r - rb.l,
+          rowH: Math.round(rowRect.height),
+          /* The row must still fit its own width: a seam bought with `gap` instead pushes the
+             label into a second line at 320 (break 8). */
+          noOverflow: row.scrollWidth <= row.clientWidth + 1,
+          rows: [...sh.querySelectorAll('.sheet-scroll .row-item')].filter((r2) => !r2.closest('.sheet-h')).length,
+          rowMargin: [getComputedStyle(r).marginLeft, getComputedStyle(r).paddingLeft].join('/'),
+          label: (row.querySelector('b').innerText || '').trim(),
+        };
+      });
+      const state89 = (pg) => pg.evaluate(() => {
+        const sh = document.querySelector('.sheet.sheet-col');
+        if (!sh) return { rows: -1, editing: false, primary: '' };
+        return {
+          rows: [...sh.querySelectorAll('.sheet-scroll .row-item')].filter((r) => !r.closest('.sheet-h')).length,
+          editing: !!sh.querySelector('.row-item.editing'),
+          primary: (sh.querySelector('.sheet-foot .btn-primary')?.innerText || '').trim(),
+        };
+      });
+
+      /* ---- page 1: the geometry, and the headline gesture ---- */
+      const p1 = await open89(false);
+      const g1 = p1.ok ? await read89(p1.pg) : null;
+      /* FLOOR. Every "no pixel removes the shift" row below is an ABSENCE, and an absence is
+         vacuously true on a build where one of the controls is gone or inert (the 2026-12-13b
+         rule, and section 87 break 5 by the vacuity door). This is what makes them claims. */
+      ok(`89 edit-seam: FLOOR @${w} — the day opened with its one saved row and BOTH controls take their own tap`,
+        !!g1 && g1.rows === 1 && g1.editTakesOwnTap === true && g1.removeTakesOwnTap === true,
+        g1 ? `rows=${g1.rows} edit=${g1.editTakesOwnTap} remove=${g1.removeTakesOwnTap}` : 'sheet never opened');
+      /* A. The whole claim in one number: before, 33 of Edit's 41 pixels opened the edit and the
+         other 8 removed the shift. */
+      ok(`89 edit-seam: A @${w} — EVERY pixel of Edit's own box opens the edit, none of it removes the shift`,
+        !!g1 && g1.editBoxN >= 30 && g1.editBoxSafe === g1.editBoxN,
+        g1 ? `${g1.editBoxSafe}/${g1.editBoxN} safe, Edit[${g1.edit.l},${g1.edit.r}] Remove[${g1.remove.l},${g1.remove.r}] overlap=${g1.overlap}px` : 'no read');
+      /* B. The dead zone between the two WORDS, as a RELATIONSHIP rather than a pixel tally: the
+         destructive control's hit area must not reach back past its own glyphs into that gap.
+         Before: its box began at 226 while its text began at 234, so it owned 8px of the gap and
+         9 of the 11 pixels between the words. A tally of that sweep is the wrong row -- its own
+         endpoint is Remove's first glyph, which must belong to Remove -- and a count over a box
+         whose edge lands on a fractional pixel is a coin flip on font metrics (the 2026-12-14b
+         lesson). The gesture half is row B2. */
+      ok(`89 edit-seam: B @${w} — the destructive control's hit area no longer reaches back past its own label`,
+        !!g1 && g1.remove.l + 1 >= g1.removeText.l,
+        g1 ? `Remove box starts ${g1.remove.l}, its word starts ${g1.removeText.l} (gap ${g1.wordGapSafe}/${g1.wordGapN} safe)` : 'no read');
+      /* E. CONTROL -- the seam is never bought by shrinking the destructive control (section 87
+         row D) and the two boxes must not overlap at all. */
+      ok(`89 edit-seam: E @${w} — CONTROL — Remove keeps a ≥44px target and the two boxes do not overlap`,
+        !!g1 && g1.remove.w >= 44 && g1.remove.h >= 44 && g1.overlap <= 0,
+        g1 ? `Remove ${g1.remove.w}x${g1.remove.h}, overlap=${g1.overlap}px` : 'no read');
+      /* F. The cost, asserted rather than claimed: the two 8px values cancel, so the default row
+         stays ONE line and nothing overflows. Break 8 buys the seam with `gap:24` instead and
+         reds this at 320 by wrapping the label. */
+      ok(`89 edit-seam: F @${w} — zero height cost: the default row is still one line and fits its own width`,
+        !!g1 && g1.rowH <= 50 && g1.noOverflow === true,
+        g1 ? `rowH=${g1.rowH} noOverflow=${g1.noOverflow}` : 'no read');
+
+      /* C. THE HEADLINE, as a real gesture rather than a hit test: 4px inside Edit's own right
+         edge -- the overshoot a thumb aimed at the word takes -- must open the EDIT and keep the
+         row. On the shipped build this dropped the row at both widths. */
+      let c1 = { rows: -1, editing: false, primary: '' };
+      if (g1) { await p1.pg.mouse.click(g1.edit.r - 4, g1.y); await p1.pg.waitForTimeout(350);
+        c1 = await state89(p1.pg); }
+      ok(`89 edit-seam: C @${w} — a real tap 4px inside Edit's right edge OPENS THE EDIT and keeps the row`,
+        c1.rows === 1 && c1.editing === true,
+        `rows=${c1.rows} editing=${c1.editing} primary="${c1.primary}"`);
+      /* K. What the mis-tap used to COST, read off the persisted blob past the 500ms save debounce
+         rather than off the sheet: the shift survives AND the feed is still tracking it. Before,
+         the same two taps left `shifts:{}` with the uid in `icsIgnored`. */
+      let k1 = null;
+      if (g1) {
+        await p1.pg.evaluate(() => { document.querySelector('.sheet.sheet-col .sheet-foot .btn-primary')?.click(); });
+        await p1.pg.waitForTimeout(900);
+        k1 = await p1.pg.evaluate((k) => { const b = JSON.parse(localStorage.getItem(k) || '{}');
+          const all = Object.values(b.shifts || {}).flat();
+          return { n: all.length, uids: all.map((s) => s.icsUid || null), ignored: Object.keys(b.icsIgnored || {}) }; },
+        STORAGE_KEY);
+      }
+      ok(`89 edit-seam: K @${w} — and saving after that tap keeps the shift AND leaves the feed tracking it`,
+        !!k1 && k1.n === 1 && k1.uids[0] === UID89 && k1.ignored.length === 0,
+        k1 ? `shifts=${k1.n} uid=${k1.uids[0]} icsIgnored=[${k1.ignored.join(',')}]` : 'no blob');
+      await p1.cx.close();
+
+      /* ---- page 2: the MIDPOINT of the visual gap, as a real gesture ---- */
+      const p2b = await open89(false);
+      const g2b = p2b.ok ? await read89(p2b.pg) : null;
+      let b2 = { rows: -1, editing: false, primary: '' };
+      let mid89 = -1;
+      if (g2b) {
+        mid89 = Math.round((g2b.editText.r + g2b.removeText.l) / 2);
+        await p2b.pg.mouse.click(mid89, g2b.y); await p2b.pg.waitForTimeout(350);
+        b2 = await state89(p2b.pg);
+      }
+      /* B2. Dead centre between the two words -- the pixel a thumb reaching for `Edit` on a 320px
+         phone is most likely to find. On the shipped build this REMOVED the shift at both widths
+         (x=229 and x=299), because `Remove` is later in document order and won the overlap. */
+      ok(`89 edit-seam: B2 @${w} — a real tap at the MIDPOINT between the two words opens the edit, it does not delete`,
+        b2.rows === 1 && b2.editing === true,
+        `tapped x=${mid89}: rows=${b2.rows} editing=${b2.editing} primary="${b2.primary}"`);
+      await p2b.cx.close();
+
+      /* ---- page 3: the destructive control still works ---- */
+      const p2 = await open89(false);
+      const g2 = p2.ok ? await read89(p2.pg) : null;
+      let d2 = { rows: -1, primary: '' };
+      if (g2) { await p2.pg.mouse.click(g2.remove.cx, g2.remove.cy); await p2.pg.waitForTimeout(350);
+        d2 = await state89(p2.pg); }
+      /* D. CONTROL -- "no pixel of this removes the shift" is cheap to satisfy by breaking Remove.
+         Its own centre must still drop the row. */
+      ok(`89 edit-seam: D @${w} — CONTROL — Remove at its own centre still removes the row`,
+        d2.rows === 0 && /Save changes/.test(d2.primary),
+        `rows=${d2.rows} primary="${d2.primary}"`);
+      await p2.cx.close();
+
+      /* ---- page 4: the long label, which is the shape the pool item was filed about ---- */
+      const p3 = await open89(true);
+      const g3 = p3.ok ? await read89(p3.pg) : null;
+      /* G. A 29-character differential name wraps the left span and the row grows 45 -> 80px at
+         both widths; the property must hold there too, because that is the row the 2026-12-19
+         eval measured and graded cosmetic. */
+      ok(`89 edit-seam: G @${w} — the same holds on a row whose label WRAPS (the long-rename case)`,
+        !!g3 && g3.rowH > 50 && g3.overlap <= 0 && g3.editBoxSafe === g3.editBoxN
+          && g3.remove.l + 1 >= g3.removeText.l,
+        g3 ? `rowH=${g3.rowH} overlap=${g3.overlap} edit ${g3.editBoxSafe}/${g3.editBoxN} gap ${g3.wordGapSafe}/${g3.wordGapN} label="${g3.label}"` : 'no read');
+      await p3.cx.close();
+    }
+
+    /* H. CONTROL -- the scoping, read once because a stylesheet rule is not a width fact. Every
+       other `.danger-link` in the app sits beside a NON-control (Settings' differential and goal
+       rows, the swap board's Withdraw) and keeps its own 8px bleed, which is what gives it a 44px
+       target next to a text field. Break 6 drops the `.row-acts` scope and reds this row alone. */
+    {
+      const cxH = await browser.newContext({ ...devices['iPhone 13'], viewport: { width: 390, height: 664 },
+        timezoneId: 'America/New_York' });
+      const pgH = await cxH.newPage();
+      if (STEP_TIMEOUT) { pgH.setDefaultTimeout(STEP_TIMEOUT); pgH.setDefaultNavigationTimeout(30000); }
+      pgH.on('pageerror', (e) => err89.push(e.message));
+      await pgH.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+        [STORAGE_KEY, mk89(false)]);
+      await pgH.goto(url, { waitUntil: 'domcontentloaded' });
+      const upH = await pgH.waitForSelector('.avatar', { timeout: 20000 }).then(() => true).catch(() => false);
+      let hRow = null, hOther = null;
+      if (upH) {
+        await pgH.locator('.avatar').click().catch(() => {});
+        await pgH.locator('.acct-menu button', { hasText: 'Settings' }).click().catch(() => {});
+        const seen = await pgH.waitForSelector('.drow .danger-link', { timeout: 8000 })
+          .then(() => true).catch(() => false);
+        if (seen) {
+          hOther = await pgH.evaluate(() => { const d = document.querySelector('.drow .danger-link');
+            const cs = getComputedStyle(d); return cs.marginLeft + '/' + cs.paddingLeft; });
+        }
+        hRow = await pgH.evaluate(() => {
+          /* The rule as the browser resolves it, on a node built the way the row builds it -- read
+             through `.row-acts` rather than off the stylesheet text, so this is a DOM fact. */
+          const sp = document.createElement('span'); sp.className = 'row-acts';
+          const b = document.createElement('button'); b.className = 'danger-link'; b.textContent = 'Remove';
+          sp.appendChild(b); document.body.appendChild(sp);
+          const cs = getComputedStyle(b); const out = cs.marginLeft + '/' + cs.paddingLeft;
+          sp.remove(); return out;
+        });
+      }
+      /* The claim is the SCOPING and nothing else, which is a correction made on a measurement:
+         the first draft also pinned the row's own resolved values at `0px/0px`, and break 2 --
+         which changes the dose and leaves every other `.danger-link` in the app untouched -- then
+         reddened a row whose message says "a Settings danger control keeps its own 8px bleed"
+         about a build where it does. A row that fires on an edit it makes no claim about is the
+         false-accusation shape this file has been burned by twice (Invariant 4's old clause, and
+         the 2026-11-26 annotated-boolean row), so it asserts the global rule is intact and that
+         this row resolves to something ELSE -- the anti-vacuity half, without which dropping the
+         scope would leave it green. */
+      ok('89 edit-seam: H — CONTROL — the rule is SCOPED: a Settings danger control keeps its own 8px bleed',
+        hOther === '-8px/8px' && typeof hRow === 'string' && hRow !== hOther,
+        `settings ${hOther} :: row-acts ${hRow}`);
+      await cxH.close();
+    }
+
+    const real89 = err89.filter((e) => !isExpectedNetwork(e));
+    ok('89 edit-seam: no page errors across section 89', real89.length === 0, real89[0] || '');
+  }
+
 
 
 
@@ -16091,8 +16393,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 87 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 87,
+    ok('roll-call: a full run means all 88 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 88,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58

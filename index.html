@@ -666,6 +666,28 @@
   /* Same 44px tap geometry as its neighbour: `.linklike` has no padding at all, which on a phone
      is a ~16px target sitting next to a destructive one. */
   .edit-link{color:var(--sage);font-weight:600;font-size:12.5px;padding:14px 8px;margin:-14px -8px;min-height:44px;display:inline-flex;align-items:center}
+  /* The day-sheet row is the only place in the app where TWO of these bleeding controls sit next
+     to each other, and `Edit` and `Remove` were overlapping by 6px because each `-8px` horizontal
+     margin pulls its 44px hit box into an 11px flex gap (10 + 8 + 8 - ... = 6px of overlap, which
+     is width-INDEPENDENT -- measured identical at 320 and 390). `Remove` is later in document
+     order, so it WON that band: measured 2026-12-21, only 1 of the 11 pixels between the two
+     WORDS belonged to `Edit`, the right 8px of `Edit`'s own 40px box removed the shift, and a
+     real tap 4px inside `Edit`'s right edge dropped the row with no `[role=status]`, no undo,
+     and the primary button relabelled from `Save day` to `Save changes` -- the word that then
+     persisted it (`shifts:{}` plus the feed's uid written into `icsIgnored`, so NurseGrid stops
+     tracking that shift for good). Hard line 4 arriving through the layout.
+     `margin-left` is the load-bearing half and `padding-left` is what keeps the fix free: the two
+     8px values cancel, so `Edit`'s box, `Remove`'s text and the row's height are all byte-identical
+     to before (45px default / 80px wrapped, both widths) while the 8px band between the words
+     changes owner. `Remove` keeps a 57x44 target -- never buy a seam by shrinking the destructive
+     control (section 87 row D). The 2px that now belong to neither fall through to `.row-item`,
+     whose own tap opens the edit (section 72b), but that fallback is NOT what carries this fix and
+     the claim is kept honest about it: deleting the row's `onClick` entirely fails zero assertions
+     in section 89, because the band a thumb actually lands in is `Edit`'s own right padding. Scoped
+     to this row on purpose: every other `.danger-link` in the app sits beside a NON-control and
+     keeps its bleed, which is what gives it a 44px target next to a text field. Pinned by
+     tests/smoke.mjs section 89. */
+  .row-acts .danger-link{margin-left:0;padding-left:0}
 
   /* swap matching: count badge on entry points + suggestion/plan cards */
   .count-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--danger);color:#fff;font-size:10.5px;font-weight:700;line-height:1;margin-left:6px;vertical-align:middle}
@@ -7529,7 +7551,7 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
                       borrowed from the wrong colour family is invisible to every other row). */}
                   {wkRow && <span className="wk-tag" style={{fontSize:11.5,fontWeight:700,color:'var(--wheat-ink)'}}>{wkRow.name} pays more</span>}
                 </span>
-                <span style={{display:'flex',alignItems:'center',gap:10,flex:'0 0 auto'}}>
+                <span className="row-acts" style={{display:'flex',alignItems:'center',gap:10,flex:'0 0 auto'}}>
                   {/* Correcting a shift used to mean Remove + retype all four taps, which lost its
                       start time and told the feed to stop tracking it. This loads the row into the
                       controls below; the row itself is not touched until she saves. */}

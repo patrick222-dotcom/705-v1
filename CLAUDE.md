@@ -214,8 +214,57 @@ never looks at `rule.days`, and the Breakdown's label is the hard-coded string `
 they are dead data, not because the suite is blind**, so the mutations are on the literals the
 engine really reads (all four caught) and anyone who "fixes" the 8/80 threshold in the obvious
 place changes nothing. Five deliberate breaks, measured in both directions |
-| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1560 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
-§80, §81, §82, §84, §85, §86, §87 and §88 (read "1,534" until §88 stopped the pinned money card
+| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1602 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
+§80, §81, §82, §84, §85, §86, §87, §88 and §89 (read "1,580" until §89 stopped a tap aimed at
+`Edit` deleting the shift 2026-12-21b — the day-sheet row is the only place in the app where TWO
+bleeding 44px controls sit side by side, and `Edit` and `Remove` were overlapping by **6px**,
+because `gap:10` meets two `-8px` horizontal margins. That is **width-INDEPENDENT** — measured
+identical at 320 and 390 — and the 2026-12-19 blind eval that filed it had hit-tested `Edit`'s
+CENTRE, at 8% from its left and at its top-left, got `BUTTON.edit-link` from all three and graded
+it cosmetic. **Nobody had swept the SEAM**, which is §87's own lesson arriving one surface over.
+Measured here before anything was written, at both widths, on a day holding one
+`7:00 PM · Night ×12h`: `Remove` is later in document order, so it WON that band — of the 11
+pixels between the two WORDS exactly **one** belonged to `Edit`, `Edit`'s own 40px box was
+**33/41** safe, and a real `mouse.click` 4px inside `Edit`'s right edge **dropped the row**, with
+no `[role=status]`, no toast and no undo. Then the primary button relabelled itself `Save day` →
+**`Save changes`** — the word that completes the deletion — and tapping it persisted `shifts:{}`
+**and** wrote the feed's uid into `icsIgnored`, so NurseGrid stops tracking that shift for good
+(the loss §66 exists to mitigate). Hard line 4 arriving through the layout, on every row, at every
+width. The fix is `margin-left:0;padding-left:0` on this row's `Remove` alone: **`margin-left` is
+the load-bearing half** (break 3 drops only the padding and the 6px overlap comes straight back,
+which is §87's padding-is-hit-area lesson arriving inverted) and **the padding is what makes it
+free** — the two 8px values cancel, so `Edit`'s box, `Remove`'s text and the row's height are
+byte-identical to before (45px default, 80px wrapped, both widths) while only the owner of the 8px
+band changes. `Remove` keeps a **57x44** target, because a seam is never bought by shrinking the
+destructive control (§87 row D, pinned by row E and red under break 4 at `65x28`). Display only
+(Invariant 3): no expression moved, the extracted core **byte-identical**, and nothing in the band
+reads or prints a figure. Twenty-two assertions, **eight measured breaks**, every substantive row
+covered, four of them CONTROLS — D (`Remove` at its own centre still removes, which "no pixel of
+this deletes" is otherwise cheap to satisfy by breaking `Remove`), E (the 44px target and no
+overlap), H (the **scoping**: every other `.danger-link` in the app sits beside a NON-control and
+keeps its bleed; break 6 drops the scope and reds it **alone**) and the FLOOR, which asks whether
+both controls are **drawn and actionable** rather than merely present — §87 break 5's vacuity door,
+and break 5 here is the same `pointer-events:none` shape, reding the FLOOR with D.
+**Two of my own rows were findings rather than the app's.** (a) The gap row first tallied the
+pixels between the two words **inclusive of its endpoints**, and its own endpoint is `Remove`'s
+first glyph, which must belong to `Remove` — so it failed a correct build at both widths, and a
+count over a box edge landing on a fractional pixel is a coin flip on font metrics (the 12-14b
+lesson). It asserts the **relationship** now — the destructive control's hit area may not reach
+back past its own label — with the gesture half carried by row B2, a real tap at the gap's
+midpoint (x=229 / x=299, which deleted the shift on the shipped build). (b) Row H also pinned the
+row's own resolved values, so **break 2** — the plausible one-declaration repair, `margin-left:0`
+alone, which leaves every other `.danger-link` untouched — reddened a row whose message says *"a
+Settings danger control keeps its own 8px bleed"* about a build where it does: the same
+false-accusation shape as Invariant 4's old clause. It asserts the scoping and an anti-vacuity
+half, nothing more. **And break 7 failed ZERO rows, which is a finding about the fix's own
+comment** (the 12-10b rule by the zero-rows door): deleting the row's `onClick` — the `.row-item`
+tap the comment named as what makes the leftover band recoverable — changes nothing, because the
+band a thumb lands in is `Edit`'s own right padding and the fallback is only 2px wide. The comment
+was corrected rather than a row added. The break that earns its place instead is **break 8**, the
+obvious "just add space" repair (`gap:24`): it reds the gap row and the wrapped-row row at both
+widths **and the zero-cost row at 320**, where the extra 14px exceeds the 13px of free space
+`space-between` leaves and wraps the label onto a second line — which is why the dose is the bleed
+and not the gap; read "1,534" until §88 stopped the pinned money card
 calling a phantom shift "this shift" 2026-12-20b — `.preview` is the one figure this sheet exists
 to produce (§67 pinned it, §79 made it the footer, §82 put the primary button under it) and its
 heading was `editing ? 'This shift pays' : 'This shift adds'`, whose second branch is false on any
@@ -1944,8 +1993,8 @@ measured breaks, and case 30 runs the regex it replaced and requires it to come 
 "simplify this back to a grep" fails there rather than silently dropping eight event names),
 `node tests/core.test.mjs` (207, the extracted core, no browser — 24 of those are a mutation
 band that re-runs the suite against a one-line break of the core and requires it to be caught, so
-since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1560,
-iPhone 13 — §58 is its own roll-call: 87 declared sections, and a section that never ran or
+since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1602,
+iPhone 13 — §58 is its own roll-call: 88 declared sections, and a section that never ran or
 asserted nothing fails the suite; since 2026-12-01 it also holds the **condition guard**, so an
 assertion whose condition is not a boolean — above all an un-awaited Promise, which is truthy and
 therefore permanently green — is recorded as a FAILURE rather than a pass). `tests/equality.mjs` is the wage-core check against
