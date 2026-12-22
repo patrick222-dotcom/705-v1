@@ -214,7 +214,7 @@ never looks at `rule.days`, and the Breakdown's label is the hard-coded string `
 they are dead data, not because the suite is blind**, so the mutations are on the literals the
 engine really reads (all four caught) and anyone who "fixes" the 8/80 threshold in the obvious
 place changes nothing. Five deliberate breaks, measured in both directions |
-| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1646 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
+| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1656 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
 §80, §81, §82, §84, §85, §86, §87, §88, §89 and §90 (read "1,611" until §90 gave a removed shift a way back
 2026-12-22 — §89 made every pixel of `Edit` safe and the seam is now 2px, which is as far as
 separation reaches: what it cannot touch is overshooting `Remove`'s **own** 57x44 box, and the
@@ -241,7 +241,7 @@ undone removal is already silent (row H). **It costs NEGATIVE height**, measured
 claimed: the line is shorter than the row it replaces, 1299 → 1285 at 320 and 1249 → 1235 at 390.
 Display only (Invariant 3): no expression moved, the extracted core **byte-identical**, and row B
 pins the line as carrying no `$`, so the wage-core-creep direction fails in this band and nowhere
-else (break 12 appends a literal `$744` and reds it alone). Thirty-five assertions, **sixteen
+else (break 12 appends a literal `$744` and reds it alone). Forty-five assertions, **eighteen
 measured breaks**, every substantive row covered, one of them a CONTROL — row J drives a removal
 she does NOT take back and requires it to still go, uid and all, because a build whose undo
 auto-restores passes every other row here.
@@ -263,7 +263,31 @@ and a 49.0px box measures 48.5 on another build, so a boundary pixel rounded out
 equality failed a correct page — §89's gap row's mistake exactly, caught here by break 8b. It
 sweeps the interior now, with a floor so the narrowing cannot empty it. Break 12's own first
 version was the fourth: it called `shiftGross` from the render, killed the page and reported ten
-red rows on `no read`, which is an aborted render and not a failed assertion; read "1,580" until §89 stopped a tap aimed at
+red rows on `no read`, which is an aborted render and not a failed assertion.
+**The blind eval scored that build 7 against a predicted 7 — an exact prediction — and then found
+the hazard the seam rows could not, which shipped the same night (rows P, Q, Q2, R, S).** The first
+build hoisted every undo line to the TOP of the list, and on a two-shift day that slid the
+SURVIVING row's `Remove` from y 219-263 to 216-260 at 390 — onto the pixel her finger had just
+left — so `elementFromPoint` there returned `danger-link` and a genuine **120ms double tap removed
+BOTH shifts**, writing `shifts[day]` null and suppressing both NurseGrid uids. That is §80's
+measured lesson (a neighbour retiring and sliding a control under her thumb) arriving inside the
+fix for a seam, and it made this build's own sentence false: the line was not *"where it had
+been"*. The line now sits **at the index its row sat at** and **holds that row's whole slot** —
+40 + 14 is exactly `.row-item`'s 45 + 9 — so the survivor's `Remove` is **byte-identical** before
+and after (157-201 at 320, 164.6-208.6 at 390) and the 14px still leaves the 12px seam, because
+the 44px link centred in a 40px box bleeds 2px. **Break 16 reproduces the eval's finding as six
+red rows** (`order=["undo","row"]`, the survivor moving 54px, `undoRows=2 rows=0`). Row Q2 is the
+only row the slot's HEIGHT can fail and it was written because break 17 reddened row D alone:
+Q removes the LAST row, where nothing above it can move, so the inverse case had to be driven
+(break 17 now reds Q2 at `211 → 197`). Row S is the eval's other same-night fix: the
+`Shift removed.` toast only fires on EXIT, so inside the sheet a removal was **silent** to a
+screen reader with `document.activeElement` back on BODY — `role="status"`, not nested in another
+live region (§76, §81 row B2a). Eighteen breaks in all (break 4 retired as a duplicate of 17, which reds its row and one more). Two further findings were **verified and
+filed rather than fixed**: the X and the scrim still COMMIT the removal with a toast carrying no
+undo, which this build makes worse-shaped by teaching recoverability (pre-existing, and the eval's
+own stated wish); and `Undo` has no fixed muscle-memory x, following a 181px sentence and landing
+at x 14-63 when a 28-character differential name wraps the line — pinning it right would put it
+back in the destructive column; read "1,580" until §89 stopped a tap aimed at
 `Edit` deleting the shift 2026-12-21b — the day-sheet row is the only place in the app where TWO
 bleeding 44px controls sit side by side, and `Edit` and `Remove` were overlapping by **6px**,
 because `gap:10` meets two `-8px` horizontal margins. That is **width-INDEPENDENT** — measured
@@ -2090,7 +2114,7 @@ measured breaks, and case 30 runs the regex it replaced and requires it to come 
 "simplify this back to a grep" fails there rather than silently dropping eight event names),
 `node tests/core.test.mjs` (207, the extracted core, no browser — 24 of those are a mutation
 band that re-runs the suite against a one-line break of the core and requires it to be caught, so
-since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1646,
+since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1656,
 iPhone 13 — §58 is its own roll-call: 89 declared sections, and a section that never ran or
 asserted nothing fails the suite; since 2026-12-01 it also holds the **condition guard**, so an
 assertion whose condition is not a boolean — above all an un-awaited Promise, which is truthy and

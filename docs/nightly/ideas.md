@@ -10,6 +10,33 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Open
 
+- [ ] **Closing the sheet COMMITS a removal, and the toast that says so carries no way back** —
+  per-diem-priya · §90 gave a removal a way back *while the sheet is open*, and the blind eval's
+  own stated wish is the other half: the X (`[aria-label="Close"]`) and a scrim tap at (w/2, 20)
+  both persist it — `shifts[day]` → `null`, `icsIgnored` → `{"tue-night@nursegrid":true}`, toast
+  `✓ Shift removed.` with `buttons: []`, and `/undo/i.test(document.body.innerText)` → **false**
+  on reopening · V4/C5/E3 = 6.7 · added 2026-12-22 (blind eval of §90, measured rather than
+  relayed). **It is PRE-EXISTING** — `dismiss` persists a dirty sheet and `remove` sets `dirty`,
+  which is recorded behaviour — and §90 makes it **worse-shaped**, which is the part worth
+  acting on: an undo inside the sheet teaches her that removals are recoverable, and the gesture
+  an impatient one-handed nurse actually uses to back out is the one that commits. Note before
+  building: an Undo *on the toast* is **refused** — §303 made `.toast` `pointer-events:none`
+  because it lands on the footer's primary button, so a control there is drawn, labelled and
+  inert (the §82 shape). The honest doses are keeping the undo reachable after the sheet closes
+  (a removal buffer outside the sheet, which is state that outlives a component and therefore not
+  a one-line change) or making dismiss not commit a pending removal — and that second one is a
+  flow change whose own reason is recorded, so re-read it rather than trusting it (the 12-16
+  rule).
+
+- [ ] **`Undo` has no fixed position to aim at** — per-diem-priya · it follows the sentence rather
+  than sitting in the right-hand column, so it is at x 203–252 on a default row and at x **14–63**
+  when a 28-character differential name wraps the line (the row grows 45 → 80px); still 49x44 and
+  still hit-testable, but no muscle memory · V2/C5/E2 = 5 · added 2026-12-22 (blind eval of §90).
+  **The placement is deliberate and the obvious repair is refused**: right-aligning it puts the
+  recovery control in the destructive column, directly under another row's `Remove`, which is the
+  seam §89 and §90 both exist to close. A dose that does not re-create it would be a fixed left
+  inset rather than a right edge.
+
 - [ ] **A pristine draft on a populated day is a figure with no reachable button** —
   per-diem-priya · the 2026-12-21 build banked the CONFIGURED draft, and the untouched one is the
   half it could not reach: at the opening scroll the card reads `Another shift here would add +$864
@@ -201,21 +228,6 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   straight time"* — two terms a first-year nurse would have to google, directly above the plain
   sentence this build added.
 
-- [ ] **The day sheet's shift row runs out of width at 320 on a long rename** —
-  per-diem-priya · the row is two flex spans and the left one does not shrink below min-content:
-  rename `weekend-eve` to a 42-character label and §85's tag wraps to three lines, the row grows
-  **69px → 99px**, and the tag's right edge (200) crosses `Edit`'s left (192) · **V2/C5/E3 = 3.3,
-  cut from 5 on 2026-12-21b** · added 2026-12-19 (blind eval of §85, which verified it).
-  **The half that mattered SHIPPED tonight and the item's own framing of it was wrong twice over**
-  (§89). It called the 6px `Edit`/`Remove` overlap a 320 problem and graded it cosmetic because it
-  hit-tested `Edit`'s CENTRE, at 8% from its left and at its top-left. The overlap is
-  **width-independent** — `gap:10` against two `-8px` margins — and the band it creates belonged to
-  the DESTRUCTIVE control, so a real tap 4px inside `Edit`'s own box deleted the shift at both
-  widths. What is left here is pure width debt on a long rename, and the obvious repairs
-  (`minWidth:0` on the left span, `overflowWrap:'anywhere'` on the tag) still change wrap behaviour
-  for every row and would need the ~30 geometry rows across §68–§89 re-read — which is why the
-  effort went to 3.
-
 - [ ] **The day sheet never says what the day she is looking at is already worth** —
   per-diem-priya · §88 stopped the footer card calling the draft "this shift", so a populated day
   now reads `Another shift here would add +$864 gross · about +$673 take-home` — honest, and still
@@ -227,6 +239,12 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   item in that session rather than the dearest.
 
 ## Shipped / dropped (newest first, max 30 lines)
+- [x] _(2026-12-22 DROPPED at V2/C5/E3 = 3.3, the weakest open idea, to make room for the two the
+  §90 eval filed at 6.7 and 5: "the day sheet's shift row runs out of width at 320 on a long
+  rename". The half that mattered shipped as §89; what was left is wrap behaviour on a 42-character
+  differential name, and the obvious repairs would need the ~30 geometry rows across §68-§90
+  re-read. Its live residue is carried by the new `Undo` position item, which measures the same
+  wrapped line)_
 - [x] _(2026-12-22: a removed shift has a way back, in the slot it left, §90 — **bet**: "I
   fat-fingered Remove on my Tuesday night shift and the row vanished — then the line where it had
   been said Undo, and I got it back without re-typing anything." Predicted **7**. The dose was a

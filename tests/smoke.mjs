@@ -16538,7 +16538,7 @@ const run = async () => {
      a strict equality failed a correct page -- §89's gap row made the same mistake and break 8b
      measured it here. It sweeps the interior now, with a floor so the narrowing cannot empty it.
 
-     SIXTEEN measured breaks, every substantive row covered by at least one, plus the CONTROL
+     EIGHTEEN measured breaks, every substantive row covered by at least one, plus the CONTROL
      (row J) and two anti-vacuity floors. Two of them were findings about the BREAKS rather than
      the app: break 12's first version called `shiftGross` from the render and simply killed the
      page -- ten rows red on "no read", which is an aborted render and not a failed assertion, the
@@ -16638,7 +16638,11 @@ const run = async () => {
           /* The undo line is deliberately NOT a `.row-item`: that class carries the tap-to-edit
              affordance and the two-column `.row-acts` layout, and every row count and row
              geometry assertion in §68-§89 is written against it. */
-          undoIsRowItem: !!(u && u.classList.contains('row-item')) };
+          undoIsRowItem: !!(u && u.classList.contains('row-item')),
+          survRemoves: rows.map((r) => { const b = r.querySelector('.danger-link');
+            if (!b) return null; const q = b.getBoundingClientRect();
+            return { t: +q.top.toFixed(1), b: +q.bottom.toFixed(1), cx: Math.round(q.left + q.width / 2),
+              cy: Math.round(q.top + q.height / 2) }; }) };
         if (!u || !link) return { ...out, present: false };
         const ub = B(link);
         /* The INTERIOR, not the box inclusive of its edges. A sweep that includes the endpoints
@@ -16659,6 +16663,21 @@ const run = async () => {
           survRemove: rb, vGap: rb ? +(rb.t - ub.b).toFixed(1) : null,
           xOverlap: rb ? +Math.max(0, Math.min(ub.r, rb.r) - Math.max(ub.l, rb.l)).toFixed(1) : null,
           bandHasDanger: band.some((c) => c === 'danger-link'), bandLen: band.length,
+          role: u.getAttribute('role') || null,
+          /* A live region nested inside another is re-announced wholesale by `aria-atomic`
+             ancestors (§76's measured lesson, §81's row B2a). */
+          liveAncestor: !!(u.parentElement && u.parentElement.closest('[aria-live],[role="status"],[role="alert"]')),
+          /* Where each surviving row's destructive control is, so a caller can compare the rect
+             before and after a removal -- the reflow the blind eval measured. */
+          survRemoves: rows.map((r) => { const b = r.querySelector('.danger-link');
+            if (!b) return null; const q = b.getBoundingClientRect();
+            return { t: +q.top.toFixed(1), b: +q.bottom.toFixed(1), cx: Math.round(q.left + q.width / 2),
+              cy: Math.round(q.top + q.height / 2) }; }),
+          /* Index of the undo line among the region's children, so "in the slot it left" is a
+             claim about position rather than about mere presence. */
+          order: [...(u.parentElement ? u.parentElement.children : [])]
+            .filter((n) => n.classList.contains('row-item') || n.classList.contains('undo-row'))
+            .map((n) => n.classList.contains('undo-row') ? 'undo' : 'row'),
           linkColor: getComputedStyle(link).color,
           textColor: getComputedStyle(u.querySelector('.undo-t') || link).color,
           clip: { x: Math.round(u.getBoundingClientRect().left), y: Math.round(u.getBoundingClientRect().top),
@@ -16780,13 +16799,81 @@ const run = async () => {
         await s.cx.close();
       }
 
+      /* --- two rows, the SECOND removed: the slot is held, so nothing slides under her thumb ---
+         This is the blind eval's finding against the first build of this section, reproduced as
+         rows rather than relayed. It hoisted every undo line to the top of the list, which moved
+         the SURVIVING row's `Remove` from y 219-263 to 216-260 at 390 -- onto the pixel her
+         finger had just left -- so `elementFromPoint` there returned `danger-link` and a genuine
+         120ms double tap removed BOTH shifts, writing `shifts[day]` null and suppressing both
+         NurseGrid uids. §80's lesson (a neighbour retiring and sliding a control under her thumb)
+         arriving inside the fix for a seam. */
+      {
+        const s = await open90(true);
+        if (s.ok) {
+          const pre = await read90(s.pg);
+          const target = pre && pre.survRemoves && pre.survRemoves[1];
+          const tapped2 = target
+            ? await s.pg.mouse.click(target.cx, target.cy).then(() => true).catch(() => false)
+            : false;
+          await s.pg.waitForTimeout(300);
+          const m2 = await read90(s.pg);
+          /* (P) It is where the row was, not at the top. With two rows and the second removed, the
+             surviving row must still come FIRST -- which is also what makes this build's own
+             sentence ("the line where it had been") true rather than nearly true. */
+          ok(`90 undo@${w}: the line is in the slot the row left, not hoisted to the top`,
+            tapped2 === true && !!m2 && m2.present === true
+              && JSON.stringify(m2.order) === JSON.stringify(['row', 'undo']),
+            m2 ? `order=${JSON.stringify(m2.order)}` : 'no read');
+          /* (Q) The survivor's destructive control has not moved A PIXEL. The slot is 40+14,
+             exactly `.row-item`'s 45+9, for this reason alone. */
+          const was = pre && pre.survRemoves && pre.survRemoves[0];
+          const now = m2 && m2.survRemoves && m2.survRemoves[0];
+          ok(`90 undo@${w}: the shift she kept does not move — its Remove stays at y ${was && was.t}-${was && was.b}`,
+            !!was && !!now && Math.abs(now.t - was.t) < 0.6 && Math.abs(now.b - was.b) < 0.6,
+            `was ${JSON.stringify(was)} now ${JSON.stringify(now)}`);
+          /* (R) The gesture itself: a real second tap 120ms later, at the SAME pixel, on a fast
+             impatient thumb. One shift may go, never two. Read off the persisted blob, because
+             "two undo lines" is a weaker claim than "both uids suppressed". */
+          await s.pg.waitForTimeout(120);
+          await s.pg.mouse.click(target ? target.cx : 0, target ? target.cy : 0);
+          await s.pg.waitForTimeout(250);
+          const dbl = await read90(s.pg);
+          ok(`90 undo@${w}: an impatient second tap at the same pixel does not take a second shift`,
+            !!dbl && dbl.undoRows === 1 && dbl.rows === 1,
+            dbl ? `undoRows=${dbl.undoRows} rows=${dbl.rows} order=${JSON.stringify(dbl.order)}` : 'no read');
+          /* (S) A removal is SILENT to a screen reader without this: the `Shift removed.` toast
+             only fires on EXIT, so inside the sheet the blind eval found no live region for it at
+             all and focus back on BODY. Not nested in another one, or an `aria-atomic` ancestor
+             re-reads the whole block on every change (§76, §81 row B2a). */
+          ok(`90 undo@${w}: the line announces itself, and is not nested in another live region`,
+            !!m2 && m2.role === 'status' && m2.liveAncestor === false,
+            m2 ? `role=${m2.role} nested=${m2.liveAncestor}` : 'no read');
+        } else {
+          ok(`90 undo@${w}: slot-held day sheet opened`, false, 'sheet did not open');
+        }
+        await s.cx.close();
+      }
+
       /* --- two rows, one removed: the seam between the recovery control and a survivor's --- */
       {
         const s = await open90(true);
         if (s.ok) {
+          const pre1 = await read90(s.pg);
           const tapped = await tapRemove90(s.pg, 0);
           await s.pg.waitForTimeout(250);
           const m = await read90(s.pg);
+          /* (Q2) The inverse of row Q, and the only row the slot's HEIGHT can fail: removing the
+             FIRST of two rows is the case where a short undo line would drag everything below it
+             upward. 40 + 14 is exactly `.row-item`'s 45 + 9 for this, and break 17 (the margin
+             dropped) reds this row while leaving Q green, because Q removes the LAST row and
+             nothing above it can move. */
+          {
+            const was2 = pre1 && pre1.survRemoves && pre1.survRemoves[1];
+            const now2 = m && m.survRemoves && m.survRemoves[0];
+            ok(`90 undo@${w}: removing the FIRST row does not drag the one below it up`,
+              !!was2 && !!now2 && Math.abs(now2.t - was2.t) < 0.6 && Math.abs(now2.b - was2.b) < 0.6,
+              `was ${JSON.stringify(was2)} now ${JSON.stringify(now2)}`);
+          }
           /* (D) The finding about MY OWN first build. At 320 the undo link's x-span crosses the
              survivor's `Remove`, so without a margin the bottom 5.5px of `Undo`'s box resolved to
              `danger-link` and a low tap on the RECOVERY control deleted the SURVIVING shift. The
