@@ -214,8 +214,60 @@ never looks at `rule.days`, and the Breakdown's label is the hard-coded string `
 they are dead data, not because the suite is blind**, so the mutations are on the literals the
 engine really reads (all four caught) and anyone who "fixes" the 8/80 threshold in the obvious
 place changes nothing. Five deliberate breaks, measured in both directions |
-| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1656 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
-§80, §81, §82, §84, §85, §86, §87, §88, §89 and §90 (read "1,611" until §90 gave a removed shift a way back
+| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1671 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
+§80, §81, §82, §84, §85, §86, §87, §88, §89, §90 and §91 (read "1,656" until §91 stopped the X and the scrim
+committing a removal 2026-12-22b — §90 gave a removal a way back **while the sheet is open**, and
+its blind eval's own stated wish is the other half: the undo line TEACHES that a removal here is
+recoverable, and then the gesture an impatient one-handed nurse uses to back out is the one that
+commits it. Measured at BOTH widths and for BOTH gestures before anything was written, on a day
+holding one synced `7:00 PM · Night ×12h`: mid-sheet the blob still held the row with
+`icsIgnored:{}`, the undo line was on screen and the primary button read `Save changes` — then the
+X **and** a scrim tap each wrote `shifts:{}` **and the feed's uid into `icsIgnored`**, so NurseGrid
+stops tracking that shift for good (the loss §66 exists to mitigate), under a toast reading
+`✓ Shift removed.` with **ZERO buttons** and nothing anywhere matching /undo|restore/. So the one
+IRREVERSIBLE action on this sheet was reachable by the one gesture that reads as backing out, and
+**the old behaviour's only recorded reason was its own age** — `dismiss` persists a dirty sheet,
+"and has been since this sheet shipped" — which is the 12-16 rule for the sixth night running.
+The fix is **§72's ruling applied rather than re-derived**: a pending EDIT has been discarded here
+since that build, for two reasons that both now hold for a removal — the cancel is sitting right
+there in the sheet (`Cancel edit` then, `Undo` now), and ADD mode discards its draft, so committing
+only this one is an asymmetry nobody can predict. The costs are not symmetric either: a dropped
+removal is one re-tap on a control that is on screen at scroll 0 (§82), where a committed one
+deletes a saved shift and suppresses its uid with no tap that said so. The rule is now stateable —
+**a close banks what she ADDED (rows, day events, the note) and drops what she CHANGED** — and
+rows E and F are what hold the first half. **Never silent in EITHER direction**, which is the half
+that keeps this from being a new way to be wrong: without an acknowledgement she has watched a row
+vanish and closed the sheet, so silence would let her believe she deleted a shift that is still
+being priced. The toast reads `Nothing removed — "Save changes" is what removes it.`, `info` rather
+than `success` because nothing was accomplished, and the control is **quoted from `primaryLabel`**,
+the binding the button itself now reads — one binding, two readers (§85's rule), so a future label
+change cannot leave the sentence naming a control that no longer exists. Width-INDEPENDENT,
+measured identical at 320 and 390, so the two gesture rows sweep both widths and the controls run
+once. Display/flow only (Invariant 3): not one expression moved and the extracted core is
+**byte-identical**. Fifteen assertions, **ten measured breaks**, every substantive row covered,
+four of them CONTROLS — D (the primary button still removes, uid and all), E (a clean close is
+silent and changes nothing), F (a close still banks the row she added and the note she typed) and
+G (a removal she TOOK BACK closes silently). **Break 8 is the one worth keeping**: the plausible
+over-reach — the primary button restoring too — reds CONTROL D **and both of §90's own controls**,
+because nothing in the app would ever remove a shift again. **§89's row M is INVERTED, not
+deleted**, which is what §72's build did to its own row when its blind eval overturned the same
+decision for a pending EDIT: that row is what pinned the old behaviour, it was the single failure
+in the first full run of this build, and break 1 reds it alongside the eight gesture rows — its
+seed is two HAND-TYPED rows with no `icsUid`, which §91's synced fixture does not cover, so the two
+bands check the property from different sides.
+**Two of the rows were findings rather than the app's.** (a) Row H is a finding about my OWN fix
+that no single-removal row could see: the first draft spliced the rows back **oldest-first** and
+wrote her two shifts as **`[9102, 9101]`**, silently transposed, because removing the top row twice
+records `at:0` against two *different* lists — only reverse-chronological order is an exact
+inverse, which is what `undoRemove` does one at a time. Break 2 is that draft and reds H **alone**.
+**§90's undo region carried the identical flaw** in the order of the lines she SEES, which would
+have made the lines disagree with the list a close now writes; break 7 is that revert and reds H2
+**alone**. N=1 forces the outcome of any ordering claim, so the two-removal row is the only place
+either could surface. (b) Row E had **no break that could red it** until one was written for it
+(the 12-13b rule): `dismiss` returns at `if(!dirty)` before the acknowledgement, so break 9 — the
+toast fired unconditionally — reds CONTROL G alone and leaves E green, and break 10 moves the
+toast **above** that guard, which is the "tell her every time" edit and the only one that reaches
+it; read "1,611" until §90 gave a removed shift a way back
 2026-12-22 — §89 made every pixel of `Edit` safe and the seam is now 2px, which is as far as
 separation reaches: what it cannot touch is overshooting `Remove`'s **own** 57x44 box, and the
 320 row has 13px to spend (§89 break 8: `gap:24` wraps the label). What that mis-tap COST was the
@@ -285,7 +337,7 @@ screen reader with `document.activeElement` back on BODY — `role="status"`, no
 live region (§76, §81 row B2a). Eighteen breaks in all (break 4 retired as a duplicate of 17, which reds its row and one more). Two further findings were **verified and
 filed rather than fixed**: the X and the scrim still COMMIT the removal with a toast carrying no
 undo, which this build makes worse-shaped by teaching recoverability (pre-existing, and the eval's
-own stated wish); and `Undo` has no fixed muscle-memory x, following a 181px sentence and landing
+own stated wish — **shipped the next run as §91**, by making a close restore the removal instead); and `Undo` has no fixed muscle-memory x, following a 181px sentence and landing
 at x 14-63 when a 28-character differential name wraps the line — pinning it right would put it
 back in the destructive column; read "1,580" until §89 stopped a tap aimed at
 `Edit` deleting the shift 2026-12-21b — the day-sheet row is the only place in the app where TWO
@@ -348,7 +400,8 @@ P, O)**: the one IRREVERSIBLE action on this sheet was the only one with **no ac
 a benign hours edit toasts `✓ Shift updated.` while a removal closed the sheet with `toast` **null**
 and the shift gone, 15 → 14. And **both** exits commit it, the primary button *and* the X, because
 `remove` sets `dirty` and `dismiss` persists a dirty sheet — so "she can back out by closing" was
-never true. CLAUDE.md had recorded `removedAny` as deliberately excluded from that acknowledgement
+never true. **§91 reversed that half on 2026-12-22b**: a close now restores a pending removal, and
+§89's row M, which pinned the old behaviour, is INVERTED rather than deleted. CLAUDE.md had recorded `removedAny` as deliberately excluded from that acknowledgement
 because *"that path keeps the acknowledgement it already had"*; the sheet CLOSES, so there was
 none — the **fifth** night running that a recorded reason did not survive a measurement (the 12-16
 rule). The count is **derived from the rows actually written** (`existing` minus what `onSave`

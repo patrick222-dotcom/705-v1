@@ -10,24 +10,6 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Open
 
-- [ ] **Closing the sheet COMMITS a removal, and the toast that says so carries no way back** —
-  per-diem-priya · §90 gave a removal a way back *while the sheet is open*, and the blind eval's
-  own stated wish is the other half: the X (`[aria-label="Close"]`) and a scrim tap at (w/2, 20)
-  both persist it — `shifts[day]` → `null`, `icsIgnored` → `{"tue-night@nursegrid":true}`, toast
-  `✓ Shift removed.` with `buttons: []`, and `/undo/i.test(document.body.innerText)` → **false**
-  on reopening · V4/C5/E3 = 6.7 · added 2026-12-22 (blind eval of §90, measured rather than
-  relayed). **It is PRE-EXISTING** — `dismiss` persists a dirty sheet and `remove` sets `dirty`,
-  which is recorded behaviour — and §90 makes it **worse-shaped**, which is the part worth
-  acting on: an undo inside the sheet teaches her that removals are recoverable, and the gesture
-  an impatient one-handed nurse actually uses to back out is the one that commits. Note before
-  building: an Undo *on the toast* is **refused** — §303 made `.toast` `pointer-events:none`
-  because it lands on the footer's primary button, so a control there is drawn, labelled and
-  inert (the §82 shape). The honest doses are keeping the undo reachable after the sheet closes
-  (a removal buffer outside the sheet, which is state that outlives a component and therefore not
-  a one-line change) or making dismiss not commit a pending removal — and that second one is a
-  flow change whose own reason is recorded, so re-read it rather than trusting it (the 12-16
-  rule).
-
 - [ ] **`Undo` has no fixed position to aim at** — per-diem-priya · it follows the sentence rather
   than sitting in the right-hand column, so it is at x 203–252 on a default row and at x **14–63**
   when a 28-character differential name wraps the line (the row grows 45 → 80px); still 49x44 and
@@ -100,6 +82,21 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   she has answered (`.wk-done` is 60px at 320 holding one sentence); the expensive one is an
   IntersectionObserver. Price the cheap one first, and note §82 row E caps this footer at 245px
   at 320, so anything added here now fails a row rather than quietly growing.
+  **2026-12-22b: the DOSE was priced and it cannot reach the victim, so this was passed over
+  rather than attempted.** Re-driven at both widths before picking: at 320x568 the four HOURS
+  chips sit at rel 416-461 against a port ending at **414** on a weekday and **346** on a Saturday
+  — `drawnPct` **0** at both, `elementFromPoint` returning `sheet sheet-col` — so the gap to close
+  is **92px** on a weekday and **161px** on a Saturday, against a whole footer of 154/222px that is
+  otherwise the figure and the button. The item's own cheap version (collapse the offer and the
+  figure once she has answered) is worth **60px** at most, and it is also the edit §80 measured as
+  a hazard: retiring the strip drops the footer and slides `Add shift` onto the pixel her finger
+  just left, which is why `.wk-done` holds the slot. At 390 the chips are **100% drawn on a
+  weekday and 89% on a Saturday** and take their own tap, so this is **320-only**. What the map
+  says instead: of the 415px above HOURS, the SHIFT TYPE grid is **181px** (148 at 390 — the chip
+  names wrap) and the OVERTIME block between them is **84px**, so the reachable dimensions are the
+  chip grid's own height or OVERTIME's position, not the footer. Four doses have now been priced on
+  this one complaint (§75 reorder eval 5, §78 shrink eval 3, §79 un-overlap eval 8, and this one
+  declined), so by the 12-14 rule name the dimension before the next attempt.
   **2026-12-17b, the blind eval of §82 named the victim and it is not BONUS, it is HOURS** —
   *"the moment I wanted 8h instead of the 12h default, the HOURS chips were completely undrawn at
   open"*, which for a per-diem is the most likely edit there is. Verified here rather than relayed,
@@ -239,12 +236,24 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   item in that session rather than the dearest.
 
 ## Shipped / dropped (newest first, max 30 lines)
+- [x] _(2026-12-22b: closing the sheet no longer removes the shift, §91 — **bet**: "I fat-fingered
+  Remove, then closed the sheet to get out of it, and my shift was still there — it used to be gone
+  for good." Predicted **7**. The item named two doses and the measurement chose the second: a
+  removal buffer outliving the sheet is state outliving a component, and a control ON the toast is
+  refused outright (§88 made `.toast` `pointer-events:none`). So `dismiss` restores pending removals
+  instead of committing them — §72's ruling applied rather than re-derived, since a pending EDIT has
+  been discarded there since that build for two reasons that now both hold for a removal, and the
+  old behaviour's only recorded reason was its own age. Measured both widths, both gestures: the X
+  and a scrim tap each wrote `shifts:{}` AND the feed's uid into `icsIgnored`, under `✓ Shift
+  removed.` with zero buttons. Never silent either way: `Nothing removed — "Save changes" is what
+  removes it.`, quoted from the binding the button reads. Fifteen assertions, ten breaks, four
+  CONTROLS; row H is a finding about my own fix — the first draft restored oldest-first, transposing
+  her two shifts, and §90's undo region had the same flaw in display order)_
 - [x] _(2026-12-22 DROPPED at V2/C5/E3 = 3.3, the weakest open idea, to make room for the two the
   §90 eval filed at 6.7 and 5: "the day sheet's shift row runs out of width at 320 on a long
   rename". The half that mattered shipped as §89; what was left is wrap behaviour on a 42-character
-  differential name, and the obvious repairs would need the ~30 geometry rows across §68-§90
-  re-read. Its live residue is carried by the new `Undo` position item, which measures the same
-  wrapped line)_
+  differential name, and the obvious repairs would need the ~30 geometry rows across §68-§90 re-read.
+  Its live residue is carried by the `Undo` position item, which measures the same wrapped line)_
 - [x] _(2026-12-22: a removed shift has a way back, in the slot it left, §90 — **bet**: "I
   fat-fingered Remove on my Tuesday night shift and the row vanished — then the line where it had
   been said Undo, and I got it back without re-typing anything." Predicted **7**. The dose was a
@@ -257,15 +266,3 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   than a second flag. NEGATIVE height cost (1299→1285 at 320). Thirty-five assertions, sixteen
   breaks; three rows were findings about my own build — the first one re-created §89's hazard one
   line up, with `elementFromPoint` inside `Undo`'s own box returning `danger-link` at 320)_
-- [x] _(2026-12-21b: a tap aimed at Edit can no longer delete the shift, §89 — **bet**: "I reached
-  for Edit on my shift and the editor opened — it used to delete the shift, and I'd have had to
-  re-type the whole thing." Predicted **6**. The pool item filed this as cosmetic layout debt and
-  was wrong twice: the 6px `Edit`/`Remove` overlap is WIDTH-INDEPENDENT (`gap:10` against two
-  `-8px` margins, identical at 320 and 390), and the band it creates belonged to the DESTRUCTIVE
-  control, because `Remove` is later in document order. Measured before anything was written: 1 of
-  the 11 pixels between the two words was `Edit`'s, `Edit`'s own 40px box was 33/41 safe, and a
-  real tap 4px inside its right edge dropped the row with no `[role=status]` and no undo — then
-  relabelled the primary button `Save day` → `Save changes`, the word that persisted it
-  (`shifts:{}` plus the feed's uid in `icsIgnored`). `margin-left:0;padding-left:0` scoped to this
-  row: the two 8px values cancel, so `Edit`'s box, `Remove`'s text and the row's height are
-  byte-identical. Eight breaks; break 7 failed ZERO rows and is a finding about my own comment)_

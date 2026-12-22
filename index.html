@@ -7581,6 +7581,13 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
      loads a saved row's values into the draft, which is never pristine, and the old clause was
      saved from that only by `list.length` holding the row being corrected. */
   const commitDraft = !editing && (draftPending || (!list.length && !hasOtherContent && !removedAny));
+  /* The primary button's label, as a BINDING rather than as an expression inline in the button:
+     the acknowledgement a close now prints names this control, and two copies of a label are two
+     things that can disagree about it (section 85's rule for `offDay`, section 80's for the
+     weekend strip). On the dismiss path `removedAny` is true by construction, so it always reads
+     `Save changes` there -- which is the point: the sentence quotes the words she will actually
+     see when she reopens the day. */
+  const primaryLabel = (editing || removedAny) ? 'Save changes' : (commitDraft ? 'Add shift' : 'Save day');
   /* The sheet closes and drops her back at today, which on a September shift is three months
      from what she just changed -- so an edit that landed looked identical to one that did not,
      and the blind eval went back to reopen the day to believe it. Scoped to the edit path: the
@@ -7597,6 +7604,22 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
      sentence cannot disagree with what the save did, and the plural is right for two. */
   const removedFrom = (written)=> existing.filter(s=> !written.some(w=> w.id===s.id)).length;
   const removalToast = (n)=> toast(n===1 ? 'Shift removed.' : n+' shifts removed.','success');
+  /* `list` with every row she removed and has NOT taken back spliced back where it sat. It is the
+     same reconstruction the undo region renders two hundred lines down, so the line she can SEE
+     and the list a close actually WRITES cannot disagree about whether a row is still there or
+     where it goes. Spliced NEWEST-FIRST, which is `undone`'s own order and is the only order that
+     is an exact inverse: each `at` was recorded against the list as it stood at THAT removal, so
+     undoing them in reverse chronological order restores each row into the state it was taken
+     from -- exactly what `undoRemove` does one at a time. Measured, because the first draft of
+     this ran them oldest-first and a CONTROL caught it: removing the top row twice on a two-row
+     day wrote them back as `[9002, 9001]`, her own two shifts silently transposed, because both
+     removals had recorded `at:0` against different lists. The `Math.min` is `undoRemove`'s own
+     clamp, for a row removed from the end of a list she has since shortened. */
+  const listWithRestored = ()=>{
+    const n = [...list];
+    undone.forEach(u=>{ n.splice(Math.min(u.at, n.length), 0, u.shift); });
+    return n;
+  };
   const save = ()=>{
     const wasEditing = !!editing;
     /* Read off the SAME condition the primary button's label is, so the acknowledgement and the
@@ -7632,12 +7655,36 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
      and therefore a paycheck figure, with no tap that said so. */
   const dismiss = ()=>{
     if(!dirty) return onClose();
-    /* `list`, not `listWithEdit()` -- a pending EDIT is still deliberately not carried out here
-       (see above). A pending REMOVAL already is, and has been since this sheet shipped, so the
-       acknowledgement belongs on this path too. */
-    const gone = removedFrom(list);
-    onSave(list, events, note.trim());
-    if(gone) removalToast(gone);
+    /* A pending REMOVAL is not carried out here either, since 2026-12-22b, and the reason it was
+       is the whole of why it changed: it "already is, and has been since this sheet shipped" --
+       a behaviour whose only recorded justification was its own age, met by section 90, which
+       four hours earlier put `... removed / Undo` in the slot the row left and therefore TEACHES
+       that a removal in this sheet is recoverable. Measured at 320x568 and 390x664, both the X
+       and a scrim tap, on a day holding one synced `7:00 PM · Night x12h`: mid-sheet the blob
+       still held the row with `icsIgnored:{}` and the undo line was on screen, and the gesture
+       then wrote `shifts:{}` AND the feed's uid into `icsIgnored` -- so NurseGrid stops tracking
+       that shift for good (the loss section 66 exists to mitigate) -- under a toast reading
+       `Shift removed.` with ZERO buttons and nothing anywhere matching /undo|restore/.
+       So the one IRREVERSIBLE action on this sheet was reachable by the one gesture that reads
+       as backing out, which is section 72's ruling arriving on the other half of the same sheet:
+       a pending EDIT has been discarded here since that build, for two reasons that both now
+       hold for a removal -- the cancel is sitting right there in the sheet (`Cancel edit` then,
+       `Undo` now), and ADD mode discards its draft, so committing only this one is an asymmetry
+       nobody can predict. The costs are not symmetric either: a dropped removal is one re-tap on
+       a control that is on screen at scroll 0 (section 82), while a committed one deletes a saved
+       shift and suppresses its uid with no tap that said so.
+       What dismiss still commits is unchanged and deliberate: rows she ADDED, day events and the
+       note. The rule is that a close banks what she ADDED and drops what she CHANGED, and a
+       removal is a change. */
+    const kept = undone.length;
+    onSave(listWithRestored(), events, note.trim());
+    /* Never silent, in EITHER direction. Without this she has watched a row vanish and closed the
+       sheet, so silence would let her believe she deleted a shift that is still being priced --
+       which is the same class of invisible wrongness as the delete it replaces, merely pointing
+       the other way. `info`, not `success`: nothing was accomplished. The control is quoted from
+       `primaryLabel`, the binding the button itself reads. */
+    if(kept) toast(kept===1 ? `Nothing removed \u2014 "${primaryLabel}" is what removes it.`
+                            : `Nothing removed \u2014 "${primaryLabel}" is what removes them.`, 'info');
   };
   useEscape(dismiss);
 
@@ -7728,7 +7775,12 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
                 not written for. */}
             {(() => {
               const out = list.map(s=>({kind:'row', s}));
-              [...undone].reverse().forEach(u=>{ out.splice(Math.min(u.at, out.length), 0, {kind:'undo', u}); });
+              /* NEWEST-FIRST, for the reason `listWithRestored` records: each `at` was recorded
+                 against the list as it stood at that removal, so only reverse chronological order
+                 puts every line back in the slot it left. Oldest-first (what this was until
+                 2026-12-22b) transposes them the moment TWO rows are removed, which would make the
+                 lines she SEES disagree with the list a close now WRITES. */
+              undone.forEach(u=>{ out.splice(Math.min(u.at, out.length), 0, {kind:'undo', u}); });
               return out.map(it=> it.kind==='row' ? renderRow(it.s) : (
                 /* `role="status"` because the removal is otherwise SILENT to a screen reader: the
                    `Shift removed.` toast only fires on EXIT, so inside the sheet the blind eval
@@ -8078,7 +8130,7 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
             commits whatever she configured to replace it is a save, not an add, and she said so
             ("Instead of 'add shift' button, maybe put 'save changes'", 2026-10-14). An edit is the
             same kind of tap, so it reads the same. */}
-        <button className="btn btn-primary" onClick={save}>{(editing || removedAny) ? 'Save changes' : (commitDraft ? 'Add shift' : 'Save day')}</button>
+        <button className="btn btn-primary" onClick={save}>{primaryLabel}</button>
         </div>
       </div>
     </div>
