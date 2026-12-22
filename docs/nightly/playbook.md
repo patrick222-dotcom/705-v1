@@ -78,8 +78,6 @@ the goals, the schedule, or the first five minutes. Gate-hardening, test-only an
 
 ## Rules learned (the loop's own; max 15, each ≤ 2 lines, each cites its scorecard rows)
 
-- Pick what she would see, not what the gate would see: 34 nights of gate-hardening shipped while
-  the only user stopped coming back. (seed 2026-12-09, from the 11-03→12-08 Done log)
 - "Not now" means "not this one", never "stop asking": a dismissal that mutes a surface has
   shipped twice. (seed 2026-12-09, from #239 and the re-sync banner)
 - Copy she reads is asserted off the rendered DOM, or the next rewrite deletes it.
