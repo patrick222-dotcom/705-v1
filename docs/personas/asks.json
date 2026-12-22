@@ -1,0 +1,276 @@
+{
+  "_meta": {
+    "purpose": "The jobs each persona needs done, with pass/fail acceptance. The nightly's blind eval grades against these (docs/nightly/playbook.md step 7).",
+    "rules": [
+      "The nightly loop may READ this directory and may NOT edit it (playbook hard line 6).",
+      "status: active = two or more independent insights back it, or a recorded exception in note; candidate = waits for more evidence and is not graded.",
+      "evidence ids are insight ids in docs/reddit_seed.json; scripts/nightly_check.mjs fails if one is missing.",
+      "Wage core stays out: an ask tests whether an existing figure is reachable, correct and understood. Passing one must never need new pay math in the nightly.",
+      "Lanes: ui = the app in the harness; agent-assisted and agent-autonomous score n/a until a tool shim exists."
+    ],
+    "drafted": "2026-12-22, from Pat's review doc; thresholds are first guesses"
+  },
+  "asks": [
+    {
+      "id": "priya-pickup-worth",
+      "persona": "per-diem-priya",
+      "persona_version": 1,
+      "job": "Is this Saturday pickup worth it after tax?",
+      "acceptance": [
+        "shows what that one shift adds to take-home",
+        "splits base pay from differential",
+        "ui: reachable in 4 taps or fewer from the calendar",
+        "agent: the figure comes from a tool result, not computed by the model"
+      ],
+      "modes": [
+        "ui",
+        "agent-assisted",
+        "agent-autonomous"
+      ],
+      "evidence": [
+        "pickup-worth-decision",
+        "take-home-vs-gross"
+      ],
+      "status": "active",
+      "added": "2026-12-22"
+    },
+    {
+      "id": "priya-compare-two",
+      "persona": "per-diem-priya",
+      "persona_version": 1,
+      "job": "Saturday night or Tuesday day, which nets more?",
+      "acceptance": [
+        "both nets visible together (one view or one tool result)",
+        "names the larger one and the gap",
+        "never suggests working both"
+      ],
+      "modes": [
+        "ui",
+        "agent-assisted"
+      ],
+      "evidence": [
+        "pickup-worth-decision",
+        "differential-stacking-confusion"
+      ],
+      "status": "active",
+      "added": "2026-12-22"
+    },
+    {
+      "id": "priya-offer-check",
+      "persona": "per-diem-priya",
+      "persona_version": 1,
+      "job": "When an open shift comes in, tell me what it nets before I answer.",
+      "acceptance": [
+        "agent previews that shift and returns its net",
+        "says whether it would cross into overtime",
+        "creates no shift",
+        "one message per offer, not one per retry"
+      ],
+      "modes": [
+        "agent-autonomous"
+      ],
+      "evidence": [
+        "pickup-worth-decision",
+        "overtime-rules-confusion"
+      ],
+      "status": "candidate",
+      "added": "2026-12-22",
+      "note": "Agent-only; neither insight is about agents, so it waits for gateway usage evidence."
+    },
+    {
+      "id": "val-check-glance",
+      "persona": "veteran-charge-val",
+      "persona_version": 1,
+      "job": "What's my next check, roughly?",
+      "acceptance": [
+        "take-home figure on the first screen with no scroll",
+        "labeled take-home, not gross",
+        "agent: answered in one tool call"
+      ],
+      "modes": [
+        "ui",
+        "agent-assisted",
+        "agent-autonomous"
+      ],
+      "evidence": [
+        "take-home-vs-gross",
+        "employer-app-fatigue-simplicity"
+      ],
+      "status": "active",
+      "added": "2026-12-22"
+    },
+    {
+      "id": "val-log-fast",
+      "persona": "veteran-charge-val",
+      "persona_version": 1,
+      "job": "Log yesterday's charge shift.",
+      "acceptance": [
+        "ui: 5 taps or fewer from opening the app",
+        "charge picked without typing",
+        "the saved row shows charge",
+        "agent: works from one spoken sentence"
+      ],
+      "modes": [
+        "ui",
+        "agent-assisted"
+      ],
+      "evidence": [
+        "employer-app-fatigue-simplicity",
+        "differential-stacking-confusion"
+      ],
+      "status": "active",
+      "added": "2026-12-22"
+    },
+    {
+      "id": "val-fix-mistake",
+      "persona": "veteran-charge-val",
+      "persona_version": 1,
+      "job": "I put the wrong hours on Sunday. Fix it.",
+      "acceptance": [
+        "corrected in place, no remove and retype",
+        "the check figure updates",
+        "nothing else on that day changes",
+        "agent: proposes the change and waits for her yes"
+      ],
+      "modes": [
+        "ui",
+        "agent-assisted"
+      ],
+      "evidence": [
+        "employer-app-fatigue-simplicity"
+      ],
+      "status": "active",
+      "added": "2026-12-22",
+      "note": "Second source is a real user ask on 2026-10-14 (scorecard row 2026-12-12)."
+    },
+    {
+      "id": "nia-why-less",
+      "persona": "new-grad-nia",
+      "persona_version": 1,
+      "job": "Why is my take-home so much less than my gross?",
+      "acceptance": [
+        "each deduction named in plain words",
+        "no unexplained acronym (FICA spelled out)",
+        "the listed amounts add up to the gap"
+      ],
+      "modes": [
+        "ui",
+        "agent-assisted"
+      ],
+      "evidence": [
+        "take-home-vs-gross"
+      ],
+      "status": "candidate",
+      "added": "2026-12-22"
+    },
+    {
+      "id": "nia-what-diff",
+      "persona": "new-grad-nia",
+      "persona_version": 1,
+      "job": "What does my night differential add per shift?",
+      "acceptance": [
+        "a per-shift dollar amount for the differential",
+        "one line saying it is paid per hour on top of base",
+        "agent: quotes the tool, does not compute it"
+      ],
+      "modes": [
+        "ui",
+        "agent-assisted"
+      ],
+      "evidence": [
+        "differential-stacking-confusion",
+        "take-home-vs-gross"
+      ],
+      "status": "active",
+      "added": "2026-12-22"
+    },
+    {
+      "id": "nia-setup-from-stub",
+      "persona": "new-grad-nia",
+      "persona_version": 1,
+      "job": "Here's my first pay stub. Set me up.",
+      "acceptance": [
+        "earnings rows read from the stub",
+        "rows where rate x hours disagrees with the stub's amount are rejected",
+        "shows predicted net against the stub's net",
+        "nothing saves until she confirms"
+      ],
+      "modes": [
+        "agent-assisted",
+        "ui"
+      ],
+      "evidence": [
+        "take-home-vs-gross"
+      ],
+      "status": "candidate",
+      "added": "2026-12-22",
+      "note": "Flow A of docs/agent-gateway-scope.md. Saving a pay setup is an owner-approved write; the agent lane may only preview."
+    },
+    {
+      "id": "nadia-ot-with-diff",
+      "persona": "night-shift-nadia",
+      "persona_version": 1,
+      "job": "I picked up a 4th night this week. What does it add to my check?",
+      "acceptance": [
+        "names that shift's added net",
+        "says whether overtime was paid on base or on base plus night differential",
+        "agent: answered from a tool result"
+      ],
+      "modes": [
+        "ui",
+        "agent-assisted",
+        "agent-autonomous"
+      ],
+      "evidence": [
+        "overtime-rules-confusion",
+        "differential-stacking-confusion"
+      ],
+      "status": "active",
+      "added": "2026-12-22"
+    },
+    {
+      "id": "nadia-stack",
+      "persona": "night-shift-nadia",
+      "persona_version": 1,
+      "job": "Saturday night as charge: what's my hourly?",
+      "acceptance": [
+        "lists each add-on that applies",
+        "says whether each is added on top",
+        "the total matches what the app pays"
+      ],
+      "modes": [
+        "ui",
+        "agent-assisted"
+      ],
+      "evidence": [
+        "differential-stacking-confusion"
+      ],
+      "status": "active",
+      "added": "2026-12-22",
+      "note": "One insight, but it is loud, and the 2026-12-11 eval found the stacking note half true for this persona."
+    },
+    {
+      "id": "nadia-import-six-weeks",
+      "persona": "night-shift-nadia",
+      "persona_version": 1,
+      "job": "Pull my six weeks from NurseGrid and tell me my next three checks.",
+      "acceptance": [
+        "imports from the .ics feed with no retyping",
+        "a 6:45 PM start is treated as a night shift",
+        "three check estimates",
+        "autonomous: re-syncs weekly and only proposes changes"
+      ],
+      "modes": [
+        "ui",
+        "agent-autonomous"
+      ],
+      "evidence": [
+        "nursegrid-schedule-reentry",
+        "employer-calendar-sync-unreliable"
+      ],
+      "status": "active",
+      "added": "2026-12-22",
+      "note": "Expected to FAIL today: inferShiftType reads night as hh>=19 (BACKLOG.md, wage core). The nightly may not fix it; it turns green only through a dedicated session."
+    }
+  ]
+}
