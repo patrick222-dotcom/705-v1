@@ -7,6 +7,24 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-22 · nightly · **A removed shift now has a way back, and the first build of it re-created
+  the hazard it was fixing.** §89 left the `Edit`/`Remove` seam at 2px, and what no separation can
+  reach is overshooting `Remove`'s own 57x44 box — so the question became what the mis-tap costs:
+  the row vanished with no status node, no toast and no undo control anywhere, and the exit wrote
+  `shifts:{}` **and** the feed's uid into `icsIgnored`. The dose came from a measurement rather
+  than from the item's own three options: `remove(id)` only filters the sheet's `list`, so nothing
+  is written until she exits and a perfect recovery costs no friction on a deliberate delete (a
+  confirm would tax the common case and still not undo a mis-tap). The restore returns the shift
+  OBJECT, so `id`/`icsUid`/`templateId`/`jobId` survive and NurseGrid keeps tracking it. **The
+  blind eval scored 7 against a predicted 7 and then found what my own seam rows could not**: I
+  hoisted the undo lines to the top, which slid the surviving row's `Remove` onto the pixel just
+  tapped, so a 120ms double tap deleted BOTH shifts. Fixed the same night — the line holds the
+  row's whole slot (40+14 = 45+9), so neither neighbour moves a pixel — plus `role="status"`,
+  since the removal was silent to a screen reader. §90, 45 assertions, 18 breaks.
+  **Nothing for Pat to decide** — display only, extracted core byte-identical. Two eval findings
+  filed, not fixed: the X and the scrim still commit a removal with no undo after (pre-existing,
+  and this build makes it worse-shaped), and `Undo` has no fixed x to aim at. → no outcome yet
+
 - 2026-12-21b · nightly · **A tap aimed at `Edit` on a saved shift deleted the shift, on every row,
   at both widths.** The day-sheet row is the only place in the app where two bleeding 44px controls
   sit side by side, and `Edit`/`Remove` overlapped by 6px (`gap:10` against two `-8px` margins, so
