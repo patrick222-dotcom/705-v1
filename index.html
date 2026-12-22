@@ -711,21 +711,30 @@
      class carries the tap-to-edit affordance and the two-column `.row-acts` layout, and both are
      wrong here -- there is nothing to edit, and a recovery control in the destructive column is
      the §89 seam re-created one line up. `space-between` is not used either; the control follows
-     the sentence, so its left edge moves with the text and never lands under a `Remove`.
+     the sentence, so its left edge moves with the text and never lands under a `Remove` -- the
+     cost of that, measured by the blind eval, is that `Undo` has no fixed muscle-memory x: it
+     follows a 181px sentence, and a 28-character differential name wraps the line and puts it at
+     x 14-63. Filed rather than fixed, because pinning it right would put it back in the
+     destructive column.
      `.undo-link` keeps the 44px target every control in this sheet has, and its ink is `--sage`
      rather than `--danger`: this is the control that UNDOES the destructive one. */
-  /* The 20px is a TAP GUARD, not rhythm, and it was measured on the first build of this line:
-     `.undo-link` and the next row's controls are both 44px boxes bleeding 14px past their text,
+  /* The margin is a TAP GUARD as well as rhythm, and it was measured on the first build of this
+     line: `.undo-link` and the next row's controls are both 44px boxes bleeding past their text,
      so with no margin they overlapped by 5.5px vertically -- and at 320 the undo link's x-span
      (203-252) crosses `Remove`'s (234-291), so `elementFromPoint` inside `Undo`'s OWN box at
      x=243, y=188..193 returned `danger-link`: a tap at the lower-right of the RECOVERY control
-     deleted the SURVIVING shift. §89's hazard re-created one line up by the fix for it. `margin`
-     and never `padding` -- padding is inside the box and therefore inside the hit area, which is
-     §87's measured lesson. Dropped on the LAST line, where nothing follows it to collide with,
-     so two undo lines are separated from each other and from the first surviving row and the
-     space is never spent on dead air. */
-  .undo-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 0;border-bottom:1px dashed var(--line)}
-  .undo-row:not(:last-child){margin-bottom:20px}
+     deleted the SURVIVING shift. §89's hazard re-created one line up by the fix for it. */
+  /* It HOLDS THE ROW'S WHOLE SLOT: 40 + 14 is exactly `.row-item`'s 45 + 9, so the rows below it
+     do not move by a single pixel when one is removed. That is the dose §80 took for the same
+     shape -- a neighbour retiring and sliding a control under her thumb -- and the blind eval of
+     the first build measured the bill for not taking it: hoisted to the top, removing the second
+     of two rows slid the first row's `Remove` onto the pixel just tapped, and a 120ms double tap
+     deleted BOTH shifts. The 14px is also the tap guard, and `margin` rather than `padding` is
+     load-bearing because padding is inside the hit area (§87): the 44px link centred in a 40px
+     box bleeds 2px, so 14 - 2 leaves 12px of real separation, the floor §80 settled on. No
+     dashed rule: losing the white card is the de-emphasis, and a separator mid-list reads as a
+     section break. */
+  .undo-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:40px;margin-bottom:14px}
   /* Both inks are chosen against the sheet's REAL composited ground, not the declared cream:
      `.sheet` is `rgba(246,245,241,.88)` over the scrim, which renders around rgb(217,217,214),
      and a ratio taken off the declared value flatters every one of these by about a point. The
@@ -7349,6 +7358,78 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
      start time has to actually drop `start`, not leave the old one behind -- so they are deleted
      before the draft is overlaid, and everything else on the saved row (`id`, `icsUid`,
      `templateId`, and any field a later version adds) survives untouched. */
+  /* One saved row. Lifted out of the list's `.map` so the surviving rows and the undo lines
+     can be interleaved BY INDEX rather than concatenated -- which is what keeps a removal
+     from sliding a neighbour's controls under her thumb (§90, and §80's measured lesson).
+     The body below is byte-for-byte what the `.map` callback held. */
+  const renderRow = (s)=>{
+             const wkRow = wkRowHint(s);
+             return (
+              /* Tapping the row IS the correction -- a 20-year nurse's first instinct, and until now
+                 a dead tap. Gated on no edit being in progress, and that gate is about her data,
+                 not tidiness: re-tapping the row she is ALREADY correcting would reload the stored
+                 values over her pending change, and the sheet looks identical before and after --
+                 same heading, same marked row, same "Save changes" -- so the loss would be
+                 invisible. Switching mid-edit by tapping a DIFFERENT row is the same loss, so row
+                 taps stand down for the duration; each other row still renders its own `Edit`,
+                 which keeps that switch explicit (and is behaviour this did not change).
+                 The add-draft case is deliberately NOT gated: it IS loud -- the heading, the row
+                 border and the primary button all change at once -- and only unsaved keystrokes
+                 are at stake, where the editing case silently rewrites a SAVED row. */
+              <div className={'row-item'+(s.id===editingId ? ' editing' : '')+(editingId==null ? ' tappable' : '')} key={s.id}
+                onClick={editingId==null ? ()=>startEdit(s,'row') : undefined}>
+                <span style={{display:'flex',alignItems:'center',gap:9,flexWrap:'wrap'}}>
+                  <i style={{width:9,height:9,borderRadius:'50%',background:differentials[s.shiftType]?.color||'#9A9082',display:'inline-block'}}></i>
+                  <b style={{fontWeight:600,fontSize:13.5}}>{fmtTime12(s.start) ? fmtTime12(s.start)+' · ' : ''}{differentials[s.shiftType]?.name||s.shiftType} ×{s.hours}h</b>
+                  {s.isOvertime && <span className="ot-tag" style={{fontSize:12,fontWeight:700,color:'var(--money-ink)'}}>{otTagOf(s)}</span>}
+                  {minTagOf(s) && <span className="min-tag" style={{fontSize:12,fontWeight:700,color:'var(--money-ink)'}}>{minTagOf(s)}</span>}
+                  {s.bonusType!=='none' && <span style={{fontSize:12,color:'var(--muted)'}}>{BONUS_LABEL[s.bonusType]}</span>}
+                  {/* Per ROW, where the calendar's mark is per DAY: this is the only surface that can
+                      tell a seeded shift from one she logged on the same day, and it is also the
+                      answer to "will Clear the sample take mine too?" -- the tag marks exactly what
+                      it will remove. */}
+                  {s.patternId===SAMPLE_PATTERN_ID && <span className="ex-tag" style={{fontSize:11.5,fontWeight:700,color:'var(--muted-2)'}}>Example</span>}
+                  {s.id===editingId && <span className="edit-tag" style={{fontSize:11.5,fontWeight:700,color:'var(--sage)'}}>Editing below</span>}
+                  {/* LAST in the wrap line on purpose. Every tag before it is a fact about the
+                      shift; this one is advice, and at 320 it is the one that should take the
+                      second line rather than pushing the bold label or a pay tag onto it. It
+                      borrows `--wheat-ink`, the footer offer's own ink, so the row and the strip
+                      read as one voice rather than two features -- 5.9:1 on this white card,
+                      which row G asserts rather than assumes (the 2026-12-14b lesson: a token
+                      borrowed from the wrong colour family is invisible to every other row). */}
+                  {wkRow && <span className="wk-tag" style={{fontSize:11.5,fontWeight:700,color:'var(--wheat-ink)'}}>{wkRow.name} pays more</span>}
+                </span>
+                <span className="row-acts" style={{display:'flex',alignItems:'center',gap:10,flex:'0 0 auto'}}>
+                  {/* Correcting a shift used to mean Remove + retype all four taps, which lost its
+                      start time and told the feed to stop tracking it. This loads the row into the
+                      controls below; the row itself is not touched until she saves. */}
+                  {/* The tag above is TEXT, not a control, so a screen-reader user navigating by
+                      controls -- the buttons rotor, a swipe through focusables -- never meets it:
+                      this region's focusables are `Close`, `Edit <type> ×Nh shift` and
+                      `Remove <type> ×Nh shift`, and not one of them named the better-paying chip.
+                      Found by the blind eval of this very build, and it is the same hole section
+                      81's eval closed one surface over. The control that ACTS on the row names
+                      what is on it, built from the SAME `wkRow`, so the two cannot disagree about
+                      the chip (section 80's rule about a second copy). Deliberately not on
+                      `Remove`: naming a better-paying type on a destructive control is an
+                      invitation to the wrong button. */}
+                  {s.id!==editingId &&
+                    <button className="edit-link"
+                      onClick={e=>{ e.stopPropagation(); startEdit(s); }}
+                      aria-label={'Edit '+(differentials[s.shiftType]?.name||s.shiftType)+' ×'+s.hours+'h shift'
+                        +(wkRow ? ' — '+wkRow.name+' pays more' : '')}>Edit</button>}
+                  {/* `stopPropagation` is load-bearing, not hygiene, and it was MEASURED: without it
+                      the tap bubbles to the row, `startEdit` runs on the shift just deleted, the
+                      draft is pre-filled with it, `draftIsPristine` goes false, `commitDraft` flips
+                      true -- and the next tap on the primary button writes that shift back as a NEW
+                      row with no `icsUid` and no `templateId`, while `forgetRemovedIcsUids` has
+                      already put the uid in `icsIgnored`. The undelete #260 fixed, by a new door and
+                      worse. Pinned by tests/smoke.mjs §72 row X, which reads the blob. */}
+                  <button className="danger-link" onClick={e=>{ e.stopPropagation(); remove(s.id); }} aria-label={'Remove '+(differentials[s.shiftType]?.name||s.shiftType)+' ×'+s.hours+'h shift'}>Remove</button>
+                </span>
+              </div>
+              );
+  };
   const DRAFT_OWNED = ['shiftType','hours','bonusType','customBonus','isOvertime','otMult','payEvent','minHours','start','noMeal'];
   const editedShift = (orig)=>{
     const keep = {...orig};
@@ -7631,87 +7712,36 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
         {(list.length>0 || undone.length>0) &&
           <div style={{marginBottom:16}}>
             <div className="sec-lab">ON THIS DAY</div>
-            {/* The undo lines sit ABOVE the surviving rows and their control is INLINE with the
-                sentence rather than in a `.row-acts` column, so `Undo` is never vertically
-                aligned with another row's `Remove` -- a recovery control in the destructive
-                column is the seam this build exists to close, re-created one line up (the rule
-                §89 and §87 earned). They are not `.row-item`, so no row-count or row-geometry
-                assertion in §68-§89 is handed a node it was not written for. */}
-            {undone.map(u=>(
-              <div className="undo-row" key={'u'+u.shift.id}>
-                <span className="undo-t">{(fmtTime12(u.shift.start) ? fmtTime12(u.shift.start)+' · ' : '')
-                  +(differentials[u.shift.shiftType]?.name||u.shift.shiftType)+' ×'+u.shift.hours+'h'} removed</span>
-                <button className="undo-link" onClick={e=>{ e.stopPropagation(); undoRemove(u.shift.id); }}
-                  aria-label={'Undo removing '+(differentials[u.shift.shiftType]?.name||u.shift.shiftType)+' ×'+u.shift.hours+'h shift'}>Undo</button>
-              </div>
-            ))}
-            {list.map(s=>{
-             const wkRow = wkRowHint(s);
-             return (
-              /* Tapping the row IS the correction -- a 20-year nurse's first instinct, and until now
-                 a dead tap. Gated on no edit being in progress, and that gate is about her data,
-                 not tidiness: re-tapping the row she is ALREADY correcting would reload the stored
-                 values over her pending change, and the sheet looks identical before and after --
-                 same heading, same marked row, same "Save changes" -- so the loss would be
-                 invisible. Switching mid-edit by tapping a DIFFERENT row is the same loss, so row
-                 taps stand down for the duration; each other row still renders its own `Edit`,
-                 which keeps that switch explicit (and is behaviour this did not change).
-                 The add-draft case is deliberately NOT gated: it IS loud -- the heading, the row
-                 border and the primary button all change at once -- and only unsaved keystrokes
-                 are at stake, where the editing case silently rewrites a SAVED row. */
-              <div className={'row-item'+(s.id===editingId ? ' editing' : '')+(editingId==null ? ' tappable' : '')} key={s.id}
-                onClick={editingId==null ? ()=>startEdit(s,'row') : undefined}>
-                <span style={{display:'flex',alignItems:'center',gap:9,flexWrap:'wrap'}}>
-                  <i style={{width:9,height:9,borderRadius:'50%',background:differentials[s.shiftType]?.color||'#9A9082',display:'inline-block'}}></i>
-                  <b style={{fontWeight:600,fontSize:13.5}}>{fmtTime12(s.start) ? fmtTime12(s.start)+' · ' : ''}{differentials[s.shiftType]?.name||s.shiftType} ×{s.hours}h</b>
-                  {s.isOvertime && <span className="ot-tag" style={{fontSize:12,fontWeight:700,color:'var(--money-ink)'}}>{otTagOf(s)}</span>}
-                  {minTagOf(s) && <span className="min-tag" style={{fontSize:12,fontWeight:700,color:'var(--money-ink)'}}>{minTagOf(s)}</span>}
-                  {s.bonusType!=='none' && <span style={{fontSize:12,color:'var(--muted)'}}>{BONUS_LABEL[s.bonusType]}</span>}
-                  {/* Per ROW, where the calendar's mark is per DAY: this is the only surface that can
-                      tell a seeded shift from one she logged on the same day, and it is also the
-                      answer to "will Clear the sample take mine too?" -- the tag marks exactly what
-                      it will remove. */}
-                  {s.patternId===SAMPLE_PATTERN_ID && <span className="ex-tag" style={{fontSize:11.5,fontWeight:700,color:'var(--muted-2)'}}>Example</span>}
-                  {s.id===editingId && <span className="edit-tag" style={{fontSize:11.5,fontWeight:700,color:'var(--sage)'}}>Editing below</span>}
-                  {/* LAST in the wrap line on purpose. Every tag before it is a fact about the
-                      shift; this one is advice, and at 320 it is the one that should take the
-                      second line rather than pushing the bold label or a pay tag onto it. It
-                      borrows `--wheat-ink`, the footer offer's own ink, so the row and the strip
-                      read as one voice rather than two features -- 5.9:1 on this white card,
-                      which row G asserts rather than assumes (the 2026-12-14b lesson: a token
-                      borrowed from the wrong colour family is invisible to every other row). */}
-                  {wkRow && <span className="wk-tag" style={{fontSize:11.5,fontWeight:700,color:'var(--wheat-ink)'}}>{wkRow.name} pays more</span>}
-                </span>
-                <span className="row-acts" style={{display:'flex',alignItems:'center',gap:10,flex:'0 0 auto'}}>
-                  {/* Correcting a shift used to mean Remove + retype all four taps, which lost its
-                      start time and told the feed to stop tracking it. This loads the row into the
-                      controls below; the row itself is not touched until she saves. */}
-                  {/* The tag above is TEXT, not a control, so a screen-reader user navigating by
-                      controls -- the buttons rotor, a swipe through focusables -- never meets it:
-                      this region's focusables are `Close`, `Edit <type> ×Nh shift` and
-                      `Remove <type> ×Nh shift`, and not one of them named the better-paying chip.
-                      Found by the blind eval of this very build, and it is the same hole section
-                      81's eval closed one surface over. The control that ACTS on the row names
-                      what is on it, built from the SAME `wkRow`, so the two cannot disagree about
-                      the chip (section 80's rule about a second copy). Deliberately not on
-                      `Remove`: naming a better-paying type on a destructive control is an
-                      invitation to the wrong button. */}
-                  {s.id!==editingId &&
-                    <button className="edit-link"
-                      onClick={e=>{ e.stopPropagation(); startEdit(s); }}
-                      aria-label={'Edit '+(differentials[s.shiftType]?.name||s.shiftType)+' ×'+s.hours+'h shift'
-                        +(wkRow ? ' — '+wkRow.name+' pays more' : '')}>Edit</button>}
-                  {/* `stopPropagation` is load-bearing, not hygiene, and it was MEASURED: without it
-                      the tap bubbles to the row, `startEdit` runs on the shift just deleted, the
-                      draft is pre-filled with it, `draftIsPristine` goes false, `commitDraft` flips
-                      true -- and the next tap on the primary button writes that shift back as a NEW
-                      row with no `icsUid` and no `templateId`, while `forgetRemovedIcsUids` has
-                      already put the uid in `icsIgnored`. The undelete #260 fixed, by a new door and
-                      worse. Pinned by tests/smoke.mjs §72 row X, which reads the blob. */}
-                  <button className="danger-link" onClick={e=>{ e.stopPropagation(); remove(s.id); }} aria-label={'Remove '+(differentials[s.shiftType]?.name||s.shiftType)+' ×'+s.hours+'h shift'}>Remove</button>
-                </span>
-              </div>
-             ); })}
+            {/* Each undo line sits AT THE INDEX ITS ROW SAT AT, and holds that row's whole slot.
+                The first build hoisted them all to the top, and the blind eval measured what that
+                cost: on a two-shift day, removing the SECOND row slid the FIRST row's `Remove`
+                from y 219-263 to 216-260 -- onto the pixel her finger had just left -- so
+                `elementFromPoint` at the tapped point returned `danger-link` and a genuine
+                120ms double tap removed BOTH shifts, writing `shifts[day]` null and suppressing
+                both NurseGrid uids. That is §80's measured lesson (a control sliding under her
+                thumb as a neighbour retires) arriving in the fix for a seam, and it also made
+                this build's own sentence false: the line was not "where it had been".
+                Oldest removal first, so each index is applied against the same shorter list the
+                restore splices into. The control is INLINE with the sentence rather than in a
+                `.row-acts` column, so `Undo` is never in the destructive column. Not a
+                `.row-item`, so no row count or row geometry in §68-§89 is handed a node it was
+                not written for. */}
+            {(() => {
+              const out = list.map(s=>({kind:'row', s}));
+              [...undone].reverse().forEach(u=>{ out.splice(Math.min(u.at, out.length), 0, {kind:'undo', u}); });
+              return out.map(it=> it.kind==='row' ? renderRow(it.s) : (
+                /* `role="status"` because the removal is otherwise SILENT to a screen reader: the
+                   `Shift removed.` toast only fires on EXIT, so inside the sheet the blind eval
+                   measured no live region for it at all and `document.activeElement` back on
+                   BODY. §81's eval closed exactly this shape one surface over. */
+                <div className="undo-row" role="status" key={'u'+it.u.shift.id}>
+                  <span className="undo-t">{(fmtTime12(it.u.shift.start) ? fmtTime12(it.u.shift.start)+' · ' : '')
+                    +(differentials[it.u.shift.shiftType]?.name||it.u.shift.shiftType)+' ×'+it.u.shift.hours+'h'} removed</span>
+                  <button className="undo-link" onClick={e=>{ e.stopPropagation(); undoRemove(it.u.shift.id); }}
+                    aria-label={'Undo removing '+(differentials[it.u.shift.shiftType]?.name||it.u.shift.shiftType)+' ×'+it.u.shift.hours+'h shift'}>Undo</button>
+                </div>
+              ));
+            })()}
           </div>}
 
         <div className="sec-lab">SHIFT TYPE</div>
