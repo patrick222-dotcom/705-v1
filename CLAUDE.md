@@ -214,12 +214,56 @@ never looks at `rule.days`, and the Breakdown's label is the hard-coded string `
 they are dead data, not because the suite is blind**, so the mutations are on the literals the
 engine really reads (all four caught) and anyone who "fixes" the 8/80 threshold in the obvious
 place changes nothing. Five deliberate breaks, measured in both directions |
-<<<<<<< HEAD
-| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1611 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
-=======
-| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1602 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
->>>>>>> origin/claude/migrate-to-github-deploy-3F5RD
-§80, §81, §82, §84, §85, §86, §87, §88 and §89 (read "1,580" until §89 stopped a tap aimed at
+| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1646 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
+§80, §81, §82, §84, §85, §86, §87, §88, §89 and §90 (read "1,611" until §90 gave a removed shift a way back
+2026-12-22 — §89 made every pixel of `Edit` safe and the seam is now 2px, which is as far as
+separation reaches: what it cannot touch is overshooting `Remove`'s **own** 57x44 box, and the
+320 row has 13px to spend (§89 break 8: `gap:24` wraps the label). What that mis-tap COST was the
+whole of this. Measured at both widths before anything was written, on a day holding one synced
+`7:00 PM · Night ×12h`: the row simply vanished — `[role=status]` **empty**, `toast` **null**,
+**zero** controls anywhere matching /undo|restore/ — and on exit the save wrote `shifts:{}` **and**
+the feed's uid into `icsIgnored`, so NurseGrid stops tracking that shift for good (the loss §66
+exists to mitigate, reached by accident rather than on purpose). **The dose is neither a confirm
+nor separation, and a measurement is why**: `remove(id)` only filters the sheet's own `list` and
+sets `dirty` — the blob mid-sheet still held the row with `icsIgnored:{}` at both widths, and
+nothing is written until she exits — so inside that window a perfect recovery costs **no friction
+on a deliberate delete**, which is the common case, since CLAUDE.md's own repair path for a
+mis-coded synced shift is Remove + re-add by hand. A confirm would tax that case to protect the
+rare mis-tap and still leave it unrecoverable once confirmed. The line sits in the slot the row
+left and **restores the shift OBJECT**, so `id`, `icsUid`, `templateId` and `jobId` all come back
+and `forgetRemovedIcsUids` never sees it gone — row F reads that off the **persisted blob** past
+the 500ms debounce, `icsIgnored` **empty** being the half that matters most because it is the half
+she cannot see. `removedAny` is **DERIVED** from the undone list rather than a second flag (it used
+to be set true and never cleared, so a removal she took back still read as one), which is what
+keeps the label, the acknowledgement and the offer from disagreeing — and the acknowledgement needs
+no help at all, because it is counted from the rows actually WRITTEN against `existing`, so an
+undone removal is already silent (row H). **It costs NEGATIVE height**, measured rather than
+claimed: the line is shorter than the row it replaces, 1299 → 1285 at 320 and 1249 → 1235 at 390.
+Display only (Invariant 3): no expression moved, the extracted core **byte-identical**, and row B
+pins the line as carrying no `$`, so the wage-core-creep direction fails in this band and nowhere
+else (break 12 appends a literal `$744` and reds it alone). Thirty-five assertions, **sixteen
+measured breaks**, every substantive row covered, one of them a CONTROL — row J drives a removal
+she does NOT take back and requires it to still go, uid and all, because a build whose undo
+auto-restores passes every other row here.
+**THREE of those rows were findings about my own build or my own assertions.** (a) The first build
+re-created §89's hazard one line up: `.undo-link` and the next row's controls are both 44px boxes
+bleeding 14px past their text, so with no margin they overlapped by **5.5px** vertically, and at
+320 the undo link's x-span (203–252) crosses `Remove`'s (234–291) — `elementFromPoint` **inside
+`Undo`'s own box** at x=243, y=188..193 returned `danger-link`, so a tap at the lower-right of the
+RECOVERY control deleted the SURVIVING shift. Closed with `margin`, never `padding`, because
+padding is inside the hit area (§87's measured lesson), and dropped on the last line where nothing
+follows it; break 4 is that build and reds row D at `gap -5.5px / danger=true`. (b) Row L's first
+draft composited every ancestor background and was wrong in the direction that matters — the scrim
+is a **SIBLING**, not an ancestor, and `backdrop-filter` is invisible to `getComputedStyle` — so it
+read the declared cream and **break 8b, the ink put back to plain `--sage`, failed ZERO rows**. It
+samples real screenshot pixels now: the ground is rgb(230,229,226), `--sage-ink` is **7.53:1** and
+plain `--sage` is **4.49:1**, a hair under the floor rather than the 3.99 a read against a
+different sheet's ground suggested. (c) Row C swept the control's box **inclusive of its edges**,
+and a 49.0px box measures 48.5 on another build, so a boundary pixel rounded out and a strict
+equality failed a correct page — §89's gap row's mistake exactly, caught here by break 8b. It
+sweeps the interior now, with a floor so the narrowing cannot empty it. Break 12's own first
+version was the fourth: it called `shiftGross` from the render, killed the page and reported ten
+red rows on `no read`, which is an aborted render and not a failed assertion; read "1,580" until §89 stopped a tap aimed at
 `Edit` deleting the shift 2026-12-21b — the day-sheet row is the only place in the app where TWO
 bleeding 44px controls sit side by side, and `Edit` and `Remove` were overlapping by **6px**,
 because `gap:10` meets two `-8px` horizontal margins. That is **width-INDEPENDENT** — measured
@@ -268,7 +312,6 @@ was corrected rather than a row added. The break that earns its place instead is
 obvious "just add space" repair (`gap:24`): it reds the gap row and the wrapped-row row at both
 widths **and the zero-cost row at 320**, where the extra 14px exceeds the 13px of free space
 `space-between` leaves and wraps the label onto a second line — which is why the dose is the bleed
-<<<<<<< HEAD
 and not the gap.
 **The blind eval scored that build 8 against a predicted 6 — beating the prediction, and it
 verified the fix in BOTH directions by checking out the previous build**: on `0e910ad` it measured
@@ -319,9 +362,6 @@ stop it stealing taps and would throw away rows L..P: break 14 is `opacity:0`, t
 reds R **alone** at both widths, while break 13 restores `pointer-events:auto` and reds Q at both
 widths reading `35/50 rows, centre=toast success, tap closed the sheet=false`. Fourteen measured
 breaks in all; read "1,534" until §88 stopped the pinned money card
-=======
-and not the gap; read "1,534" until §88 stopped the pinned money card
->>>>>>> origin/claude/migrate-to-github-deploy-3F5RD
 calling a phantom shift "this shift" 2026-12-20b — `.preview` is the one figure this sheet exists
 to produce (§67 pinned it, §79 made it the footer, §82 put the primary button under it) and its
 heading was `editing ? 'This shift pays' : 'This shift adds'`, whose second branch is false on any
@@ -2050,12 +2090,8 @@ measured breaks, and case 30 runs the regex it replaced and requires it to come 
 "simplify this back to a grep" fails there rather than silently dropping eight event names),
 `node tests/core.test.mjs` (207, the extracted core, no browser — 24 of those are a mutation
 band that re-runs the suite against a one-line break of the core and requires it to be caught, so
-<<<<<<< HEAD
-since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1611,
-=======
-since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1602,
->>>>>>> origin/claude/migrate-to-github-deploy-3F5RD
-iPhone 13 — §58 is its own roll-call: 88 declared sections, and a section that never ran or
+since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1646,
+iPhone 13 — §58 is its own roll-call: 89 declared sections, and a section that never ran or
 asserted nothing fails the suite; since 2026-12-01 it also holds the **condition guard**, so an
 assertion whose condition is not a boolean — above all an un-awaited Promise, which is truthy and
 therefore permanently green — is recorded as a FAILURE rather than a pass). `tests/equality.mjs` is the wage-core check against

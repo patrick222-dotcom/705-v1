@@ -10,23 +10,6 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Open
 
-- [ ] **`Remove` is an unconfirmed, irreversible delete 10px from `Edit`** — per-diem-priya ·
-  §89 made every pixel of `Edit` safe and the seam is now +2px, which the blind eval verified in
-  both directions and then called the smaller half: a 57x44 destructive control still sits 10px
-  from a 40px safe one, so a 3px overshoot of `Remove`'s own box still destroys a logged shift,
-  and §89 only moved the boundary rather than putting the destructive control somewhere a fast
-  thumb cannot reach · V4/C5/E2 = 10 · added 2026-12-21b (blind eval of §89, its one stated wish).
-  **The acknowledgement half already shipped** (rows L/M/N/P: both exits now say `Shift removed.`),
-  so what is left is reach, not silence. Three doses, to be priced in this order rather than
-  assumed: (a) a confirm on a synced shift only — the uid goes into `icsIgnored` and NurseGrid
-  stops tracking it, which is the one removal with a consequence she cannot see, and it adds
-  friction to nothing else; (b) move `Remove` out of the row into the edit sheet it already opens,
-  so the destructive control is one deliberate tap deeper and the row carries one control; (c) real
-  separation, which the 320 row can afford **13px** of and no more (measured — `space-between`
-  leaves that much on a default label, and §89 break 8 showed `gap:24` wraps the label). **Note
-  before building:** (b) is the honest one and the biggest; it is also the only one that changes a
-  flow rather than a declaration, so re-drive §72's row-tap rows and §85's tag geometry first.
-
 - [ ] **A pristine draft on a populated day is a figure with no reachable button** —
   per-diem-priya · the 2026-12-21 build banked the CONFIGURED draft, and the untouched one is the
   half it could not reach: at the opening scroll the card reads `Another shift here would add +$864
@@ -244,6 +227,18 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   item in that session rather than the dearest.
 
 ## Shipped / dropped (newest first, max 30 lines)
+- [x] _(2026-12-22: a removed shift has a way back, in the slot it left, §90 — **bet**: "I
+  fat-fingered Remove on my Tuesday night shift and the row vanished — then the line where it had
+  been said Undo, and I got it back without re-typing anything." Predicted **7**. The dose was a
+  FOURTH one the item did not name, bought by a measurement: `remove(id)` only filters the sheet's
+  own `list`, so the blob mid-sheet still held the row with `icsIgnored:{}` and nothing is written
+  until she exits — inside that window a perfect recovery costs no friction on a deliberate
+  delete, where a confirm would tax the common case and still leave the mis-tap unrecoverable. The
+  line restores the shift OBJECT, so `id`, `icsUid`, `templateId` and `jobId` come back and
+  `forgetRemovedIcsUids` never sees it gone; `removedAny` is derived from the undone list rather
+  than a second flag. NEGATIVE height cost (1299→1285 at 320). Thirty-five assertions, sixteen
+  breaks; three rows were findings about my own build — the first one re-created §89's hazard one
+  line up, with `elementFromPoint` inside `Undo`'s own box returning `danger-link` at 320)_
 - [x] _(2026-12-21b: a tap aimed at Edit can no longer delete the shift, §89 — **bet**: "I reached
   for Edit on my shift and the editor opened — it used to delete the shift, and I'd have had to
   re-type the whole thing." Predicted **6**. The pool item filed this as cosmetic layout debt and
@@ -256,19 +251,3 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   (`shifts:{}` plus the feed's uid in `icsIgnored`). `margin-left:0;padding-left:0` scoped to this
   row: the two 8px values cancel, so `Edit`'s box, `Remove`'s text and the row's height are
   byte-identical. Eight breaks; break 7 failed ZERO rows and is a finding about my own comment)_
-- [x] _(2026-12-21: on a populated day the primary button banks the shift the card just priced,
-  §88 — **bet**: "I set 16 hours on a day I'd already logged, tapped the button, and it actually
-  added the shift, instead of closing and quietly throwing it away." Predicted **7**. The pool's
-  top item at 8.3 and the repair §88's own blind eval asked for after scoring that build 3/10.
-  Dose (a), the BUTTON, not (b) the route: measured first at both widths, a day holding one
-  `7:00 PM · Weekend night ×12h` with `16h` tapped read `+$1,152 gross · about +$897 take-home`
-  over `Save day`, and the tap wrote only the original 12h row — a PTO-only day wrote **nothing at
-  all**. `commitDraft` now reads `draftPending || blank-day`, so a configured draft commits
-  wherever she is, the save APPENDS (`[...listWithEdit(), draftShift()]`, never the old
-  `[draftShift()]`, which would destroy the row she had), and the heading is derived from TWO
-  facts — voice from `commitDraft`, "Another" from `list.length`. `draftPending` is what keeps
-  "+ Add to this day" from banking a second copy, and `!editing` what keeps a correction from
-  doubling its own row; both are measured breaks (2 and 4), each reding ONE row alone. Zero height
-  cost, footer byte-identical at 154/136. The residue is thin and is deliberately NOT re-filed: a
-  PRISTINE draft on a populated day still needs the ghost button, which is correct — a duplicate
-  of the shift already there should cost a deliberate control, not the primary one)_

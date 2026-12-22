@@ -707,6 +707,37 @@
      tests/smoke.mjs section 89. */
   .row-acts .danger-link{margin-left:0;padding-left:0}
 
+  /* The slot a removed row leaves, with the way back in it. Deliberately NOT `.row-item`: that
+     class carries the tap-to-edit affordance and the two-column `.row-acts` layout, and both are
+     wrong here -- there is nothing to edit, and a recovery control in the destructive column is
+     the §89 seam re-created one line up. `space-between` is not used either; the control follows
+     the sentence, so its left edge moves with the text and never lands under a `Remove`.
+     `.undo-link` keeps the 44px target every control in this sheet has, and its ink is `--sage`
+     rather than `--danger`: this is the control that UNDOES the destructive one. */
+  /* The 20px is a TAP GUARD, not rhythm, and it was measured on the first build of this line:
+     `.undo-link` and the next row's controls are both 44px boxes bleeding 14px past their text,
+     so with no margin they overlapped by 5.5px vertically -- and at 320 the undo link's x-span
+     (203-252) crosses `Remove`'s (234-291), so `elementFromPoint` inside `Undo`'s OWN box at
+     x=243, y=188..193 returned `danger-link`: a tap at the lower-right of the RECOVERY control
+     deleted the SURVIVING shift. §89's hazard re-created one line up by the fix for it. `margin`
+     and never `padding` -- padding is inside the box and therefore inside the hit area, which is
+     §87's measured lesson. Dropped on the LAST line, where nothing follows it to collide with,
+     so two undo lines are separated from each other and from the first surviving row and the
+     space is never spent on dead air. */
+  .undo-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 0;border-bottom:1px dashed var(--line)}
+  .undo-row:not(:last-child){margin-bottom:20px}
+  /* Both inks are chosen against the sheet's REAL composited ground, not the declared cream:
+     `.sheet` is `rgba(246,245,241,.88)` over the scrim, which renders around rgb(217,217,214),
+     and a ratio taken off the declared value flatters every one of these by about a point. The
+     quiet `--muted` would read 4.03:1 there -- under AA, and the open pool item about exactly
+     that -- so the sentence borrows `.plan-note`'s ink (§86's answer to the same question) and
+     the control takes `--sage-ink`, the readable-on-light member of the sage family, the way
+     `--wheat-ink` is for wheat. Sage and not clay because this is chrome, not the one primary
+     action; sage and not `--danger` because this is the control that UNDOES the destructive one.
+     Measured 6.7:1 and 6.2:1 against the composited ground. */
+  .undo-row .undo-t{font-size:13px;color:#565248;flex:0 1 auto}
+  .undo-link{color:var(--sage-ink);font-weight:700;font-size:12.5px;padding:14px 8px;margin:-14px -8px;min-height:44px;display:inline-flex;align-items:center;flex:0 0 auto}
+
   /* swap matching: count badge on entry points + suggestion/plan cards */
   .count-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--danger);color:#fff;font-size:10.5px;font-weight:700;line-height:1;margin-left:6px;vertical-align:middle}
   .swap-card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:10px}
@@ -7202,7 +7233,18 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
   const [events,setEvents] = useState((existingEvents||[]).map(e=>({...e})));   // "also on this day" life events
   const [note,setNote] = useState(existingNote||'');
   const [dirty,setDirty] = useState(false);   // list/events/note changed vs incoming props — used to save-on-dismiss
-  const [removedAny,setRemovedAny] = useState(false);   // she tapped Remove at least once in this sheet — see `commitDraft`
+  /* Rows she removed in this sheet and has not taken back, newest first, each with the index it
+     sat at. The SHIFT OBJECT itself is kept, not a copy of the fields the draft owns, so putting
+     one back restores `id`, `icsUid`, `templateId`, `jobId` and anything a later version adds --
+     which is the whole point: with the uid intact `forgetRemovedIcsUids` never sees that shift as
+     gone, so the feed keeps tracking it. Nothing here is persisted; `remove` has only ever
+     filtered this sheet's own `list`. */
+  const [undone,setUndone] = useState([]);
+  /* DERIVED, never a second flag. `removedAny` used to be set true and never cleared, so a
+     removal she took back still read as a removal: the primary button stayed `Save changes` and
+     `commitDraft` stayed suppressed. One binding read by both means the label, the acknowledgement
+     and the undo offer cannot disagree about whether a row is on its way out. */
+  const removedAny = undone.length>0;   // she removed at least one row and has not undone it — see `commitDraft`
   /* The id of the saved row she is correcting, or null. The row STAYS in `list` while she edits:
      pulling it out into the draft would mean a scrim-dismiss, a back gesture or a dead battery
      silently deletes a shift she only meant to fix, and `forgetRemovedIcsUids` would record its
@@ -7272,9 +7314,35 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
      the loaded values behind made `draftIsPristine` false on an emptied day, which flips
      `commitDraft` back to true -- so Remove followed by the primary button RESURRECTED the shift
      she had just deleted, as a brand-new row with a new id. Found by the blind eval. */
+  /* The row is REMEMBERED on the way out, with the index it sat at, so the undo line can offer it
+     back in its own place. Measured before this was written, at 320 and 390: the seam between
+     `Edit` and `Remove` is 2px and `elementFromPoint` 1, 2 and 3px past `Edit`'s right edge all
+     return `danger-link`, so a 3px overshoot of a 40px safe control lands on a 57x44 irreversible
+     one -- and until now the row simply vanished with `[role=status]` empty, `toast` null and no
+     control anywhere matching /undo|restore/. The window exists because NOTHING is written here:
+     the blob mid-sheet still held the row with `icsIgnored:{}`, and only the exit wrote
+     `shifts:{}` plus the uid into `icsIgnored`. */
   const remove = id=>{
-    setList(list.filter(s=>s.id!==id)); setDirty(true); setRemovedAny(true);
+    const idx = list.findIndex(s=>s.id===id);
+    if(idx<0) return;
+    const row = list[idx];
+    setList(list.filter(s=>s.id!==id)); setDirty(true);
+    setUndone(prev=>[{shift:row, at:idx}, ...prev]);
     if(id===editingId) resetDraft();
+  };
+  /* Puts it back where it was. `resetDraft` already cleared `editingId` on the way out, so a
+     restored row comes back as a plain row rather than re-entering edit mode with a reset draft
+     over a saved shift -- which would be an invisible rewrite of her data (section 72's lesson).
+     `dirty` is deliberately left set: she may have removed a second row, and a sheet that forgets
+     it is dirty stops saving on dismiss. The acknowledgement needs no help here, because it is
+     counted from the rows actually WRITTEN against `existing`, so an undone removal is already
+     silent. */
+  const undoRemove = (id)=>{
+    const entry = undone.find(u=>u.shift.id===id);
+    if(!entry) return;
+    setUndone(prev=>prev.filter(u=>u.shift.id!==id));
+    setList(prev=>{ const n=[...prev]; n.splice(Math.min(entry.at, n.length), 0, entry.shift); return n; });
+    track('shift_remove_undone', null, userId);
   };
   const editing = editingId==null ? null : (list.find(s=>s.id===editingId) || null);
   /* Exactly the fields the draft controls own. An edit must CLEAR the ones she cleared -- wiping a
@@ -7557,9 +7625,26 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
             </div>
           </div>}
 
-        {list.length>0 &&
+        {/* `|| undone.length>0` is load-bearing, not tidiness: removing the ONLY row empties
+            `list`, and on the old gate the whole region unmounted -- taking the slot the undo
+            line has to live in with it, which is the single commonest shape of this mis-tap. */}
+        {(list.length>0 || undone.length>0) &&
           <div style={{marginBottom:16}}>
             <div className="sec-lab">ON THIS DAY</div>
+            {/* The undo lines sit ABOVE the surviving rows and their control is INLINE with the
+                sentence rather than in a `.row-acts` column, so `Undo` is never vertically
+                aligned with another row's `Remove` -- a recovery control in the destructive
+                column is the seam this build exists to close, re-created one line up (the rule
+                §89 and §87 earned). They are not `.row-item`, so no row-count or row-geometry
+                assertion in §68-§89 is handed a node it was not written for. */}
+            {undone.map(u=>(
+              <div className="undo-row" key={'u'+u.shift.id}>
+                <span className="undo-t">{(fmtTime12(u.shift.start) ? fmtTime12(u.shift.start)+' · ' : '')
+                  +(differentials[u.shift.shiftType]?.name||u.shift.shiftType)+' ×'+u.shift.hours+'h'} removed</span>
+                <button className="undo-link" onClick={e=>{ e.stopPropagation(); undoRemove(u.shift.id); }}
+                  aria-label={'Undo removing '+(differentials[u.shift.shiftType]?.name||u.shift.shiftType)+' ×'+u.shift.hours+'h shift'}>Undo</button>
+              </div>
+            ))}
             {list.map(s=>{
              const wkRow = wkRowHint(s);
              return (
