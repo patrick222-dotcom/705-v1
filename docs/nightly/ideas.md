@@ -18,6 +18,29 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   recovery control in the destructive column, directly under another row's `Remove`, which is the
   seam §89 and §90 both exist to close. A dose that does not re-create it would be a fixed left
   inset rather than a right edge.
+  **2026-12-22b, §91's eval re-measured it and added the half that matters more: it does not LOOK
+  like a control.** `12.5px/700`, `text-decoration:none`, `background:rgba(0,0,0,0)`, no box — so
+  it reads as the last word of the sentence rather than as a button, and the x-jump it measured is
+  **189px at 390** (203–252 on a default row, 14–63 when the label wraps). Affordance is the
+  cheaper and larger half, and it is **not** a contrast problem (6.77:1 off real screenshot
+  pixels), so the dose is a visible boundary or an underline, priced against §90's measured
+  NEGATIVE height cost — the line is currently shorter than the row it replaces, and a box must
+  not spend that back. Re-scored **V3/C5/E2 = 7.5**.
+
+- [ ] **The tap she actually uses to remove a shift is still the unrecoverable one** —
+  per-diem-priya · §91 made both BACK-OUT gestures safe, and the blind eval's own verdict names
+  what is left: after `Save changes` a scan of every `button`/`a`/`[role=button]` on the page for
+  /undo|restore|put back/ returns **`[]`**, and the feed uid is already in `icsIgnored`, so
+  NurseGrid stops tracking that shift for good · V4/C5/E3 = 6.7 · added 2026-12-22b (blind eval of
+  §91, measured). So recovery exists only for someone who reads the line that replaced their row
+  and acts on it *before* committing — the muscle-memory tap has none. **The obvious dose is
+  refused**: an Undo on the `✓ Shift removed.` toast cannot work, because §88 made `.toast`
+  `pointer-events:none` after measuring it swallow a tap aimed at the sheet's primary button, so a
+  control there would be drawn, labelled and inert (the §82 shape). What is left is a recovery
+  surface that OUTLIVES the sheet — a removal buffer in `App` plus a non-toast affordance — which
+  is state outliving a component and a new surface, so price the surface before the state. Note
+  before building: `forgetRemovedIcsUids` has already written the uid by then, so any such undo
+  has to un-write `icsIgnored` as well, which is a second data path and the reason this is E3.
 
 - [ ] **A pristine draft on a populated day is a figure with no reachable button** —
   per-diem-priya · the 2026-12-21 build banked the CONFIGURED draft, and the untouched one is the
