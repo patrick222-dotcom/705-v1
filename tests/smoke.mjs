@@ -148,6 +148,7 @@ const SECTIONS = [
   [87, 'the "stop asking" control is never adjacent to the primary action'],
   [88, 'the pinned money card stops calling a phantom shift "this shift"'],
   [89, 'a tap aimed at Edit can no longer delete the shift'],
+  [90, 'a removed shift has a way back, in the slot it left'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -16493,6 +16494,407 @@ const run = async () => {
     ok('89 edit-seam: no page errors across section 89', real89.length === 0, real89[0] || '');
   }
 
+  /* ============================ 90 ============================
+     A removed shift has a way back, in the slot it left.
+
+     Measured on the shipped build before anything was written, at 320 and 390 on a day holding one
+     synced `7:00 PM · Night ×12h`: the seam between `Edit` and `Remove` is 2px and
+     `elementFromPoint` 1, 2 and 3px past `Edit`'s right edge all return `danger-link`, so a 3px
+     overshoot of a 40px safe control lands on a 57x44 irreversible one. §89 made every pixel of
+     `Edit` safe; what it could not reach is overshooting `Remove`'s OWN box, and no separation
+     can (the 320 row has 13px to spend and `gap:24` already wraps the label). What that mis-tap
+     cost was the whole of this: the row simply vanished -- `[role=status]` empty, `toast` null,
+     zero controls matching /undo|restore/ at either width -- and on exit the save wrote
+     `shifts:{}` AND the feed's uid into `icsIgnored`, so NurseGrid stops tracking that shift for
+     good (the loss §66 exists to mitigate, reached here by accident rather than on purpose).
+
+     The dose is NOT a confirm and NOT separation, and the reason is a measurement: `remove(id)`
+     only filters this sheet's own `list` and sets `dirty`. The blob mid-sheet still held the row
+     with `icsIgnored:{}` at both widths -- nothing is written until she exits -- so inside that
+     window a perfect recovery costs no friction on a deliberate delete, which is the common case
+     (CLAUDE.md's own repair path for a mis-coded synced shift is Remove + re-add by hand).
+
+     Display only (Invariant 3): no expression moved, the extracted core byte-identical, and row B
+     pins the line as carrying no `$` and no hours figure of its own, so the wage-core-creep
+     direction fails in this band and nowhere else.
+
+     TWO of these rows were findings about MY OWN BUILD rather than regression guards, both
+     measured before it shipped. (a) Row D: `.undo-link` and the next row's controls are both 44px
+     boxes bleeding 14px past their text, so with no margin they overlapped by 5.5px vertically,
+     and at 320 the undo link's x-span (203-252) crosses `Remove`'s (234-291) -- so
+     `elementFromPoint` INSIDE `Undo`'s own box at x=243, y=188..193 returned `danger-link`: a tap
+     at the lower-right of the RECOVERY control deleted the SURVIVING shift. §89's hazard
+     re-created one line up by the fix for it, and break 4 is that build. (b) Row L measured my own
+     ASSERTION wrong, which is the 2026-12-14b lesson arriving one layer in: its first draft
+     composited every ancestor background, and the scrim behind this sheet is a SIBLING while
+     `backdrop-filter` is invisible to `getComputedStyle` at all -- so it read the declared cream
+     and break 8, the ink put back to plain `--sage`, failed ZERO rows. Off real screenshot
+     pixels the ground is rgb(230,229,226), where `--sage-ink` is 7.5:1 and plain `--sage` is
+     **4.49:1** -- a hair under the floor, not the 3.99 a read against a different sheet's ground
+     suggested. The open `--muted` pool item is why the sentence does not take that token either;
+     break 8 is now the `--muted-2` "match the quiet labels" tidy, which reads 4.1:1.
+     A THIRD was row C's own sweep: it counted the control's box INCLUSIVE of its edges, and a
+     49.0px box on one build measures 48.5 on another, so `Math.round` moved a boundary pixel and
+     a strict equality failed a correct page -- §89's gap row made the same mistake and break 8b
+     measured it here. It sweeps the interior now, with a floor so the narrowing cannot empty it.
+
+     SIXTEEN measured breaks, every substantive row covered by at least one, plus the CONTROL
+     (row J) and two anti-vacuity floors. Two of them were findings about the BREAKS rather than
+     the app: break 12's first version called `shiftGross` from the render and simply killed the
+     page -- ten rows red on "no read", which is an aborted render and not a failed assertion, the
+     harness skill's own first warning -- so it appends a literal `$744` instead and reds row B
+     alone (plus row K at 320, where the longer sentence wraps); and break 9 dropped from ten red
+     rows to eight once row C stopped being a coin flip, which is the correct direction. Break 2
+     is the one worth keeping for its blast radius: with the removal unrecorded `removedAny` is
+     false, so `commitDraft` flips true on the emptied day and the primary button BANKS A PHANTOM
+     shift -- the CONTROL catches it reading a brand-new id. */
+  if (want(90)) {
+    const err90 = [];
+    /* Anchored to TODAY in the BROWSER's zone, never Node's (the 2026-12-20 lesson): the runner
+       is UTC and the context is America/New_York, so for five hours every night Node's date is
+       already tomorrow in the page. */
+    const todayNY90 = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York',
+      year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    const [Y90, M90, D90] = todayNY90.split('-').map(Number);
+    let off90 = 0;
+    for (let i = 0; i < 12; i++) {
+      const d = new Date(Date.UTC(Y90, M90 - 1, D90 + i));
+      if (d.getUTCMonth() === M90 - 1 && d.getUTCDate() > 2) { off90 = i; break; }
+    }
+    const DAY90 = new Date(Date.UTC(Y90, M90 - 1, D90 + off90)).toISOString().slice(0, 10);
+    const UID90 = 'feed-undo-90@nursegrid';
+    /* `icsUid` and `templateId` are on the seeded row on purpose: row F is about what comes BACK,
+       and the uninstrumented half of the mis-tap's cost is `forgetRemovedIcsUids` recording that
+       uid. The second row is a plain hand-typed one, so row D can ask whether the recovery
+       control collides with a SURVIVOR's destructive control. */
+    const mk90 = (two) => ({
+      ...SEEDED_STATE,
+      baseRate: 62,
+      shifts: { [DAY90]: [
+        { id: 9001, shiftType: 'night', hours: 12, bonusType: 'none', customBonus: 0,
+          isOvertime: false, start: '19:00', icsUid: UID90, templateId: 'tpl-90' },
+        ...(two ? [{ id: 9002, shiftType: 'base', hours: 8, bonusType: 'none', customBonus: 0,
+          isOvertime: false }] : []),
+      ] },
+    });
+
+    for (const [w, h] of [[320, 568], [390, 664]]) {
+      /* A fresh page per gesture: the taps below DESTROY the state they are about, so a row that
+         read after another row's click would be measuring the wrong build (§89's own rule). */
+      const open90 = async (two) => {
+        const cx = await browser.newContext({ ...devices['iPhone 13'], viewport: { width: w, height: h },
+          timezoneId: 'America/New_York' });
+        const pg = await cx.newPage();
+        if (STEP_TIMEOUT) { pg.setDefaultTimeout(STEP_TIMEOUT); pg.setDefaultNavigationTimeout(30000); }
+        pg.on('pageerror', (e) => err90.push(e.message));
+        await pg.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+          [STORAGE_KEY, mk90(two)]);
+        await pg.goto(url, { waitUntil: 'domcontentloaded' });
+        const up = await pg.waitForSelector('.avatar', { timeout: 20000 }).then(() => true).catch(() => false);
+        if (!up) return { cx, pg, ok: false };
+        const hit = await pg.evaluate((d) => { const c = document.querySelector(`.cell[data-date="${d}"]`);
+          if (!c) return false; c.click(); return true; }, DAY90);
+        if (!hit) return { cx, pg, ok: false };
+        /* Swallowed through a boolean so a break that removes a control fails its own row instead
+           of aborting the run on a 30s locator timeout (§50, §51, §80, §81, §84, §86, §89). */
+        const seen = await pg.waitForSelector('.sheet.sheet-col .preview', { timeout: 8000 })
+          .then(() => true).catch(() => false);
+        /* `.sheet` animates up from translateY(40px) over .26s, so a geometry read taken the
+           moment `.preview` exists is 40px low (§68, §69, §75, §77, §80, §81, §84, §89). */
+        if (seen) await pg.waitForTimeout(350);
+        return { cx, pg, ok: seen };
+      };
+      /* Taps the Remove of the i-th surviving row. Returns false rather than throwing, so a build
+         with no such control fails a row instead of aborting. */
+      const tapRemove90 = (pg, i) => pg.evaluate((j) => {
+        const sh = document.querySelector('.sheet.sheet-col');
+        if (!sh) return false;
+        const rows = [...sh.querySelectorAll('.sheet-scroll .row-item')].filter((r) => !r.closest('.sheet-h'));
+        const b = rows[j] && rows[j].querySelector('.danger-link');
+        if (!b) return false;
+        b.click(); return true;
+      }, i);
+      /* Every number in one pass off one screen: the line's text, both boxes, who owns each pixel
+         of the undo control's own box, the seam to the survivor's controls, and both inks against
+         the first ancestor that paints a real background. */
+      const read90 = (pg) => pg.evaluate(() => {
+        const sh = document.querySelector('.sheet.sheet-col');
+        if (!sh) return null;
+        const u = sh.querySelector('.undo-row');
+        const link = u && u.querySelector('.undo-link');
+        const rows = [...sh.querySelectorAll('.sheet-scroll .row-item')].filter((r) => !r.closest('.sheet-h'));
+        const B = (n) => { const b = n.getBoundingClientRect();
+          return { t: +b.top.toFixed(1), b: +b.bottom.toFixed(1), l: +b.left.toFixed(1), r: +b.right.toFixed(1),
+            w: +b.width.toFixed(1), h: +b.height.toFixed(1), cx: Math.round(b.left + b.width / 2),
+            cy: Math.round(b.top + b.height / 2) }; };
+        const cls = (x, y) => { const el = document.elementFromPoint(Math.round(x), Math.round(y));
+          if (!el) return 'null';
+          return (typeof el.className === 'string' && el.className) ? el.className.split(' ')[0] : el.tagName; };
+        const out = { rows: rows.length, rowText: rows.map((r) => r.innerText.replace(/\s+/g, ' ').trim()),
+          undoRows: sh.querySelectorAll('.undo-row').length,
+          primary: (sh.querySelector('.btn-primary') || {}).innerText || null,
+          status: [...document.querySelectorAll('[role="status"]')].map((n) => n.innerText.trim()),
+          scrollH: sh.querySelector('.sheet-scroll') ? sh.querySelector('.sheet-scroll').scrollHeight : -1,
+          /* The undo line is deliberately NOT a `.row-item`: that class carries the tap-to-edit
+             affordance and the two-column `.row-acts` layout, and every row count and row
+             geometry assertion in §68-§89 is written against it. */
+          undoIsRowItem: !!(u && u.classList.contains('row-item')) };
+        if (!u || !link) return { ...out, present: false };
+        const ub = B(link);
+        /* The INTERIOR, not the box inclusive of its edges. A sweep that includes the endpoints
+           is a coin flip on font metrics -- the box measures 49.0px wide on one build and 48.5 on
+           another, so `Math.round` moves a boundary pixel in or out and a strict equality fails a
+           correct build. §89's gap row made exactly this mistake and the 2026-12-14b rule is
+           about it; break 8b measured it here. */
+        const own = []; for (let x = Math.ceil(ub.l) + 1; x <= Math.floor(ub.r) - 1; x++) own.push(cls(x, ub.cy));
+        const rm = rows[0] && rows[0].querySelector('.danger-link');
+        const rb = rm ? B(rm) : null;
+        let band = [];
+        if (rb) { const x0 = Math.max(ub.l, rb.l), x1 = Math.min(ub.r, rb.r);
+          if (x1 > x0) { const mx = (x0 + x1) / 2;
+            for (let y = Math.round(Math.min(rb.t, ub.t)); y <= Math.round(ub.b); y++) band.push(cls(mx, y)); } }
+        return { ...out, present: true,
+          text: u.innerText.replace(/\s+/g, ' ').trim(),
+          box: ub, hit: cls(ub.cx, ub.cy), owns: own.filter((c) => c === 'undo-link').length, span: own.length,
+          survRemove: rb, vGap: rb ? +(rb.t - ub.b).toFixed(1) : null,
+          xOverlap: rb ? +Math.max(0, Math.min(ub.r, rb.r) - Math.max(ub.l, rb.l)).toFixed(1) : null,
+          bandHasDanger: band.some((c) => c === 'danger-link'), bandLen: band.length,
+          linkColor: getComputedStyle(link).color,
+          textColor: getComputedStyle(u.querySelector('.undo-t') || link).color,
+          clip: { x: Math.round(u.getBoundingClientRect().left), y: Math.round(u.getBoundingClientRect().top),
+            width: Math.round(u.getBoundingClientRect().width), height: Math.round(u.getBoundingClientRect().height) },
+          aria: link.getAttribute('aria-label') || '' };
+      });
+
+      /* --- one synced row, removed: the line, its ink, its tap, and the way back --- */
+      {
+        const s = await open90(false);
+        if (s.ok) {
+          const before = await read90(s.pg);
+          const tapped = await tapRemove90(s.pg, 0);
+          await s.pg.waitForTimeout(250);
+          const m = await read90(s.pg);
+          /* (I) CONTROL for the gate: removing the ONLY row empties `list`, and the region used to
+             be gated on `list.length>0` -- which unmounted the very slot this line lives in. This
+             is the commonest shape of the mis-tap, so it is the row the headline reads on. */
+          ok(`90 undo@${w}: removing the only row still leaves a slot, and it offers the way back`,
+            tapped === true && !!m && m.present === true && m.rows === 0,
+            m ? `tapped=${tapped} present=${m.present} rows=${m.rows}` : 'no read');
+          if (m && m.present) {
+            /* (A) It names the shift it is about, in the row's own words. */
+            ok(`90 undo@${w}: the line names the shift that just went — "${m.text}"`,
+              /7:00 PM · Night ×12h removed/.test(m.text) && /Undo/.test(m.text), m.text);
+            /* (B) Wage-core creep fails HERE and nowhere else: no money, no hours total. */
+            ok(`90 undo@${w}: the line carries no dollar figure of its own`,
+              !/\$/.test(m.text), m.text);
+            /* (C) DRAWN and takes its OWN tap, never merely present -- §87 break 5's vacuity
+               door, where `querySelector` finds a `display:none` control and `innerText` reads
+               its words while nothing is on screen. */
+            ok(`90 undo@${w}: Undo is drawn, 44px, and takes its own tap (${m.box.w}x${m.box.h}, hit=${m.hit})`,
+              m.hit === 'undo-link' && m.box.h >= 44 && m.span >= 40 && m.owns === m.span,
+              `hit=${m.hit} ${m.box.w}x${m.box.h} owns ${m.owns}/${m.span}`);
+            /* (L) Can she READ it? Off REAL RENDERED PIXELS, never a DOM composite. The first
+               draft of this row composited every ancestor background and was measured WRONG in
+               the direction that matters: the scrim behind the sheet is a SIBLING, not an
+               ancestor, and `backdrop-filter` is invisible to `getComputedStyle` altogether, so
+               the walk returned the declared cream. Break 8 -- the ink put back to plain `--sage`
+               -- failed ZERO rows against it. Screenshotting the line and taking its lightest
+               pixel is what the 2026-12-19b eval did, and it is the only method that sees what
+               she sees: the ground here is rgb(230,229,226), where `--sage-ink` is 7.5:1 and
+               plain `--sage` is 4.49:1 -- a hair UNDER the floor rather than the 3.99 a read
+               against a different sheet's ground suggested, which is why the figure is measured
+               per run instead of pinned. The foreground is taken from the computed `color`
+               because the glyph is drawn at full opacity; the ground is sampled because it is
+               not. */
+            const shot = await s.pg.screenshot({ clip: m.clip });
+            const cr = await s.pg.evaluate(async ([d, fg1, fg2]) => {
+              const img = new Image(); img.src = 'data:image/png;base64,' + d;
+              await img.decode();
+              const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+              const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+              const px = g.getImageData(0, 0, c.width, c.height).data;
+              const f = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+              const lum = (r, gg, b) => 0.2126 * f(r) + 0.7152 * f(gg) + 0.0722 * f(b);
+              let best = -1, bc = null;
+              for (let i = 0; i < px.length; i += 4) { const L = lum(px[i], px[i + 1], px[i + 2]);
+                if (L > best) { best = L; bc = [px[i], px[i + 1], px[i + 2]]; } }
+              const ofStr = (sv) => { const q = String(sv).match(/[\d.]+/g) || [0, 0, 0];
+                return lum(Number(q[0]), Number(q[1]), Number(q[2])); };
+              const R = (a, b) => +(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05))).toFixed(2);
+              return { px: px.length / 4, ground: bc, groundL: +best.toFixed(5),
+                link: R(ofStr(fg1), best), text: R(ofStr(fg2), best) };
+            }, [shot.toString('base64'), m.linkColor, m.textColor]);
+            /* The floor on `px` and on the ground's own luminance is anti-vacuity: a clip that
+               captured nothing, or a sampler that found only dark pixels, would hand back a
+               flattering ratio for the wrong reason. */
+            ok(`90 undo@${w}: both inks clear AA on the pixels she actually sees — ground rgb(${cr.ground}) (${cr.link}:1 / ${cr.text}:1)`,
+              cr.px > 500 && cr.groundL > 0.5 && cr.link >= 4.5 && cr.text >= 4.5,
+              `px=${cr.px} ground=${JSON.stringify(cr.ground)} link ${cr.link}:1 text ${cr.text}:1`);
+            /* (M) Not a `.row-item`: §68-§89 count and measure those. */
+            ok(`90 undo@${w}: the line is not a .row-item, so no older row is handed a node it was not written for`,
+              m.undoIsRowItem === false && m.rows === 0, `rowItem=${m.undoIsRowItem} rows=${m.rows}`);
+            /* (G) `removedAny` is DERIVED from the undone list, so the label says `Save changes`
+               while a row is on its way out. Row G2 below asserts the other half. */
+            ok(`90 undo@${w}: with a removal pending the primary button says Save changes`,
+              m.primary === 'Save changes', String(m.primary));
+            /* (K) The cost, measured rather than claimed: the line is SHORTER than the row it
+               replaced, so the sheet does not grow. */
+            ok(`90 undo@${w}: the line costs no height — scroll content ${before.scrollH} → ${m.scrollH}`,
+              before.scrollH > 0 && m.scrollH <= before.scrollH,
+              `${before.scrollH} → ${m.scrollH}`);
+            /* (E) A REAL gesture, not a selector click: a finger lands at that point. */
+            await s.pg.mouse.click(m.box.cx, m.box.cy);
+            await s.pg.waitForTimeout(300);
+            const back = await read90(s.pg);
+            ok(`90 undo@${w}: a real tap on Undo puts the row back, word for word`,
+              !!back && back.rows === 1 && back.undoRows === 0
+                && back.rowText[0] === before.rowText[0],
+              back ? `rows=${back.rows} undo=${back.undoRows} "${back.rowText[0]}"` : 'no read');
+            /* (G2) …and the label goes back with it, because nothing is on its way out any more. */
+            ok(`90 undo@${w}: with the removal taken back the button is a plain save again`,
+              !!back && back.primary === before.primary, back ? `${back.primary} (was ${before.primary})` : 'no read');
+            /* (F) THE HEADLINE, read off the PERSISTED blob past the 500ms save debounce: the row
+               comes back whole. `icsIgnored` empty is the half that matters most -- it is what
+               keeps NurseGrid tracking the shift, and it is invisible on screen. */
+            const saved = await s.pg.evaluate(() => {
+              const b = document.querySelector('.sheet.sheet-col .btn-primary');
+              if (!b) return false; b.click(); return true;
+            });
+            await s.pg.waitForTimeout(900);
+            const blob = await s.pg.evaluate((k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (_) { return null; } }, STORAGE_KEY);
+            const row = blob && blob.shifts && blob.shifts[DAY90] && blob.shifts[DAY90][0];
+            ok(`90 undo@${w}: the restored shift keeps its id, its feed uid and its template, and the feed still tracks it`,
+              saved === true && !!row && row.id === 9001 && row.icsUid === UID90
+                && row.templateId === 'tpl-90' && row.hours === 12 && row.start === '19:00'
+                && Object.keys((blob && blob.icsIgnored) || {}).length === 0,
+              row ? `${JSON.stringify(row)} icsIgnored=${JSON.stringify((blob || {}).icsIgnored || {})}` : 'no row');
+            /* (H) …and nothing claims a removal happened, because the acknowledgement is counted
+               from the rows actually WRITTEN against `existing`. */
+            const after = await s.pg.evaluate(() => [...document.querySelectorAll('[role="status"]')].map((n) => n.innerText.trim()));
+            ok(`90 undo@${w}: an undone removal says nothing happened, because nothing did`,
+              after.every((t) => !/removed/i.test(t)), JSON.stringify(after));
+          }
+        } else {
+          ok(`90 undo@${w}: day sheet opened`, false, 'sheet did not open');
+        }
+        await s.cx.close();
+      }
+
+      /* --- two rows, one removed: the seam between the recovery control and a survivor's --- */
+      {
+        const s = await open90(true);
+        if (s.ok) {
+          const tapped = await tapRemove90(s.pg, 0);
+          await s.pg.waitForTimeout(250);
+          const m = await read90(s.pg);
+          /* (D) The finding about MY OWN first build. At 320 the undo link's x-span crosses the
+             survivor's `Remove`, so without a margin the bottom 5.5px of `Undo`'s box resolved to
+             `danger-link` and a low tap on the RECOVERY control deleted the SURVIVING shift. The
+             claim is the relationship, not a pixel: the recovery control's box may not reach into
+             a destructive one, at either width, whether or not the x-spans happen to cross. */
+          ok(`90 undo@${w}: no pixel of Undo belongs to a destructive control (gap ${m && m.vGap}px, xOverlap ${m && m.xOverlap}px)`,
+            !!m && m.present === true && m.vGap !== null && m.vGap >= 12 && m.bandHasDanger === false,
+            m ? `gap=${m.vGap} xOverlap=${m.xOverlap} bandLen=${m.bandLen} danger=${m.bandHasDanger}` : 'no read');
+          /* (D2) …and the survivor is untouched and still itself. */
+          ok(`90 undo@${w}: the shift she did not touch is still there, with its own controls`,
+            !!m && m.rows === 1 && /Day \(regular\) ×8h/.test(m.rowText[0] || '')
+              && /Edit/.test(m.rowText[0] || '') && /Remove/.test(m.rowText[0] || ''),
+            m ? `rows=${m.rows} "${m.rowText[0]}"` : 'no read');
+          /* (E2) It comes back WHERE IT WAS, not at the bottom. With one row on the day the
+             index is forced by there being nowhere else to put it, so this row is the only thing
+             that can fail on a build that appends -- which would silently reorder her day. */
+          if (m && m.present) {
+            await s.pg.mouse.click(m.box.cx, m.box.cy);
+            await s.pg.waitForTimeout(300);
+            const b2 = await read90(s.pg);
+            ok(`90 undo@${w}: it comes back in its own place, not at the bottom of the day`,
+              !!b2 && b2.rows === 2 && /Night ×12h/.test(b2.rowText[0] || '')
+                && /Day \(regular\) ×8h/.test(b2.rowText[1] || ''),
+              b2 ? JSON.stringify(b2.rowText) : 'no read');
+          }
+        } else {
+          ok(`90 undo@${w}: two-row day sheet opened`, false, 'sheet did not open');
+        }
+        await s.cx.close();
+      }
+
+      /* --- the row she was CORRECTING, removed and taken back --- */
+      {
+        const s = await open90(false);
+        if (s.ok) {
+          /* `remove` calls `resetDraft` for the row being edited, which clears `editingId`. If it
+             did not, a restored row would resolve as `editing` again with a RESET draft over a
+             saved shift, and the next save would overwrite her real hours, start and type with
+             defaults -- an invisible rewrite of her own data (hard line 4, §72's lesson). */
+          const started = await s.pg.evaluate(() => {
+            const sh = document.querySelector('.sheet.sheet-col');
+            const row = [...sh.querySelectorAll('.sheet-scroll .row-item')].filter((r) => !r.closest('.sheet-h'))[0];
+            const b = row && row.querySelector('.edit-link');
+            if (!b) return false; b.click(); return true;
+          });
+          await s.pg.waitForTimeout(250);
+          const tapped = await tapRemove90(s.pg, 0);
+          await s.pg.waitForTimeout(250);
+          const m = await read90(s.pg);
+          let restored = null;
+          if (m && m.present) {
+            await s.pg.mouse.click(m.box.cx, m.box.cy);
+            await s.pg.waitForTimeout(300);
+            restored = await read90(s.pg);
+            await s.pg.evaluate(() => { const b = document.querySelector('.sheet.sheet-col .btn-primary'); if (b) b.click(); });
+            await s.pg.waitForTimeout(900);
+          }
+          const blob = await s.pg.evaluate((k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (_) { return null; } }, STORAGE_KEY);
+          const row = blob && blob.shifts && blob.shifts[DAY90] && blob.shifts[DAY90][0];
+          /* (N) It comes back as a PLAIN row -- no `Editing below`, no `Cancel edit` -- and the
+             save leaves her shift exactly as it was. */
+          ok(`90 undo@${w}: removing the row she was correcting and taking it back leaves her shift untouched`,
+            started === true && tapped === true && !!restored && restored.rows === 1
+              && !/Editing below/.test(restored.rowText[0] || '')
+              && !!row && row.hours === 12 && row.start === '19:00' && row.shiftType === 'night'
+              && row.icsUid === UID90,
+            row ? `restored="${restored && restored.rowText[0]}" saved=${JSON.stringify(row)}` : 'no row');
+        } else {
+          ok(`90 undo@${w}: edit-path day sheet opened`, false, 'sheet did not open');
+        }
+        await s.cx.close();
+      }
+
+      /* --- CONTROL: a removal she MEANS still happens --- */
+      {
+        const s = await open90(false);
+        if (s.ok) {
+          const tapped = await tapRemove90(s.pg, 0);
+          await s.pg.waitForTimeout(250);
+          const saved = await s.pg.evaluate(() => {
+            const b = document.querySelector('.sheet.sheet-col .btn-primary');
+            if (!b) return false; b.click(); return true;
+          });
+          await s.pg.waitForTimeout(900);
+          const out = await s.pg.evaluate((k) => {
+            let blob = null; try { blob = JSON.parse(localStorage.getItem(k)); } catch (_) {}
+            return { blob, status: [...document.querySelectorAll('[role="status"]')].map((n) => n.innerText.trim()) };
+          }, STORAGE_KEY);
+          const sh = (out.blob && out.blob.shifts) || {};
+          /* (J) This band must not make the deliberate delete harder OR softer. A build whose undo
+             auto-restores, or whose remove no longer records the uid, passes every row above and
+             fails this one. */
+          ok(`90 undo@${w}: CONTROL — a removal she does not take back still goes, uid and all`,
+            tapped === true && saved === true && !(DAY90 in sh)
+              && ((out.blob && out.blob.icsIgnored) || {})[UID90] === true
+              && out.status.some((t) => /shift removed/i.test(t)),
+            `shifts=${JSON.stringify(sh)} icsIgnored=${JSON.stringify((out.blob || {}).icsIgnored || {})} status=${JSON.stringify(out.status)}`);
+        } else {
+          ok(`90 undo@${w}: control day sheet opened`, false, 'sheet did not open');
+        }
+        await s.cx.close();
+      }
+    }
+
+    const real90 = err90.filter((e) => !isExpectedNetwork(e));
+    ok('90 undo: no page errors across section 90', real90.length === 0, real90[0] || '');
+  }
+
 
 
 
@@ -16619,8 +17021,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 88 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 88,
+    ok('roll-call: a full run means all 89 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 89,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58
