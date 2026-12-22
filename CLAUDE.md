@@ -327,7 +327,15 @@ fix for a seam, and it made this build's own sentence false: the line was not *"
 been"*. The line now sits **at the index its row sat at** and **holds that row's whole slot** —
 40 + 14 is exactly `.row-item`'s 45 + 9 — so the survivor's `Remove` is **byte-identical** before
 and after (157-201 at 320, 164.6-208.6 at 390) and the 14px still leaves the 12px seam, because
-the 44px link centred in a 40px box bleeds 2px. **Break 16 reproduces the eval's finding as six
+the 44px link centred in a 40px box bleeds 2px.
+**That arithmetic is narrower than this paragraph claimed, and §91's blind eval measured it
+(2026-12-22b): the slot-hold holds only while the row fits ONE line.** With a differential renamed
+to `Night shift differential premium` the row is 89px at 390 and 106px at 320 while the undo line
+collapses to 40/56px, so the survivor's `Remove` slides **up 44.0px (390) and 45.0px (320)** — the
+thing "byte-identical" was written to rule out. No live hazard was found: a second tap at the old
+pixel returns a plain `DIV` or `DIV.undo-row`, never a control, so the measured defect §90 exists
+to stop does not reappear. The over-claim is what is corrected here — row Q pins the single-line
+case and nothing pins the wrapped one. **Break 16 reproduces the eval's finding as six
 red rows** (`order=["undo","row"]`, the survivor moving 54px, `undoRows=2 rows=0`). Row Q2 is the
 only row the slot's HEIGHT can fail and it was written because break 17 reddened row D alone:
 Q removes the LAST row, where nothing above it can move, so the inverse case had to be driven

@@ -7,6 +7,25 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-22b · nightly · **Closing the day sheet was the one gesture that deleted a shift for
+  good, and §90 had just taught that removals are recoverable.** Measured at both widths and for
+  both gestures before anything was written: mid-sheet the blob still held the row with
+  `icsIgnored:{}` and the undo line was on screen, and then the X *and* a scrim tap each wrote
+  `shifts:{}` **and** the feed's uid into `icsIgnored` — so NurseGrid stops tracking that shift —
+  under `✓ Shift removed.` with zero buttons. Its only recorded reason was its own age. The fix is
+  §72's ruling applied rather than re-derived: a pending EDIT has been discarded on dismiss since
+  that build, and both of its reasons now hold for a removal. A close banks what she ADDED and
+  drops what she CHANGED, and it is never silent either way. **The top-scored pool item (the 320
+  footer, 7.5) was passed over on a measurement**: the HOURS chips are 0% drawn there and the gap
+  is 92–161px against a 60px dose that §80 already measured as a hazard. **Eval 7 against a
+  predicted 7 — exact — and it falsified a claim §90 had recorded here**: the undo line's
+  slot-hold is byte-identical only while the row fits one line; rename a differential and the
+  survivor's `Remove` slides up 44–45px. No live hazard, so the over-claim was corrected rather
+  than the code. §91, 15 assertions, 10 breaks, 4 CONTROLS; §89's row M inverted, not deleted.
+  **Nothing for Pat to decide** — display/flow only, extracted core byte-identical, and the change
+  only ever writes more of her rows. Two eval findings filed: the `Save changes` path is still
+  unrecoverable, and `Undo` does not look like a control. → no outcome yet
+
 - 2026-12-22 · nightly · **A removed shift now has a way back, and the first build of it re-created
   the hazard it was fixing.** §89 left the `Edit`/`Remove` seam at 2px, and what no separation can
   reach is overshooting `Remove`'s own 57x44 box — so the question became what the mis-tap costs:
