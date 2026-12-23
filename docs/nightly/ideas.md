@@ -10,43 +10,17 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Open
 
-- [ ] **`Undo` has no fixed position to aim at** — per-diem-priya · it follows the sentence rather
-  than sitting in the right-hand column, so it is at x 207.3–264.2 on a default row and at x
-  **18–75** when a 28-character differential name wraps the line; still 57x44 and still
-  hit-testable, but no muscle memory · V2/C5/E2 = 5 · added 2026-12-22 (blind eval of §90).
-  **The placement is deliberate and the obvious repair is refused**: right-aligning it puts the
-  recovery control in the destructive column, directly under another row's `Remove`, which is the
-  seam §89 and §90 both exist to close. A dose that does not re-create it would be a fixed left
-  inset rather than a right edge.
-  **2026-12-23: the AFFORDANCE half SHIPPED (§92) and this item is now the position half alone.**
-  That half was the larger one and it is closed: the control was `12.5px/700` with
-  `text-decoration:none`, `background:rgba(0,0,0,0)`, `border:0px none`, `border-radius:0`, so
-  `removed Undo` read as the last word of a sentence, and it is now a bounded pill — border
-  **4.03:1** against the sheet's real composited ground against the 3:1 WCAG 1.4.11 floor, ink
-  8.14:1 on its fill, at **zero** height cost in all four states (row 40/40/56/40, scroll content
-  1353/1303/1402/1336, byte-identical).
-  **Both doses for the position are now refused on MEASUREMENTS rather than on taste, which is
-  what keeps this item honest about being hard:** a right edge is §89's seam re-created in the
-  destructive column, and a line of its own grows the undo row's slot 40 → 56px and slides every
-  surviving row down — the hazard §90's own blind eval measured and the property §90/§91 rows Q
-  and Q2 pin. The one zero-cost variant left is putting the control FIRST in the row (a fixed
-  left x at the row's own edge), and it was declined here for a stated reason rather than left
-  unpriced: the row is `role="status"`, so a screen reader would hear the offer to undo before
-  hearing what happened, which inverts §91 row S's whole point.
-  **Re-scored V4/C5/E2 = 10 — this is now a SAFETY item, not a muscle-memory one, and the blind
-  eval is what changed it.** The pill is 8px wider than the bare word, so its centre moved from
-  x 228 to x 236 at 320 — past the surviving row's `Remove` column, which begins at **233.6** —
-  and a real click 12px below the RECOVERY control **emptied the day**, where the same overshoot
-  on the build before §92 opened the editor. §92 dosed that back to 5px of padding (centre 230,
-  3.6px of clearance, pinned by row H), but **the pill's right portion still overlaps that
-  column**, so a thumb landing right-of-centre and low is still in the destructive band. That
-  overlap only goes away if the control stops following the sentence. The two structural doses
-  remain refused on measurements, so what is left to price is the third: a dose that keeps the
-  control out of the right-hand 64px at 320 without wrapping the row. Note before building: the
-  wrapped-line case ALSO needs solving — the pill's opaque fill now overlaps the sentence by
-  **6.00px vertically and 52.95px horizontally** at both widths, clipping its descenders
-  (measured 2026-12-23, invisible while the control was transparent text, and structural: a 44px
-  box centred on a 16px flex line inside a 40px row). One dose may close all three.
+- [ ] **`Undo`'s target is 44.9px wide because §92 had nowhere else to buy the clearance** —
+  per-diem-priya · §93 moved the control to the row's left edge, so the pill is now x18-75 at 11px
+  of side padding against a destructive column that begins at **233.6** — the ORDER is what keeps it
+  out of that column and the padding is no longer load-bearing at all (measured: §93 break 8 reverts
+  the padding and fails **zero** rows) · V2/C5/E1 = 10 · added 2026-12-23b (§93 break 8). §92 cut
+  that padding 11px → 5px under duress, to drag the pill's CENTRE 6px out of the column, and the
+  cost was a 44.9px target — over the 44px floor by 0.9px, where every other control in this sheet
+  has room to spare. Note before building: this is a SECOND change to the same rule and it is not
+  free — the pill grows 45 → 57px, which takes 12px off the sentence's column and can therefore move
+  where the line wraps at 320, so §93's height row (an equality at 40px in all four states) is the
+  one to drive first, with §92's own `centreClear` figure re-read rather than assumed.
 
 - [ ] **The tap she actually uses to remove a shift is still the unrecoverable one** —
   per-diem-priya · §91 made both BACK-OUT gestures safe, and the blind eval's own verdict names
@@ -280,6 +254,18 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   item in that session rather than the dearest.
 
 ## Shipped / dropped (newest first, max 30 lines)
+- [x] _(2026-12-23b: the way back is in ONE place and out of the deleting column, §93 — **bet**:
+  "The Undo is in the same spot every time now, and I stopped deleting the shift under it." Predicted
+  **7**. All three halves of the item closed with one dose, which is what it had asked for: the pill
+  leads the row (`lefts=[18,18,18,18]`, was 207/18/207/18 — a 189px jump decided by whether she had
+  renamed a differential), `xCross` 18.6 → 0 at 320 with the band below its RIGHT edge no longer
+  `danger-link`, and the fill no longer clips the sentence's descenders when the line wraps (hOver
+  41 → -4). The variant §92 declined is the one that worked, because its reason was about DOM order
+  and `order:-1` is paint order: `kids`, `compareDocumentPosition` and `innerText` are byte-identical
+  and row E is what holds it, with break 3 — the button moved in the JSX — reding E alone. Costs
+  nothing but the 320 wrapped row, 56 → 40px, and row G drives a real second tap at the pixel that
+  removed the row to price it. Nine breaks; two failed zero rows and both were findings about which
+  declaration carries this)_
 - [x] _(2026-12-22b: closing the sheet no longer removes the shift, §91 — **bet**: "I fat-fingered
   Remove, then closed the sheet to get out of it, and my shift was still there — it used to be gone
   for good." Predicted **7**. The item named two doses and the measurement chose the second: a
@@ -298,15 +284,3 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   rename". The half that mattered shipped as §89; what was left is wrap behaviour on a 42-character
   differential name, and the obvious repairs would need the ~30 geometry rows across §68-§90 re-read.
   Its live residue is carried by the `Undo` position item, which measures the same wrapped line)_
-- [x] _(2026-12-22: a removed shift has a way back, in the slot it left, §90 — **bet**: "I
-  fat-fingered Remove on my Tuesday night shift and the row vanished — then the line where it had
-  been said Undo, and I got it back without re-typing anything." Predicted **7**. The dose was a
-  FOURTH one the item did not name, bought by a measurement: `remove(id)` only filters the sheet's
-  own `list`, so the blob mid-sheet still held the row with `icsIgnored:{}` and nothing is written
-  until she exits — inside that window a perfect recovery costs no friction on a deliberate
-  delete, where a confirm would tax the common case and still leave the mis-tap unrecoverable. The
-  line restores the shift OBJECT, so `id`, `icsUid`, `templateId` and `jobId` come back and
-  `forgetRemovedIcsUids` never sees it gone; `removedAny` is derived from the undone list rather
-  than a second flag. NEGATIVE height cost (1299→1285 at 320). Thirty-five assertions, sixteen
-  breaks; three rows were findings about my own build — the first one re-created §89's hazard one
-  line up, with `elementFromPoint` inside `Undo`'s own box returning `danger-link` at 320)_

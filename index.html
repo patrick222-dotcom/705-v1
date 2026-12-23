@@ -710,12 +710,31 @@
   /* The slot a removed row leaves, with the way back in it. Deliberately NOT `.row-item`: that
      class carries the tap-to-edit affordance and the two-column `.row-acts` layout, and both are
      wrong here -- there is nothing to edit, and a recovery control in the destructive column is
-     the §89 seam re-created one line up. `space-between` is not used either; the control follows
-     the sentence, so its left edge moves with the text and never lands under a `Remove` -- the
-     cost of that, measured by the blind eval, is that `Undo` has no fixed muscle-memory x: it
-     follows a 181px sentence, and a 28-character differential name wraps the line and puts it at
-     x 14-63. Filed rather than fixed, because pinning it right would put it back in the
-     destructive column.
+     the §89 seam re-created one line up. `space-between` is not used either, and since §93 the
+     control does not FOLLOW the sentence: it LEADS the row at a fixed left x, which is the dose
+     for three faults the first three builds of this line left behind. Measured at both widths on
+     the build before it: the pill sat at x207.3-252.2 on a default row and x18-63 when a
+     28-character differential name wrapped the line -- a 189px jump decided by whether she had
+     renamed a differential -- and at 320 its right 18.6px lay over the surviving row's `Remove`
+     column (which begins at 233.6), so `elementFromPoint` 12px below x=246.2 returned
+     `danger-link`: a thumb landing right-of-centre and low on the RECOVERY control was in the band
+     that belongs to the destructive one. §92's own dose pulled the pill's CENTRE out of that
+     column and could not reach its right edge, because its row swept one x.
+     It moves on SCREEN and not in the DOM, and that distinction is the whole licence for it: the
+     row is `role="status"`, so a screen reader must still say what happened before offering the
+     way back (§91 row S), and `order` is a paint-order property -- the span is still this row's
+     first child, the button still its last, and `innerText` is byte-identical. §93 row E holds
+     that, and its break 3 is the plausible implementation (the button moved in the JSX, no
+     `order`), which looks identical and reds row E alone.
+     The row also no longer WRAPS. That is the second half of the dose rather than tidiness: the
+     sentence is a COLUMN beside the pill now instead of a second flex line under it, and two flex
+     items cannot overlap, so the pill's opaque fill stops sitting on the sentence's descenders
+     (41px of horizontal overlap in both wrapped states, measured, and filed by §92 as structural).
+     The one number it costs is the 320 wrapped row, 56px -> 40px, because the pill has left its
+     own flex line -- so the survivors rise 16px in that one state, and §93 row G is what prices it
+     with a real second tap at the pixel that removed the row. `min-width:0` on the sentence is
+     defence in depth and is claimed by no row (break 7 fails zero): it only bites on a
+     differential named with no spaces in it, whose min-content would exceed the column.
      `.undo-link` keeps the 44px target every control in this sheet has, and its ink is `--sage`
      rather than `--danger`: this is the control that UNDOES the destructive one. */
   /* The margin is a TAP GUARD as well as rhythm, and it was measured on the first build of this
@@ -734,7 +753,7 @@
      box bleeds 2px, so 14 - 2 leaves 12px of real separation, the floor §80 settled on. No
      dashed rule: losing the white card is the de-emphasis, and a separator mid-list reads as a
      section break. */
-  .undo-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:40px;margin-bottom:14px}
+  .undo-row{display:flex;align-items:center;gap:8px;min-height:40px;margin-bottom:14px}
   /* Both inks are chosen against the sheet's REAL composited ground, not the declared cream:
      `.sheet` is `rgba(246,245,241,.88)` over the scrim, which renders around rgb(217,217,214),
      and a ratio taken off the declared value flatters every one of these by about a point. The
@@ -744,7 +763,7 @@
      `--wheat-ink` is for wheat. Sage and not clay because this is chrome, not the one primary
      action; sage and not `--danger` because this is the control that UNDOES the destructive one.
      Measured 6.7:1 and 6.2:1 against the composited ground. */
-  .undo-row .undo-t{font-size:13px;color:#565248;flex:0 1 auto}
+  .undo-row .undo-t{font-size:13px;color:#565248;flex:1 1 auto;min-width:0}
   /* It is a PILL, and that is the §91 eval's finding rather than decoration: the recovery control
      was `12.5px/700` with `text-decoration:none`, `background:rgba(0,0,0,0)`, `border:0px none` and
      `border-radius:0`, so against the 13px sentence beside it the only difference was weight and
@@ -779,14 +798,14 @@
      the editor again. The two doses that would clear it OUTRIGHT are refused on measurements:
      trimming `Remove`'s upward bleed takes the destructive control under 44px (§87 row D, §89
      row E), and more space below the pill breaks the slot-hold §90/§91 rows Q and Q2 pin.
-     What this does NOT fix is the x-jump: the pill still
-     follows the sentence, so it is at x 207.3-252.2 on a default row and x 18-63 when a long
-     differential name wraps the line, at both widths -- and its RIGHT portion still overlaps the
-     destructive column at 320, so that item is now a SAFETY item rather than a muscle-memory one. Both doses that would pin it are refused on measurements,
-     not on taste -- a right edge is §89's seam re-created in the destructive column, and a line of
-     its own grows the slot 40 -> 56px and slides every row below it, which is the hazard §90's
-     own eval measured. Pinned by tests/smoke.mjs section 92. */
-  .undo-link{color:var(--sage-ink);font-weight:700;font-size:12.5px;background:var(--sage-soft);border:1.5px solid var(--sage);border-radius:999px;padding:12.5px 5px;margin:-14px -4px;min-height:44px;display:inline-flex;align-items:center;flex:0 0 auto}
+     **The 5px is no longer what carries that, and §93 break 8 is the measurement**: with the pill
+     leading the row it spans x18-75 even at 11px of padding, against a destructive column
+     beginning at 233.6, so reverting this dose now fails ZERO rows. It is left at 5px because
+     widening it back to §92's 57x44 target takes 12px off the sentence's column and can move
+     where the line wraps at 320 -- a second change with its own cost, so it is an item in
+     `docs/nightly/ideas.md` rather than a passenger on §93's diff.
+     Pinned by tests/smoke.mjs sections 92 and 93. */
+  .undo-link{color:var(--sage-ink);font-weight:700;font-size:12.5px;background:var(--sage-soft);border:1.5px solid var(--sage);border-radius:999px;padding:12.5px 5px;margin:-14px -4px;min-height:44px;display:inline-flex;align-items:center;flex:0 0 auto;order:-1}
 
   /* swap matching: count badge on entry points + suggestion/plan cards */
   .count-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--danger);color:#fff;font-size:10.5px;font-weight:700;line-height:1;margin-left:6px;vertical-align:middle}
