@@ -32,9 +32,21 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   and Q2 pin. The one zero-cost variant left is putting the control FIRST in the row (a fixed
   left x at the row's own edge), and it was declined here for a stated reason rather than left
   unpriced: the row is `role="status"`, so a screen reader would hear the offer to undo before
-  hearing what happened, which inverts §91 row S's whole point. Re-scored **V2/C5/E2 = 5** — the
-  value left is muscle memory alone, and the pill is scannable by shape in a way bare text was
-  not, so the complaint is weaker than it was before tonight.
+  hearing what happened, which inverts §91 row S's whole point.
+  **Re-scored V4/C5/E2 = 10 — this is now a SAFETY item, not a muscle-memory one, and the blind
+  eval is what changed it.** The pill is 8px wider than the bare word, so its centre moved from
+  x 228 to x 236 at 320 — past the surviving row's `Remove` column, which begins at **233.6** —
+  and a real click 12px below the RECOVERY control **emptied the day**, where the same overshoot
+  on the build before §92 opened the editor. §92 dosed that back to 5px of padding (centre 230,
+  3.6px of clearance, pinned by row H), but **the pill's right portion still overlaps that
+  column**, so a thumb landing right-of-centre and low is still in the destructive band. That
+  overlap only goes away if the control stops following the sentence. The two structural doses
+  remain refused on measurements, so what is left to price is the third: a dose that keeps the
+  control out of the right-hand 64px at 320 without wrapping the row. Note before building: the
+  wrapped-line case ALSO needs solving — the pill's opaque fill now overlaps the sentence by
+  **6.00px vertically and 52.95px horizontally** at both widths, clipping its descenders
+  (measured 2026-12-23, invisible while the control was transparent text, and structural: a 44px
+  box centred on a 16px flex line inside a 40px row). One dose may close all three.
 
 - [ ] **The tap she actually uses to remove a shift is still the unrecoverable one** —
   per-diem-priya · §91 made both BACK-OUT gestures safe, and the blind eval's own verdict names

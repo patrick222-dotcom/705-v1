@@ -214,7 +214,7 @@ never looks at `rule.days`, and the Breakdown's label is the hard-coded string `
 they are dead data, not because the suite is blind**, so the mutations are on the literals the
 engine really reads (all four caught) and anyone who "fixes" the 8/80 threshold in the obvious
 place changes nothing. Five deliberate breaks, measured in both directions |
-| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1700 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
+| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1704 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
 §80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91 and §92 (read "1,671" until §92 made the way back LOOK like
 a way back 2026-12-23 — §90 gave a removed shift an `Undo` in the slot it left and §91 made both
 back-out gestures safe, and the blind eval of §91 named what neither touched: **the recovery
@@ -270,7 +270,39 @@ degraded: it took the lightest pixel of the WHOLE row as the ground for BOTH ink
 while the control was bare text on the sheet, and the `--sage-soft` fill (L 0.851) is lighter than
 the sheet (L 0.785) — so the sentence's ink began being measured against a ground it does not sit
 on, and flatteringly. Each ink is now sampled over the box it is actually drawn in, and break 3
-reds row L as well as row C; read "1,656" until §91 stopped the X and the scrim
+reds row L as well as row C.
+**The blind eval scored that build 8 against a predicted 7 — beating the prediction — and then
+measured what the boundary COST at 320, which shipped the same night as row H.** A bounded pill is
+8px wider than the bare word, and that moved its CENTRE from x 228 to x **236**, past the surviving
+row's `Remove` column, which begins at **233.6**. The band 12px below the pill belongs to that
+row's own 14px upward bleed on either build; what the width changed was **which control it belongs
+to**. Verified against the previous build rather than argued — on the deploy tip a real click 12px
+below the recovery control returned `edit-link` and opened the editor; on this one it returned
+`danger-link` and **emptied the day** (`rows: []`, two pending undo lines). Recoverable twice over
+(each removal's own `Undo`, and §91's restore-on-close) and announced, but it is a step toward loss
+that did not exist that morning. The dose is the side padding, **11px → 5px**: the pill is 44.9
+wide, still over the 44px target floor, its centre is 230 and clears that column by **3.6px**, and
+the overshoot opens the editor again. The two doses that would clear it OUTRIGHT are refused on
+measurements: trimming `Remove`'s upward bleed takes the destructive control under 44px (§87 row D,
+§89 row E), and more space below the pill breaks the slot-hold §90/§91 rows Q and Q2 pin. The
+pill's RIGHT portion still overlaps that column, so the x-jump item in `docs/nightly/ideas.md` is
+now a **safety** item rather than a muscle-memory one. Break 9 is this build's own first version
+and reds row H at 320 alone — plus row B, whose surround floor sees the wider pill leave 29px of
+sheet where 30 is the floor.
+**And CI falsified a row of mine, which is the one direction a local run cannot see.** The
+surround clip's second derivation was the strip from the sentence's top down to the pill's top:
+9px here, thinner on the runner, and an 8px floor over a 16px line of text is mostly GLYPH, so its
+mode came back **rgb(86,82,72)** — the sentence's own ink — and the row reported `border 1.38:1`
+at 390/wrapped against a build whose border is 4.03:1. That is the 2026-12-14b rule arriving in one
+of my own rows. The surround is now the empty strip to the **right** of the pill inside the row's
+box: the pill is last on its flex line in every state and `.undo-row` paints no background, so it
+is sheet and nothing else — **41x39 at its smallest, identical at both widths and in both wrap
+states** — with a 30x25 floor on it, because a region that silently shrinks samples glyph and hands
+back a ratio for the wrong reason. One further finding was verified and filed rather than fixed:
+when a long differential name wraps the line the pill's opaque fill overlaps the sentence by
+**6.00px vertically and 52.95px horizontally** at both widths, clipping its descenders — invisible
+while the control was transparent text, and structural, since the 44px box is centred on a 16px
+flex line inside a 40px row; read "1,656" until §91 stopped the X and the scrim
 committing a removal 2026-12-22b — §90 gave a removal a way back **while the sheet is open**, and
 its blind eval's own stated wish is the other half: the undo line TEACHES that a removal here is
 recoverable, and then the gesture an impatient one-handed nurse uses to back out is the one that
@@ -2230,7 +2262,7 @@ measured breaks, and case 30 runs the regex it replaced and requires it to come 
 "simplify this back to a grep" fails there rather than silently dropping eight event names),
 `node tests/core.test.mjs` (207, the extracted core, no browser — 24 of those are a mutation
 band that re-runs the suite against a one-line break of the core and requires it to be caught, so
-since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1700,
+since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1704,
 iPhone 13 — §58 is its own roll-call: 91 declared sections, and a section that never ran or
 asserted nothing fails the suite; since 2026-12-01 it also holds the **condition guard**, so an
 assertion whose condition is not a boolean — above all an un-awaited Promise, which is truthy and
