@@ -150,6 +150,7 @@ const SECTIONS = [
   [89, 'a tap aimed at Edit can no longer delete the shift'],
   [90, 'a removed shift has a way back, in the slot it left'],
   [91, 'closing the sheet no longer removes the shift'],
+  [92, 'the way back LOOKS like a way back'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -16689,6 +16690,40 @@ const run = async () => {
           textColor: getComputedStyle(u.querySelector('.undo-t') || link).color,
           clip: { x: Math.round(u.getBoundingClientRect().left), y: Math.round(u.getBoundingClientRect().top),
             width: Math.round(u.getBoundingClientRect().width), height: Math.round(u.getBoundingClientRect().height) },
+          /* TWO clips, not one, and that is a finding about the §92 build rather than a tidy:
+             row L used to take the lightest pixel of the WHOLE row as the ground for BOTH inks,
+             which was exact while the control was bare text on the sheet. §92 gives it a
+             `--sage-soft` fill, and that fill (L 0.851) is LIGHTER than the sheet's composited
+             ground (L 0.785) -- so the sentence's ink silently began being measured against a
+             ground it does not sit on, and flatteringly. Each ink is now sampled over the box it
+             is actually drawn in: the sentence over `.undo-t` (sheet + glyphs, no pill), the
+             control over the pill. The sentence's clip doubles as the pill's SURROUND, which is
+             what §92's boundary row needs and what a sliver beside the pill is too narrow to
+             give honestly (4px at 320). */
+          clipT: (() => { const tb = u.querySelector('.undo-t').getBoundingClientRect();
+            const lb = link.getBoundingClientRect();
+            /* Derived so it can never contain a pill pixel: on one line the pill is entirely
+               right of the sentence, wrapped it sits inside the sentence box's vertical extent
+               and only the strip above it is clean. §92 measured the flattering version. */
+            return (lb.left >= tb.right)
+              ? { x: Math.round(tb.left), y: Math.round(tb.top),
+                  width: Math.max(8, Math.round(Math.min(tb.right, lb.left) - tb.left)),
+                  height: Math.max(8, Math.round(tb.height)) }
+              : { x: Math.round(tb.left), y: Math.ceil(tb.top),
+                  width: Math.max(8, Math.round(tb.width)),
+                  height: Math.max(8, Math.floor(lb.top) - Math.ceil(tb.top)) }; })(),
+          /* INSET past the border and the rounded corners, so the ground is a pixel the fill
+             really paints -- §92 break 3 measured the un-inset version reading the sheet through
+             the corners and clearing AA on a pill filled with the ink's own colour. */
+          clipL: { x: Math.round(link.getBoundingClientRect().left) + 5,
+            y: Math.round(link.getBoundingClientRect().top) + 5,
+            width: Math.max(8, Math.round(link.getBoundingClientRect().width) - 10),
+            height: Math.max(8, Math.round(link.getBoundingClientRect().height) - 10) },
+          borderColor: getComputedStyle(link).borderTopColor,
+          borderWidth: Math.round(parseFloat(getComputedStyle(link).borderTopWidth) * 10) / 10,
+          borderStyle: getComputedStyle(link).borderTopStyle,
+          radius: Math.round(parseFloat(getComputedStyle(link).borderTopLeftRadius)),
+          bg: getComputedStyle(link).backgroundColor,
           aria: link.getAttribute('aria-label') || '' };
       });
 
@@ -16732,30 +16767,45 @@ const run = async () => {
                per run instead of pinned. The foreground is taken from the computed `color`
                because the glyph is drawn at full opacity; the ground is sampled because it is
                not. */
-            const shot = await s.pg.screenshot({ clip: m.clip });
-            const cr = await s.pg.evaluate(async ([d, fg1, fg2]) => {
-              const img = new Image(); img.src = 'data:image/png;base64,' + d;
-              await img.decode();
-              const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
-              const g = c.getContext('2d'); g.drawImage(img, 0, 0);
-              const px = g.getImageData(0, 0, c.width, c.height).data;
-              const f = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
-              const lum = (r, gg, b) => 0.2126 * f(r) + 0.7152 * f(gg) + 0.0722 * f(b);
-              let best = -1, bc = null;
-              for (let i = 0; i < px.length; i += 4) { const L = lum(px[i], px[i + 1], px[i + 2]);
-                if (L > best) { best = L; bc = [px[i], px[i + 1], px[i + 2]]; } }
+            const shotT = await s.pg.screenshot({ clip: m.clipT });
+            const shotL = await s.pg.screenshot({ clip: m.clipL });
+            const cr = await s.pg.evaluate(async ([dT, dL, fgLink, fgText, bdc]) => {
+              /* The region's MODE, never its lightest pixel -- a rounded fill leaks sheet
+                 through its corners at any inset, and a maximum picks exactly those (§92 break 3
+                 measured 122 such pixels in 14,382 and cleared AA on a pill filled with the ink's
+                 own colour). */
+              const ground = async (d) => {
+                const img = new Image(); img.src = 'data:image/png;base64,' + d;
+                await img.decode();
+                const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+                const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+                const px = g.getImageData(0, 0, c.width, c.height).data;
+                const f = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+                const lum = (r, gg, b) => 0.2126 * f(r) + 0.7152 * f(gg) + 0.0722 * f(b);
+                const tally = new Map();
+                for (let i = 0; i < px.length; i += 4) { const k = px[i] + ',' + px[i + 1] + ',' + px[i + 2];
+                  tally.set(k, (tally.get(k) || 0) + 1); }
+                let bk = null, bn = -1;
+                for (const [k, n] of tally) { if (n > bn) { bn = n; bk = k; } }
+                const bc = bk.split(',').map(Number);
+                return { n: px.length / 4, rgb: bc, L: lum(bc[0], bc[1], bc[2]), lum };
+              };
+              const sheet = await ground(dT), pill = await ground(dL);
               const ofStr = (sv) => { const q = String(sv).match(/[\d.]+/g) || [0, 0, 0];
-                return lum(Number(q[0]), Number(q[1]), Number(q[2])); };
+                return sheet.lum(Number(q[0]), Number(q[1]), Number(q[2])); };
               const R = (a, b) => +(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05))).toFixed(2);
-              return { px: px.length / 4, ground: bc, groundL: +best.toFixed(5),
-                link: R(ofStr(fg1), best), text: R(ofStr(fg2), best) };
-            }, [shot.toString('base64'), m.linkColor, m.textColor]);
-            /* The floor on `px` and on the ground's own luminance is anti-vacuity: a clip that
+              return { px: Math.min(sheet.n, pill.n),
+                ground: sheet.rgb, groundL: +sheet.L.toFixed(5),
+                pillGround: pill.rgb, pillL: +pill.L.toFixed(5),
+                link: R(ofStr(fgLink), pill.L), text: R(ofStr(fgText), sheet.L),
+                border: R(ofStr(bdc), sheet.L) };
+            }, [shotT.toString('base64'), shotL.toString('base64'), m.linkColor, m.textColor, m.borderColor]);
+            /* The floor on `px` and on each ground's own luminance is anti-vacuity: a clip that
                captured nothing, or a sampler that found only dark pixels, would hand back a
                flattering ratio for the wrong reason. */
-            ok(`90 undo@${w}: both inks clear AA on the pixels she actually sees — ground rgb(${cr.ground}) (${cr.link}:1 / ${cr.text}:1)`,
-              cr.px > 500 && cr.groundL > 0.5 && cr.link >= 4.5 && cr.text >= 4.5,
-              `px=${cr.px} ground=${JSON.stringify(cr.ground)} link ${cr.link}:1 text ${cr.text}:1`);
+            ok(`90 undo@${w}: both inks clear AA on the pixels she actually sees — sentence on rgb(${cr.ground}), control on rgb(${cr.pillGround}) (${cr.link}:1 / ${cr.text}:1)`,
+              cr.px > 500 && cr.groundL > 0.5 && cr.pillL > 0.5 && cr.link >= 4.5 && cr.text >= 4.5,
+              `px=${cr.px} sheet=${JSON.stringify(cr.ground)} pill=${JSON.stringify(cr.pillGround)} link ${cr.link}:1 text ${cr.text}:1`);
             /* (M) Not a `.row-item`: §68-§89 count and measure those. */
             ok(`90 undo@${w}: the line is not a .row-item, so no older row is handed a node it was not written for`,
               m.undoIsRowItem === false && m.rows === 0, `rowItem=${m.undoIsRowItem} rows=${m.rows}`);
@@ -17293,6 +17343,303 @@ const run = async () => {
     ok('91 close: no page errors across section 91', real91.length === 0, real91[0] || '');
   }
 
+  /* ---- 92. the way back LOOKS like a way back ----------------------------------------------
+     §90 gave a removed shift an `Undo` in the slot it left and §91 made both back-out gestures
+     safe, and the blind eval of §91 named what neither touched: the recovery control did not
+     read as a control. Measured here before anything was written, at BOTH widths, on a day
+     holding one synced `7:00 PM · Night ×12h` plus a hand-typed row: `.undo-link` was
+     `12.5px/700` with `text-decoration:none`, `background:rgba(0,0,0,0)`, `border:0px none` and
+     `border-radius:0`, so against the 13px sentence it sat in the only difference was weight and
+     hue -- and the row's own innerText is continuous prose, `7:00 PM · Night ×12h removed Undo`,
+     so the word reads as the last word of the sentence rather than as the way out of it. It is
+     NOT a contrast problem (6.7:1 measured off real pixels), which is why the dose is a boundary
+     and not an ink.
+     Every other control in this sheet carries one: `.btn-primary` is a filled pill with a
+     shadow, `.btn-ghost` a 1px outline at radius 15, `.sheet button.opt` an underline. `Edit` and
+     `Remove` are bare too, and get away with it because they sit in a white card's right-hand
+     column -- the positional affordance this line refuses on purpose (§90: a recovery control in
+     the destructive column is §89's seam one line up).
+     **The BORDER is the load-bearing half and the fill is not**, measured off real rendered
+     pixels rather than computed: `--sage-soft` is 1.08-1.14:1 against the sheet's composited
+     ground, which is a tint and not an edge, while `--sage` is 4.24-4.48:1 against the 3:1 floor
+     WCAG 1.4.11 sets for a control's boundary, and the ink is 8.14:1 on the fill.
+     So row B is the headline and row C is the half the fill creates (the ink's ground changed).
+     **ZERO height cost in all four states, measured not claimed**: the pill's padding is retuned
+     rather than added to (12.5 + 16 of line + 3 of border is the same 44) and the vertical margin
+     stays -14, so the LAYOUT box stays 16px -- row 40/40/56/40 and the sheet's scroll content
+     1353/1303/1402/1336 at 320/390 and with a wrapped differential name, byte-identical to the
+     build before. The first build moved the margin to -12.5 and cost 3px on a WRAPPED row, which
+     only the wrapped states could see (break 4).
+     Display only (Invariant 3): one CSS declaration, no expression moved, the extracted core
+     byte-identical, and §90 row B already pins the line as carrying no `$`.
+     What this does NOT fix is the x-jump, and both doses for it are refused on measurements
+     rather than on taste: the pill is at x 207.3-264.2 on a default row and x 18-75 when a
+     28-character differential name wraps the line, at both widths -- a right edge is §89's seam
+     re-created in the destructive column, and a line of its own grows the slot 40 -> 56px and
+     slides every surviving row down, which is the hazard §90's own blind eval measured. Filed in
+     `docs/nightly/ideas.md` with tonight's figures.
+       b1  the bare declaration restored (the realistic revert)      4 red -> A
+       b2  border-color: var(--line) ("match the quiet lines")      4 red -> B, at 1.11:1
+       b3  background: var(--sage-ink) (a dark fill)                6 red -> C + §90 row L
+       b4  margin: -12.5px -4px (the first build of this change)    2 red -> D, WRAPPED only
+       b5  min-height:0 + padding:2px (a "tighter" pill)            8 red -> E + D + §90's 44px
+       b6  pointer-events:none (the §82 drawn-labelled-inert shape) 22 red -> E + G + 14 of §90's
+       b7  padding:30px 11px (the "make the target bigger" edit)   11 red -> D + F + 3 of §90's
+       b8  background:transparent, the border kept                  4 red -> A
+     Row F is a CONTROL and so is G: a boundary is cheap to buy by making the control bigger
+     until it overlaps the destructive one (§87 row D's lesson), and cheap to buy by breaking the
+     gesture it exists to carry. F goes red at 320 ALONE under b7, because 320 is the only width
+     where the pill's x-span and a surviving `Remove`'s cross at all -- stated rather than hidden.
+     **Three of these rows were findings about my own ASSERTIONS rather than about the app, and
+     all three are the same family: a sample is only as good as the REGION it comes from.**
+     (a) Row F's first draft swept from the pill's top to `Remove`'s BOTTOM, so the band contained
+     `Remove` itself and it reported `danger=true` on a build where the two boxes are 12.5px
+     apart -- §89's gap row's mistake exactly, a sweep whose endpoint is the thing it asks about.
+     (b) The surround clip was the sentence's own box, and in the WRAPPED state the pill sits on a
+     second flex line INSIDE that box's vertical extent, so the boundary was measured against its
+     own fill (`fill 1:1`, `border 4.85:1`); it is derived from where the pill actually is now.
+     (c) Both grounds took the clip's LIGHTEST pixel, and break 3 failed ZERO rows twice because
+     of it -- at `border-radius:999px` the corner radius is 22px, so no practical inset clears the
+     corners and 122 of 14,382 pixels were sheet; a maximum picks exactly those. Both grounds are
+     the region's MODE now, which is stricter as well as right (the border reads 4.03:1 against
+     rgb(218,218,214) where the maximum said 4.48 against rgb(230,229,225)). */
+  if (want(92)) {
+    const err92 = [];
+    /* Anchored to TODAY in the BROWSER's zone, never Node's (the 2026-12-20 lesson). */
+    const todayNY92 = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York',
+      year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    const [Y92, M92, D92] = todayNY92.split('-').map(Number);
+    let off92 = 0;
+    for (let i = 0; i < 12; i++) {
+      const d = new Date(Date.UTC(Y92, M92 - 1, D92 + i));
+      if (d.getUTCMonth() === M92 - 1 && d.getUTCDate() > 2) { off92 = i; break; }
+    }
+    const DAY92 = new Date(Date.UTC(Y92, M92 - 1, D92 + off92)).toISOString().slice(0, 10);
+    /* The second row is a plain hand-typed one, so row F can ask whether the pill's new width
+       reaches a SURVIVOR's destructive control. `longName` is the wrapped state: a differential
+       she renamed, which is hers to rename and is what moves the control to x 18. */
+    const mk92 = (longName) => {
+      const s = { ...SEEDED_STATE, baseRate: 62,
+        shifts: { [DAY92]: [
+          { id: 9201, shiftType: 'night', hours: 12, bonusType: 'none', customBonus: 0,
+            isOvertime: false, start: '19:00', icsUid: 'feed-pill-92@nursegrid', templateId: 'tpl-92' },
+          { id: 9202, shiftType: 'base', hours: 8, bonusType: 'none', customBonus: 0, isOvertime: false },
+        ] } };
+      if (longName) s.differentials = { night: { name: 'Night shift differential premium',
+        amount: 10, type: 'flat', active: true } };
+      return s;
+    };
+
+    const open92 = async (w, h, longName) => {
+      const cx = await browser.newContext({ ...devices['iPhone 13'], viewport: { width: w, height: h },
+        timezoneId: 'America/New_York' });
+      const pg = await cx.newPage();
+      if (STEP_TIMEOUT) { pg.setDefaultTimeout(STEP_TIMEOUT); pg.setDefaultNavigationTimeout(30000); }
+      pg.on('pageerror', (e) => err92.push(e.message));
+      await pg.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+        [STORAGE_KEY, mk92(longName)]);
+      await pg.goto(url, { waitUntil: 'domcontentloaded' });
+      const up = await pg.waitForSelector('.avatar', { timeout: 20000 }).then(() => true).catch(() => false);
+      if (!up) return { cx, pg, ok: false };
+      const hit = await pg.evaluate((d) => { const c = document.querySelector(`.cell[data-date="${d}"]`);
+        if (!c) return false; c.click(); return true; }, DAY92);
+      if (!hit) return { cx, pg, ok: false };
+      /* Swallowed through a boolean so a break that removes a control fails its own row instead
+         of aborting the run on a 30s locator timeout (§50, §51, §80, §81, §84, §86, §89, §90). */
+      const seen = await pg.waitForSelector('.sheet.sheet-col .preview', { timeout: 8000 })
+        .then(() => true).catch(() => false);
+      /* `.sheet` animates up from translateY(40px) over .26s, so a geometry read taken the moment
+         `.preview` exists is 40px low (§68, §69, §75, §77, §80, §81, §84, §89, §90). */
+      if (seen) await pg.waitForTimeout(350);
+      return { cx, pg, ok: seen };
+    };
+    /* Removes the i-th surviving row. Returns false rather than throwing. */
+    const tapRemove92 = (pg, i) => pg.evaluate((j) => {
+      const sh = document.querySelector('.sheet.sheet-col');
+      if (!sh) return false;
+      const rows = [...sh.querySelectorAll('.sheet-scroll .row-item')].filter((r) => !r.closest('.sheet-h'));
+      const b = rows[j] && rows[j].querySelector('.danger-link');
+      if (!b) return false;
+      b.click(); return true;
+    }, i);
+    const read92 = (pg) => pg.evaluate(() => {
+      const sh = document.querySelector('.sheet.sheet-col');
+      if (!sh) return null;
+      const u = sh.querySelector('.undo-row');
+      const link = u && u.querySelector('.undo-link');
+      const t = u && u.querySelector('.undo-t');
+      const rows = [...sh.querySelectorAll('.sheet-scroll .row-item')].filter((r) => !r.closest('.sheet-h'));
+      if (!u || !link || !t) return { present: false, rows: rows.length };
+      const B = (n) => { const b = n.getBoundingClientRect();
+        return { t: +b.top.toFixed(1), b: +b.bottom.toFixed(1), l: +b.left.toFixed(1), r: +b.right.toFixed(1),
+          w: +b.width.toFixed(1), h: +b.height.toFixed(1), cx: Math.round(b.left + b.width / 2),
+          cy: Math.round(b.top + b.height / 2) }; };
+      const cls = (x, y) => { const el = document.elementFromPoint(Math.round(x), Math.round(y));
+        if (!el) return 'null';
+        return (typeof el.className === 'string' && el.className) ? el.className.split(' ')[0] : el.tagName; };
+      const cs = getComputedStyle(link);
+      const ub = B(link);
+      /* The INTERIOR, never the box inclusive of its edges: a 57.0px box measures 56.5 on another
+         build, so a boundary pixel rounds out and a strict equality fails a correct page (§89's
+         gap row made exactly this mistake; §90 break 8b measured it here). */
+      const own = []; for (let x = Math.ceil(ub.l) + 1; x <= Math.floor(ub.r) - 1; x++) own.push(cls(x, ub.cy));
+      /* The band between the pill and the nearest surviving `Remove`, swept where their x-spans
+         cross -- the §89/§90 seam question, re-asked because the pill is WIDER than the bare word
+         was (49 -> 57px at both widths, so the crossing with `Remove` grows 18.2 -> 30.6 at 320). */
+      const rm = rows[0] && rows[0].querySelector('.danger-link');
+      const rb = rm ? B(rm) : null;
+      let band = [];
+      if (rb) { const x0 = Math.max(ub.l, rb.l), x1 = Math.min(ub.r, rb.r);
+        if (x1 > x0) { const mx = (x0 + x1) / 2;
+          /* The RECOVERY control's own box, never down into the destructive one's -- the first
+             draft swept to `rb.b` and therefore included `Remove` itself, so it reported
+             `danger=true` on a build where the two boxes are 12.5px apart (§90 row D's question,
+             asked wrong). */
+          for (let y = Math.round(ub.t); y <= Math.round(ub.b); y++) band.push(cls(mx, y)); } }
+      return { present: true, rows: rows.length,
+        rowBox: B(u), box: ub, textBox: B(t),
+        hit: cls(ub.cx, ub.cy), owns: own.filter((c) => c === 'undo-link').length, span: own.length,
+        borderStyle: cs.borderTopStyle, borderWidth: +parseFloat(cs.borderTopWidth).toFixed(1),
+        borderColor: cs.borderTopColor, radius: Math.round(parseFloat(cs.borderTopLeftRadius)),
+        bg: cs.backgroundColor, color: cs.color, textColor: getComputedStyle(t).color,
+        scrollH: sh.querySelector('.sheet-scroll').scrollHeight,
+        /* Inside the pill, INSET past its border and its rounded corners -- and that inset is a
+           finding rather than care, because break 3 (a dark fill) failed ZERO rows without it:
+           the sampler takes the clip's LIGHTEST pixel, and at radius 999 the sheet shows through
+           the corners of the pill's own box, so a pill filled with `--sage-ink` still reported a
+           ground of rgb(230,229,226) and an ink of 7.53:1. The ground has to come from pixels the
+           fill actually paints. */
+        clipL: { x: Math.round(ub.l) + 5, y: Math.round(ub.t) + 5,
+          width: Math.max(8, Math.round(ub.w) - 10), height: Math.max(8, Math.round(ub.h) - 10) },
+        /* The SURROUND, derived so it can never contain a pill pixel -- which the first draft's
+           did, and flatteringly: in the WRAPPED state the sentence's box spans the full row and
+           the pill sits on a second flex line INSIDE that box's vertical extent, so the lightest
+           pixel in it was the pill's own fill and the boundary was being measured against itself
+           (`fill 1:1`, `border 4.85:1`). Two cases, chosen by where the pill actually is rather
+           than by a flag: on one line it is entirely right of the sentence, so the sentence's own
+           box is clean; wrapped, the strip from the sentence's top down to the pill's top is. */
+        clipSur: (ub.l >= B(t).r)
+          ? { x: Math.round(B(t).l), y: Math.round(B(t).t),
+              width: Math.max(8, Math.round(Math.min(B(t).r, ub.l) - B(t).l)),
+              height: Math.max(8, Math.round(B(t).h)) }
+          : { x: Math.round(B(t).l), y: Math.ceil(B(t).t),
+              width: Math.max(8, Math.round(B(t).w)),
+              height: Math.max(8, Math.floor(ub.t) - Math.ceil(B(t).t)) },
+        bandHasDanger: band.some((c) => c === 'danger-link'), bandLen: band.length,
+        xCross: rb ? +Math.max(0, Math.min(ub.r, rb.r) - Math.max(ub.l, rb.l)).toFixed(1) : null,
+        vGap: rb ? +(rb.t - ub.b).toFixed(1) : null };
+    });
+    /* One sampler, two clips, real rendered pixels -- `backdrop-filter` is invisible to
+       `getComputedStyle` and the scrim is a SIBLING, so a DOM composite reads the declared cream
+       and was measured failing ZERO rows against a wrong ink (§90 break 8b). */
+    const ratios92 = async (pg, m) => {
+      const sL = await pg.screenshot({ clip: m.clipL });
+      const sT = await pg.screenshot({ clip: m.clipSur });
+      return pg.evaluate(async ([dL, dT, fgInk, fgText, bdc]) => {
+        /* The region's MODE, never its lightest pixel, and that is break 3's second finding: at
+           `border-radius:999px` the corner radius is 22px on a 57x44 box, so NO practical inset
+           clears the corners -- a pill filled with `--sage-ink` still held 122 sheet pixels out of
+           14,382, and a maximum picks exactly those. The most common colour in a region is what
+           that region IS; it excludes the glyphs and the corner bleed in one step. */
+        const ground = async (d) => {
+          const img = new Image(); img.src = 'data:image/png;base64,' + d;
+          await img.decode();
+          const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+          const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+          const px = g.getImageData(0, 0, c.width, c.height).data;
+          const f = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+          const lum = (r, gg, b) => 0.2126 * f(r) + 0.7152 * f(gg) + 0.0722 * f(b);
+          const tally = new Map();
+          for (let i = 0; i < px.length; i += 4) { const k = px[i] + ',' + px[i + 1] + ',' + px[i + 2];
+            tally.set(k, (tally.get(k) || 0) + 1); }
+          let bk = null, bn = -1;
+          for (const [k, n] of tally) { if (n > bn) { bn = n; bk = k; } }
+          const bc = bk.split(',').map(Number);
+          return { n: px.length / 4, rgb: bc, L: lum(bc[0], bc[1], bc[2]), lum, share: bn / (px.length / 4) };
+        };
+        const pill = await ground(dL), sheet = await ground(dT);
+        const ofStr = (sv) => { const q = String(sv).match(/[\d.]+/g) || [0, 0, 0];
+          return sheet.lum(Number(q[0]), Number(q[1]), Number(q[2])); };
+        const R = (a, b) => +(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05))).toFixed(2);
+        return { px: Math.min(pill.n, sheet.n), pillRgb: pill.rgb, sheetRgb: sheet.rgb,
+          pillL: +pill.L.toFixed(5), sheetL: +sheet.L.toFixed(5),
+          /* The boundary against what surrounds it (WCAG 1.4.11, 3:1), the ink against the fill
+             it is now drawn on (AA, 4.5:1), and the FILL against the surround -- which is stated
+             rather than asserted, because 1.23:1 is the measurement that makes the border
+             load-bearing. */
+          border: R(ofStr(bdc), sheet.L), ink: R(ofStr(fgInk), pill.L),
+          fill: R(pill.L, sheet.L), text: R(ofStr(fgText), sheet.L) };
+      }, [sL.toString('base64'), sT.toString('base64'), m.color, m.textColor, m.borderColor]);
+    };
+
+    for (const [w, h] of [[320, 568], [390, 664]]) {
+      /* A fresh page per state: the taps below destroy what they are about (§89, §90). */
+      for (const longName of [false, true]) {
+        const tag = `${w}${longName ? '/wrapped' : ''}`;
+        const s = await open92(w, h, longName);
+        if (!s.ok) { ok(`92 pill@${tag}: the day sheet opens`, false, 'sheet never mounted'); await s.cx.close(); continue; }
+        const removed = await tapRemove92(s.pg, 0);
+        await s.pg.waitForTimeout(250);
+        const m = await read92(s.pg);
+        if (!removed || !m || !m.present) {
+          ok(`92 pill@${tag}: a removal leaves the undo line on screen`, false,
+            `removed=${removed} present=${m && m.present}`);
+          await s.cx.close(); continue;
+        }
+        /* (E) FLOOR: drawn, 44px, and takes its OWN tap at its own centre -- never merely
+           present. §87 break 5's vacuity door: `querySelector` finds a `display:none` control and
+           `innerText` reads its words while nothing is on screen, and §86 break 12's: `.count()`
+           guards presence, not actionability. */
+        ok(`92 pill@${tag}: FLOOR — the control is drawn, still 44px, and takes its own tap (${m.box.w}x${m.box.h}, hit=${m.hit})`,
+          m.hit === 'undo-link' && m.box.h >= 44 && m.box.w >= 44 && m.span >= 40 && m.owns === m.span,
+          `hit=${m.hit} ${m.box.w}x${m.box.h} owns ${m.owns}/${m.span}`);
+        /* (A) It carries a boundary AND a fill. Two clauses because they do different jobs: the
+           border is what makes the edge visible (row B), the fill is what makes it read as a
+           button rather than a bordered label. */
+        ok(`92 pill@${tag}: the way back is bounded — ${m.borderWidth}px ${m.borderStyle}, radius ${m.radius}, fill ${m.bg}`,
+          m.borderStyle === 'solid' && m.borderWidth >= 1 && m.radius >= 8
+          && m.bg !== 'rgba(0, 0, 0, 0)' && m.bg !== 'transparent',
+          `${m.borderWidth}px ${m.borderStyle} r${m.radius} bg=${m.bg}`);
+        const cr = await ratios92(s.pg, m);
+        /* (B) The HEADLINE, off real rendered pixels: a control's boundary needs 3:1 against
+           what surrounds it (WCAG 1.4.11). The fill's own ratio rides in the message because it
+           is the measurement that makes the border load-bearing rather than decorative. */
+        ok(`92 pill@${tag}: the boundary clears 3:1 on the pixels she sees — ${cr.border}:1 against rgb(${cr.sheetRgb}) (the fill alone is ${cr.fill}:1)`,
+          cr.px > 300 && cr.sheetL > 0.5 && cr.border >= 3,
+          `px=${cr.px} border ${cr.border}:1 fill ${cr.fill}:1 sheet=${JSON.stringify(cr.sheetRgb)}`);
+        /* (C) The fill changed the ground under the word, so the ink is re-asked against the
+           pill rather than against the sheet. */
+        ok(`92 pill@${tag}: the ink still clears AA on its new ground — ${cr.ink}:1 on rgb(${cr.pillRgb})`,
+          cr.pillL > 0.5 && cr.ink >= 4.5,
+          `ink ${cr.ink}:1 pill=${JSON.stringify(cr.pillRgb)}`);
+        /* (D) ZERO height cost, and the WRAPPED states are the only ones that can fail it: the
+           box is 44px tall in both builds, so only the LAYOUT box (44 minus twice the vertical
+           margin) moves, and on a single line the row's 40px min-height absorbs it. Break 4 is
+           the first build of this change and reds this at 59/43 against 56/40. */
+        const wantRow = longName ? (w === 320 ? 56 : 40) : 40;
+        ok(`92 pill@${tag}: the boundary costs no height — row ${m.rowBox.h}px, scroll content ${m.scrollH}`,
+          m.rowBox.h === wantRow, `row ${m.rowBox.h} (want ${wantRow}) scrollH ${m.scrollH}`);
+        /* (F) CONTROL: a boundary is cheap to buy by growing the control until it reaches the
+           destructive one. The pill is 8px wider than the word was, so the crossing with a
+           surviving `Remove` grows 18.2 -> 30.6px at 320 -- and the vertical gap is what keeps
+           that harmless. Swept, not reasoned about (§89's lesson). */
+        ok(`92 pill@${tag}: CONTROL — the pill's box never reaches a surviving Remove (cross ${m.xCross}px, gap ${m.vGap}px)`,
+          m.vGap !== null && m.vGap > 0 && (m.bandLen > 0 ? m.bandHasDanger === false : true),
+          `cross=${m.xCross} gap=${m.vGap} band=${m.bandLen} danger=${m.bandHasDanger}`);
+        /* (G) CONTROL: a real gesture at the pill's own centre still does the one thing this
+           control exists for. A boundary that breaks the tap is worse than no boundary. */
+        await s.pg.mouse.click(m.box.cx, m.box.cy);
+        await s.pg.waitForTimeout(300);
+        const back = await read92(s.pg);
+        ok(`92 pill@${tag}: CONTROL — a real tap on the pill still puts the row back`,
+          back && back.present === false && back.rows === 2,
+          `present=${back && back.present} rows=${back && back.rows}`);
+        await s.cx.close();
+      }
+    }
+    ok('92 pill: no page errors across section 92', err92.length === 0, err92[0] || '');
+  }
+
 
 
 
@@ -17419,8 +17766,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 90 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 90,
+    ok('roll-call: a full run means all 91 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 91,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58
