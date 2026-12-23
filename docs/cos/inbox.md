@@ -7,6 +7,20 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-23b · nightly · **The fix was the variant the previous build had declined, and the
+  refusal's reason was right about a different mechanism than the one available.** §92 refused
+  "put the control first" because the undo row is `role="status"` and a screen reader would hear
+  the offer before hearing what happened — true of DOM order, and `order:-1` is PAINT order, so
+  the refusal never covered the dose that was on the table (eval 6 vs predicted 7; `Undo` now at
+  x18 in all four states, `xCross` 18.6 → 0 at 320, the fill no longer clipping the sentence).
+  The measurement lesson is this loop's own rule read back at it: §92's overshoot row swept one x
+  down the pill's CENTRE and passed, while a real click 12px below its RIGHT edge hit
+  `danger-link`. **For Pat only as a priority call, nothing to decide today**: the eval found a
+  PRE-EXISTING P2 in §90's restore path — undoing two removals with the top pill first transposes
+  her two rows and the transposition persists (display-only, no figure moves, no shift lost) — and
+  it is filed rather than patched because it is the restore path for saved shifts. It also said,
+  for the fourth time in six nights, that what she actually wants is to know which pickup pays
+  most, which is Invariant 3's session and not the nightly's. → park: no decision needed today.
 - 2026-12-23 · nightly · **A dose that made a control bigger moved its centre into the destructive
   column, and only a real gesture saw it.** §92 gave the undo control a visible boundary (eval 8
   vs predicted 7, the affordance half of a pool item closed). The pill is 8px wider than the bare
