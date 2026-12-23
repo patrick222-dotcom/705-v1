@@ -767,13 +767,26 @@
      3 of border is the same 44, and the vertical margin stays -14 so the LAYOUT box stays 16px and a
      wrapped row does not grow either (the first build moved it to -12.5 and cost 3px there) -- and
      the horizontal margin drops 8 -> 4, so the hit area no longer
-     begins on the sentence's last glyph. What this does NOT fix is the x-jump: the pill still
-     follows the sentence, so it is at x 207.3-264.2 on a default row and x 18-75 when a long
-     differential name wraps the line, at both widths. Both doses that would pin it are refused on measurements,
+     begins on the sentence's last glyph.
+     **The 5px of side padding is a measured constraint, not a taste**, and the blind eval of the
+     first build is what set it: at 11px the pill is 57 wide and its CENTRE lands at x 236, inside
+     the surviving row's `Remove` column, which begins at 233.6 at 320 -- so a real tap 12px below
+     the RECOVERY control emptied the day, where on the previous build the same overshoot hit
+     `Edit` and opened the editor. The band 12px down belongs to `Remove`'s own 14px upward bleed
+     either way; what the wider pill moved was WHICH control it belongs to, which is §89's lesson
+     arriving by width rather than by gap. At 5px the pill is 44.9 wide -- still over the 44px
+     target floor -- and its centre is 230, clearing that column by 3.6px, and the overshoot opens
+     the editor again. The two doses that would clear it OUTRIGHT are refused on measurements:
+     trimming `Remove`'s upward bleed takes the destructive control under 44px (§87 row D, §89
+     row E), and more space below the pill breaks the slot-hold §90/§91 rows Q and Q2 pin.
+     What this does NOT fix is the x-jump: the pill still
+     follows the sentence, so it is at x 207.3-252.2 on a default row and x 18-63 when a long
+     differential name wraps the line, at both widths -- and its RIGHT portion still overlaps the
+     destructive column at 320, so that item is now a SAFETY item rather than a muscle-memory one. Both doses that would pin it are refused on measurements,
      not on taste -- a right edge is §89's seam re-created in the destructive column, and a line of
      its own grows the slot 40 -> 56px and slides every row below it, which is the hazard §90's
      own eval measured. Pinned by tests/smoke.mjs section 92. */
-  .undo-link{color:var(--sage-ink);font-weight:700;font-size:12.5px;background:var(--sage-soft);border:1.5px solid var(--sage);border-radius:999px;padding:12.5px 11px;margin:-14px -4px;min-height:44px;display:inline-flex;align-items:center;flex:0 0 auto}
+  .undo-link{color:var(--sage-ink);font-weight:700;font-size:12.5px;background:var(--sage-soft);border:1.5px solid var(--sage);border-radius:999px;padding:12.5px 5px;margin:-14px -4px;min-height:44px;display:inline-flex;align-items:center;flex:0 0 auto}
 
   /* swap matching: count badge on entry points + suggestion/plan cards */
   .count-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--danger);color:#fff;font-size:10.5px;font-weight:700;line-height:1;margin-left:6px;vertical-align:middle}

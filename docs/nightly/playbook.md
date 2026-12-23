@@ -110,6 +110,9 @@ the goals, the schedule, or the first five minutes. Gate-hardening, test-only an
   banner, equal cells by `aspect-ratio`. (2026-12-13b, 2026-12-13, 2026-12-12)
 - When an existing FLOOR fires, it is telling you what your change cost a neighbour: raise it or
   move its question, never re-base it to zero — §75's `>=2` became `===4`. (2026-12-17b, 2026-12-14)
+- A pixel or pointer sample is only as good as its REGION: sweep the SUBJECT's own box and no
+  further, and take a region's MODE, never its lightest pixel — a sweep into `Remove` accused a
+  clean build, and 122 sheet pixels through a 22px radius cleared AA on a pill filled with its own ink. (2026-12-23, 12-21b)
 - Price the top idea's DOSE and RE-DRIVE its headline claim; if defending the copy needs a paragraph
   about a control that does something else, that control IS the item — then price the FIGURE under
   it, because a definite voice or a committing control promotes its filed errors (33%, P2→P1, math untouched). (2026-12-18, 12-16b, 12-20b, 12-21)

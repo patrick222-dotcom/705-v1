@@ -16700,18 +16700,17 @@ const run = async () => {
              control over the pill. The sentence's clip doubles as the pill's SURROUND, which is
              what §92's boundary row needs and what a sliver beside the pill is too narrow to
              give honestly (4px at 320). */
-          clipT: (() => { const tb = u.querySelector('.undo-t').getBoundingClientRect();
-            const lb = link.getBoundingClientRect();
-            /* Derived so it can never contain a pill pixel: on one line the pill is entirely
-               right of the sentence, wrapped it sits inside the sentence box's vertical extent
-               and only the strip above it is clean. §92 measured the flattering version. */
-            return (lb.left >= tb.right)
-              ? { x: Math.round(tb.left), y: Math.round(tb.top),
-                  width: Math.max(8, Math.round(Math.min(tb.right, lb.left) - tb.left)),
-                  height: Math.max(8, Math.round(tb.height)) }
-              : { x: Math.round(tb.left), y: Math.ceil(tb.top),
-                  width: Math.max(8, Math.round(tb.width)),
-                  height: Math.max(8, Math.floor(lb.top) - Math.ceil(tb.top)) }; })(),
+          /* The sheet behind this line, taken from the empty strip to the RIGHT of the pill,
+             inside the row's own box: the pill is last on its flex line in every state and
+             `.undo-row` paints no background, so that strip is sheet and nothing else, at least
+             42x40 of it, and font metrics cannot move it. Two earlier derivations were wrong --
+             the sentence's own box holds the pill when the line wraps, and the strip above the
+             pill is thin enough that CI read its mode as the sentence's INK (§92's own story). */
+          clipT: (() => { const lb = link.getBoundingClientRect();
+            const rb = u.getBoundingClientRect();
+            const x0 = Math.ceil(lb.right) + 4, x1 = Math.floor(rb.right);
+            const y0 = Math.ceil(Math.max(lb.top, rb.top)), y1 = Math.floor(Math.min(lb.bottom, rb.bottom));
+            return { x: x0, y: y0, width: Math.max(8, x1 - x0), height: Math.max(8, y1 - y0) }; })(),
           /* INSET past the border and the rounded corners, so the ground is a pixel the fill
              really paints -- §92 break 3 measured the un-inset version reading the sheet through
              the corners and clearing AA on a pill filled with the ink's own colour. */
@@ -17382,10 +17381,16 @@ const run = async () => {
        b2  border-color: var(--line) ("match the quiet lines")      4 red -> B, at 1.11:1
        b3  background: var(--sage-ink) (a dark fill)                6 red -> C + §90 row L
        b4  margin: -12.5px -4px (the first build of this change)    2 red -> D, WRAPPED only
-       b5  min-height:0 + padding:2px (a "tighter" pill)            8 red -> E + D + §90's 44px
+       b5  min-height:0 + padding:2px (a "tighter" pill)           12 red -> E + D + §90's 44px
        b6  pointer-events:none (the §82 drawn-labelled-inert shape) 22 red -> E + G + 14 of §90's
        b7  padding:30px 11px (the "make the target bigger" edit)   11 red -> D + F + 3 of §90's
        b8  background:transparent, the border kept                  4 red -> A
+       b9  padding:12.5px 11px (this build's OWN first version)      2 red -> H at 320 ALONE, + B,
+                                                                   whose surround floor sees the
+                                                                   wider pill leave 29px of sheet
+     Row H exists because the blind eval of that first version measured what it cost: a real click
+     12px below the RECOVERY control emptied the day at 320, where the build before §92 hit `Edit`
+     and opened the editor.
      Row F is a CONTROL and so is G: a boundary is cheap to buy by making the control bigger
      until it overlaps the destructive one (§87 row D's lesson), and cheap to buy by breaking the
      gesture it exists to carry. F goes red at 320 ALONE under b7, because 320 is the only width
@@ -17402,7 +17407,18 @@ const run = async () => {
      of it -- at `border-radius:999px` the corner radius is 22px, so no practical inset clears the
      corners and 122 of 14,382 pixels were sheet; a maximum picks exactly those. Both grounds are
      the region's MODE now, which is stricter as well as right (the border reads 4.03:1 against
-     rgb(218,218,214) where the maximum said 4.48 against rgb(230,229,225)). */
+     rgb(218,218,214) where the maximum said 4.48 against rgb(230,229,225)).
+     (d) And the surround's SECOND derivation -- the strip from the sentence's top down to the
+     pill's top -- **failed a correct page on CI**, which is the one direction local runs cannot
+     see: that strip is 9px here and thinner on the runner, and an 8px floor over a 16px line of
+     text is mostly GLYPH, so its mode came back rgb(86,82,72) (the sentence's own ink) and the
+     row reported `border 1.38:1` at 390/wrapped against a build whose border is 4.03:1. The
+     2026-12-14b rule in a row of my own: a verdict that is a coin flip on font metrics is not a
+     guard. The surround is now the empty strip to the RIGHT of the pill inside the row's box --
+     the pill is last on its flex line in every state and `.undo-row` paints no background, so
+     that strip is sheet and nothing else, 41x39 at its smallest and identical at both widths and
+     in both wrap states -- with a 30x25 floor on it, because a region that silently shrinks
+     samples glyph and hands back a ratio for the wrong reason. */
   if (want(92)) {
     const err92 = [];
     /* Anchored to TODAY in the BROWSER's zone, never Node's (the 2026-12-20 lesson). */
@@ -17511,23 +17527,38 @@ const run = async () => {
            fill actually paints. */
         clipL: { x: Math.round(ub.l) + 5, y: Math.round(ub.t) + 5,
           width: Math.max(8, Math.round(ub.w) - 10), height: Math.max(8, Math.round(ub.h) - 10) },
-        /* The SURROUND, derived so it can never contain a pill pixel -- which the first draft's
-           did, and flatteringly: in the WRAPPED state the sentence's box spans the full row and
-           the pill sits on a second flex line INSIDE that box's vertical extent, so the lightest
-           pixel in it was the pill's own fill and the boundary was being measured against itself
-           (`fill 1:1`, `border 4.85:1`). Two cases, chosen by where the pill actually is rather
-           than by a flag: on one line it is entirely right of the sentence, so the sentence's own
-           box is clean; wrapped, the strip from the sentence's top down to the pill's top is. */
-        clipSur: (ub.l >= B(t).r)
-          ? { x: Math.round(B(t).l), y: Math.round(B(t).t),
-              width: Math.max(8, Math.round(Math.min(B(t).r, ub.l) - B(t).l)),
-              height: Math.max(8, Math.round(B(t).h)) }
-          : { x: Math.round(B(t).l), y: Math.ceil(B(t).t),
-              width: Math.max(8, Math.round(B(t).w)),
-              height: Math.max(8, Math.floor(ub.t) - Math.ceil(B(t).t)) },
+        /* The SURROUND: the empty strip to the RIGHT of the pill, inside the row's own box. The
+           pill is the last thing on its flex line in every state, and `.undo-row` paints no
+           background of its own, so that strip is the sheet and nothing else -- 42x40 at its
+           smallest, in all four states, and it cannot be moved by font metrics.
+           TWO earlier derivations were wrong, in both directions. The sentence's own box is
+           contaminated: WRAPPED, the pill sits on a second flex line INSIDE that box's vertical
+           extent, so the boundary was measured against its own fill (`fill 1:1`, `border
+           4.85:1`). The strip from the sentence's top down to the pill's top is 9px locally and
+           CI measured it thinner still -- an 8px floor over a 16px line of text is mostly GLYPH,
+           so the mode came back rgb(86,82,72), the sentence's ink, and the row failed a correct
+           page at 390/wrapped with `border 1.38:1`. That is the 2026-12-14b rule arriving in a
+           row of my own: a verdict that is a coin flip on font metrics is not a guard. */
+        clipSur: (() => { const rb2 = B(u);
+          const x0 = Math.ceil(ub.r) + 4, x1 = Math.floor(rb2.r);
+          const y0 = Math.ceil(Math.max(ub.t, rb2.t)), y1 = Math.floor(Math.min(ub.b, rb2.b));
+          return { x: x0, y: y0, width: Math.max(8, x1 - x0), height: Math.max(8, y1 - y0) }; })(),
+        /* Reported so the region is asserted rather than assumed: a surround that silently shrank
+           would sample glyph and hand back a ratio for the wrong reason -- which is exactly what
+           CI measured on the first derivation. */
+        surW: Math.floor(B(u).r) - (Math.ceil(ub.r) + 4),
+        surH: Math.floor(Math.min(ub.b, B(u).b)) - Math.ceil(Math.max(ub.t, B(u).t)),
         bandHasDanger: band.some((c) => c === 'danger-link'), bandLen: band.length,
         xCross: rb ? +Math.max(0, Math.min(ub.r, rb.r) - Math.max(ub.l, rb.l)).toFixed(1) : null,
-        vGap: rb ? +(rb.t - ub.b).toFixed(1) : null };
+        vGap: rb ? +(rb.t - ub.b).toFixed(1) : null,
+        /* What a thumb that OVERSHOOTS the recovery control lands on: straight down from its own
+           centre, past the 12px of real separation, into the next row's 14px upward bleed. The
+           separation is clear either way -- the question this answers is which control the bleed
+           below it belongs to, and the first build of §92 moved that from `Edit` to `Remove` by
+           widening the pill 49 -> 57px and pushing its centre from x 228 to x 236, past the
+           destructive column's own left edge at 233.6. */
+        belowCentre: [2, 6, 10, 12, 14, 16, 18, 20].map((dy) => cls(ub.cx, ub.b + dy)),
+        centreClear: rb ? +(rb.l - ub.cx).toFixed(1) : null };
     });
     /* One sampler, two clips, real rendered pixels -- `backdrop-filter` is invisible to
        `getComputedStyle` and the scrim is a SIBLING, so a DOM composite reads the declared cream
@@ -17604,9 +17635,9 @@ const run = async () => {
         /* (B) The HEADLINE, off real rendered pixels: a control's boundary needs 3:1 against
            what surrounds it (WCAG 1.4.11). The fill's own ratio rides in the message because it
            is the measurement that makes the border load-bearing rather than decorative. */
-        ok(`92 pill@${tag}: the boundary clears 3:1 on the pixels she sees — ${cr.border}:1 against rgb(${cr.sheetRgb}) (the fill alone is ${cr.fill}:1)`,
-          cr.px > 300 && cr.sheetL > 0.5 && cr.border >= 3,
-          `px=${cr.px} border ${cr.border}:1 fill ${cr.fill}:1 sheet=${JSON.stringify(cr.sheetRgb)}`);
+        ok(`92 pill@${tag}: the boundary clears 3:1 on the pixels she sees — ${cr.border}:1 against rgb(${cr.sheetRgb}) (the fill alone is ${cr.fill}:1, surround ${m.surW}x${m.surH})`,
+          cr.px > 300 && cr.sheetL > 0.5 && m.surW >= 30 && m.surH >= 25 && cr.border >= 3,
+          `px=${cr.px} border ${cr.border}:1 fill ${cr.fill}:1 sheet=${JSON.stringify(cr.sheetRgb)} surround ${m.surW}x${m.surH}`);
         /* (C) The fill changed the ground under the word, so the ink is re-asked against the
            pill rather than against the sheet. */
         ok(`92 pill@${tag}: the ink still clears AA on its new ground — ${cr.ink}:1 on rgb(${cr.pillRgb})`,
@@ -17626,6 +17657,18 @@ const run = async () => {
         ok(`92 pill@${tag}: CONTROL — the pill's box never reaches a surviving Remove (cross ${m.xCross}px, gap ${m.vGap}px)`,
           m.vGap !== null && m.vGap > 0 && (m.bandLen > 0 ? m.bandHasDanger === false : true),
           `cross=${m.xCross} gap=${m.vGap} band=${m.bandLen} danger=${m.bandHasDanger}`);
+        /* (H) The HAZARD the blind eval of this build's first version measured, and the reason
+           the pill is 5px-padded rather than 11px-padded. A thumb that overshoots the RECOVERY
+           control goes straight down from its centre, and 12px down is `Remove`'s own 14px upward
+           bleed on either build -- so this is not about the separation, which is clear, but about
+           which control that bleed belongs to. At 11px the pill's centre sat at x 236, inside the
+           destructive column that begins at 233.6 at 320, and a real click 12px low EMPTIED THE
+           DAY; on the build before §92 the same overshoot hit `Edit` and opened the editor. The
+           row asserts the benign outcome back: nothing in the 2-20px band below the pill's centre
+           may be a destructive control, at either width. */
+        ok(`92 pill@${tag}: an overshoot below the way back never lands on a destructive control (centre clears Remove by ${m.centreClear}px)`,
+          m.belowCentre.every((c) => c !== 'danger-link'),
+          `clear=${m.centreClear} below=${JSON.stringify(m.belowCentre)}`);
         /* (G) CONTROL: a real gesture at the pill's own centre still does the one thing this
            control exists for. A boundary that breaks the tap is worse than no boundary. */
         await s.pg.mouse.click(m.box.cx, m.box.cy);
