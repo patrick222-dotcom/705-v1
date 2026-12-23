@@ -203,10 +203,21 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   a 7:00 AM Saturday), because saying "this is priced too high" means naming the lower figure.
   That is unchanged and deliberate.
 
-- [ ] **The import stepper can mark a synced shift as overtime** — swap-savvy-sam · on "only the
-  shifts I mark as overtime", a picked-up shift from the feed can never be marked · V4/C3/E3 = 4 ·
-  added 2026-12-09 (12-04 persona pass). Check first: marking sets a field the pay math reads, so
-  confirm the nightly only offers a choice the Settings flow already offers.
+- [ ] **The way back is a 276x40 line of which only 45x44 does anything** — per-diem-priya · the
+  sentence `.undo-t` is **231x16 at 320** against the pill's ~1,555px² of effective area, so the
+  dead text is **2.4x** the live control, and a real `mouse.click` at the sentence's centre
+  (182,176 at 320; 217,184 at 390) does **nothing** — `elementFromPoint` returns `SPAN.undo-t`,
+  and so does the 4px gutter beside the pill · V3/C5/E2 = 7.5 · added 2026-12-23b (blind eval of
+  §93, measured). This is the shape of the complaint that got the shift ROW itself made tappable
+  (§72b: *"I tapped the shift row itself first and nothing happened at all"*), on the one control
+  in this app that exists to repair a mistake. §89's ruling favours it — a recovery action is the
+  one that SHOULD win a wide band — but note before building: the row is `role="status"`, so a
+  handler on it must not make the announcement read as a control, and the pill's own `onClick`
+  already calls `stopPropagation`, so a row handler needs the double-fire checked rather than
+  assumed. Two smaller eval findings ride with it: a hurried double tap on the pill lands tap 2 on
+  the RESTORED row's colour dot and flips the sheet into `Edit a shift` (benign, measured at all
+  four configs), and nothing in the undo line aligns with the cards — the pill starts at x18 and
+  the sentence at x67 where the row cards start at x22 and their bold label near x55.
 
 - [ ] **The paycheck figure admits a COUNT, and the money is far more lopsided than the count
   suggests** — new-grad-nia · "4 of these 6 shifts are examples" sounds like two thirds; clearing
@@ -254,6 +265,11 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   item in that session rather than the dearest.
 
 ## Shipped / dropped (newest first, max 30 lines)
+- [x] _(2026-12-23b DROPPED at V4/C3/E3 = 4, tied weakest, to make room for the §93 eval's 7.5:
+  "the import stepper can mark a synced shift as overtime". Open since 2026-12-09 and parked by its
+  own note the whole time — marking sets a field the pay math reads, so the nightly can only offer a
+  choice the Settings flow already offers, and nobody has established that it does. It is a real ask
+  and it belongs to a wage-core session, not to this pool)_
 - [x] _(2026-12-23b: the way back is in ONE place and out of the deleting column, §93 — **bet**:
   "The Undo is in the same spot every time now, and I stopped deleting the shift under it." Predicted
   **7**. All three halves of the item closed with one dose, which is what it had asked for: the pill
@@ -279,8 +295,3 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   removes it.`, quoted from the binding the button reads. Fifteen assertions, ten breaks, four
   CONTROLS; row H is a finding about my own fix — the first draft restored oldest-first, transposing
   her two shifts, and §90's undo region had the same flaw in display order)_
-- [x] _(2026-12-22 DROPPED at V2/C5/E3 = 3.3, the weakest open idea, to make room for the two the
-  §90 eval filed at 6.7 and 5: "the day sheet's shift row runs out of width at 320 on a long
-  rename". The half that mattered shipped as §89; what was left is wrap behaviour on a 42-character
-  differential name, and the obvious repairs would need the ~30 geometry rows across §68-§90 re-read.
-  Its live residue is carried by the `Undo` position item, which measures the same wrapped line)_

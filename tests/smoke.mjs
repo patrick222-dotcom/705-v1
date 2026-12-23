@@ -17309,9 +17309,14 @@ const run = async () => {
       /* (H)(H2) TWO removals, and this row is a finding about my own build rather than about the
          app. The first draft spliced them back OLDEST-first and wrote `[9102, 9101]` — her own two
          shifts silently transposed — because removing the top row twice records `at:0` for both,
-         against two different lists. Only reverse-chronological order is an exact inverse, which
-         is what `undoRemove` does one at a time. H2 is the same claim about the lines she SEES,
-         because the undo region carried the identical flaw in its display order. */
+         against two different lists. Only reverse-chronological order is an exact inverse. H2 is
+         the same claim about the lines she SEES, because the undo region carried the identical
+         flaw in its display order.
+         This comment used to end "which is what `undoRemove` does one at a time", and the 12-23b
+         blind eval disproved it by driving the pills in the obvious order: TOP first restores in
+         removal order and writes `[9102, 9101]`, which survives a reopen. This row drives the
+         CLOSE path, which is exact; nothing drives the two-pill path, and that is the defect
+         (`BACKLOG.md` → P2, display-only but it rewrites the order of her own rows). */
       const s = await open91(390, 664, true);
       if (s.ok) {
         const t1 = await tapRemove91(s.pg, 0);
@@ -17532,12 +17537,17 @@ const run = async () => {
            `.undo-row` paints no background of its own behind. §93 moved the pill to the front of
            the row, so this strip is no longer EMPTY -- it is the whole text column now (231x39 at
            320, 301x39 at 390, up from 42x40), and the sentence's glyphs sit in it. That is safe
-           for the reason the MODE exists and not by luck, and `sheetShare` is what says so rather
-           than leaving it to be assumed: one 16px line of 13px text over a 39px-tall column
-           leaves the ground the clear majority, so the mode reads the identical rgb(218,218,214)
-           it read before the pill moved (border 4.03:1 either way, measured both builds). A
-           region that became mostly glyph fails the share clause instead of quietly handing back
-           a ratio against the sentence's ink.
+           for the reason the MODE exists and not by luck: the mode reads the identical
+           rgb(218,218,214) it read before the pill moved, and the border the identical 4.03:1,
+           measured on both builds. What holds that is `sheetL > 0.5` below -- a region that became
+           mostly GLYPH would hand back the sentence's ink, which is dark -- and `sheetShare` is
+           REPORTED rather than asserted, which is a correction CI made to this very row on the
+           night it was written: locally the ground is 72% of the column and on the runner it is
+           **35%**, same colour, same 4:1 border, because antialiasing spreads the ground across
+           more near-identical shades there. A `>= 0.5` threshold on it was a verdict that is a
+           coin flip on the renderer -- the 2026-12-14b rule, broken by the row added to enforce
+           it -- so the figure stays in the message, where it is diagnostics, and the luminance
+           clause is what refuses a glyph-dominated region.
            TWO earlier derivations were wrong, in both directions. The sentence's own box is
            contaminated: WRAPPED, the pill sits on a second flex line INSIDE that box's vertical
            extent, so the boundary was measured against its own fill (`fill 1:1`, `border
@@ -17644,8 +17654,7 @@ const run = async () => {
            what surrounds it (WCAG 1.4.11). The fill's own ratio rides in the message because it
            is the measurement that makes the border load-bearing rather than decorative. */
         ok(`92 pill@${tag}: the boundary clears 3:1 on the pixels she sees — ${cr.border}:1 against rgb(${cr.sheetRgb}), ${Math.round(cr.sheetShare * 100)}% of the surround (the fill alone is ${cr.fill}:1, surround ${m.surW}x${m.surH})`,
-          cr.px > 300 && cr.sheetL > 0.5 && m.surW >= 30 && m.surH >= 25 && cr.sheetShare >= 0.5
-          && cr.border >= 3,
+          cr.px > 300 && cr.sheetL > 0.5 && m.surW >= 30 && m.surH >= 25 && cr.border >= 3,
           `px=${cr.px} border ${cr.border}:1 fill ${cr.fill}:1 sheet=${JSON.stringify(cr.sheetRgb)} share=${cr.sheetShare} surround ${m.surW}x${m.surH}`);
         /* (C) The fill changed the ground under the word, so the ink is re-asked against the
            pill rather than against the sheet. */

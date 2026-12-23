@@ -273,10 +273,33 @@ states, kept as an equality so either direction fails, and restoring `flex-wrap:
 RIGHT of the pill, and that strip was the sheet "and nothing else" only while the pill was last on
 its flex line; it is now the whole text column (**231x39** at 320, 301x39 at 390, up from 42x40)
 with the sentence's glyphs in it. The MODE still reads the identical **rgb(218,218,214)** and the
-border the identical **4.03:1**, measured on both builds — and `sheetShare` is a new clause rather
-than a hope, so a region that became mostly glyph fails instead of handing back a ratio against the
-sentence's ink (it reads **72%** today, measured; break 1 reds that row at `surround -8x39`, the floor catching
-a region that no longer exists); read "1,671" until §92 made the way back LOOK like
+border the identical **4.03:1**, measured on both builds — and `sheetShare` is REPORTED beside it — **not
+asserted, and that is a correction CI made to this row on the night it was written**: a `>= 0.5`
+threshold on it read 72% locally and **35%** on the runner, same colour and the same 4:1 border,
+because antialiasing spreads the ground across more near-identical shades there. A verdict that is
+a coin flip on the renderer is not a guard (the 12-14b rule, broken by the clause added to enforce
+it, and caught only because CI runs the full suite). What refuses a glyph-dominated region is the
+`sheetL > 0.5` clause that was already there — the sentence's ink is dark — so the figure stays as
+diagnostics. Break 1 reds that row at `surround -8x39`, the floor catching a region that no longer
+exists.
+**The blind eval scored that build 6 against a predicted 7, and it was right in a way worth
+keeping: every clause of the bet held and the bet was about the wrong thing.** It confirmed the
+pill at x18/w45/h44 in **eight** configurations (both widths, 1/2/3-line sentences, top/middle/
+bottom row), nowhere near the `Remove` column, with a 120ms double tap on `Remove` now landing on
+`SPAN.undo-t` or an inert `DIV` and the blob still holding both shifts — and then called it *"a
+safety refinement on a repair path she touches occasionally, not on the 'is this pickup worth it'
+question she actually opens the app for"*. That is the fourth eval in six nights to spend its wish
+on ranking what a pickup pays, which is Invariant 3's dedicated session.
+**Its substantive finding is about §90's restore ORDER rather than about this dose, and it
+disproved a sentence this file carried** — see §90's row H above: undoing two removals with the TOP
+pill first writes `[9102, 9101]` and it survives a reopen. Filed as P2 with its measurement rather
+than patched at the end of a run. Three further findings were verified and filed in
+`docs/nightly/ideas.md` rather than fixed: the undo line is **276x40 of which only ~45x44 does
+anything** (a real click at the sentence's centre returns `SPAN.undo-t` and does nothing — §72b's
+complaint on the one control that repairs a mistake, and the new pool item at 7.5), a hurried
+double tap on the pill lands tap 2 on the RESTORED row's colour dot and flips the sheet into
+`Edit a shift`, and nothing in the undo line aligns with the cards (pill at x18, sentence at x67,
+against cards at x22 and their label near x55); read "1,671" until §92 made the way back LOOK like
 a way back 2026-12-23 — §90 gave a removed shift an `Undo` in the slot it left and §91 made both
 back-out gestures safe, and the blind eval of §91 named what neither touched: **the recovery
 control did not read as a control.** Measured at both widths before anything was written, on a day
@@ -407,7 +430,15 @@ bands check the property from different sides.
 that no single-removal row could see: the first draft spliced the rows back **oldest-first** and
 wrote her two shifts as **`[9102, 9101]`**, silently transposed, because removing the top row twice
 records `at:0` against two *different* lists — only reverse-chronological order is an exact
-inverse, which is what `undoRemove` does one at a time. Break 2 is that draft and reds H **alone**.
+inverse. Break 2 is that draft and reds H **alone**. **The trailing half of that sentence used to
+read "which is what `undoRemove` does one at a time", and the 12-23b blind eval DISPROVED it**:
+one at a time is the inverse only if she taps the pills BOTTOM-UP, and tapping the top one first —
+the obvious order, and the one her eye starts at — restores in removal order and writes
+**`[9102, 9101]`** to the blob, where it survives a reopen. So §91's close path is exact and §90's
+own control is not, which is the same defect this row was written for, surviving in the half the
+row does not drive. Display-only (`periodPaycheck` is order-independent, verified in that eval) and
+**filed rather than fixed** — it is the restore path for her saved shifts, which is hard line 4, so
+it gets a run that can measure it rather than a patch at the end of one. `BACKLOG.md` → P2.
 **§90's undo region carried the identical flaw** in the order of the lines she SEES, which would
 have made the lines disagree with the list a close now writes; break 7 is that revert and reds H2
 **alone**. N=1 forces the outcome of any ordering claim, so the two-removal row is the only place
