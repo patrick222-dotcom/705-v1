@@ -745,7 +745,48 @@
      action; sage and not `--danger` because this is the control that UNDOES the destructive one.
      Measured 6.7:1 and 6.2:1 against the composited ground. */
   .undo-row .undo-t{font-size:13px;color:#565248;flex:0 1 auto}
-  .undo-link{color:var(--sage-ink);font-weight:700;font-size:12.5px;padding:14px 8px;margin:-14px -8px;min-height:44px;display:inline-flex;align-items:center;flex:0 0 auto}
+  /* It is a PILL, and that is the §91 eval's finding rather than decoration: the recovery control
+     was `12.5px/700` with `text-decoration:none`, `background:rgba(0,0,0,0)`, `border:0px none` and
+     `border-radius:0`, so against the 13px sentence beside it the only difference was weight and
+     hue -- `removed Undo` reads as the last word of a sentence, and the row's own innerText is
+     continuous prose. Every other control in this sheet carries a boundary (`.btn-primary` a filled
+     pill, `.btn-ghost` a 1px outline, `.sheet button.opt` an underline); `Edit` and `Remove` are
+     bare too, and get away with it because they sit in a white card's right-hand column -- which is
+     exactly the positional affordance this line refuses on purpose. So the boundary is the whole
+     dose. The BORDER is the load-bearing half and the fill is not, measured off real rendered
+     pixels rather than computed: `--sage-soft` is 1.2:1 against the sheet's composited ground,
+     which is a tint and not an edge, while `--sage` is 4.03:1 -- comfortably over the 3:1 WCAG
+     1.4.11 floor for a control's boundary. The ink is 8.14:1 on the fill it now sits on. Each
+     figure is the MODE of real rendered pixels in the region it is about, never the lightest one:
+     a 999px radius leaks sheet through the corners at any inset, so a maximum reads the sheet and
+     cleared AA on a pill filled with the ink's own colour (measured, §92 break 3).
+     ZERO height cost, which is a constraint and not a nicety: the hit box stays 44px tall inside
+     a 40px row, so the 2px bleed each side is unchanged and the 14px margin still leaves the 12px
+     of real separation §80 settled on, and the row still HOLDS THE ROW'S WHOLE SLOT (§90/§91), so
+     no surviving row moves by a pixel. The padding is retuned rather than added to -- 12.5 + 16 +
+     3 of border is the same 44, and the vertical margin stays -14 so the LAYOUT box stays 16px and a
+     wrapped row does not grow either (the first build moved it to -12.5 and cost 3px there) -- and
+     the horizontal margin drops 8 -> 4, so the hit area no longer
+     begins on the sentence's last glyph.
+     **The 5px of side padding is a measured constraint, not a taste**, and the blind eval of the
+     first build is what set it: at 11px the pill is 57 wide and its CENTRE lands at x 236, inside
+     the surviving row's `Remove` column, which begins at 233.6 at 320 -- so a real tap 12px below
+     the RECOVERY control emptied the day, where on the previous build the same overshoot hit
+     `Edit` and opened the editor. The band 12px down belongs to `Remove`'s own 14px upward bleed
+     either way; what the wider pill moved was WHICH control it belongs to, which is §89's lesson
+     arriving by width rather than by gap. At 5px the pill is 44.9 wide -- still over the 44px
+     target floor -- and its centre is 230, clearing that column by 3.6px, and the overshoot opens
+     the editor again. The two doses that would clear it OUTRIGHT are refused on measurements:
+     trimming `Remove`'s upward bleed takes the destructive control under 44px (§87 row D, §89
+     row E), and more space below the pill breaks the slot-hold §90/§91 rows Q and Q2 pin.
+     What this does NOT fix is the x-jump: the pill still
+     follows the sentence, so it is at x 207.3-252.2 on a default row and x 18-63 when a long
+     differential name wraps the line, at both widths -- and its RIGHT portion still overlaps the
+     destructive column at 320, so that item is now a SAFETY item rather than a muscle-memory one. Both doses that would pin it are refused on measurements,
+     not on taste -- a right edge is §89's seam re-created in the destructive column, and a line of
+     its own grows the slot 40 -> 56px and slides every row below it, which is the hazard §90's
+     own eval measured. Pinned by tests/smoke.mjs section 92. */
+  .undo-link{color:var(--sage-ink);font-weight:700;font-size:12.5px;background:var(--sage-soft);border:1.5px solid var(--sage);border-radius:999px;padding:12.5px 5px;margin:-14px -4px;min-height:44px;display:inline-flex;align-items:center;flex:0 0 auto}
 
   /* swap matching: count badge on entry points + suggestion/plan cards */
   .count-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--danger);color:#fff;font-size:10.5px;font-weight:700;line-height:1;margin-left:6px;vertical-align:middle}

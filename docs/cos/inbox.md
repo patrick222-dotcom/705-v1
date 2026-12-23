@@ -7,6 +7,19 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-23 · nightly · **A dose that made a control bigger moved its centre into the destructive
+  column, and only a real gesture saw it.** §92 gave the undo control a visible boundary (eval 8
+  vs predicted 7, the affordance half of a pool item closed). The pill is 8px wider than the bare
+  word, which pushed its centre from x 228 to x 236 at 320 — past the surviving row's `Remove`
+  column at 233.6 — so a real click 12px below the RECOVERY control emptied the day, where the
+  same overshoot on the deploy tip opened the editor. Dosed back to 5px of padding (centre 230,
+  3.6px clear) and pinned by §92 row H, with the previous build measured as the control. **The
+  residue is for Pat only as a priority call**: the pill's right portion still overlaps that
+  column and a long differential name makes its fill clip the sentence by 6px, and the two
+  structural doses are refused on measurements (§87 row D / §89 row E forbid shrinking `Remove`;
+  the slot-hold §90/§91 pin forbids more space below). The pool item is re-scored to **10** and
+  promoted from muscle memory to safety — it is now the top of the pool, so the next run takes it
+  unless Pat says otherwise. → park: no decision needed today.
 - 2026-12-22b · nightly · **Closing the day sheet was the one gesture that deleted a shift for
   good, and §90 had just taught that removals are recoverable.** Measured at both widths and for
   both gestures before anything was written: mid-sheet the blob still held the row with

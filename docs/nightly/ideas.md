@@ -11,21 +11,42 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 ## Open
 
 - [ ] **`Undo` has no fixed position to aim at** — per-diem-priya · it follows the sentence rather
-  than sitting in the right-hand column, so it is at x 203–252 on a default row and at x **14–63**
-  when a 28-character differential name wraps the line (the row grows 45 → 80px); still 49x44 and
-  still hit-testable, but no muscle memory · V2/C5/E2 = 5 · added 2026-12-22 (blind eval of §90).
+  than sitting in the right-hand column, so it is at x 207.3–264.2 on a default row and at x
+  **18–75** when a 28-character differential name wraps the line; still 57x44 and still
+  hit-testable, but no muscle memory · V2/C5/E2 = 5 · added 2026-12-22 (blind eval of §90).
   **The placement is deliberate and the obvious repair is refused**: right-aligning it puts the
   recovery control in the destructive column, directly under another row's `Remove`, which is the
   seam §89 and §90 both exist to close. A dose that does not re-create it would be a fixed left
   inset rather than a right edge.
-  **2026-12-22b, §91's eval re-measured it and added the half that matters more: it does not LOOK
-  like a control.** `12.5px/700`, `text-decoration:none`, `background:rgba(0,0,0,0)`, no box — so
-  it reads as the last word of the sentence rather than as a button, and the x-jump it measured is
-  **189px at 390** (203–252 on a default row, 14–63 when the label wraps). Affordance is the
-  cheaper and larger half, and it is **not** a contrast problem (6.77:1 off real screenshot
-  pixels), so the dose is a visible boundary or an underline, priced against §90's measured
-  NEGATIVE height cost — the line is currently shorter than the row it replaces, and a box must
-  not spend that back. Re-scored **V3/C5/E2 = 7.5**.
+  **2026-12-23: the AFFORDANCE half SHIPPED (§92) and this item is now the position half alone.**
+  That half was the larger one and it is closed: the control was `12.5px/700` with
+  `text-decoration:none`, `background:rgba(0,0,0,0)`, `border:0px none`, `border-radius:0`, so
+  `removed Undo` read as the last word of a sentence, and it is now a bounded pill — border
+  **4.03:1** against the sheet's real composited ground against the 3:1 WCAG 1.4.11 floor, ink
+  8.14:1 on its fill, at **zero** height cost in all four states (row 40/40/56/40, scroll content
+  1353/1303/1402/1336, byte-identical).
+  **Both doses for the position are now refused on MEASUREMENTS rather than on taste, which is
+  what keeps this item honest about being hard:** a right edge is §89's seam re-created in the
+  destructive column, and a line of its own grows the undo row's slot 40 → 56px and slides every
+  surviving row down — the hazard §90's own blind eval measured and the property §90/§91 rows Q
+  and Q2 pin. The one zero-cost variant left is putting the control FIRST in the row (a fixed
+  left x at the row's own edge), and it was declined here for a stated reason rather than left
+  unpriced: the row is `role="status"`, so a screen reader would hear the offer to undo before
+  hearing what happened, which inverts §91 row S's whole point.
+  **Re-scored V4/C5/E2 = 10 — this is now a SAFETY item, not a muscle-memory one, and the blind
+  eval is what changed it.** The pill is 8px wider than the bare word, so its centre moved from
+  x 228 to x 236 at 320 — past the surviving row's `Remove` column, which begins at **233.6** —
+  and a real click 12px below the RECOVERY control **emptied the day**, where the same overshoot
+  on the build before §92 opened the editor. §92 dosed that back to 5px of padding (centre 230,
+  3.6px of clearance, pinned by row H), but **the pill's right portion still overlaps that
+  column**, so a thumb landing right-of-centre and low is still in the destructive band. That
+  overlap only goes away if the control stops following the sentence. The two structural doses
+  remain refused on measurements, so what is left to price is the third: a dose that keeps the
+  control out of the right-hand 64px at 320 without wrapping the row. Note before building: the
+  wrapped-line case ALSO needs solving — the pill's opaque fill now overlaps the sentence by
+  **6.00px vertically and 52.95px horizontally** at both widths, clipping its descenders
+  (measured 2026-12-23, invisible while the control was transparent text, and structural: a 44px
+  box centred on a 16px flex line inside a 40px row). One dose may close all three.
 
 - [ ] **The tap she actually uses to remove a shift is still the unrecoverable one** —
   per-diem-priya · §91 made both BACK-OUT gestures safe, and the blind eval's own verdict names
