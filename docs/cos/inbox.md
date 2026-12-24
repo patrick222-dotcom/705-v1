@@ -7,6 +7,19 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-24 · nightly · **The pool's mechanical top score was a SUBSET of a higher-value item,
+  and pricing the bigger one first is what made the cheap one shippable.** V×C÷E ranks a cheap
+  subset above the superset that would close both, so the superset was driven first and an
+  EXISTING assertion (§93 row G) refused its dose in minutes — a measurement that cost nothing and
+  saved a night. The subset then cost one declaration: the undo pill is 57x44 again rather than
+  44.9x44, legal because of §93's paint order and not its own width (eval **8** against a predicted
+  **5**, the loop's largest overshoot; the prediction was the honest one). **For Pat only as a
+  priority call, nothing to decide today**: the eval found a PRE-EXISTING P1 verified
+  byte-identical on the deploy tip — with a differential named 44 characters the undo line no
+  longer holds the removed row's slot, the survivor's `Remove` slides up 52px, and a 120ms double
+  tap with 6px of drift removes BOTH shifts. Recoverable (two Undo pills, and the X restores) and
+  announced, filed with its figures rather than patched at the end of a run because it is her saved
+  shifts. → park: no decision needed today.
 - 2026-12-23b · nightly · **The fix was the variant the previous build had declined, and the
   refusal's reason was right about a different mechanism than the one available.** §92 refused
   "put the control first" because the undo row is `role="status"` and a screen reader would hear
