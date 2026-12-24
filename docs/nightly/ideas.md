@@ -191,41 +191,6 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   a 7:00 AM Saturday), because saying "this is priced too high" means naming the lower figure.
   That is unchanged and deliberate.
 
-- [ ] **The way back is a 276x40 line of which only 57x44 does anything** — per-diem-priya · the
-  sentence `.undo-t` is **219x16 at 320** against the pill's 57x44, so the dead text is still ~1.8x
-  the live control, and a real `mouse.click` at the sentence's centre does **nothing** —
-  `elementFromPoint` returns `SPAN.undo-t` · **V3/C2/E3 = 2, cut from 7.5 on 2026-12-24** · added
-  2026-12-23b (blind eval of §93, measured). **Two measurements cut it, one of them the next
-  eval's own verdict**: §94's blind eval drove the inert sentence and called it *"correct now
-  rather than a defect"*, because `cursor` is `auto` on the sentence and `pointer` on the pill, so
-  nothing invites the miss any more — and §94 widened the live control to 57x44, which is where
-  most of the value was. This is the shape of the complaint that got the shift ROW itself made tappable
-  (§72b: *"I tapped the shift row itself first and nothing happened at all"*), on the one control
-  in this app that exists to repair a mistake. §89's ruling favours it — a recovery action is the
-  one that SHOULD win a wide band — but note before building: the row is `role="status"`, so a
-  handler on it must not make the announcement read as a control, and the pill's own `onClick`
-  already calls `stopPropagation`, so a row handler needs the double-fire checked rather than
-  assumed. Two smaller eval findings ride with it: a hurried double tap on the pill lands tap 2 on
-  the RESTORED row's colour dot and flips the sheet into `Edit a shift` (benign, measured at all
-  four configs), and nothing in the undo line aligns with the cards — the pill starts at x18 and
-  the sentence at x67 where the row cards start at x22 and their bold label near x55.
-  **2026-12-24: the naive dose was PRICED and it reds §93 row G in all four states, which is a guard
-  and not a nuisance — so this item needs a different DOSE, not a bigger effort estimate.** Measured
-  before anything was written: the pixel her finger is on when the row goes (`Remove`'s own centre,
-  262,179 at 320 and 332,187 at 390) is **inside `.undo-t`'s box in every one of the four states**,
-  so a live sentence means a 120ms double tap on `Remove` RESTORES the shift she just deleted — her
-  deliberate removal silently undone, which is the gesture §90's own blind eval measured as real.
-  §89's "let the recoverable one win" argues FOR it and the outcome argues against: nothing is lost
-  either way, but the app appears to ignore her, where today that second tap costs nothing (§93 row
-  G, which asserts exactly that). The obvious scoping is **fragile and was measured as such**:
-  `.undo-t` at `flex:0 1 auto` shrinks the box to its glyphs and dodges that pixel on today's
-  fixture (the text ends at x248.2 against a pixel at 262) — and a differential named ~8 characters
-  longer puts the single line past it again, so the dodge depends on how she named her shift. What
-  is left is a spatial dose (a live region that stops before the destructive column, which no CSS
-  here can express) or a settle guard (the row inert for ~400ms after it mounts) — and that second
-  one is a timing verdict that §93 row G's own ~300ms sequence would turn into a coin flip, the
-  12-14b rule. Price the settle guard against a row that reads the GESTURE rather than the clock.
-
 - [ ] **Restoring a shift drops her focus to `<body>`, in a 1,303px scroll column** —
   per-diem-priya · the pill she just activated is REMOVED from the DOM by its own success (the row
   comes back in its place), so a keyboard or switch user lands nowhere: measured by §94's blind
@@ -290,7 +255,14 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   item in that session rather than the dearest.
 
 ## Shipped / dropped (newest first, max 30 lines)
-- [x] _(2026-12-24: the way back is a real target, §94 — **bet**: "The Undo is a proper button now,
+- [x] _(2026-12-24b DROPPED at V3/C2/E3 = 2, the pool's weakest: **the way back is a 276x40 line of
+  which only 57x44 does anything**. §94's own blind eval drove the inert sentence and called it
+  *"correct now rather than a defect"* -- `cursor` is `auto` on the sentence and `pointer` on the
+  pill -- and §94 widened the live control to 57x44, which is where the value was. What killed it is
+  a MEASUREMENT: the naive dose reds §93 row G in all four states, because the pixel her finger is
+  on when the row goes is inside `.undo-t`'s box in every state, so a live sentence means a 120ms
+  double tap on `Remove` RESTORES the shift she just deleted)_
+- [x] - [x] _(2026-12-24: the way back is a real target, §94 — **bet**: "The Undo is a proper button now,
   not a word I have to aim at." Predicted **5**. One declaration: the side padding §92 cut 11px → 5px
   under duress goes back, so the pill is **57x44** rather than 44.9x44 in all four states. What makes
   it legal is a property it does not itself contain — §93 put the pill FIRST on screen at x18, so the
@@ -307,15 +279,3 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   own note the whole time — marking sets a field the pay math reads, so the nightly can only offer a
   choice the Settings flow already offers, and nobody has established that it does. It is a real ask
   and it belongs to a wage-core session, not to this pool)_
-- [x] _(2026-12-23b: the way back is in ONE place and out of the deleting column, §93 — **bet**:
-  "The Undo is in the same spot every time now, and I stopped deleting the shift under it." Predicted
-  **7**. All three halves of the item closed with one dose, which is what it had asked for: the pill
-  leads the row (`lefts=[18,18,18,18]`, was 207/18/207/18 — a 189px jump decided by whether she had
-  renamed a differential), `xCross` 18.6 → 0 at 320 with the band below its RIGHT edge no longer
-  `danger-link`, and the fill no longer clips the sentence's descenders when the line wraps (hOver
-  41 → -4). The variant §92 declined is the one that worked, because its reason was about DOM order
-  and `order:-1` is paint order: `kids`, `compareDocumentPosition` and `innerText` are byte-identical
-  and row E is what holds it, with break 3 — the button moved in the JSX — reding E alone. Costs
-  nothing but the 320 wrapped row, 56 → 40px, and row G drives a real second tap at the pixel that
-  removed the row to price it. Nine breaks; two failed zero rows and both were findings about which
-  declaration carries this)_

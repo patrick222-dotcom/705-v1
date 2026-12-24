@@ -29,8 +29,16 @@ and the push P0 it pointed at was fixed the same day.
 ## Queue
 
 ### P1 (found 2026-12-24 by the blind eval of §94 — PRE-EXISTING, and verified byte-identical on the deploy tip)
-- [ ] **A double tap on `Remove` empties the day when a differential's name is long enough to wrap
-  the row** (P1 · no figure moves · `harness:drivable`). The undo line holds the removed row's
+- [x] ~~**A double tap on `Remove` empties the day when a differential's name is long enough to wrap
+  the row**~~ — **SHIPPED 2026-12-24b**, tonight's build (see Done log): `remove` reads the row's
+  own outer slot off the DOM and hands it to the line as an inline `min-height`, floored at the
+  40px the CSS already declared, so the survivor's `Remove` is byte-identical across a removal at
+  every row height (§95, 37 assertions, 6 measured breaks). **Re-driven before anything was
+  written and the filing understated it in one direction**: name length is not the floor of the
+  trigger — at 320 a **Saturday on the app's own defaults** wraps the row to 69px and every
+  survivor rose **24px** with nothing renamed. The candidate dose this entry named first is the one
+  taken; "the survivors not moving until the sheet closes" was not needed.
+  (P1 · no figure moves · `harness:drivable`). The undo line holds the removed row's
   whole slot (§90/§91 rows Q and Q2) only while that row fits ONE line, which CLAUDE.md already
   records from §91's eval as an over-claim — what is new is that the gap it opens is now a measured
   **double removal**, where §91's eval found "a plain `DIV` or `DIV.undo-row`, never a control".
@@ -8988,6 +8996,30 @@ _Within each priority, **`drivable` items come first** — they are the ones the
 <!-- GROOM_SEED:END -->
 
 ## Done (log)
+
+- 2026-12-24b — **The undo line held a CONSTANT where it claimed to hold the row's slot, and one
+  gesture reached an empty day.** §90 put the way back *in the slot it left* and wrote the
+  arithmetic into the CSS: `40 + 14 is exactly .row-item's 45 + 9`. Exact for a row fitting ONE
+  line, false for every other — which CLAUDE.md already recorded from §91's blind eval as an
+  over-claim, while **nothing read the body of it**. §94's eval priced the gap and this run
+  re-drove it on the deploy tip first: at 320 with a 44-character differential name the removed row
+  is **138px** and the line replacing it **40px**, so the survivor's `Remove` slid up **85px**,
+  `elementFromPoint` 6px below the pixel that removed the row returned `BUTTON.danger-link`, and a
+  real 120ms double tap with 6px of drift removed **BOTH** shifts (`rows=0, undoRows=2`) with
+  `Save changes` then persisting `shifts:{}` and both feed uids in `icsIgnored` — the loss §66
+  exists to mitigate, reached by a thumb rather than on purpose.
+  **The filing understated the trigger and the re-drive is what found it**: at 320 a Saturday on
+  the app's OWN defaults wraps the row to 69px (§85's `pays more` tag) and every survivor rose
+  **24px** with nothing renamed, which no fixture in §90–§94 covered. Length is also not monotone —
+  51 characters came back safe — so a dose tuned to one fixture would have been a fixture.
+  **Derived, not guessed.** `remove` reads the row's own outer slot (height + margin) off the DOM
+  while it is still on screen and hands it in as an inline `min-height`, less `.undo-row`'s own
+  14px; the CSS 40 stays as the FLOOR, so `max(40, …)` can only GROW the line and a build that
+  cannot find the row keeps today's behaviour exactly. Display only: not one expression moved, the
+  extracted core byte-identical, no figure read or printed. The scroll content is **byte-identical**
+  across a removal in all five states driven, so the slot-hold is now a claim about the whole
+  column rather than about the next row. Three rows in §92/§93/§94 that pinned `row === 40` were
+  **re-based to the measured slot** rather than deleted, with what that costs recorded in place.
 
 - 2026-12-08 — **`icsIgnored` was write-only, so re-coding a synced shift detached it from the feed
   forever.** Top remaining P1 drivable by the 12-04 persona band's own filing order (source:

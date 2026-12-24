@@ -153,6 +153,7 @@ const SECTIONS = [
   [92, 'the way back LOOKS like a way back'],
   [93, 'the way back is in the SAME PLACE every time, and out of the deleting column'],
   [94, 'the way back is a real target, not a 0.9px squeak over the floor'],
+  [95, 'the slot a removed row leaves is the slot the undo line holds'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -17628,9 +17629,19 @@ const run = async () => {
         const tag = `${w}${longName ? '/wrapped' : ''}`;
         const s = await open92(w, h, longName);
         if (!s.ok) { ok(`92 pill@${tag}: the day sheet opens`, false, 'sheet never mounted'); await s.cx.close(); continue; }
+        /* The removed row's OUTER slot, captured while it is still on screen: the height row D
+           compares against is a measurement of the row, not a constant (§95). */
+        const slotB = await s.pg.evaluate(() => {
+          const sh = document.querySelector('.sheet.sheet-col');
+          const rows = [...sh.querySelectorAll('.sheet-scroll .row-item')].filter((r) => !r.closest('.sheet-h'));
+          if (!rows[0]) return null;
+          return +(rows[0].getBoundingClientRect().height
+            + (parseFloat(getComputedStyle(rows[0]).marginBottom) || 0)).toFixed(1);
+        });
         const removed = await tapRemove92(s.pg, 0);
         await s.pg.waitForTimeout(250);
         const m = await read92(s.pg);
+        if (m) m.rowSlotBefore = slotB;
         if (!removed || !m || !m.present) {
           ok(`92 pill@${tag}: a removal leaves the undo line on screen`, false,
             `removed=${removed} present=${m && m.present}`);
@@ -17671,9 +17682,20 @@ const run = async () => {
            state, so §93 pays 16px BACK there. The row is kept at an equality rather than a
            ceiling, so either direction fails it; §93's own rows are what cover the only thing
            that 16px can cost, which is where the survivors sit afterwards. */
-        const wantRow = 40;
-        ok(`92 pill@${tag}: the boundary costs no height — row ${m.rowBox.h}px, scroll content ${m.scrollH}`,
-          m.rowBox.h === wantRow, `row ${m.rowBox.h} (want ${wantRow}) scrollH ${m.scrollH}`);
+        /* **RE-BASED 2026-12-24b, and the re-base is a STRENGTHENING rather than a loosening.**
+           `=== 40` read the CSS constant, and §95 measured what that constant is: the ONE-LINE
+           case. The removed row is 97px at 320 under a renamed differential and 69px on a
+           Saturday at the app's own defaults, and the line that replaced it was 40px in both --
+           so this row said "costs no height" while every surviving row rose 57px and 24px, and
+           at 97px that put a `Remove` under the pixel her finger had just left (P1, §94's blind
+           eval). The subject of THIS row -- a boundary -- still costs no height; what it compares
+           against is the slot the row actually left, read from the DOM at both ends, which is an
+           exact relationship in every state instead of a literal that was right in two of four.
+           Break 4 (§92's first build, a 59px pill) still reds it in the unwrapped states, where
+           the floor is still 40. */
+        ok(`92 pill@${tag}: the boundary costs no height — row ${m.rowBox.h}px holding a ${m.rowSlotBefore - 9}px row's slot, scroll content ${m.scrollH}`,
+          near(m.rowBox.h + 14, m.rowSlotBefore, 0.6) && m.rowBox.h >= 40,
+          `row ${m.rowBox.h} + 14 vs slot ${m.rowSlotBefore} scrollH ${m.scrollH}`);
         /* (F) CONTROL: a boundary is cheap to buy by growing the control until it reaches the
            destructive one. The pill is 8px wider than the word was, so the crossing with a
            surviving `Remove` grows 18.2 -> 30.6px at 320 -- and the vertical gap is what keeps
@@ -17907,9 +17929,19 @@ const run = async () => {
         const s = await open93(w, h, longName, false);
         if (!s.ok) { ok(`93 place@${tag}: the day sheet opens`, false, 'sheet never mounted'); await s.cx.close(); continue; }
         const herPixel = await removeAt93(s.pg, 0);
+        /* The removed row's OUTER slot, captured while it is still on screen: the height row D
+           compares against is a measurement of the row, not a constant (§95). */
+        const slotB = await s.pg.evaluate(() => {
+          const sh = document.querySelector('.sheet.sheet-col');
+          const rows = [...sh.querySelectorAll('.sheet-scroll .row-item')].filter((r) => !r.closest('.sheet-h'));
+          if (!rows[0]) return null;
+          return +(rows[0].getBoundingClientRect().height
+            + (parseFloat(getComputedStyle(rows[0]).marginBottom) || 0)).toFixed(1);
+        });
         const removed = await tapRemove93(s.pg, 0);
         await s.pg.waitForTimeout(250);
         const m = await read93(s.pg);
+        if (m) m.rowSlotBefore = slotB;
         if (!removed || !m || !m.present || !herPixel) {
           ok(`93 place@${tag}: a removal leaves the undo line on screen`, false,
             `removed=${removed} present=${m && m.present} pixel=${JSON.stringify(herPixel)}`);
@@ -17951,8 +17983,14 @@ const run = async () => {
            that were 40 are byte-identical, and 320/wrapped comes DOWN from 56 because the pill has
            left its own flex line. The scroll content rides in the message rather than being pinned,
            because the wrapped figures legitimately move with it (1402 -> 1386 at 320). */
-        ok(`93 place@${tag}: the row is still one slot tall — ${m.rowBox.h}px, scroll content ${m.scrollH}`,
-          m.rowBox.h === 40, `row ${m.rowBox.h} (want 40) scrollH ${m.scrollH}`);
+        /* **RE-BASED 2026-12-24b for the reason §92's twin carries**: `one slot tall` was the
+           one-LINE slot, and §95 made the line hold the row's own. Break 2 (`flex-wrap:wrap`
+           restored) no longer reds THIS row in the wrapped states -- a 56px content inside a 92px
+           box genuinely costs no height -- and still reds §93's x-position rows, which is where
+           that break's subject lives. */
+        ok(`93 place@${tag}: the row is still one slot tall — ${m.rowBox.h}px holding a ${m.rowSlotBefore - 9}px row's slot, scroll content ${m.scrollH}`,
+          near(m.rowBox.h + 14, m.rowSlotBefore, 0.6) && m.rowBox.h >= 40,
+          `row ${m.rowBox.h} + 14 vs slot ${m.rowSlotBefore} scrollH ${m.scrollH}`);
         /* (G) What that 16px can cost, priced rather than argued: the survivors rise, so the pixel
            her finger is ON when the row goes could become a control. Driven as a REAL second tap,
            120ms-style, which is the gesture §90's own blind eval measured removing both shifts. */
@@ -18147,9 +18185,19 @@ const run = async () => {
         const tag = `${w}${longName ? '/wrapped' : ''}`;
         const s = await open94(w, h, longName);
         if (!s.ok) { ok(`94 target@${tag}: the day sheet opens`, false, 'sheet never mounted'); await s.cx.close(); continue; }
+        /* The removed row's OUTER slot, captured while it is still on screen: the height row D
+           compares against is a measurement of the row, not a constant (§95). */
+        const slotB = await s.pg.evaluate(() => {
+          const sh = document.querySelector('.sheet.sheet-col');
+          const rows = [...sh.querySelectorAll('.sheet-scroll .row-item')].filter((r) => !r.closest('.sheet-h'));
+          if (!rows[0]) return null;
+          return +(rows[0].getBoundingClientRect().height
+            + (parseFloat(getComputedStyle(rows[0]).marginBottom) || 0)).toFixed(1);
+        });
         const removed = await tapRemove94(s.pg, 0);
         await s.pg.waitForTimeout(250);
         const m = await read94(s.pg);
+        if (m) m.rowSlotBefore = slotB;
         if (!removed || !m || !m.present) {
           ok(`94 target@${tag}: a removal leaves the undo line on screen`, false,
             `removed=${removed} present=${m && m.present}`);
@@ -18168,8 +18216,13 @@ const run = async () => {
            rides in the message rather than being pinned, because it legitimately moves with the
            sentence's own wrapping and a figure that is a coin flip on font metrics is not a guard
            (the 12-14b lesson). */
-        ok(`94 target@${tag}: the wider target costs no height — row ${m.rowBox.h}px, scroll content ${m.scrollH}`,
-          m.rowBox.h === 40, `row ${m.rowBox.h} (want 40) scrollH ${m.scrollH}`);
+        /* **RE-BASED 2026-12-24b, same reason as §92's and §93's twins**: the 40 was the one-line
+           slot and §95 made the line hold the removed row's own, so the equality is now against
+           that measured slot. Break 3 (11px with `order:-1` dropped) is unaffected -- its subject
+           is the pill's x, not the row's height. */
+        ok(`94 target@${tag}: the wider target costs no height — row ${m.rowBox.h}px holding a ${m.rowSlotBefore - 9}px row's slot, scroll content ${m.scrollH}`,
+          near(m.rowBox.h + 14, m.rowSlotBefore, 0.6) && m.rowBox.h >= 40,
+          `row ${m.rowBox.h} + 14 vs slot ${m.rowSlotBefore} scrollH ${m.scrollH}`);
         /* (C) The BUDGET, and the row that makes this a measured dose rather than a lucky one:
            the sentence's column is what pays for the pill, so it keeps a floor on its width and
            may not gain a third line. One line by default (16px), two when she has renamed a
@@ -18201,6 +18254,263 @@ const run = async () => {
       ws94.length === 4 && new Set(ws94.map((x) => x.w)).size === 1 && ws94[0].w >= 56,
       `widths=${JSON.stringify(ws94.map((x) => x.w))}`);
     ok('94 target: no page errors across section 94', err94.length === 0, err94[0] || '');
+  }
+
+  /* ---- 95. the slot a removed row leaves is the slot the undo line holds --------------------
+   *
+   * §90 gave a removed shift an `Undo` **in the slot it left**, and the arithmetic that made that
+   * true was `40 + 14 is exactly .row-item's 45 + 9` -- written into the CSS as a constant. That
+   * is exact for a row that fits ONE line and false for every other, which CLAUDE.md already
+   * recorded from §91's blind eval as an over-claim. What §94's blind eval added is the BILL, and
+   * it was verified on the deploy tip before anything was written here: the gap the short line
+   * opens is a measured **double removal**.
+   *
+   * Re-driven here rather than relayed, at 320 and 390, on a day holding one synced
+   * `7:00 PM · Night ×12h` plus a hand-typed row. On the build this replaces:
+   *   - 320, a differential named 44 characters: the removed row is **138px** and the line that
+   *     replaced it **40px**, so the survivor's `Remove` slid UP from y316 to **y231 (85px)** --
+   *     and `elementFromPoint` 6px below the pixel that removed the row already returned
+   *     `BUTTON.danger-link`. A real 120ms double tap with 6px of downward drift (the gesture
+   *     §90's own blind eval measured) then removed **BOTH** shifts: `rows=0, undoRows=2`, and
+   *     `Save changes` persists `shifts:{}` with both feed uids in `icsIgnored`.
+   *   - 320, a **Saturday on the app's OWN defaults**, nothing renamed: the `pays more` tag §85
+   *     ships wraps the row to **69px**, so every survivor rose **24px**. Name length was filed as
+   *     the trigger; it is not the floor of it.
+   *   - 390, the same 44 characters: the row is 104px and the survivor rose 59px.
+   * Name length is also **not monotone** -- at 51 characters the same gesture came back safe --
+   * so a fix tuned to one fixture would have been a fixture, not a fix.
+   *
+   * The dose is the one the P1 names first and it is DERIVED rather than guessed: `remove` reads
+   * the row's own slot off the DOM while it is still on screen (height + its margin) and hands it
+   * to the line as an inline `min-height`, less `.undo-row`'s own 14px margin. The CSS constant
+   * stays as the FLOOR, so a build that cannot find the row keeps exactly today's behaviour, and
+   * `max(40, …)` means this can only ever GROW the line. Row D is that derivation as an EQUALITY
+   * in both directions, and row H is what stops it being a constant by another name: the height
+   * takes **four distinct values** across the five states driven here, every one of them the row's.
+   *
+   * Display only (Invariant 3): not one expression moved, no figure recomputed, the extracted core
+   * **byte-identical**, and nothing in this band reads or prints a dollar figure.
+   *
+   * The cost is stated rather than hidden, and it is whitespace in exactly the state that was
+   * broken: a 138px row becomes a 133px line holding one sentence and a pill. What it is NOT is
+   * height -- row E pins the scroll content as byte-identical after a removal in every state,
+   * which is the claim the 40px could only ever make about one-line rows. The both-removed state
+   * shrinks by 5px, which is pre-existing and arithmetic: a scroll container drops its last
+   * child's bottom margin, and `.undo-row`'s is 14 where `.row-item`'s is 9.
+   *
+   * Three rows in §92, §93 and §94 pinned `row === 40` in all four states and are RE-BASED here,
+   * not deleted: each asserted that its own dose (a boundary, an order, a width) cost no height,
+   * and each read the constant rather than the property. They compare the line's outer slot to the
+   * removed row's now -- stricter, because it is an exact relationship to a measured neighbour in
+   * every state instead of a literal that was right in two of four. */
+  if (want(95)) {
+    const err95 = [];
+    /* A WEEKDAY by default, read off the rendered grid (the 2026-12-20 lesson -- a fixture pinned
+       to a calendar date expires), so the weekend offer's own height and §85's `pays more` tag
+       cannot ride along; `sat:true` asks for the Saturday deliberately, because that state is the
+       one that needed no renaming at all. */
+    const grid95 = async () => {
+      const cx = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York' });
+      const pg = await cx.newPage();
+      await pg.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+        [STORAGE_KEY, SEEDED_STATE]);
+      await pg.goto(url, { waitUntil: 'domcontentloaded' });
+      const up = await pg.waitForSelector('.cell[data-date]', { timeout: 20000 }).then(() => true).catch(() => false);
+      const days = up ? await pg.evaluate(() => {
+        const out = { wk: null, sat: null };
+        for (const c of document.querySelectorAll('.cell[data-date]')) {
+          const d = c.getAttribute('data-date');
+          const dow = new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10))).getUTCDay();
+          if (+d.slice(8, 10) < 3) continue;
+          if (dow > 0 && dow < 6 && !out.wk) out.wk = d;
+          if (dow === 6 && !out.sat) out.sat = d;
+        }
+        return out;
+      }) : { wk: null, sat: null };
+      await cx.close();
+      return days;
+    };
+    const DAYS95 = await grid95();
+    /* A 44-character name, built rather than typed, so the length the P1 names is the length
+       driven. The second row is a plain hand-typed survivor: the whole question is what happens
+       to a SURVIVING row's destructive control. */
+    const NAME95 = (() => { let s = 'Night shift differential premium'; while (s.length < 44) s += 'x'; return s.slice(0, 44); })();
+    const mk95 = (longName, key) => {
+      const s = { ...SEEDED_STATE, baseRate: 62,
+        shifts: { [key]: [
+          { id: 9501, shiftType: 'night', hours: 12, bonusType: 'none', customBonus: 0,
+            isOvertime: false, start: '19:00', icsUid: 'feed-slot-95@nursegrid', templateId: 'tpl-95' },
+          { id: 9502, shiftType: 'base', hours: 8, bonusType: 'none', customBonus: 0, isOvertime: false },
+        ] } };
+      if (longName) s.differentials = { night: { name: NAME95, amount: 10, type: 'flat', active: true } };
+      return s;
+    };
+    const open95 = async (w, h, longName, key) => {
+      const cx = await browser.newContext({ ...devices['iPhone 13'], viewport: { width: w, height: h },
+        timezoneId: 'America/New_York' });
+      const pg = await cx.newPage();
+      if (STEP_TIMEOUT) { pg.setDefaultTimeout(STEP_TIMEOUT); pg.setDefaultNavigationTimeout(30000); }
+      pg.on('pageerror', (e) => err95.push(e.message));
+      await pg.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+        [STORAGE_KEY, mk95(longName, key)]);
+      await pg.goto(url, { waitUntil: 'domcontentloaded' });
+      const up = await pg.waitForSelector('.avatar', { timeout: 20000 }).then(() => true).catch(() => false);
+      if (!up) return { cx, pg, ok: false };
+      const hit = await pg.evaluate((d) => { const c = document.querySelector(`.cell[data-date="${d}"]`);
+        if (!c) return false; c.click(); return true; }, key);
+      if (!hit) return { cx, pg, ok: false };
+      /* Swallowed through a boolean so a break that removes a control fails its own row instead of
+         aborting the run on a 30s locator timeout (§50, §51, §80, §86, §89, §92, §93, §94). */
+      const seen = await pg.waitForSelector('.sheet.sheet-col .preview', { timeout: 8000 })
+        .then(() => true).catch(() => false);
+      /* `.sheet` animates up from translateY(40px) over .26s, so a geometry read taken the moment
+         `.preview` exists is 40px low (§68, §75, §80, §89, §90, §92, §93, §94). */
+      if (seen) await pg.waitForTimeout(350);
+      return { cx, pg, ok: seen };
+    };
+    /* The OUTER slot, never the border box: what the rows below it feel is the height plus the
+       margin, and the two elements carry different margins (9 and 14), which is the whole of the
+       arithmetic this section is about. */
+    const read95 = (pg) => pg.evaluate(() => {
+      const sh = document.querySelector('.sheet.sheet-col');
+      if (!sh) return null;
+      const p = sh.querySelector('.sheet-scroll');
+      const rows = [...sh.querySelectorAll('.sheet-scroll .row-item')].filter((r) => !r.closest('.sheet-h'));
+      const u = sh.querySelector('.undo-row');
+      const link = u && u.querySelector('.undo-link');
+      const B = (n) => { const b = n.getBoundingClientRect();
+        return { t: +b.top.toFixed(1), b: +b.bottom.toFixed(1), l: +b.left.toFixed(1), r: +b.right.toFixed(1),
+          w: +b.width.toFixed(1), h: +b.height.toFixed(1), cx: Math.round(b.left + b.width / 2),
+          cy: Math.round(b.top + b.height / 2) }; };
+      const slotOf = (n) => +(n.getBoundingClientRect().height
+        + (parseFloat(getComputedStyle(n).marginBottom) || 0)).toFixed(1);
+      const cls = (x, y) => { const el = document.elementFromPoint(Math.round(x), Math.round(y));
+        if (!el) return 'null';
+        return (typeof el.className === 'string' && el.className) ? el.className.split(' ')[0] : el.tagName; };
+      const rmOf = (i) => { const r = rows[i] && rows[i].querySelector('.danger-link');
+        return r ? B(r) : null; };
+      return {
+        rows: rows.length, undoRows: sh.querySelectorAll('.undo-row').length,
+        scrollH: p.scrollHeight,
+        rowSlots: rows.map(slotOf), rowH: rows.map((r) => +r.getBoundingClientRect().height.toFixed(1)),
+        rm0: rmOf(0), rm1: rmOf(1),
+        undoH: u ? +u.getBoundingClientRect().height.toFixed(1) : null,
+        undoSlot: u ? slotOf(u) : null,
+        pill: link ? B(link) : null,
+        pillHit: link ? (() => { const b = B(link); return cls(b.cx, b.cy); })() : null,
+      };
+    });
+    /* A REAL gesture, not a selector click: the subject of this whole band is what a thumb that
+       lands 6px low does, and a `.click()` cannot miss (§89, §90, §92, §93, §94). */
+    const sweep95 = (pg, x, y) => pg.evaluate(([px, py]) => {
+      const cls = (ax, ay) => { const el = document.elementFromPoint(Math.round(ax), Math.round(ay));
+        if (!el) return 'null';
+        return (typeof el.className === 'string' && el.className) ? el.className.split(' ')[0] : el.tagName; };
+      return [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20].map((d) => cls(px, py + d));
+    }, [x, y]);
+
+    const hs95 = [];
+    for (const [w, h, longName, sat] of [[320, 568, false, false], [320, 568, true, false],
+      [390, 664, false, false], [390, 664, true, false], [320, 568, false, true]]) {
+      const key = sat ? DAYS95.sat : DAYS95.wk;
+      const tag = `${w}${longName ? '/wrapped' : ''}${sat ? '/sat' : ''}`;
+      if (!key) { ok(`95 slot@${tag}: the grid offers the day this state needs`, false, JSON.stringify(DAYS95)); continue; }
+      const s = await open95(w, h, longName, key);
+      if (!s.ok) { ok(`95 slot@${tag}: the day sheet opens`, false, 'sheet never mounted'); await s.cx.close(); continue; }
+      const before = await read95(s.pg);
+      if (!before || before.rows !== 2 || !before.rm0 || !before.rm1) {
+        ok(`95 slot@${tag}: the day opens holding both shifts`, false,
+          `rows=${before && before.rows}`);
+        await s.cx.close(); continue;
+      }
+      const tap = { x: before.rm0.cx, y: before.rm0.cy };
+      await s.pg.mouse.click(tap.x, tap.y);
+      await s.pg.waitForTimeout(260);
+      const m = await read95(s.pg);
+      if (!m || m.undoRows !== 1 || !m.rm0) {
+        ok(`95 slot@${tag}: a real tap on Remove leaves the line and the survivor`, false,
+          `rows=${m && m.rows} undoRows=${m && m.undoRows}`);
+        await s.cx.close(); continue;
+      }
+      hs95.push({ tag, undoH: m.undoH, rowSlot: before.rowSlots[0] });
+
+      /* (A) The HEADLINE, as an EQUALITY so either direction fails: the surviving row's
+         destructive control is where it was, to the pixel. This is the property §90/§91 rows Q
+         and Q2 assert for a one-line row, asked of the four heights those rows cannot reach. */
+      ok(`95 slot@${tag}: the survivor's Remove has not moved — ${before.rm1.t}-${before.rm1.b} → ${m.rm0.t}-${m.rm0.b} (removed row was ${before.rowH[0]}px)`,
+        near(m.rm0.t, before.rm1.t, 0.6) && near(m.rm0.b, before.rm1.b, 0.6),
+        `was ${before.rm1.t}-${before.rm1.b}, now ${m.rm0.t}-${m.rm0.b}, moved ${(before.rm1.t - m.rm0.t).toFixed(1)}px`);
+
+      /* (C) The SWEEP, and its REGION is the band the removed row's own destructive control
+         occupied -- straight down from the pixel her finger is on when the row goes, which is
+         where a 6px drift lands. Not one point of it may belong to a control that deletes
+         (the 12-23 rule: the subject's own region, no wider and no narrower). */
+      const band = await sweep95(s.pg, tap.x, tap.y);
+      ok(`95 slot@${tag}: nothing under the pixel that removed the row deletes — ${JSON.stringify(band)}`,
+        band.length === 11 && band.every((c) => c !== 'danger-link'),
+        JSON.stringify(band));
+
+      /* (B) The GESTURE, driven: a 120ms double tap with 6px of downward drift. The second tap is
+         the one §94's blind eval measured emptying the day; it must leave the survivor alone. */
+      await s.pg.mouse.click(tap.x, tap.y + 6);
+      await s.pg.waitForTimeout(260);
+      const after = await read95(s.pg);
+      ok(`95 slot@${tag}: a 120ms double tap with 6px of drift does NOT empty the day — rows ${after && after.rows}, lines ${after && after.undoRows}`,
+        !!after && after.rows === 1 && after.undoRows === 1,
+        `rows=${after && after.rows} undoRows=${after && after.undoRows}`);
+
+      /* (D) The DERIVATION, as an EQUALITY: the line's outer slot IS the removed row's outer
+         slot. Read from the DOM at both ends rather than compared to a literal, which is what
+         makes it hold at every height instead of at 45. */
+      ok(`95 slot@${tag}: the line holds the slot the row left — ${m.undoH}px + 14 against the row's ${before.rowH[0]}px + 9`,
+        m.undoSlot !== null && near(m.undoSlot, before.rowSlots[0], 0.6) && m.undoH >= 40,
+        `undo slot ${m.undoSlot} vs row slot ${before.rowSlots[0]} (undo ${m.undoH}px, floor 40)`);
+
+      /* (E) CONTROL: the column itself. "It holds the slot" is a claim about every row below it,
+         not only the next one, and a line that is merely TALLER would pass row A at the cost of
+         the scroll content. Byte-identical, both directions. */
+      ok(`95 slot@${tag}: CONTROL — the scroll content is byte-identical across the removal (${before.scrollH} → ${m.scrollH})`,
+        m.scrollH === before.scrollH, `${before.scrollH} → ${m.scrollH}`);
+
+      /* (G) CONTROL + FLOOR: a taller box is cheap to buy by moving or shrinking the control
+         inside it. The pill is still §94's 57x44 at §93's fixed left x, drawn, and takes its own
+         tap -- §87 break 5's vacuity door (`display:none` is still found and still reads its
+         words) and §86 break 12's (`.count()` guards presence, not actionability). */
+      ok(`95 slot@${tag}: CONTROL — the way back is still a 57x44 target at x${m.pill && m.pill.l}, hit=${m.pillHit}`,
+        !!m.pill && m.pillHit === 'undo-link' && m.pill.w >= 56 && m.pill.h >= 44 && m.pill.l <= 24,
+        `pill ${m.pill && m.pill.w}x${m.pill && m.pill.h} at ${m.pill && m.pill.l} hit=${m.pillHit}`);
+
+      /* (F) CONTROL: the way back still works, and the column comes back with it. Every pill is
+         tapped BOTTOM-UP -- the exact inverse (`BACKLOG.md` → P2) -- so this row stays green on a
+         build where the drift tap removed the survivor too, which is what keeps it independent of
+         row B rather than a second reading of it. */
+      for (let i = 0; i < 3; i++) {
+        const more = await s.pg.evaluate(() => {
+          const us = [...document.querySelectorAll('.undo-row')];
+          if (!us.length) return false;
+          const b = us[us.length - 1].querySelector('.undo-link');
+          if (!b) return false;
+          b.click(); return true;
+        });
+        if (!more) break;
+        await s.pg.waitForTimeout(260);
+      }
+      const back = await read95(s.pg);
+      ok(`95 slot@${tag}: CONTROL — a real tap on the pill still puts the row back, and the column with it`,
+        !!back && back.undoRows === 0 && back.rows === 2 && back.scrollH === before.scrollH,
+        `rows=${back && back.rows} lines=${back && back.undoRows} scrollH=${back && back.scrollH} (was ${before.scrollH})`);
+      await s.cx.close();
+    }
+
+    /* (H) The anti-constant row, and the reason this is a derivation rather than a second
+       literal: the line's height is the ROW's, so across these five states it takes several
+       distinct values and never drops below the 40px floor the CSS still declares. A build that
+       hardcodes any one number passes every row above it in some state and fails here. */
+    ok(`95 slot: the height is READ, not declared — ${hs95.map((x) => `${x.tag}:${x.undoH}`).join(' ')}`,
+      hs95.length === 5 && new Set(hs95.map((x) => x.undoH)).size >= 3
+      && hs95.every((x) => x.undoH >= 40) && hs95.every((x) => near(x.undoH + 14, x.rowSlot, 0.6)),
+      `heights=${JSON.stringify(hs95.map((x) => [x.tag, x.undoH, x.rowSlot]))}`);
+    ok('95 slot: no page errors across section 95', err95.length === 0, err95[0] || '');
   }
 
 
@@ -18329,8 +18639,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 93 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 93,
+    ok('roll-call: a full run means all 94 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 94,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58

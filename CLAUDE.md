@@ -214,8 +214,53 @@ never looks at `rule.days`, and the Breakdown's label is the hard-coded string `
 they are dead data, not because the suite is blind**, so the mutations are on the literals the
 engine really reads (all four caught) and anyone who "fixes" the 8/80 threshold in the obvious
 place changes nothing. Five deliberate breaks, measured in both directions |
-| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1762 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
-§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93 and §94 (read "1,740" until §94 made the way back a
+| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1799 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
+§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93, §94 and §95 (read "1,762" until §95 made the undo
+line hold the slot the removed row ACTUALLY left 2026-12-24b — §90 put the way back *in the slot it
+left*, and the arithmetic that made that true was written into the CSS as a constant: `40 + 14 is
+exactly .row-item's 45 + 9`. That is exact for a row fitting ONE line and false for every other, and
+§94's own blind eval priced the gap — a measured **double removal**, verified on the deploy tip
+before anything was written here. Re-driven at both widths on a day holding one synced
+`7:00 PM · Night ×12h` plus a hand-typed row: at 320 with a **44-character** differential name the
+removed row is **138px** and the line replacing it **40px**, so the survivor's `Remove` slid UP
+**85px** and `elementFromPoint` 6px below the pixel that removed the row already returned
+`BUTTON.danger-link` — a real 120ms double tap with 6px of drift then removed **BOTH** shifts
+(`rows=0, undoRows=2`), and `Save changes` persists `shifts:{}` with both feed uids in `icsIgnored`.
+**Name length was filed as the trigger and is not the floor of it**: at 320 a **Saturday on the
+app's OWN defaults** wraps the row to 69px (the `pays more` tag §85 ships) and every survivor rose
+**24px** with nothing renamed, which no fixture in §90–§94 covered. It is also **not monotone** —
+at 51 characters the same gesture came back safe — so a dose tuned to one fixture would have been a
+fixture rather than a fix. **The dose is DERIVED, not guessed**: `remove` reads the row's own outer
+slot off the DOM while it is still on screen (height + its margin) and hands it to the line as an
+inline `min-height`, less `.undo-row`'s own 14px; the CSS constant stays as the FLOOR, so
+`max(40, …)` can only ever GROW the line and a build that cannot find the row keeps exactly today's
+behaviour. Display only (Invariant 3): not one expression moved, the extracted core
+**byte-identical**, and nothing in this band prints a figure. **The cost is whitespace in exactly
+the state that was broken** — a 138px row becomes a 133px line holding one sentence and a pill —
+and what it is NOT is height: row E pins the scroll content as **byte-identical** across a removal
+in all five states (1353, 1422, 1303, 1355, 1401), which is the claim the 40px could only make
+about one-line rows. The both-removed state shrinks 5px, which is pre-existing arithmetic: a scroll
+container drops its last child's bottom margin, and `.undo-row`'s is 14 where `.row-item`'s is 9.
+Thirty-seven assertions across five states, **six measured breaks**, every row covered, three of
+them CONTROLS — E (the column, because a line that is merely TALLER passes the headline at the
+scroll content's expense), F (a real tap still puts the row back, and the column with it) and G
+(the pill is still §94's 57x44 at §93's fixed left x, because a taller box is cheap to buy by
+moving the control inside it). **Break 5 is the one that earns G**: the plausible tidy for a tall
+box, `display:block`, reds it **alone** in all five states and the figure is why — the pill lands
+at x199.3, and at 320/wrapped **x237.3**, inside the destructive column that begins at 233.6, which
+is §93's hazard restored by a tidy to §95's own box. Break 4 — the row's own 9px margin subtracted
+instead of the line's 14 — reds 16 rows in all five states on a **5px** error, which is what makes
+the equality exact rather than approximate; break 3 is the plausible CONSTANT tuned to one fixture
+(109px) and is green in that one state and red in the other four, named by row H. Rows B and C are
+the gesture and its region from two sides, and their relationship is the 12-23 rule: the double tap
+only empties the day at 320/wrapped, while the SWEEP down from the tap pixel catches `danger-link`
+at 390/wrapped too, where the drift would have to be 14px. **Three rows in §92, §93 and §94 were
+RE-BASED rather than deleted**, each of which pinned `row === 40` in all four states while claiming
+its own dose cost no height: they compare the line's outer slot to the removed row's now, read from
+the DOM at both ends, which is stricter than a literal that was right in two of four states. What
+that costs is recorded where it happened — §93's break 2 (`flex-wrap:wrap` restored) no longer reds
+its height row in the wrapped states, because a 56px content inside a 92px box genuinely costs no
+height, and it still reds that section's x-position rows; read "1,740" until §94 made the way back a
 real TARGET 2026-12-24 — §92 gave the recovery control a boundary and its own blind eval took the
 dose straight back: at 11px of side padding the pill is 57 wide and its CENTRE landed at x **236**,
 inside the surviving row's `Remove` column, which begins at **233.6** at 320, and a real tap 12px
@@ -2392,8 +2437,8 @@ measured breaks, and case 30 runs the regex it replaced and requires it to come 
 "simplify this back to a grep" fails there rather than silently dropping eight event names),
 `node tests/core.test.mjs` (207, the extracted core, no browser — 24 of those are a mutation
 band that re-runs the suite against a one-line break of the core and requires it to be caught, so
-since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1762,
-iPhone 13 — §58 is its own roll-call: 93 declared sections, and a section that never ran or
+since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1799,
+iPhone 13 — §58 is its own roll-call: 94 declared sections, and a section that never ran or
 asserted nothing fails the suite; since 2026-12-01 it also holds the **condition guard**, so an
 assertion whose condition is not a boolean — above all an un-awaited Promise, which is truthy and
 therefore permanently green — is recorded as a FAILURE rather than a pass). `tests/equality.mjs` is the wage-core check against
