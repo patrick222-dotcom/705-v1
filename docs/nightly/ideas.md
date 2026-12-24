@@ -191,6 +191,25 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   a 7:00 AM Saturday), because saying "this is priced too high" means naming the lower figure.
   That is unchanged and deliberate.
 
+- [ ] **Tapping `Edit` does not scroll the sheet to the control she is about to change** —
+  veteran-charge-val · measured by §95's blind eval and re-stated as a NEW dimension on a complaint
+  four doses have failed: in edit mode at 390 the scrollport is 423px, the footer 188px (28% of the
+  screen), the HOURS label sits at y599 and its chips at y623-668 — **192px past the port**, with
+  `elementFromPoint` at each chip's centre returning `BUTTON.btn-primary` — and at 320 with a
+  renamed differential the `12h` chip is at y750.5, **450px and two swipes** below the window, while
+  `scrollTop` is 0 before and after the tap · V3/C5/E2 = 7.5 · added 2026-12-24b. Her own words:
+  *"my first instinct was that the button hadn't worked"*, which is the failure mode that matters —
+  nothing on screen moves when she taps the control that opens the editor. **Why this is a new
+  dimension and not a fifth dose on the footer**: §75 (reorder, eval 5), §78 (shrink, eval 3), §79
+  (un-overlap, eval 8) and 2026-12-22b (the collapse, declined on a measurement) all tried to make
+  the chips VISIBLE at the opening scroll; this makes them reachable by moving the scroll instead.
+  **Note before building — the recorded reason against it is 25px and was measured in the OTHER
+  mode**: §72b priced an auto-scroll for the ADD draft at 390, where HOURS lands 25px below the
+  fold, and declined it because it *"would move the view off the row she just tapped"*. In EDIT mode
+  at 320 the number is 450px, and the row she just tapped is the one the editor is about — so
+  re-read that reason rather than trusting it (the 12-16 rule), and price keeping the edited row in
+  view against landing on the chips.
+
 - [ ] **Restoring a shift drops her focus to `<body>`, in a 1,303px scroll column** —
   per-diem-priya · the pill she just activated is REMOVED from the DOM by its own success (the row
   comes back in its place), so a keyboard or switch user lands nowhere: measured by §94's blind

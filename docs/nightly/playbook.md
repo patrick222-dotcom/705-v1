@@ -117,9 +117,9 @@ the goals, the schedule, or the first five minutes. Gate-hardening, test-only an
 - A row tests the change only if nothing ELSE already forces its outcome — ask what does, because
   no break will say: the fold was forced by the banner's position, an absent clause by an absent
   banner, equal cells by `aspect-ratio`. (2026-12-13b, 2026-12-13, 2026-12-12)
-- When an existing FLOOR fires, it is telling you what your change cost a neighbour: raise it, never
-  re-base it (§75's `>=2` became `===4`) — and a row prices a dose you have NOT built: §93 row G
-  refused the pool's top-VALUE item in minutes. (2026-12-17b, 2026-12-14, 2026-12-24)
+- A FLOOR that fires says what your change cost a neighbour: raise it, never re-base it — but a row
+  pinning a CONSTANT never pinned the property it names, so THAT one is re-based to a measured
+  neighbour (`row === 40` read "holds the slot" in 3 sections, 5 nights, one-line rows only). (2026-12-17b, 2026-12-14, 2026-12-24b)
 - A pixel or pointer sample is only as good as its REGION: sweep the SUBJECT's own box and no
   further AND NO NARROWER — one x down its CENTRE shipped a pill whose right 18.6px was in the
   deleting column — and take a region's MODE, never its lightest pixel. (2026-12-23, 12-23b, 12-21b)

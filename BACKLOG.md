@@ -28,6 +28,19 @@ and the push P0 it pointed at was fixed the same day.
 
 ## Queue
 
+### P2 (found 2026-12-24b by the blind eval of §95 — PRE-EXISTING, not caused by that build)
+- [ ] **The LAST row's `Remove` is not a full 44px target** (P2 · safe direction · no figure moves ·
+  `harness:drivable`). VERIFIED by the eval on a 5-shift day at 390: hit-testing each `Remove`'s
+  interior at 0.05/0.25/0.5/0.75/0.95 of its 44px box returns `BUTTON.danger-link` for rows 1-4 and
+  **`DIV.sheet` at 0.95 for row 5** (y=530.4 against a scrollport bottom of 537.2), and a real click
+  8px below that button's bottom edge did nothing and removed nothing. So the bottom ~5-9px of the
+  last destructive control is dead: the 44px floor §87 row D and §89 row E defend holds for rows
+  1..n-1 only. **The direction is the safe one** — a clipped destructive control under-deletes — so
+  this is P2 and not P1, and the fix is bottom padding on the scrollport rather than anything that
+  touches `Remove`'s own bleed (§87 and §89 both forbid shrinking it). Note the port already carries
+  14px of bottom padding as a TAP GUARD (§80's eval), so read why that is not enough before adding
+  to it.
+
 ### P1 (found 2026-12-24 by the blind eval of §94 — PRE-EXISTING, and verified byte-identical on the deploy tip)
 - [x] ~~**A double tap on `Remove` empties the day when a differential's name is long enough to wrap
   the row**~~ — **SHIPPED 2026-12-24b**, tonight's build (see Done log): `remove` reads the row's
