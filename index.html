@@ -787,25 +787,33 @@
      wrapped row does not grow either (the first build moved it to -12.5 and cost 3px there) -- and
      the horizontal margin drops 8 -> 4, so the hit area no longer
      begins on the sentence's last glyph.
-     **The 5px of side padding is a measured constraint, not a taste**, and the blind eval of the
-     first build is what set it: at 11px the pill is 57 wide and its CENTRE lands at x 236, inside
-     the surviving row's `Remove` column, which begins at 233.6 at 320 -- so a real tap 12px below
-     the RECOVERY control emptied the day, where on the previous build the same overshoot hit
-     `Edit` and opened the editor. The band 12px down belongs to `Remove`'s own 14px upward bleed
-     either way; what the wider pill moved was WHICH control it belongs to, which is §89's lesson
-     arriving by width rather than by gap. At 5px the pill is 44.9 wide -- still over the 44px
-     target floor -- and its centre is 230, clearing that column by 3.6px, and the overshoot opens
-     the editor again. The two doses that would clear it OUTRIGHT are refused on measurements:
+     **The side padding was 5px for 24 hours, and that was a constraint §93 retired.** The blind
+     eval of §92 is what set it: back when the pill sat at the END of the row, 11px made it 57 wide
+     and put its CENTRE at x 236, inside the surviving row's `Remove` column, which begins at 233.6
+     at 320 -- so a real tap 12px below the RECOVERY control emptied the day, where on the build
+     before §92 the same overshoot hit `Edit` and opened the editor. The band 12px down belongs to
+     `Remove`'s own 14px upward bleed either way; what the wider pill moved was WHICH control that
+     bleed belongs to (§89's lesson arriving by width rather than by gap), and 5px bought a centre
+     at 230 that cleared the column by 3.6px and a 44.9px target -- over the 44px floor by 0.9px,
+     where every other control in this sheet has room to spare.
+     **The ORDER is what carries that now**, measured rather than argued: §93 put the pill first on
+     screen, so it spans x18-75 at 11px against a column beginning at 233.6, and §93 break 8 --
+     reverting this very dose -- failed ZERO rows. So the 0.9px target is restored to 57x44, and
+     the cost §93 named as the reason to defer it is DISPROVED rather than accepted: 12px off the
+     sentence's column changes nothing it can be read off. Measured in all four states before and
+     after, the row is 40px and the scroll content is byte-identical (1388 / 1421 / 1303 / 1336),
+     and the sentence stays one line by default and two when a differential is renamed.
+     **The ceiling is measured, not guessed, and it is not far above this**: the sentence's column
+     is what pays, so at 28px of padding (a 91px pill) the 320 wrapped sentence takes a THIRD line,
+     the row grows 40 -> 48px and the scroll content 1421 -> 1429 -- which slides every surviving
+     row, the hazard §90's own blind eval measured. 24px is the last free step. §94 row C is what
+     holds that budget, with a floor on the sentence's own width, so a future "make the target
+     bigger" edit fails a row rather than quietly costing her the announcement.
+     The two doses that would have cleared §92's hazard outright stay refused on measurements:
      trimming `Remove`'s upward bleed takes the destructive control under 44px (§87 row D, §89
      row E), and more space below the pill breaks the slot-hold §90/§91 rows Q and Q2 pin.
-     **The 5px is no longer what carries that, and §93 break 8 is the measurement**: with the pill
-     leading the row it spans x18-75 even at 11px of padding, against a destructive column
-     beginning at 233.6, so reverting this dose now fails ZERO rows. It is left at 5px because
-     widening it back to §92's 57x44 target takes 12px off the sentence's column and can move
-     where the line wraps at 320 -- a second change with its own cost, so it is an item in
-     `docs/nightly/ideas.md` rather than a passenger on §93's diff.
-     Pinned by tests/smoke.mjs sections 92 and 93. */
-  .undo-link{color:var(--sage-ink);font-weight:700;font-size:12.5px;background:var(--sage-soft);border:1.5px solid var(--sage);border-radius:999px;padding:12.5px 5px;margin:-14px -4px;min-height:44px;display:inline-flex;align-items:center;flex:0 0 auto;order:-1}
+     Pinned by tests/smoke.mjs sections 92, 93 and 94. */
+  .undo-link{color:var(--sage-ink);font-weight:700;font-size:12.5px;background:var(--sage-soft);border:1.5px solid var(--sage);border-radius:999px;padding:12.5px 11px;margin:-14px -4px;min-height:44px;display:inline-flex;align-items:center;flex:0 0 auto;order:-1}
 
   /* swap matching: count badge on entry points + suggestion/plan cards */
   .count-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--danger);color:#fff;font-size:10.5px;font-weight:700;line-height:1;margin-left:6px;vertical-align:middle}
