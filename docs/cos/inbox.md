@@ -7,6 +7,47 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-24 · nightly · **The pool's mechanical top score was a SUBSET of a higher-value item,
+  and pricing the bigger one first is what made the cheap one shippable.** V×C÷E ranks a cheap
+  subset above the superset that would close both, so the superset was driven first and an
+  EXISTING assertion (§93 row G) refused its dose in minutes — a measurement that cost nothing and
+  saved a night. The subset then cost one declaration: the undo pill is 57x44 again rather than
+  44.9x44, legal because of §93's paint order and not its own width (eval **8** against a predicted
+  **5**, the loop's largest overshoot; the prediction was the honest one). **For Pat only as a
+  priority call, nothing to decide today**: the eval found a PRE-EXISTING P1 verified
+  byte-identical on the deploy tip — with a differential named 44 characters the undo line no
+  longer holds the removed row's slot, the survivor's `Remove` slides up 52px, and a 120ms double
+  tap with 6px of drift removes BOTH shifts. Recoverable (two Undo pills, and the X restores) and
+  announced, filed with its figures rather than patched at the end of a run because it is her saved
+  shifts. → park: no decision needed today.
+- 2026-12-23b · nightly · **The fix was the variant the previous build had declined, and the
+  refusal's reason was right about a different mechanism than the one available.** §92 refused
+  "put the control first" because the undo row is `role="status"` and a screen reader would hear
+  the offer before hearing what happened — true of DOM order, and `order:-1` is PAINT order, so
+  the refusal never covered the dose that was on the table (eval 6 vs predicted 7; `Undo` now at
+  x18 in all four states, `xCross` 18.6 → 0 at 320, the fill no longer clipping the sentence).
+  The measurement lesson is this loop's own rule read back at it: §92's overshoot row swept one x
+  down the pill's CENTRE and passed, while a real click 12px below its RIGHT edge hit
+  `danger-link`. **For Pat only as a priority call, nothing to decide today**: the eval found a
+  PRE-EXISTING P2 in §90's restore path — undoing two removals with the top pill first transposes
+  her two rows and the transposition persists (display-only, no figure moves, no shift lost) — and
+  it is filed rather than patched because it is the restore path for saved shifts. It also said,
+  for the fourth time in six nights, that what she actually wants is to know which pickup pays
+  most, which is Invariant 3's session and not the nightly's. → park: no decision needed today.
+- 2026-12-23 · nightly · **A dose that made a control bigger moved its centre into the destructive
+  column, and only a real gesture saw it.** §92 gave the undo control a visible boundary (eval 8
+  vs predicted 7, the affordance half of a pool item closed). The pill is 8px wider than the bare
+  word, which pushed its centre from x 228 to x 236 at 320 — past the surviving row's `Remove`
+  column at 233.6 — so a real click 12px below the RECOVERY control emptied the day, where the
+  same overshoot on the deploy tip opened the editor. Dosed back to 5px of padding (centre 230,
+  3.6px clear) and pinned by §92 row H, with the previous build measured as the control. **The
+  residue is for Pat only as a priority call**: the pill's right portion still overlaps that
+  column and a long differential name makes its fill clip the sentence by 6px, and the two
+  structural doses are refused on measurements (§87 row D / §89 row E forbid shrinking `Remove`;
+  the slot-hold §90/§91 pin forbids more space below). The pool item is re-scored to **10** and
+  promoted from muscle memory to safety — it is now the top of the pool, so the next run takes it
+  unless Pat says otherwise. → park: no decision needed today.
+
 - 2026-12-22 · session Persona feedback for the BadgeBudget nightly · Pat-approved draft PR: the
   blind eval grades against persona asks with pass/fail acceptance, plus 8 canaries; the playbook's
   Fixed section and its pinned hash change together, and the loop may not edit `docs/personas/`.

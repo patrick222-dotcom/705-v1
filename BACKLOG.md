@@ -28,6 +28,48 @@ and the push P0 it pointed at was fixed the same day.
 
 ## Queue
 
+### P1 (found 2026-12-24 by the blind eval of §94 — PRE-EXISTING, and verified byte-identical on the deploy tip)
+- [ ] **A double tap on `Remove` empties the day when a differential's name is long enough to wrap
+  the row** (P1 · no figure moves · `harness:drivable`). The undo line holds the removed row's
+  whole slot (§90/§91 rows Q and Q2) only while that row fits ONE line, which CLAUDE.md already
+  records from §91's eval as an over-claim — what is new is that the gap it opens is now a measured
+  **double removal**, where §91's eval found "a plain `DIV` or `DIV.undo-row`, never a control".
+  VERIFIED here on `2fbfc6f` (the build badgebudget.com was serving) and on tonight's, with
+  **identical figures**, so tonight's 12px is not the cause: at 320 with a **44-character**
+  differential name the removed row is **97px** and the undo line **40px**, so the survivor's
+  `Remove` slides UP from y263 to **y211** — and `elementFromPoint` at the tap x, **+6px**, already
+  returns `BUTTON.danger-link`. A real second tap there (a 120ms double tap with 6px of downward
+  drift, the gesture §90's own blind eval measured) removed **BOTH** shifts: `rows=0, undoRows=2`,
+  and `Save changes` then persists `shifts: {}`. The eval reproduced the same thing at a 51-char
+  name (row 114px, undo 48px, survivor up 61.0px, clearance **5.5px**). It is **recoverable** —
+  each removal has its own pill and §91 makes the X restore both — and it is announced, but it is a
+  step toward an empty day that one gesture reaches. **Name length is the whole trigger and it is
+  not monotone**: at 48 and 49 characters the undo line is 48px, the survivor lands at y219 and the
+  same gesture is safe, so a fix cannot be tuned to one fixture. At 390 the clearance is 14.5px.
+  Candidate doses, none priced: the undo line matching the removed row's OWN height (it knows it —
+  it holds the shift object), or the survivors not moving at all until the sheet closes. Do not
+  "fix" it by trimming `Remove`'s upward bleed: that takes the destructive control under 44px
+  (§87 row D, §89 row E).
+
+### P2 (found 2026-12-23b by the blind eval of §93 — PRE-EXISTING since §90, 2026-12-22)
+- [ ] **Undoing two removals in the obvious order silently transposes the day's rows, and it
+  persists** (P2 · display-only · `harness:drivable`). VERIFIED by the eval at both widths: seed
+  `[9101 = 7:00 PM, 9102 = 7:00 AM]`, remove both, then tap the **top** undo pill first and the
+  other after — the rows come back `["7:00 AM", "7:00 PM"]`, the save writes
+  `shifts[day] = [9102, 9101]` (`starts: ["07:00","19:00"]`), and reopening the day still shows
+  them reversed. Undoing **bottom-up** preserves the order. `undoRemove` splices at
+  `Math.min(u.at, out.length)` and removing the top row twice records `at:0` against two
+  *different* lists, so only reverse-chronological is an exact inverse — and the top pill is the
+  EARLIER removal, so the order her eye starts at is the wrong one.
+  **No dollar figure moves** (`periodPaycheck` is order-independent, verified in the same eval) and
+  no shift is lost, which is why it is P2 and not P1. **Not a nightly tail-end patch**: it is the
+  restore path for saved shifts, i.e. hard line 4, so it wants a run that measures it first — and
+  note `tests/smoke.mjs` §91 rows H/H2 already pin the CLOSE path (which is exact) while nothing
+  drives the two-pill path, so the fix comes with a row for it. CLAUDE.md's §90 paragraph and
+  §91's own comment both carried "which is what `undoRemove` does one at a time" as if it settled
+  this; both were corrected on 2026-12-23b.
+
+
 ### P1 (found 2026-12-15b by the blind eval of #276 — PRE-EXISTING, and #276 made the target SMALLER)
 - [x] **DONE 2026-12-16 (§79).** **A tap on the pinned money card silently re-prices the shift, by up to 33%**
   (P1 · `harness:drivable`). The eval reported it on both phones and it was then **measured

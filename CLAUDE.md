@@ -214,8 +214,217 @@ never looks at `rule.days`, and the Breakdown's label is the hard-coded string `
 they are dead data, not because the suite is blind**, so the mutations are on the literals the
 engine really reads (all four caught) and anyone who "fixes" the 8/80 threshold in the obvious
 place changes nothing. Five deliberate breaks, measured in both directions |
-| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1671 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
-§80, §81, §82, §84, §85, §86, §87, §88, §89, §90 and §91 (read "1,656" until §91 stopped the X and the scrim
+| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1762 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
+§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93 and §94 (read "1,740" until §94 made the way back a
+real TARGET 2026-12-24 — §92 gave the recovery control a boundary and its own blind eval took the
+dose straight back: at 11px of side padding the pill is 57 wide and its CENTRE landed at x **236**,
+inside the surviving row's `Remove` column, which begins at **233.6** at 320, and a real tap 12px
+below the RECOVERY control **emptied the day** — so the padding was cut 11px → 5px, buying a centre
+at 230 and a **44.9x44** target, over the 44px floor by **0.9px**, where every other control in this
+sheet has room to spare. **That constraint died the next night and nothing had read the body**: §93
+put the pill FIRST on screen, x18-63 against the same 233.6, so the clearance is carried by the
+ORDER, and §93's own break 8 — reverting this very dose — failed **ZERO** rows. One declaration puts
+it back, **57x44 in all four states**. **The dose is legal because of a property it does not itself
+contain, and break 3 is that pairing from the other end**: 11px with `order:-1` dropped reds **33
+rows** across §92, §93 and §94, row D among them at `clear=-40.4` with `danger-link` at every point
+12-20px below the pill's centre — §92's measured hazard restored exactly, which is why the comment
+that called 5px "a measured constraint" was rewritten rather than deleted. **The cost §93 recorded
+as the reason to defer this is DISPROVED rather than accepted**, measured in all four states before
+and after: 12px off the sentence's column moves nothing — the row is 40px and the scroll content
+**byte-identical** (1388 / 1421 / 1303 / 1336), the sentence one line by default and two when a
+differential is renamed. **The CEILING is measured instead of guessed, and row C holds it as a
+BUDGET rather than as a reading**: the sentence's column is what pays, so at 28px of padding (a 91px
+pill) the 320 wrapped sentence takes a THIRD line, the row grows 40 → 48px and the scroll content
+1421 → 1429 — which slides every surviving row, the hazard §90's own blind eval measured — so **24px
+is the last free step**, and row C carries a floor on the sentence's own width so a future "make the
+target bigger" edit fails a row rather than quietly costing her the announcement. Display only
+(Invariant 3): one declaration, no expression moved, the extracted core **byte-identical**, and §90
+row B already pins this line as carrying no `$`. Twenty-two assertions, **six measured breaks**,
+every row covered, three of them CONTROLS — D (the wider pill is still out of the deleting column,
+swept below its centre AND below its right portion, because a width is exactly how §92 re-created
+§89's seam), E (a real tap still puts the row back) and the FLOOR half of A (drawn, every interior
+pixel its own, and taking its own tap — §87 break 5's vacuity door). **Break 1 is the one that earns
+the night**: the revert reds A at all four states and **nothing in §92 or §93**, which is §93 break
+8's measurement from the other end and the reason this was a one-declaration night rather than a
+re-argument. **What it does NOT close is the item it was measured against**, and that measurement is
+the night's other output: the pool's top-VALUE item is the 276x40 undo line of which only the pill
+does anything, and the naive dose — a live sentence — **reds §93 row G in all four states**, because
+the pixel her finger is on when the row goes (`Remove`'s own centre, 262,179 at 320 and 332,187 at
+390) is inside `.undo-t`'s box in every state, so a 120ms double tap on `Remove` would RESTORE the
+shift she just deleted. The obvious scoping (`flex:0 1 auto`, shrinking the box to its glyphs) dodges
+that pixel on today's fixture and depends on how she named her differential, so it is filed with its
+figures rather than attempted; read "1,704" until §93 put the way back in ONE
+place and out of the deleting column 2026-12-23b — §90 gave a removed shift an `Undo`, §91 made
+both back-out gestures safe and §92 made it LOOK like a control, and all three left it FOLLOWING
+the sentence, so the one control in this app that exists to repair a mistake sat at an x that moves
+with her own data. Measured at both widths before anything was written, on a day holding one synced
+`7:00 PM · Night ×12h` plus a hand-typed row: pill **x207.3-252.2** on a default row and **x18-63**
+when a 28-character differential name wraps the line, at 320 **and** 390 — a **189px** jump decided
+by whether she has renamed a differential. **The first of the three faults is a SAFETY one, and it
+is the half §92's own dose could not reach.** That build trimmed the pill's side padding 11 → 5px
+to pull its CENTRE out of the surviving row's `Remove` column (x 236 → 230 against a column
+beginning at **233.6** at 320) and bought the centre 3.6px of clearance and **nothing for the right
+portion**: `xCross` **18.6px**, and `elementFromPoint` 12px below x=246.2 returned **`danger-link`**
+on the shipped build, so a thumb landing right-of-centre and low on the RECOVERY control was in the
+band that belongs to the destructive one. §92's own row swept straight down from the pill's
+**centre** and therefore reported `edit-link` and passed — the 12-23 rule (a sample is only as good
+as the REGION it comes from) arriving one night later in the row that rule was written for. The
+third fault is §92's measured and filed residue: the pill's opaque fill overlaps the sentence by
+**6px vertically and 41px horizontally** when the line wraps, clipping its descenders.
+**One dose closes all three, and it is the variant §92 declined on a stated reason — which was
+right about DOM order and is not what this does.** The pill goes FIRST on screen at a fixed left x
+(`order:-1`), the row stops WRAPPING, and the sentence becomes a column beside it (`flex:1 1 auto`)
+rather than a second flex line under it. §92 refused this because the row is `role="status"` and a
+screen reader would then hear the offer before hearing what happened (§91 row S, inverted) — but
+`order` is a paint-order property: the span is still the row's first child, the button still its
+last, and `kids`, `compareDocumentPosition` and `innerText` are **byte-identical** to the build
+before (`7:00 PM · Night ×12h removed Undo`). Row E is what holds that, and **break 3 is the
+plausible implementation** — the button moved in the JSX with no `order`, which is visually
+identical — and it reds **row E alone**, at all four states. Two flex items cannot overlap, so the
+descender clipping goes structurally rather than by a margin (`hOver` 41 → **-4** in both wrapped
+states). Display only (Invariant 3): three declarations, not one expression moved, the extracted
+core **byte-identical**, and §90 row B already pins this line as carrying no `$`.
+**The one number it costs is paid BACK rather than spent, and the row that prices it is a
+CONTROL.** The 320 wrapped row goes **56px → 40px**, because the pill has left its own flex line —
+so in that one state the survivors rise 16px, which is §90's own hazard direction (a neighbour
+retiring and sliding a control under her thumb). Driven rather than argued, on both builds and in
+all four states: a real second tap at **the exact pixel that removed the row** lands on `undo-t`,
+`DIV`, `undo-t` and `undo-row` and **never on a control**, because `.row-acts`' upward bleed is
+already inside the 44px box `getBoundingClientRect` returns. The single-line slot-hold is
+untouched — the survivor's `Remove` is **byte-identical before and after** at y211-255 (320) and
+y218.6-262.6 (390), so §90/§91 rows Q and Q2 stay green — and the wrapped slot was never held, an
+over-claim CLAUDE.md already records being corrected on 12-22b. **Rows C and I are the two halves
+of the safety claim, because a fixed x is only safe if what is AT that x is safe**: C sweeps the
+band below the pill's own right edge and then takes the real gesture, and I drives the harder
+arrangement — the undo line BETWEEN two surviving rows, so the pill has a card above it as well as
+below — requiring every point 2..20px above and below it to be `.row-item`, the tap that opens the
+EDITOR. That is §89's ruling ("let the recoverable one win") re-asked in the new position rather
+than assumed to survive the move; break 1 reds it with `above ["DIV","DIV","danger-link",…]`.
+Thirty-six assertions, **nine measured breaks**, every substantive row covered, four of them
+CONTROLS. Break 1 (`order:-1` deleted) reds **25 rows** across §90, §92 and §93 and is the sharpest
+of them: with the wrap gone too the pill lands at **x257-302**, `xCross` **34px**, deeper into the
+destructive column than the build this replaced. **Break 2 is the negative test for a figure this
+build CHANGED** — §92 row D's expected height was `320/wrapped ? 56 : 40` and is now 40 in all four
+states, kept as an equality so either direction fails, and restoring `flex-wrap:wrap` reds it at
+`row 56 (want 40)` together with §93's own wrapped rows.
+**§92's surround region was re-derived rather than left to luck.** Its clip is the strip to the
+RIGHT of the pill, and that strip was the sheet "and nothing else" only while the pill was last on
+its flex line; it is now the whole text column (**231x39** at 320, 301x39 at 390, up from 42x40)
+with the sentence's glyphs in it. The MODE still reads the identical **rgb(218,218,214)** and the
+border the identical **4.03:1**, measured on both builds — and `sheetShare` is REPORTED beside it — **not
+asserted, and that is a correction CI made to this row on the night it was written**: a `>= 0.5`
+threshold on it read 72% locally and **35%** on the runner, same colour and the same 4:1 border,
+because antialiasing spreads the ground across more near-identical shades there. A verdict that is
+a coin flip on the renderer is not a guard (the 12-14b rule, broken by the clause added to enforce
+it, and caught only because CI runs the full suite). What refuses a glyph-dominated region is the
+`sheetL > 0.5` clause that was already there — the sentence's ink is dark — so the figure stays as
+diagnostics. Break 1 reds that row at `surround -8x39`, the floor catching a region that no longer
+exists.
+**The blind eval scored that build 6 against a predicted 7, and it was right in a way worth
+keeping: every clause of the bet held and the bet was about the wrong thing.** It confirmed the
+pill at x18/w45/h44 in **eight** configurations (both widths, 1/2/3-line sentences, top/middle/
+bottom row), nowhere near the `Remove` column, with a 120ms double tap on `Remove` now landing on
+`SPAN.undo-t` or an inert `DIV` and the blob still holding both shifts — and then called it *"a
+safety refinement on a repair path she touches occasionally, not on the 'is this pickup worth it'
+question she actually opens the app for"*. That is the fourth eval in six nights to spend its wish
+on ranking what a pickup pays, which is Invariant 3's dedicated session.
+**Its substantive finding is about §90's restore ORDER rather than about this dose, and it
+disproved a sentence this file carried** — see §90's row H above: undoing two removals with the TOP
+pill first writes `[9102, 9101]` and it survives a reopen. Filed as P2 with its measurement rather
+than patched at the end of a run. Three further findings were verified and filed in
+`docs/nightly/ideas.md` rather than fixed: the undo line is **276x40 of which only ~45x44 does
+anything** (a real click at the sentence's centre returns `SPAN.undo-t` and does nothing — §72b's
+complaint on the one control that repairs a mistake, and the new pool item at 7.5), a hurried
+double tap on the pill lands tap 2 on the RESTORED row's colour dot and flips the sheet into
+`Edit a shift`, and nothing in the undo line aligns with the cards (pill at x18, sentence at x67,
+against cards at x22 and their label near x55); read "1,671" until §92 made the way back LOOK like
+a way back 2026-12-23 — §90 gave a removed shift an `Undo` in the slot it left and §91 made both
+back-out gestures safe, and the blind eval of §91 named what neither touched: **the recovery
+control did not read as a control.** Measured at both widths before anything was written, on a day
+holding one synced `7:00 PM · Night ×12h` plus a hand-typed row: `.undo-link` was `12.5px/700`
+with `text-decoration:none`, `background:rgba(0,0,0,0)`, `border:0px none` and `border-radius:0`,
+so against the 13px sentence it sits in the only difference was weight and hue — and the row's own
+innerText is continuous prose, `7:00 PM · Night ×12h removed Undo`, so the word reads as the last
+word of the sentence rather than as the way out of it. **Every other control in this sheet carries
+a boundary** (`.btn-primary` a filled pill, `.btn-ghost` a 1px outline, `.sheet button.opt` an
+underline); `Edit` and `Remove` are bare too and get away with it because they sit in a white
+card's right-hand column — the positional affordance this line refuses on purpose, since a
+recovery control in the destructive column is §89's seam one line up. It is **not** a contrast
+problem (6.7:1 measured), which is why the dose is a boundary and not an ink.
+**The BORDER is the load-bearing half and the fill is not, measured rather than assumed**:
+`--sage-soft` is **1.2:1** against the sheet's real composited ground, which is a tint and not an
+edge, while `--sage` is **4.03:1** against the 3:1 floor WCAG 1.4.11 sets for a control's
+boundary, and the ink is **8.14:1** on the fill it now sits on. **ZERO height cost in all four
+states, measured not claimed**: the padding is retuned rather than added to (12.5 + 16 of line +
+3 of border is the same 44) and the vertical margin stays -14, so the LAYOUT box stays 16px —
+row 40/40/56/40 and the sheet's scroll content 1353/1303/1402/1336 at 320/390 and with a wrapped
+differential name, **byte-identical** to the build before, so the 2px bleed each side is unchanged,
+the 14px margin still leaves the 12px of real separation §80 settled on, and the row still HOLDS
+THE ROW'S WHOLE SLOT (§90/§91 rows Q and Q2), so no surviving row moves by a pixel. Display only
+(Invariant 3): one CSS declaration, no expression moved, the extracted core **byte-identical**,
+and §90 row B already pins the line as carrying no `$`. Twenty-nine assertions, **eight measured
+breaks**, every substantive row covered, two of them CONTROLS — F (the pill's box never reaches a
+surviving `Remove`, because a boundary is cheap to buy by growing the control until it overlaps
+the destructive one) and G (a real tap still puts the row back, because it is cheap to buy by
+breaking the gesture the control exists to carry).
+**What this does NOT fix is the x-jump, and both doses for it are now refused on MEASUREMENTS
+rather than on taste**: the pill is at x 207.3-264.2 on a default row and x 18-75 when a
+28-character differential name wraps the line, at both widths. A right edge is §89's seam
+re-created in the destructive column; a line of its own grows the undo row's slot 40 → 56px and
+slides every surviving row down, which is the hazard §90's own blind eval measured. The one
+zero-cost variant left — the control FIRST in the row, at a fixed left x — is declined for a
+stated reason: the row is `role="status"`, so a screen reader would hear the offer to undo before
+hearing what happened, inverting §91 row S.
+**THREE of the rows were findings about my own ASSERTIONS rather than about the app, and all three
+are one family: a sample is only as good as the REGION it comes from.** (a) Row F's first draft
+swept from the pill's top to `Remove`'s **bottom**, so the band contained `Remove` itself and it
+reported `danger=true` about a build whose two boxes are 12.5px apart — §89's gap row's mistake
+exactly, a sweep whose endpoint is the thing it asks about. (b) The surround clip was the
+sentence's own box, and in the WRAPPED state the pill sits on a second flex line **inside** that
+box's vertical extent, so the boundary was measured against its own fill (`fill 1:1`, `border
+4.85:1`); it is derived from where the pill actually is now. (c) Both grounds took the clip's
+LIGHTEST pixel, and **break 3 failed ZERO rows twice because of it** — at `border-radius:999px`
+the corner radius is 22px, so no practical inset clears the corners and 122 of 14,382 pixels were
+sheet, which is exactly what a maximum picks; both grounds are the region's **MODE** now, which is
+stricter as well as right (4.03:1 against rgb(218,218,214) where the maximum said 4.48 against
+rgb(230,229,225)). **That third one also repaired §90's own row L**, which this build had silently
+degraded: it took the lightest pixel of the WHOLE row as the ground for BOTH inks, which was exact
+while the control was bare text on the sheet, and the `--sage-soft` fill (L 0.851) is lighter than
+the sheet (L 0.785) — so the sentence's ink began being measured against a ground it does not sit
+on, and flatteringly. Each ink is now sampled over the box it is actually drawn in, and break 3
+reds row L as well as row C.
+**The blind eval scored that build 8 against a predicted 7 — beating the prediction — and then
+measured what the boundary COST at 320, which shipped the same night as row H.** A bounded pill is
+8px wider than the bare word, and that moved its CENTRE from x 228 to x **236**, past the surviving
+row's `Remove` column, which begins at **233.6**. The band 12px below the pill belongs to that
+row's own 14px upward bleed on either build; what the width changed was **which control it belongs
+to**. Verified against the previous build rather than argued — on the deploy tip a real click 12px
+below the recovery control returned `edit-link` and opened the editor; on this one it returned
+`danger-link` and **emptied the day** (`rows: []`, two pending undo lines). Recoverable twice over
+(each removal's own `Undo`, and §91's restore-on-close) and announced, but it is a step toward loss
+that did not exist that morning. The dose is the side padding, **11px → 5px**: the pill is 44.9
+wide, still over the 44px target floor, its centre is 230 and clears that column by **3.6px**, and
+the overshoot opens the editor again. The two doses that would clear it OUTRIGHT are refused on
+measurements: trimming `Remove`'s upward bleed takes the destructive control under 44px (§87 row D,
+§89 row E), and more space below the pill breaks the slot-hold §90/§91 rows Q and Q2 pin. The
+pill's RIGHT portion still overlaps that column, so the x-jump item in `docs/nightly/ideas.md` is
+now a **safety** item rather than a muscle-memory one. Break 9 is this build's own first version
+and reds row H at 320 alone — plus row B, whose surround floor sees the wider pill leave 29px of
+sheet where 30 is the floor.
+**And CI falsified a row of mine, which is the one direction a local run cannot see.** The
+surround clip's second derivation was the strip from the sentence's top down to the pill's top:
+9px here, thinner on the runner, and an 8px floor over a 16px line of text is mostly GLYPH, so its
+mode came back **rgb(86,82,72)** — the sentence's own ink — and the row reported `border 1.38:1`
+at 390/wrapped against a build whose border is 4.03:1. That is the 2026-12-14b rule arriving in one
+of my own rows. The surround is now the empty strip to the **right** of the pill inside the row's
+box: the pill is last on its flex line in every state and `.undo-row` paints no background, so it
+is sheet and nothing else — **41x39 at its smallest, identical at both widths and in both wrap
+states** — with a 30x25 floor on it, because a region that silently shrinks samples glyph and hands
+back a ratio for the wrong reason. One further finding was verified and filed rather than fixed:
+when a long differential name wraps the line the pill's opaque fill overlaps the sentence by
+**6.00px vertically and 52.95px horizontally** at both widths, clipping its descenders — invisible
+while the control was transparent text, and structural, since the 44px box is centred on a 16px
+flex line inside a 40px row; read "1,656" until §91 stopped the X and the scrim
 committing a removal 2026-12-22b — §90 gave a removal a way back **while the sheet is open**, and
 its blind eval's own stated wish is the other half: the undo line TEACHES that a removal here is
 recoverable, and then the gesture an impatient one-handed nurse uses to back out is the one that
@@ -259,7 +468,15 @@ bands check the property from different sides.
 that no single-removal row could see: the first draft spliced the rows back **oldest-first** and
 wrote her two shifts as **`[9102, 9101]`**, silently transposed, because removing the top row twice
 records `at:0` against two *different* lists — only reverse-chronological order is an exact
-inverse, which is what `undoRemove` does one at a time. Break 2 is that draft and reds H **alone**.
+inverse. Break 2 is that draft and reds H **alone**. **The trailing half of that sentence used to
+read "which is what `undoRemove` does one at a time", and the 12-23b blind eval DISPROVED it**:
+one at a time is the inverse only if she taps the pills BOTTOM-UP, and tapping the top one first —
+the obvious order, and the one her eye starts at — restores in removal order and writes
+**`[9102, 9101]`** to the blob, where it survives a reopen. So §91's close path is exact and §90's
+own control is not, which is the same defect this row was written for, surviving in the half the
+row does not drive. Display-only (`periodPaycheck` is order-independent, verified in that eval) and
+**filed rather than fixed** — it is the restore path for her saved shifts, which is hard line 4, so
+it gets a run that can measure it rather than a patch at the end of one. `BACKLOG.md` → P2.
 **§90's undo region carried the identical flaw** in the order of the lines she SEES, which would
 have made the lines disagree with the list a close now writes; break 7 is that revert and reds H2
 **alone**. N=1 forces the outcome of any ordering claim, so the two-removal row is the only place
@@ -2178,8 +2395,8 @@ measured breaks, and case 30 runs the regex it replaced and requires it to come 
 "simplify this back to a grep" fails there rather than silently dropping eight event names),
 `node tests/core.test.mjs` (207, the extracted core, no browser — 24 of those are a mutation
 band that re-runs the suite against a one-line break of the core and requires it to be caught, so
-since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1656,
-iPhone 13 — §58 is its own roll-call: 89 declared sections, and a section that never ran or
+since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1762,
+iPhone 13 — §58 is its own roll-call: 93 declared sections, and a section that never ran or
 asserted nothing fails the suite; since 2026-12-01 it also holds the **condition guard**, so an
 assertion whose condition is not a boolean — above all an un-awaited Promise, which is truthy and
 therefore permanently green — is recorded as a FAILURE rather than a pass). `tests/equality.mjs` is the wage-core check against
