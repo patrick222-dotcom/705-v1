@@ -214,8 +214,46 @@ never looks at `rule.days`, and the Breakdown's label is the hard-coded string `
 they are dead data, not because the suite is blind**, so the mutations are on the literals the
 engine really reads (all four caught) and anyone who "fixes" the 8/80 threshold in the obvious
 place changes nothing. Five deliberate breaks, measured in both directions |
-| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1740 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
-§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92 and §93 (read "1,704" until §93 put the way back in ONE
+| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1762 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
+§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93 and §94 (read "1,740" until §94 made the way back a
+real TARGET 2026-12-24 — §92 gave the recovery control a boundary and its own blind eval took the
+dose straight back: at 11px of side padding the pill is 57 wide and its CENTRE landed at x **236**,
+inside the surviving row's `Remove` column, which begins at **233.6** at 320, and a real tap 12px
+below the RECOVERY control **emptied the day** — so the padding was cut 11px → 5px, buying a centre
+at 230 and a **44.9x44** target, over the 44px floor by **0.9px**, where every other control in this
+sheet has room to spare. **That constraint died the next night and nothing had read the body**: §93
+put the pill FIRST on screen, x18-63 against the same 233.6, so the clearance is carried by the
+ORDER, and §93's own break 8 — reverting this very dose — failed **ZERO** rows. One declaration puts
+it back, **57x44 in all four states**. **The dose is legal because of a property it does not itself
+contain, and break 3 is that pairing from the other end**: 11px with `order:-1` dropped reds **33
+rows** across §92, §93 and §94, row D among them at `clear=-40.4` with `danger-link` at every point
+12-20px below the pill's centre — §92's measured hazard restored exactly, which is why the comment
+that called 5px "a measured constraint" was rewritten rather than deleted. **The cost §93 recorded
+as the reason to defer this is DISPROVED rather than accepted**, measured in all four states before
+and after: 12px off the sentence's column moves nothing — the row is 40px and the scroll content
+**byte-identical** (1388 / 1421 / 1303 / 1336), the sentence one line by default and two when a
+differential is renamed. **The CEILING is measured instead of guessed, and row C holds it as a
+BUDGET rather than as a reading**: the sentence's column is what pays, so at 28px of padding (a 91px
+pill) the 320 wrapped sentence takes a THIRD line, the row grows 40 → 48px and the scroll content
+1421 → 1429 — which slides every surviving row, the hazard §90's own blind eval measured — so **24px
+is the last free step**, and row C carries a floor on the sentence's own width so a future "make the
+target bigger" edit fails a row rather than quietly costing her the announcement. Display only
+(Invariant 3): one declaration, no expression moved, the extracted core **byte-identical**, and §90
+row B already pins this line as carrying no `$`. Twenty-two assertions, **six measured breaks**,
+every row covered, three of them CONTROLS — D (the wider pill is still out of the deleting column,
+swept below its centre AND below its right portion, because a width is exactly how §92 re-created
+§89's seam), E (a real tap still puts the row back) and the FLOOR half of A (drawn, every interior
+pixel its own, and taking its own tap — §87 break 5's vacuity door). **Break 1 is the one that earns
+the night**: the revert reds A at all four states and **nothing in §92 or §93**, which is §93 break
+8's measurement from the other end and the reason this was a one-declaration night rather than a
+re-argument. **What it does NOT close is the item it was measured against**, and that measurement is
+the night's other output: the pool's top-VALUE item is the 276x40 undo line of which only the pill
+does anything, and the naive dose — a live sentence — **reds §93 row G in all four states**, because
+the pixel her finger is on when the row goes (`Remove`'s own centre, 262,179 at 320 and 332,187 at
+390) is inside `.undo-t`'s box in every state, so a 120ms double tap on `Remove` would RESTORE the
+shift she just deleted. The obvious scoping (`flex:0 1 auto`, shrinking the box to its glyphs) dodges
+that pixel on today's fixture and depends on how she named her differential, so it is filed with its
+figures rather than attempted; read "1,704" until §93 put the way back in ONE
 place and out of the deleting column 2026-12-23b — §90 gave a removed shift an `Undo`, §91 made
 both back-out gestures safe and §92 made it LOOK like a control, and all three left it FOLLOWING
 the sentence, so the one control in this app that exists to repair a mistake sat at an x that moves
@@ -2354,8 +2392,8 @@ measured breaks, and case 30 runs the regex it replaced and requires it to come 
 "simplify this back to a grep" fails there rather than silently dropping eight event names),
 `node tests/core.test.mjs` (207, the extracted core, no browser — 24 of those are a mutation
 band that re-runs the suite against a one-line break of the core and requires it to be caught, so
-since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1704,
-iPhone 13 — §58 is its own roll-call: 91 declared sections, and a section that never ran or
+since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1762,
+iPhone 13 — §58 is its own roll-call: 93 declared sections, and a section that never ran or
 asserted nothing fails the suite; since 2026-12-01 it also holds the **condition guard**, so an
 assertion whose condition is not a boolean — above all an un-awaited Promise, which is truthy and
 therefore permanently green — is recorded as a FAILURE rather than a pass). `tests/equality.mjs` is the wage-core check against

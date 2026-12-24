@@ -10,18 +10,6 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Open
 
-- [ ] **`Undo`'s target is 44.9px wide because §92 had nowhere else to buy the clearance** —
-  per-diem-priya · §93 moved the control to the row's left edge, so the pill is now x18-75 at 11px
-  of side padding against a destructive column that begins at **233.6** — the ORDER is what keeps it
-  out of that column and the padding is no longer load-bearing at all (measured: §93 break 8 reverts
-  the padding and fails **zero** rows) · V2/C5/E1 = 10 · added 2026-12-23b (§93 break 8). §92 cut
-  that padding 11px → 5px under duress, to drag the pill's CENTRE 6px out of the column, and the
-  cost was a 44.9px target — over the 44px floor by 0.9px, where every other control in this sheet
-  has room to spare. Note before building: this is a SECOND change to the same rule and it is not
-  free — the pill grows 45 → 57px, which takes 12px off the sentence's column and can therefore move
-  where the line wraps at 320, so §93's height row (an equality at 40px in all four states) is the
-  one to drive first, with §92's own `centreClear` figure re-read rather than assumed.
-
 - [ ] **The tap she actually uses to remove a shift is still the unrecoverable one** —
   per-diem-priya · §91 made both BACK-OUT gestures safe, and the blind eval's own verdict names
   what is left: after `Save changes` a scan of every `button`/`a`/`[role=button]` on the page for
@@ -218,6 +206,22 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   the RESTORED row's colour dot and flips the sheet into `Edit a shift` (benign, measured at all
   four configs), and nothing in the undo line aligns with the cards — the pill starts at x18 and
   the sentence at x67 where the row cards start at x22 and their bold label near x55.
+  **2026-12-24: the naive dose was PRICED and it reds §93 row G in all four states, which is a guard
+  and not a nuisance — so this item needs a different DOSE, not a bigger effort estimate.** Measured
+  before anything was written: the pixel her finger is on when the row goes (`Remove`'s own centre,
+  262,179 at 320 and 332,187 at 390) is **inside `.undo-t`'s box in every one of the four states**,
+  so a live sentence means a 120ms double tap on `Remove` RESTORES the shift she just deleted — her
+  deliberate removal silently undone, which is the gesture §90's own blind eval measured as real.
+  §89's "let the recoverable one win" argues FOR it and the outcome argues against: nothing is lost
+  either way, but the app appears to ignore her, where today that second tap costs nothing (§93 row
+  G, which asserts exactly that). The obvious scoping is **fragile and was measured as such**:
+  `.undo-t` at `flex:0 1 auto` shrinks the box to its glyphs and dodges that pixel on today's
+  fixture (the text ends at x248.2 against a pixel at 262) — and a differential named ~8 characters
+  longer puts the single line past it again, so the dodge depends on how she named her shift. What
+  is left is a spatial dose (a live region that stops before the destructive column, which no CSS
+  here can express) or a settle guard (the row inert for ~400ms after it mounts) — and that second
+  one is a timing verdict that §93 row G's own ~300ms sequence would turn into a coin flip, the
+  12-14b rule. Price the settle guard against a row that reads the GESTURE rather than the clock.
 
 - [ ] **The paycheck figure admits a COUNT, and the money is far more lopsided than the count
   suggests** — new-grad-nia · "4 of these 6 shifts are examples" sounds like two thirds; clearing
@@ -265,6 +269,18 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   item in that session rather than the dearest.
 
 ## Shipped / dropped (newest first, max 30 lines)
+- [x] _(2026-12-24: the way back is a real target, §94 — **bet**: "The Undo is a proper button now,
+  not a word I have to aim at." Predicted **5**. One declaration: the side padding §92 cut 11px → 5px
+  under duress goes back, so the pill is **57x44** rather than 44.9x44 in all four states. What makes
+  it legal is a property it does not itself contain — §93 put the pill FIRST on screen at x18, so the
+  clearance from the destructive column (233.6 at 320) is carried by the ORDER, and break 3 is that
+  pairing from the other end: 11px with `order:-1` dropped reds 33 rows, §94 row D among them at
+  `clear=-40.4` with `danger-link` 12px below the pill's centre — §92's measured hazard restored
+  exactly. The deferral's own stated cost is DISPROVED: 12px off the sentence's column changes
+  nothing, row 40px and scroll content byte-identical (1388/1421/1303/1336) in all four states. The
+  CEILING is measured rather than guessed and row C holds it as a budget — 24px of padding is the
+  last free step, 28px gives the 320 wrapped sentence a third line and grows the row 40 → 48px, which
+  slides every surviving row (§90's hazard). Six breaks, every row covered, three CONTROLS)_
 - [x] _(2026-12-23b DROPPED at V4/C3/E3 = 4, tied weakest, to make room for the §93 eval's 7.5:
   "the import stepper can mark a synced shift as overtime". Open since 2026-12-09 and parked by its
   own note the whole time — marking sets a field the pay math reads, so the nightly can only offer a
@@ -282,16 +298,3 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   nothing but the 320 wrapped row, 56 → 40px, and row G drives a real second tap at the pixel that
   removed the row to price it. Nine breaks; two failed zero rows and both were findings about which
   declaration carries this)_
-- [x] _(2026-12-22b: closing the sheet no longer removes the shift, §91 — **bet**: "I fat-fingered
-  Remove, then closed the sheet to get out of it, and my shift was still there — it used to be gone
-  for good." Predicted **7**. The item named two doses and the measurement chose the second: a
-  removal buffer outliving the sheet is state outliving a component, and a control ON the toast is
-  refused outright (§88 made `.toast` `pointer-events:none`). So `dismiss` restores pending removals
-  instead of committing them — §72's ruling applied rather than re-derived, since a pending EDIT has
-  been discarded there since that build for two reasons that now both hold for a removal, and the
-  old behaviour's only recorded reason was its own age. Measured both widths, both gestures: the X
-  and a scrim tap each wrote `shifts:{}` AND the feed's uid into `icsIgnored`, under `✓ Shift
-  removed.` with zero buttons. Never silent either way: `Nothing removed — "Save changes" is what
-  removes it.`, quoted from the binding the button reads. Fifteen assertions, ten breaks, four
-  CONTROLS; row H is a finding about my own fix — the first draft restored oldest-first, transposing
-  her two shifts, and §90's undo region had the same flaw in display order)_
