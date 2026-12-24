@@ -744,7 +744,13 @@
      x=243, y=188..193 returned `danger-link`: a tap at the lower-right of the RECOVERY control
      deleted the SURVIVING shift. §89's hazard re-created one line up by the fix for it. */
   /* It HOLDS THE ROW'S WHOLE SLOT: 40 + 14 is exactly `.row-item`'s 45 + 9, so the rows below it
-     do not move by a single pixel when one is removed. That is the dose §80 took for the same
+     do not move by a single pixel when one is removed. **The 40 here is the ONE-LINE case and
+     nothing more, which is why `remove` now measures the row and hands the slot in as an inline
+     `min-height`** -- a 69px Saturday row at 320 (the app's own defaults: the `pays more` tag
+     wraps) or a 138px one under a 44-character differential name left every survivor rising 24px
+     and 85px, and at 138px that put `Remove` under the pixel her finger had just left. This
+     declaration stays the floor, so a build that cannot read the row keeps exactly this. That is
+     the dose §80 took for the same
      shape -- a neighbour retiring and sliding a control under her thumb -- and the blind eval of
      the first build measured the bill for not taking it: hoisted to the top, removing the second
      of two rows slid the first row's `Remove` onto the pixel just tapped, and a 120ms double tap
@@ -7403,8 +7409,25 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
     const idx = list.findIndex(s=>s.id===id);
     if(idx<0) return;
     const row = list[idx];
+    /* The SLOT this row occupies, measured while it is still on screen, so the undo line that
+       takes its place can hold it WHATEVER height it was. The 40px in `.undo-row`'s CSS is
+       `45 + 9 - 14` -- a ONE-LINE row's height plus its margin, less the undo line's own -- and
+       that arithmetic is the slot-hold §90/§91 rows Q and Q2 pin. It is exact for a one-line row
+       and false for every other: on a Saturday at 320 the app's OWN defaults render a 69px row
+       (the `pays more` tag wraps), and a differential named 44 characters renders 138px, so the
+       line that replaced it was 40px and every surviving row rose 24px and 85px. That is not
+       cosmetic -- at 44 characters `elementFromPoint` 6px below the pixel that removed the row
+       already returned `BUTTON.danger-link`, and a real 120ms double tap with 6px of drift
+       removed BOTH shifts and persisted `shifts:{}` (P1, found by §94's blind eval, verified on
+       the deploy tip). So the height is READ rather than assumed, and `max(40, …)` means it can
+       only ever grow: a build that cannot find the row keeps exactly today's behaviour. */
+    let slot = 0;
+    try{
+      const el = document.querySelector('.sheet-scroll .row-item[data-shift-id="'+id+'"]');
+      if(el) slot = Math.round(el.getBoundingClientRect().height + (parseFloat(getComputedStyle(el).marginBottom)||0));
+    }catch(_){}
     setList(list.filter(s=>s.id!==id)); setDirty(true);
-    setUndone(prev=>[{shift:row, at:idx}, ...prev]);
+    setUndone(prev=>[{shift:row, at:idx, slot}, ...prev]);
     if(id===editingId) resetDraft();
   };
   /* Puts it back where it was. `resetDraft` already cleared `editingId` on the way out, so a
@@ -7445,6 +7468,7 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
                  border and the primary button all change at once -- and only unsaved keystrokes
                  are at stake, where the editing case silently rewrites a SAVED row. */
               <div className={'row-item'+(s.id===editingId ? ' editing' : '')+(editingId==null ? ' tappable' : '')} key={s.id}
+                data-shift-id={s.id}
                 onClick={editingId==null ? ()=>startEdit(s,'row') : undefined}>
                 <span style={{display:'flex',alignItems:'center',gap:9,flexWrap:'wrap'}}>
                   <i style={{width:9,height:9,borderRadius:'50%',background:differentials[s.shiftType]?.color||'#9A9082',display:'inline-block'}}></i>
@@ -7854,7 +7878,8 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
                    `Shift removed.` toast only fires on EXIT, so inside the sheet the blind eval
                    measured no live region for it at all and `document.activeElement` back on
                    BODY. §81's eval closed exactly this shape one surface over. */
-                <div className="undo-row" role="status" key={'u'+it.u.shift.id}>
+                <div className="undo-row" role="status" key={'u'+it.u.shift.id}
+                  style={it.u.slot ? {minHeight:Math.max(40, it.u.slot - 14)} : undefined}>
                   <span className="undo-t">{(fmtTime12(it.u.shift.start) ? fmtTime12(it.u.shift.start)+' · ' : '')
                     +(differentials[it.u.shift.shiftType]?.name||it.u.shift.shiftType)+' ×'+it.u.shift.hours+'h'} removed</span>
                   <button className="undo-link" onClick={e=>{ e.stopPropagation(); undoRemove(it.u.shift.id); }}

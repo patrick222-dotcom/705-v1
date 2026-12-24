@@ -7,6 +7,17 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-24b · nightly · **The P1 the previous run filed was taken, and re-driving it before
+  building corrected the filing in two ways.** The undo line held a CONSTANT (40px, the slot a
+  ONE-LINE row leaves) where §90 claimed it held the removed row's slot, so a thumb that drifted
+  6px on `Remove` could empty the day. Name length was filed as the trigger and is not the floor of
+  it — at 320 a **Saturday on the app's own defaults** wraps the row to 69px and moved every
+  survivor 24px with nothing renamed — and it is not monotone, so a dose tuned to one fixture would
+  have been a fixture. `remove` now reads the row's own slot off the DOM and hands it in, floored
+  at the 40 the CSS already declared. **Nothing for Pat to decide**: display-only, no figure moves,
+  and the three rows that pinned the 40 were re-based to the measured slot rather than deleted.
+  → park: no decision needed.
+
 - 2026-12-24 · nightly · **The pool's mechanical top score was a SUBSET of a higher-value item,
   and pricing the bigger one first is what made the cheap one shippable.** V×C÷E ranks a cheap
   subset above the superset that would close both, so the superset was driven first and an
