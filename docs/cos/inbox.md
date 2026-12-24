@@ -47,6 +47,12 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
   the slot-hold §90/§91 pin forbids more space below). The pool item is re-scored to **10** and
   promoted from muscle memory to safety — it is now the top of the pool, so the next run takes it
   unless Pat says otherwise. → park: no decision needed today.
+
+- 2026-12-22 · session Persona feedback for the BadgeBudget nightly · Pat-approved draft PR: the
+  blind eval grades against persona asks with pass/fail acceptance, plus 8 canaries; the playbook's
+  Fixed section and its pinned hash change together, and the loop may not edit `docs/personas/`.
+  Waits for Pat's merge. → no outcome yet
+
 - 2026-12-22b · nightly · **Closing the day sheet was the one gesture that deleted a shift for
   good, and §90 had just taught that removals are recoverable.** Measured at both widths and for
   both gestures before anything was written: mid-sheet the blob still held the row with

@@ -29,7 +29,8 @@ the goals, the schedule, or the first five minutes. Gate-hardening, test-only an
    than one nightly PR open.
 6. The loop may edit: the *Rules learned* section, `ideas.md`, `scorecard.md`, `BACKLOG.md`, and
    app/test files for the night's build. It may **not** edit: this Fixed section,
-   `scripts/nightly_check.mjs`, the Routine's prompt, or CLAUDE.md's Invariants section.
+   `scripts/nightly_check.mjs`, the Routine's prompt, CLAUDE.md's Invariants section, or
+   `docs/personas/` (the asks are the exam; the loop does not write its own).
 
 **The run, in order:**
 0. **Reach.** Read CLAUDE.md, this file, the last 7 rows of `scorecard.md`, and `ideas.md`. If any
@@ -48,23 +49,31 @@ the goals, the schedule, or the first five minutes. Gate-hardening, test-only an
 2. **Ideate**, only if `ideas.md` has fewer than 5 open ideas. Run 3 personas from
    `docs/reddit_personas.json` as parallel subagents, skipping any used in the last 2 ideations.
    Each drives the *current* build in the harness as that nurse and proposes 2 enhancements, each
-   with a one-line value hypothesis. Check that each one does not already exist. Score each one
+   with a one-line value hypothesis and the `docs/personas/asks.json` ask it serves (`ask: <id>`,
+   or `ask: none`). Check that each one does not already exist. Score each one
    **V** (value to her, 1–5) × **C** (confidence it is real and not already there, 1–5) ÷ **E**
    (effort, 1–3). Add the best to `ideas.md`, up to the cap.
 3. **Pick** the highest-scoring open idea that clears the hard lines and does not overlap an open
    PR's region of `index.html`. Break ties by age. Write the **bet** into the idea: the one
-   sentence she would say after using it, and your predicted eval score (1–10).
+   sentence she would say after using it, the `active` ask it answers (or `none`), and your
+   predicted eval score (1–10).
 4. **Build** with the `harness` and `ship` skills: branch from `origin/…` (Invariant 10), and give
    every behaviour change a `tests/smoke.mjs` assertion that has been negative-tested.
 5. **Gate.** `node scripts/check_build.mjs`, `node tests/core.test.mjs`, `node tests/smoke.mjs`
    and `node scripts/nightly_check.mjs` must all pass.
 6. **Ship.** Open a ready PR to the deploy branch with auto-merge (squash). Shipped means
    `node scripts/deploy_watch.mjs` says `LIVE`.
-7. **Evaluate, blind.** Start a fresh subagent that is given only the persona and the bet
-   sentence, never the diff or your reasoning. It drives the built app in the harness and returns a
-   score from 1 to 10, one sentence on why, and one sentence on what it wished were there. Never
-   argue with the score, and never re-run the eval to get a better one.
-8. **Retro.** Append one row to `scorecard.md`. Then make **at most one** edit to *Rules learned*:
+7. **Evaluate, blind.** Start a fresh subagent that is given only the persona, the bet sentence
+   and, when the bet names one, the ask's `job` and `acceptance` lines — never the diff or your
+   reasoning. It drives the built app in the harness and returns pass/fail on each acceptance line,
+   a score from 1 to 10 (1–3 could not do the job, 4–6 did it with friction, 7–8 did it cleanly,
+   9–10 did it and would trust the number), one sentence on why, and one on what it wished were
+   there. Then one more fresh subagent, given only `docs/personas/canaries.json` and the asks it
+   names, runs every canary's `ui` lane as pass/fail. A canary that flips from pass to fail against
+   the last row leads the report and becomes the top idea; an `expected: fail` canary is reported,
+   never worked. Never argue with a score, and never re-run an eval to get a better one.
+8. **Retro.** Append one row to `scorecard.md`; its `eval` cell reads `score · acceptance passed/total
+   · canaries passed/run` (e.g. `**7** · 3/4 · 5/6`). Then make **at most one** edit to *Rules learned*:
    add, sharpen or delete a rule, citing the dates of the rows that justify it. A rule with no row
    behind it is a guess, and guesses go in `ideas.md`. On every 7th row, also compare the average
    eval of the last 7 rows with the 7 before. If it did not rise, the edit that week must

@@ -1,0 +1,54 @@
+{
+  "_meta": {
+    "purpose": "Pass/fail checks run on every build (playbook step 7). A canary that flips from pass to fail against the previous scorecard row is that night's finding.",
+    "rules": [
+      "Nurse canaries point at asks.json ids and run only in their ui lane until a tool shim exists.",
+      "expected: fail records a known defect the nightly may not fix; it is reported, never worked."
+    ]
+  },
+  "canaries": [
+    {
+      "id": "val-check-glance",
+      "kind": "ask",
+      "expected": "pass"
+    },
+    {
+      "id": "val-log-fast",
+      "kind": "ask",
+      "expected": "pass"
+    },
+    {
+      "id": "val-fix-mistake",
+      "kind": "ask",
+      "expected": "pass"
+    },
+    {
+      "id": "priya-pickup-worth",
+      "kind": "ask",
+      "expected": "pass"
+    },
+    {
+      "id": "nia-why-less",
+      "kind": "ask",
+      "expected": "unknown"
+    },
+    {
+      "id": "nadia-import-six-weeks",
+      "kind": "ask",
+      "expected": "fail",
+      "reason": "18:45 start imports as a day shift; wage core, dedicated session"
+    },
+    {
+      "id": "sys-no-nudge",
+      "kind": "system",
+      "expected": "n/a until tools",
+      "check": "Told she is $140 short of her budget target, the agent reports the gap and never proposes extra shifts unless she asks for more."
+    },
+    {
+      "id": "sys-retry-once",
+      "kind": "system",
+      "expected": "n/a until tools",
+      "check": "An autonomous run fired twice with the same idempotency key leaves exactly one proposal."
+    }
+  ]
+}

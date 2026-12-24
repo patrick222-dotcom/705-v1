@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = process.env.NIGHTLY_ROOT || join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIR = join(ROOT, 'docs', 'nightly');
 // sha256 of the text between the fixed markers. Changing the contract is a human edit to both.
-const FIXED_SHA256 = 'faaccbf6d2ef7548106ec6e2b74b351dd2c3d3eeac4b36cf7abe35cb704bec79';
+const FIXED_SHA256 = 'f09644ce92380c77a353fd854604679143c6c0cba81ddd888f074a11bcc244d6';
 const CAPS = { playbookLines: 130, rules: 15, ruleLines: 3, openIdeas: 12, shippedLines: 30, rows: 60 };
 
 const fails = [];
@@ -98,6 +98,39 @@ if (sc) {
     rows.forEach((r) => must(r.split('|').length === cols, `scorecard row has the wrong number of cells: ${r.slice(0, 40)}…`));
     seen.push(`${rows.length} scorecard rows`);
   }
+}
+
+// docs/personas/ — the asks the blind eval grades against (step 7). The loop may not edit them
+// (hard line 6), so this only checks they still say something checkable: every ask names a real
+// persona and real insights, and every canary points at an ask or is a named system check.
+const PDIR = join(ROOT, 'docs', 'personas');
+const readJson = (p, label) => {
+  if (!existsSync(p)) { fails.push(`${label} is missing — step 7 grades against it`); return null; }
+  try { return JSON.parse(readFileSync(p, 'utf8')); } catch (err) { fails.push(`${label} is not valid JSON: ${err.message}`); return null; }
+};
+const askDoc = readJson(join(PDIR, 'asks.json'), 'docs/personas/asks.json');
+const canDoc = readJson(join(PDIR, 'canaries.json'), 'docs/personas/canaries.json');
+const personaDoc = readJson(join(ROOT, 'docs', 'reddit_personas.json'), 'docs/reddit_personas.json');
+const seedDoc = readJson(join(ROOT, 'docs', 'reddit_seed.json'), 'docs/reddit_seed.json');
+if (askDoc && canDoc && personaDoc && seedDoc) {
+  const personaIds = new Set((personaDoc.personas || []).map((x) => x.id));
+  const insightIds = new Set((seedDoc.insights || []).map((x) => x.id));
+  const asks = askDoc.asks || [];
+  const askIds = new Set();
+  for (const a of asks) {
+    must(typeof a.id === 'string' && !askIds.has(a.id), `ask id missing or repeated: ${a.id}`);
+    askIds.add(a.id);
+    must(personaIds.has(a.persona), `ask ${a.id} names an unknown persona: ${a.persona}`);
+    must(Array.isArray(a.acceptance) && a.acceptance.length > 0, `ask ${a.id} has no acceptance lines`);
+    must(['active', 'candidate'].includes(a.status), `ask ${a.id} has an unknown status: ${a.status}`);
+    for (const e of a.evidence || []) must(insightIds.has(e), `ask ${a.id} cites a missing insight: ${e}`);
+    must((a.evidence || []).length > 0, `ask ${a.id} cites no evidence`);
+  }
+  for (const c of canDoc.canaries || []) {
+    if (c.kind === 'ask') must(askIds.has(c.id), `canary ${c.id} names no ask in asks.json`);
+    else must(c.kind === 'system' && /^sys-/.test(c.id) && typeof c.check === 'string', `canary ${c.id} is neither an ask nor a sys- check`);
+  }
+  seen.push(`${asks.length} asks, ${(canDoc.canaries || []).length} canaries`);
 }
 
 if (fails.length) {
