@@ -191,12 +191,15 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   a 7:00 AM Saturday), because saying "this is priced too high" means naming the lower figure.
   That is unchanged and deliberate.
 
-- [ ] **The way back is a 276x40 line of which only 45x44 does anything** — per-diem-priya · the
-  sentence `.undo-t` is **231x16 at 320** against the pill's ~1,555px² of effective area, so the
-  dead text is **2.4x** the live control, and a real `mouse.click` at the sentence's centre
-  (182,176 at 320; 217,184 at 390) does **nothing** — `elementFromPoint` returns `SPAN.undo-t`,
-  and so does the 4px gutter beside the pill · V3/C5/E2 = 7.5 · added 2026-12-23b (blind eval of
-  §93, measured). This is the shape of the complaint that got the shift ROW itself made tappable
+- [ ] **The way back is a 276x40 line of which only 57x44 does anything** — per-diem-priya · the
+  sentence `.undo-t` is **219x16 at 320** against the pill's 57x44, so the dead text is still ~1.8x
+  the live control, and a real `mouse.click` at the sentence's centre does **nothing** —
+  `elementFromPoint` returns `SPAN.undo-t` · **V3/C2/E3 = 2, cut from 7.5 on 2026-12-24** · added
+  2026-12-23b (blind eval of §93, measured). **Two measurements cut it, one of them the next
+  eval's own verdict**: §94's blind eval drove the inert sentence and called it *"correct now
+  rather than a defect"*, because `cursor` is `auto` on the sentence and `pointer` on the pill, so
+  nothing invites the miss any more — and §94 widened the live control to 57x44, which is where
+  most of the value was. This is the shape of the complaint that got the shift ROW itself made tappable
   (§72b: *"I tapped the shift row itself first and nothing happened at all"*), on the one control
   in this app that exists to repair a mistake. §89's ruling favours it — a recovery action is the
   one that SHOULD win a wide band — but note before building: the row is `role="status"`, so a
@@ -222,6 +225,24 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   here can express) or a settle guard (the row inert for ~400ms after it mounts) — and that second
   one is a timing verdict that §93 row G's own ~300ms sequence would turn into a coin flip, the
   12-14b rule. Price the settle guard against a row that reads the GESTURE rather than the clock.
+
+- [ ] **Restoring a shift drops her focus to `<body>`, in a 1,303px scroll column** —
+  per-diem-priya · the pill she just activated is REMOVED from the DOM by its own success (the row
+  comes back in its place), so a keyboard or switch user lands nowhere: measured by §94's blind
+  eval, focus the pill (visible UA ring `1px auto rgb(16,16,16)`), press Enter, and
+  `document.activeElement` is `BODY` · V2/C5/E2 = 5 · added 2026-12-24 (blind eval of §94). This is
+  §81's shape one control over — there the confirmation REPLACED the button and the dose was
+  `role="status"`; here the control genuinely goes away, so the dose is where focus LANDS, not an
+  announcement, and the restored row's own `Edit` is the obvious candidate (§72b made the row
+  tappable, so there is a real control at that spot). Note before building: the row is
+  `role="status"` and §91 row S pins that the removal is announced, so moving focus must not
+  interrupt or double-speak the announcement — and the one-removal and two-removal cases differ,
+  since with two pills on screen the OTHER pill is still there to receive focus. The eval's
+  cheaper sibling finding rides here rather than as its own item: the pill's `border-radius:999px`
+  gives a 22px corner radius, so a tap 3px inside any corner misses (measured `(21,157.5)` →
+  `DIV.sheet-scroll` at 320), leaving an actionable stadium of **2,092px² of the 2,508px² box
+  (83.4%)** — still over the 1,936px² a 44x44 target is worth, so it is a nit and not a floor
+  breach.
 
 - [ ] **The paycheck figure admits a COUNT, and the money is far more lopsided than the count
   suggests** — new-grad-nia · "4 of these 6 shifts are examples" sounds like two thirds; clearing
