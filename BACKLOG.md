@@ -53,6 +53,34 @@ and the push P0 it pointed at was fixed the same day.
   height on a weekend day, or the eval's own suggestion (HOURS above SHIFT TYPE in the edit form),
   both of which are in `docs/nightly/ideas.md` with their measurements.
 
+### P2 (found 2026-12-25b by the blind eval of §97 — PRE-EXISTING from §96, magnitude WORSE)
+- [ ] **A double tap on `Edit` lands the second tap on a live control and re-prices the shift**
+  (P2 · a figure moves on a muscle-memory tap, nothing saves without a third · `harness:drivable`).
+  §96 scrolls the edited row to the top of the scrollport, so 97-301px of content comes up under
+  the finger that asked for it and the pixel she just tapped becomes a different, LIVE control.
+  Measured on a 3-shift Sunday, a real `mouse.click` at `Edit`'s own centre, 120ms, then the same
+  pixel again — the baseline is read BETWEEN the taps, because entering edit mode loads the row
+  into the draft and moves the figure by itself (the first version of this probe conflated the two
+  and reported all six cells moving).
+  **VERIFIED against the deploy tip, which is what makes this pre-existing rather than tonight's**:
+  the SAME three of six cells move on both builds, and only the victim's identity changed.
+  | cell | before §97 | after §97 |
+  |---|---|---|
+  | 320 · row 1 | `SPAN "Night"` · $449 → $440 (**$9**) | `BUTTON.hc "16h"` · $449 → **$1,796** (**+$1,347 gross**) |
+  | 320 · row 2 | `BUTTON.wk-hint` · $496 → $588 | identical |
+  | 390 · row 2 | `chip-sel "Overtime — pays 1.5×"` · $496 → **$744** | `chip-sel "Bonus incentive"` · $496 → $616 |
+  | 390 · row 1, both row 0 | inert | inert |
+  So the hazard is §96's and the **magnitude is §97's**: the HOURS chips are the biggest lever on
+  this sheet and `16h` is its extreme end, so one cell went from a $9 error to a 4x one. Filed
+  rather than dosed, which is §95's precedent (an eval finding that touches a saved shift gets a
+  run that can measure it, not a patch at the end of one): the fix is a NEW mechanism — the pixel
+  inert for a beat after a programmatic scroll, the eval's own wish — and it would touch every tap
+  in this sheet, so it needs its own rows and its own breaks. **Do not fix it by tuning or removing
+  the scroll**: §96 breaks 3 and 6 refuse a dose tuned to one fixture, and §97 row A pins the
+  payoff in seven states. `docs/nightly/ideas.md` carries it as a pool item at 6.7.
+  **Why P2 and not P1**: the changed value is VISIBLE (the chip lights, the figure moves, the row
+  shows it) and `Save changes` is a third, deliberate tap, so nothing is written silently.
+
 ### P2 (found 2026-12-24b by the blind eval of §95 — PRE-EXISTING, not caused by that build)
 - [ ] **The LAST row's `Remove` is not a full 44px target** (P2 · safe direction · no figure moves ·
   `harness:drivable`). VERIFIED by the eval on a 5-shift day at 390: hit-testing each `Remove`'s

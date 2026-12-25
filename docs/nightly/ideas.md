@@ -10,6 +10,21 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Open
 
+- [ ] **A double tap on `Edit` lands the second tap on a live control and re-prices the shift** —
+  veteran-charge-val · §96's scroll pulls 97-301px of content up under the finger that asked for it,
+  so the pixel she just tapped becomes a different, LIVE control: on a 3-shift Sunday at 320 the
+  second tap lands on `BUTTON.hc "16h"` and takes a 4h overtime shift to 16h, **$449 → $1,796
+  gross** · V4/C5/E3 = 6.7 · added 2026-12-25b (blind eval of §97, reproduced and then verified
+  against the deploy tip). **Pre-existing, and the magnitude is tonight's**: the same three of six
+  cells move on BOTH builds -- before §97 that cell was a SHIFT TYPE chip worth a $9 error -- so
+  the hazard belongs to §96's scroll and the 4x figure belongs to the HOURS chips being the biggest
+  lever on the sheet. Note before building: the dose is the eval's own wish, *"the pixel under my
+  thumb should be inert for a beat"*, which is a NEW mechanism touching every tap in this sheet, so
+  it needs its own rows and breaks -- and it must NOT be bought by tuning or removing the scroll
+  (§96 breaks 3 and 6 refuse a fixture-tuned dose, §97 row A pins the payoff in seven states).
+  §72b's row tap is a second door into the same scroll and has to take the same dose. Figures and
+  the both-builds table: `BACKLOG.md` → P2.
+
 - [ ] **The tap she actually uses to remove a shift is still the unrecoverable one** —
   per-diem-priya · §91 made both BACK-OUT gestures safe, and the blind eval's own verdict names
   what is left: after `Save changes` a scan of every `button`/`a`/`[role=button]` on the page for
@@ -43,26 +58,6 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   holds the 2026-10-15 phantom-hours report, so that edit reaches the guard rather than the route.
   The route is §82's footer budget, which §82 row E caps at 245px at 320 against the 222px it
   already uses.
-
-- [ ] **The one-tap route out of the import questionnaire exists on card 1 only** —
-  per-diem-priya · `See the summary` sits in the empty Back slot on the first question, so one
-  habitual tap on the solid primary button destroys it · **V2/C4/E2 = 4, cut from 7.5 on
-  2026-12-20b** · added 2026-12-19b (blind eval of §86, which
-  verified it: on card 2 `document.querySelectorAll('.sheet button.ics-skip').length === 0`).
-  **Re-priced 2026-12-20b and the headline claim is FALSE, measured at 320**: after a stray `Next`
-  the route is **two** taps, not seven — `‹` on card 2 returns to card 1 and the jump is back
-  (`skip:1`, `1 of 9 · 51 new`), driven end to end rather than read off the source. The recovery is
-  non-obvious (a 44px `‹` glyph whose accessible name is `Back`), which is what keeps this open at
-  all, but "seven more `Next` taps" was the whole of its value and it is not what the app does. The
-  remaining ask is DISCOVERABILITY of the recovery, not its absence.
-  **The gate is deliberate and its reason should be re-read rather than trusted** (the 12-16 rule):
-  card 1's Back slot is empty, so the route costs that card no height and nothing new is ever
-  adjacent to the primary button on cards 2..n — widening it means a THREE-control row in 276px at
-  320 (Back 44 + skip 131 + Next 81), which is the measurement to take first. The eval's own words:
-  *"'Didn't have to answer nine questions on a bus' holds only if she notices the smaller button
-  first"* — `Next` is solid terracotta at `flex:1`, the jump is a 131px indigo outline.
-  Cheaper alternatives to price against it: keep the route on every card but as the LAST element of
-  the row, or let the summary be reached from the progress line rather than from a button.
 
 - [ ] **`--muted` is under AA on every dialog in the app** — new-grad-nia · the sheet renders at
   about rgb(217,217,214) (`rgba(246,245,241,.88)` over the scrim), where `--muted:#6B665C` measures
@@ -113,6 +108,14 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   and 39% of the screen, and what pays for HOURS now is SHIFT TYPE's last chip row rather than the
   footer. The remaining dimensions are unchanged (the chip grid's own 220.5px at 320, or the
   footer), and the 12-14 rule still applies: five doses, so name the dimension before a sixth.
+  **bet** (2026-12-25b, picked): "I tapped Edit on the Sunday shift and the hours chips were right
+  there — I didn't have to go hunting for them." Ask `val-fix-mistake`. Predicted eval **7**.
+  **The trigger for what is left is now EXACT, measured by §97's own eval and re-driven here**: at
+  390 there is no ceiling within four shifts on the day; at 320 on a weekday it holds to three; at
+  **320 on a weekend day it holds to TWO** (slack 132.3px at one row, **36.3px** at two, and at
+  three the HOURS chip is 0% drawn with `wk-hint` at its centre). So this item is now "320 + a
+  weekend day + 3 or more shifts", which is 36 hours logged on one day and uncommon — price that
+  before dosing the footer a fifth time.
   **2026-12-17b, the blind eval of §82 named the victim and it is not BONUS, it is HOURS** —
   *"the moment I wanted 8h instead of the 12h default, the HOURS chips were completely undrawn at
   open"*, which for a per-diem is the most likely edit there is. Verified here rather than relayed,
@@ -336,6 +339,11 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   item in that session rather than the dearest.
 
 ## Shipped / dropped (newest first, max 30 lines)
+- [x] _(2026-12-25b DROPPED at V2/C4/E2 = 4, tied weakest, to make room for the §97 eval's 6.7:
+  "the one-tap route out of the import questionnaire exists on card 1 only". Its headline was
+  already measured FALSE on 2026-12-20b -- after a stray `Next` the route is TWO taps, not seven,
+  driven end to end -- so what was left was discoverability of a 44px `‹` whose accessible name is
+  `Back`, which is a smaller ask than the one replacing it and has no second source)_
 - [x] _(2026-12-24b DROPPED at V3/C2/E3 = 2, the pool's weakest: **the way back is a 276x40 line of
   which only 57x44 does anything**. §94's own blind eval drove the inert sentence and called it
   *"correct now rather than a defect"* -- `cursor` is `auto` on the sentence and `pointer` on the

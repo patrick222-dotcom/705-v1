@@ -18966,6 +18966,20 @@ const run = async () => {
      Display/order only (Invariant 3): one block moved, not one expression changed, and the
      extracted core is byte-identical. Row H pins the figure as a STRING for the creep direction.
 
+     **The CEILING is stated rather than hidden, and it was measured after this band's own blind
+     eval named it -- a row COUNT, which is the same lesson as §96's Sunday arriving through a new
+     door.** Driven at 1/2/3/4 shifts on the day, both widths, weekday and weekend: at **390 there
+     is no ceiling within four shifts** (100% drawn in all eight, slack 44.9px at the worst), at 320
+     on a weekday it holds to three (slack 56.5px) and the fourth clips to 66% while still taking
+     its own tap, and at **320 on a weekend day it holds to TWO** -- slack 132.3px at one row,
+     36.3px at two, and at three the chip is 360.5-405.5 against a port ending at 345.8, **0% drawn
+     with `wk-hint` at its centre**. So the driven states here seed TWO rows, which is the shape the
+     ask is reported from, and three shifts on one weekend day at 320 still needs one flick. What is
+     left there is the footer's own height -- 222.3px of a 568px screen, 39% -- which is the item
+     four doses have already failed on, so by the 12-14 rule the dimension is named and not dosed
+     again here. The state that fails is also the state row D names: the chips' centres resolve to
+     the footer's one-tap offer for the very chip in question.
+
      **Thirty-nine assertions across seven driven states (four rows apiece, plus row D's seven and
      the four at the foot), SEVEN measured breaks, every row covered, four of them CONTROLS.** The ledger, each run against a copy of the tree and never the working
      one (the harness skill's rule):
