@@ -214,8 +214,58 @@ never looks at `rule.days`, and the Breakdown's label is the hard-coded string `
 they are dead data, not because the suite is blind**, so the mutations are on the literals the
 engine really reads (all four caught) and anyone who "fixes" the 8/80 threshold in the obvious
 place changes nothing. Five deliberate breaks, measured in both directions |
-| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1832 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
-§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93, §94, §95 and §96 (read "1,799" until §96 made the tap
+| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1871 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
+§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93, §94, §95, §96 and §97 (read "1,832" until §97 put the
+HOURS chips FIRST 2026-12-25b — the sixth dose on one complaint and the first that reaches every state. Five earlier
+ones aimed at the footer or at the order below SHIFT TYPE (§75 reorder eval 5, §78 shrink eval 3, §79 un-overlap eval 8,
+the 12-22b collapse declined on a measurement, §96's scroll eval 7), and §96's own blind eval named the one dimension
+nothing had tried. Measured on the build this replaces, at both widths, in BOTH modes and on a weekday AND a Sunday,
+before anything was written: at 320 the four chips sat at **461-506 against a port ending at 414** on a weekday and
+**345.8** on a Sunday — `drawn` **0%** with `elementFromPoint` at each centre returning `sheet` — and in EDIT mode, after
+§96's 97px scroll, **527-572 at 320** and **502-547 at 390 on a Sunday**, 0% there too, which is the state §96's eval
+reported and the P2 it filed. So the control a wrong value misprices the WHOLE shift by (12 against 8 is 33% off, §69's
+own reasoning) had **never been drawn at the opening scroll on the 320 phone in either mode**, and at 390 it went dark on
+exactly the day the ask names. After: **100% drawn and taking its own tap in all seven driven states**, with
+`scrollHeight` **byte-identical** in every one (1164/1303, 1164/1327, 1214/1377, 1214/1401) and every section BELOW the
+moved pair at the identical rel (BONUS 426, STARTS 562, MINIMUM PAY 653, MEAL BREAK 737 at 390), so §70's pinned BONUS
+row and §75's four-chip claim are untouched. Display/order only (Invariant 3): one block moved, not one expression
+changed, the extracted core **byte-identical**, and row H pins the HOURS BLOCK as printing no money — **scoped to the
+block rather than to its label, which was a finding about my own row**: the first version read only the `.sec-lab` text,
+so the realistic creep (a hint line under the chips, the shape OVERTIME and MINIMUM PAY both already carry) would have
+passed it. **The cheaper dose was priced FIRST and refused as a measured ROW rather than as a paragraph** (break 2):
+moving OVERTIME below HOURS is worth exactly 84px at both widths, so it closes BOTH 390 states, leaves 320/weekday/add at
+**82%** — tappable, because the centre lands inside the port, but not readable — and leaves the other three 320 states at
+**0%**; only reordering against SHIFT TYPE buys more, 272px at 390 and 304.5px at 320. **The trade is stated PER STATE,
+because a blanket claim is the over-claim §96's eval caught one night earlier and the first draft of this very comment
+made it again**: at 390 the move costs SHIFT TYPE **nothing** (all six chips 100% before and after, all four states), at
+320 it costs the LAST row — Holiday and Bonus incentive, the two rarest types — and in ONE state, a Sunday in edit mode,
+it costs the everyday pair as well. **That state is exactly the one the footer covers, which is the pairing rows D and E
+assert from each end**: `elementFromPoint` at those chips' centres returns **`wk-hint`**, the one-tap weekend offer
+painted where they would be (§77, §80, §81, §84), and when that offer retires the footer shrinks **222.3 → 154px** and
+all four everyday types come back to **100%**. So the cost and its cover are anti-correlated by construction rather than
+by luck — and that is a reason §69 and §75 could not have used, because the footer offer did not exist yet. **One
+EXISTING row was RE-AIMED rather than weakened, and the FULL run is what said so** (a narrowed run on §97 could not):
+§75 row B asserted `SHIFT TYPE < HOURS` while buying *"the two sections she touches on almost no shift sit BELOW the
+universal ones"*, and it was the **only** pre-existing red in the whole suite (1830/1). SHIFT TYPE and HOURS are BOTH
+universal, so their order relative to each other was never that row's claim; it now reads "both of the universal pair
+above BONUS", which still fails if either drops below the rare sections, and §97 row C owns the pair's internal order in
+seven states — the claim moved rather than vanishing, which is the test for a re-aim. Break 4 reds that row too, which is
+the pairing from the other end. **TWO of the rows were findings about my own ASSERTIONS rather than about the app.**
+(a) The EDIT states first seeded ONE row, and break 1 then left row A **green** at 390/sun/edit — one row is ~54px
+shorter than two, so the chips cleared the port with no help at all; the fixture is §96's two-row shape now (a mis-coded
+synced shift beside a hand-typed one), which is what the ask is reported from, and a fixture 54px kinder than the
+reported state cannot measure it. (b) Row E's two `every` clauses passed **vacuously** under break 7, because
+`[].every()` is `true` — §73's own trap met again in a row of mine — so both carry a length guard. **Seven measured
+breaks**, every row covered: the revert (15 red, with the four hits this band was written off), the cheaper dose (12),
+drawn-labelled-and-INERT (9, §82 break 2's shape: 100% drawn, the hit resolving to the parent `.hrs`, the real tap moving
+nothing), the OVER-REACH of pushing SHIFT TYPE below BONUS too (15, row D in six states), HOURS hoisted above the day's
+ROWS — "put it first, first" — (7, edit states only, where the hit is **`scrim`** because §96's scroll takes the chips
+clean off the top of the sheet; the add states are green because with no rows the two placements are identical, which is
+why that row is stated per mode), the money line under the chips (3, row H named) and the chips deleted outright (17,
+the FLOOR in all seven states). **It also closed a filed P2 by its own name**: that entry's last sentence proposed "HOURS
+above SHIFT TYPE in the edit form" as the real dimension, and at 390/Sunday/edit the chip now reads 230.1-275.1 against a
+port ending at 476 with its centre resolving to `hc`, so the phantom pixel is the chip and a blind muscle-memory tap sets
+hours instead of re-pricing the shift **$284 the wrong way**; read "1,799" until §96 made the tap
 that opens the editor MOVE THE VIEW 2026-12-25 — §72b made the whole row a target and §89 made every pixel of `Edit`
 safe, and NEITHER moved anything: measured at both widths before anything was written, on a day holding one synced
 `7:00 PM · Night ×12h` plus a hand-typed row, `scrollTop` was **0 before AND after** the tap in all four states, so the
@@ -2514,8 +2564,8 @@ measured breaks, and case 30 runs the regex it replaced and requires it to come 
 "simplify this back to a grep" fails there rather than silently dropping eight event names),
 `node tests/core.test.mjs` (207, the extracted core, no browser — 24 of those are a mutation
 band that re-runs the suite against a one-line break of the core and requires it to be caught, so
-since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1832,
-iPhone 13 — §58 is its own roll-call: 95 declared sections, and a section that never ran or
+since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1871,
+iPhone 13 — §58 is its own roll-call: 96 declared sections, and a section that never ran or
 asserted nothing fails the suite; since 2026-12-01 it also holds the **condition guard**, so an
 assertion whose condition is not a boolean — above all an un-awaited Promise, which is truthy and
 therefore permanently green — is recorded as a FAILURE rather than a pass). `tests/equality.mjs` is the wage-core check against

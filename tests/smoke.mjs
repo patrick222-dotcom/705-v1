@@ -155,6 +155,7 @@ const SECTIONS = [
   [94, 'the way back is a real target, not a 0.9px squeak over the floor'],
   [95, 'the slot a removed row leaves is the slot the undo line holds'],
   [96, 'the tap that opens the editor moves the view to the controls'],
+  [97, 'HOURS sits first, so the chips she needs on every shift are drawn'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -11610,9 +11611,21 @@ const run = async () => {
 
     /* B — the MECHANISM, as relative order rather than as pixels, so "it happened to fit on this
        phone" cannot pass for the reorder. Asserted as order and not as rel values because the
-       rels move with every copy change above them. */
+       rels move with every copy change above them.
+       **RE-AIMED 2026-12-25b by §97, not weakened, and the full run is what said so** (a narrowed
+       run on §97 could not): this row also asserted `SHIFT TYPE < HOURS`, and §97 moved HOURS
+       above SHIFT TYPE to get its chips drawn at the opening scroll, so it failed on a correct
+       build -- 1830/1, the only pre-existing red in the whole suite. What this row was BUYING is
+       untouched and every clause of it is still here: the two sections she touches on almost no
+       shift sit below the universal ones, and the universal ones lead. SHIFT TYPE and HOURS are
+       BOTH universal, so their order relative to each other was never this row's claim -- it was
+       the incidental shape §75's build happened to have. §97 row C owns that ordering now and
+       asserts it in six states, so the claim moved rather than vanishing, which is the test for a
+       re-aim. Stated as "both of the universal pair above BONUS" so a future edit that drops
+       EITHER of them below the rare sections still fails here. */
     ok('75 order: the two sections she touches on almost no shift now sit BELOW the universal ones',
-      lab('SHIFT TYPE') < lab('HOURS') && lab('HOURS') < lab('BONUS')
+      lab('SHIFT TYPE') >= 0 && lab('HOURS') >= 0
+        && lab('SHIFT TYPE') < lab('BONUS') && lab('HOURS') < lab('BONUS')
         && lab('BONUS') < lab('STARTS (OPTIONAL)')
         && lab('STARTS (OPTIONAL)') < lab('MINIMUM PAY (OPTIONAL)')
         && lab('MINIMUM PAY (OPTIONAL)') < lab('MEAL BREAK'),
@@ -18904,6 +18917,345 @@ const run = async () => {
     ok('96 edit-scroll: no page errors across section 96', err96.length === 0, err96[0] || '');
   }
 
+  /* ---- 97. HOURS sits first, so the chips she needs on every shift are drawn ----------------
+     The sixth dose on one complaint and the first that reaches every state. Five earlier ones
+     aimed at the footer or the order below SHIFT TYPE -- §75 (reorder, eval 5), §78 (shrink,
+     eval 3), §79 (un-overlap, eval 8), 2026-12-22b (the collapse, declined on a measurement) and
+     §96 (the edit-mode scroll, eval 7) -- and §96's own blind eval named the one dimension nothing
+     had tried: HOURS above SHIFT TYPE. Measured on the build this replaces, at both widths, in
+     BOTH modes and on a weekday AND a Sunday:
+
+        state              HOURS chips before          after
+        ADD   390 weekday  436.1-481.1  100%  hc       164.1-209.1  100%  hc
+        ADD   390 sunday   436.1-481.1   89%  hc       164.1-209.1  100%  hc
+        EDIT  390 sunday   502.1-547.1    0%  wk-hint  230.1-275.1  100%  hc
+        ADD   320 weekday  461.0-506.0    0%  sheet    156.5-201.5  100%  hc
+        EDIT  320 weekday  527.0-572.0    0%  btn      222.5-267.5  100%  hc
+        ADD   320 sunday   461.0-506.0    0%  sheet    156.5-201.5  100%  hc
+        EDIT  320 sunday   551.0-596.0    0%  null     246.5-291.5  100%  hc
+
+     So on the 320 phone the control a wrong value misprices the WHOLE shift by (12 against 8 is
+     33% off, §69's own reasoning) had never been drawn at the opening scroll in either mode, and
+     at 390 it went dark on exactly the day §96's eval drove -- a Sunday, where §81's weekend offer
+     joins the footer and the readable window shrinks with it.
+
+     **The cheaper dose was priced first and refused as a dose, which is break 2.** Moving OVERTIME
+     below HOURS -- the other dimension the pool names -- is worth exactly 84px at both widths,
+     because that is the block's height; it closes the two 390 states and leaves 320 at 0% in all
+     four. Only reordering against SHIFT TYPE buys more (272px at 390, 304.5px at 320).
+
+     **The trade is stated rather than hidden, and rows D and E are the two ends of it.** SHIFT
+     TYPE's grid drops by HOURS' own 81px, which costs nothing at 390 (all six chips 100% drawn
+     before and after, in all four states) and costs the 320 phone its LAST chip row -- Holiday and
+     Bonus incentive, the two rarest types. What makes that legal is a property §69 and §75 could
+     not have used because it did not exist yet: on the day where the everyday chips lose the most
+     ground, the footer is carrying a ONE-TAP route to the very chip in question (§77, §80, §81,
+     §84), and `elementFromPoint` at those chips' centres returns `wk-hint` -- the offer is painted
+     where they would be. When that offer retires the footer shrinks 222.3 → 154px and all four
+     everyday types come back to 100% (row E), so the cost and its cover are anti-correlated by
+     construction rather than by luck.
+
+     **There is deliberately NO height row**, and that is §75's own precedent rather than an
+     omission: moving a block inside one scroll column cannot change the column's height, so such a
+     row could never go red (the 12-13 tautology). Measured anyway and kept here -- `scrollHeight`
+     is byte-identical in all eight states (1164/1303 and 1164/1327 at 390, 1214/1377 and 1214/1401
+     at 320), and every section BELOW the moved pair sits at the identical rel (BONUS 426, STARTS
+     562, MINIMUM PAY 653, MEAL BREAK 737 at 390; 458.5/594.5/685.5/769.5 at 320), which is why
+     §70's pinned BONUS row and §75's four-BONUS-chip claim are untouched.
+
+     Display/order only (Invariant 3): one block moved, not one expression changed, and the
+     extracted core is byte-identical. Row H pins the figure as a STRING for the creep direction.
+
+     **Thirty-nine assertions across seven driven states (four rows apiece, plus row D's seven and
+     the four at the foot), SEVEN measured breaks, every row covered, four of them CONTROLS.** The ledger, each run against a copy of the tree and never the working
+     one (the harness skill's rule):
+       1  the move reverted -- the defect verbatim                        15 red (row A in 6 of 7
+          states, with the hits this band was written off: `sheet`, `btn`, `wk-hint`, `null`)
+       2  the CHEAPER DOSE instead (OVERTIME below HOURS, HOURS in place) 12 red -- and this is the
+          refusal priced rather than argued: it closes BOTH 390 states, leaves 320/wk/add at 82%
+          (tappable, not readable -- row G passes there) and the other three at **0%**
+       3  the chips drawn, labelled and INERT (`pointer-events:none`)      9 red (§82 break 2's
+          shape: 100% drawn, `hit` the parent `.hrs`, and the real tap moves nothing)
+       4  the OVER-REACH, SHIFT TYPE pushed below BONUS as well           15 red, row D in six
+          states and §75's own re-aimed row -- this is what row D exists to refuse
+       5  HOURS hoisted above the day's ROWS ("put it first, first")       7 red, edit states only,
+          and the hit is **`scrim`**: §96 scrolls the row to the content top, so the chips end up
+          above the sheet entirely. The add states are green because with no rows the two
+          placements are identical, which is why B2's claim is stated per mode
+       6  a money hint line under the chips (the creep shape OVERTIME and  3 red, row H named; the
+          MINIMUM PAY both already carry)                                 other two are its 27px
+       7  the four chips deleted, the number field kept                   17 red, the FLOOR in all
+          seven states -- and it is the break that caught row E passing vacuously on `[].every()`  */
+  if (want(97)) {
+    const err97 = [];
+    /* Days read off the RENDERED grid, never pinned (the 2026-12-20 lesson), in the browser's own
+       zone (§68's trap arriving in a fixture). */
+    const days97 = async () => {
+      const cx = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York' });
+      const pg = await cx.newPage();
+      await pg.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+        [STORAGE_KEY, SEEDED_STATE]);
+      await pg.goto(url, { waitUntil: 'domcontentloaded' });
+      const up = await pg.waitForSelector('.cell[data-date]', { timeout: 20000 }).then(() => true).catch(() => false);
+      const d = up ? await pg.evaluate(() => {
+        const out = { wk: null, sun: null };
+        for (const c of document.querySelectorAll('.cell[data-date]')) {
+          const dd = c.getAttribute('data-date');
+          const dow = new Date(Date.UTC(+dd.slice(0, 4), +dd.slice(5, 7) - 1, +dd.slice(8, 10))).getUTCDay();
+          if (+dd.slice(8, 10) < 3) continue;
+          if (dow > 0 && dow < 6 && !out.wk) out.wk = dd;
+          if (dow === 0 && !out.sun) out.sun = dd;
+        }
+        return out;
+      }) : { wk: null, sun: null };
+      await cx.close();
+      return d;
+    };
+    const DAYS97 = await days97();
+    const seed97 = (key, rows) => ({ ...SEEDED_STATE, baseRate: 62,
+      shifts: rows ? { [key]: rows } : {} });
+    /* ONE row for the footer pair (row E, where the offer's own height is the subject) and TWO for
+       every driven state, which is §96's fixture and the shape the ask is reported from -- a
+       mis-coded synced shift beside one she typed. That distinction was a FINDING about this
+       band's own fixture rather than about the app: the first draft seeded one row everywhere, and
+       break 1 then left row A GREEN at 390/sun/edit, because one row is ~54px shorter than two and
+       the chips cleared the port without any help. A fixture that is 54px kinder than the reported
+       state cannot measure the reported state. */
+    const ROW97 = (type = 'night') => [{ id: 9701, shiftType: type, hours: 12, bonusType: 'none',
+      customBonus: 0, isOvertime: false, start: '19:00', icsUid: 'feed-97@nursegrid' }];
+    const ROWS97 = (type = 'night') => [...ROW97(type),
+      { id: 9702, shiftType: 'base', hours: 8, bonusType: 'none', customBonus: 0, isOvertime: false }];
+    const open97 = async (w, h, key, rows) => {
+      const cx = await browser.newContext({ ...devices['iPhone 13'], viewport: { width: w, height: h },
+        timezoneId: 'America/New_York' });
+      const pg = await cx.newPage();
+      if (STEP_TIMEOUT) { pg.setDefaultTimeout(STEP_TIMEOUT); pg.setDefaultNavigationTimeout(30000); }
+      pg.on('pageerror', (e) => err97.push(e.message));
+      await pg.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+        [STORAGE_KEY, seed97(key, rows)]);
+      await pg.goto(url, { waitUntil: 'domcontentloaded' });
+      const up = await pg.waitForSelector('.avatar', { timeout: 20000 }).then(() => true).catch(() => false);
+      if (!up) return { cx, pg, ok: false };
+      const hit = await pg.evaluate((d) => { const c = document.querySelector(`.cell[data-date="${d}"]`);
+        if (!c) return false; c.click(); return true; }, key);
+      if (!hit) return { cx, pg, ok: false };
+      /* Swallowed through a boolean so a break that removes a control fails its own row instead of
+         aborting the run on a 30s locator timeout (§50, §51, §86, §96). */
+      const seen = await pg.waitForSelector('.sheet.sheet-col .preview', { timeout: 8000 })
+        .then(() => true).catch(() => false);
+      /* `.sheet` animates up from translateY(40px) over .26s (§68, §75, §80, §95, §96). */
+      if (seen) await pg.waitForTimeout(350);
+      if (seen && rows) {
+        const tapped = await pg.evaluate(() => {
+          const sh = document.querySelector('.sheet.sheet-col');
+          const r = [...sh.querySelectorAll('.sheet-scroll .row-item')].filter((x) => !x.closest('.sheet-h'));
+          const b = r[0] && r[0].querySelector('.edit-link');
+          if (!b) return false; b.click(); return true;
+        });
+        if (!tapped) return { cx, pg, ok: false };
+        await pg.waitForTimeout(400);
+      }
+      return { cx, pg, ok: seen };
+    };
+    /* `drawn` is measured against the port's CONTENT box, which is what she can read, and the hit
+       test is taken at the chip's own centre -- a box inside the viewport, a tap that reaches it
+       and a pixel that is painted are three different claims (§75 row A2, the 12-09 and 12-14
+       rules). A hit is counted only when the painted node IS the chip or lives inside it, because
+       `.hc` renders its label in a child and `elementFromPoint` returns the deepest node. */
+    const read97 = (pg) => pg.evaluate(() => {
+      const sh = document.querySelector('.sheet.sheet-col');
+      if (!sh) return null;
+      const p = sh.querySelector('.sheet-scroll');
+      const pb = p.getBoundingClientRect();
+      const pad = parseFloat(getComputedStyle(p).paddingTop) || 0;
+      const top = pb.top + pad, bot = pb.bottom;
+      const labs = [...sh.querySelectorAll('.sheet-scroll .sec-lab')];
+      const idx = (t) => labs.findIndex((l) => l.textContent.trim() === t);
+      const relOf = (t) => { const l = labs[idx(t)]; return l
+        ? +(l.getBoundingClientRect().top - pb.top + p.scrollTop - pad).toFixed(1) : null; };
+      const grab = (name, re) => {
+        const l = labs.find((x) => x.textContent.trim().startsWith(name));
+        if (!l) return [];
+        let n = l.nextElementSibling;
+        while (n && n.tagName !== 'BUTTON' && !n.querySelector('button')) n = n.nextElementSibling;
+        if (!n) return [];
+        const bs = (n.tagName === 'BUTTON' ? [n] : [...n.querySelectorAll('button')])
+          .filter((b) => re.test(b.textContent.trim()));
+        return bs.map((b) => {
+          const r = b.getBoundingClientRect();
+          const el = document.elementFromPoint(Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2));
+          const vis = Math.max(0, Math.min(r.bottom, bot) - Math.max(r.top, top));
+          return { txt: b.textContent.trim().slice(0, 13), t: +r.top.toFixed(1), b: +r.bottom.toFixed(1),
+            drawn: +(100 * vis / r.height).toFixed(0),
+            mine: !!el && (el === b || b.contains(el)),
+            hit: el ? ((typeof el.className === 'string' && el.className)
+              ? el.className.split(' ')[0] : el.tagName) : 'null' };
+        });
+      };
+      const foot = sh.querySelector('.sheet-foot');
+      return {
+        scrollTop: p.scrollTop, scrollH: p.scrollHeight, clientH: p.clientHeight,
+        portBot: +bot.toFixed(1), contentTop: +top.toFixed(1),
+        footH: foot ? +foot.getBoundingClientRect().height.toFixed(1) : 0,
+        offer: !!sh.querySelector('.sheet-foot .wk-hint'),
+        offerTxt: (sh.querySelector('.sheet-foot .wk-hint') || {}).innerText || '',
+        heading: sh.querySelector('.sheet-h .t').textContent.trim(),
+        labs: labs.map((l) => l.textContent.trim()),
+        rel: { HOURS: relOf('HOURS'), TYPE: relOf('SHIFT TYPE'), OT: relOf('OVERTIME'),
+          BONUS: relOf('BONUS'), STARTS: relOf('STARTS (OPTIONAL)'),
+          MIN: relOf('MINIMUM PAY (OPTIONAL)'), MEAL: relOf('MEAL BREAK') },
+        hours: grab('HOURS', /^\d+(\.\d+)?h$/),
+        /* The whole HOURS BLOCK's text, not just its label: a creep arrives as a hint line under
+           the chips (the shape OVERTIME and MINIMUM PAY both already carry), which a label-only
+           read cannot see. Break 6 is that line and reds row H alone. */
+        hoursText: (() => {
+          const l = labs.find((x) => x.textContent.trim().startsWith('HOURS'));
+          if (!l) return '';
+          let t = l.textContent;
+          for (let n = l.nextElementSibling; n && !n.classList.contains('sec-lab'); n = n.nextElementSibling) {
+            t += ' ' + (n.innerText || '');
+          }
+          return t;
+        })(),
+        type: grab('SHIFT TYPE', /\S/),
+        preview: (sh.querySelector('.preview .v') || {}).textContent || '',
+      };
+    });
+
+    const ST97 = [];
+    for (const [w, h, sun, mode] of [[390, 664, false, 'add'], [390, 664, true, 'add'],
+      [320, 568, false, 'add'], [320, 568, true, 'add'], [390, 664, true, 'edit'],
+      [320, 568, false, 'edit'], [320, 568, true, 'edit']]) {
+      const tag = `${w}/${sun ? 'sun' : 'wk'}/${mode}`;
+      const key = sun ? DAYS97.sun : DAYS97.wk;
+      if (!key) { ok(`97 hours-first@${tag}: the grid offers the day this state needs`, false, JSON.stringify(DAYS97)); continue; }
+      const s = await open97(w, h, key, mode === 'edit' ? ROWS97() : null);
+      if (!s.ok) { ok(`97 hours-first@${tag}: the day sheet opens`, false, 'sheet never mounted or Edit never tapped'); await s.cx.close(); continue; }
+      const r = await read97(s.pg);
+      ST97.push({ tag, r });
+
+      /* FLOOR — every row below is a claim about a sheet that really has these controls and really
+         scrolls, so "inside the opening window" is a claim at all. The four chips must be DRAWN
+         and the port must be the thing clipping; §87 break 5 is why presence alone is not enough. */
+      ok(`97 hours-first@${tag}: FLOOR — four HOURS chips on a sheet that scrolls past its window`,
+        !!r && r.hours.length === 4 && r.hours.every((c) => /^\d+h$/.test(c.txt))
+        && r.scrollH > r.clientH && r.type.length === 6,
+        r ? `${r.hours.map((c) => c.txt).join(',')} / scrollH ${r.scrollH} > clientH ${r.clientH} / ${r.type.length} types` : 'no sheet');
+
+      /* A — THE CLAIM, per state: every one of the four is fully inside the readable window AND the
+         pixel at its own centre belongs to it. Before this move five of these six states read 0%
+         with the centre painted by `sheet`, `btn`, `wk-hint` or nothing at all. */
+      ok(`97 hours-first@${tag}: all four HOURS chips are drawn in the opening window and take their own tap`,
+        !!r && r.hours.length === 4 && r.hours.every((c) => c.drawn === 100 && c.mine === true),
+        r ? JSON.stringify(r.hours.map((c) => [c.txt, c.drawn, c.hit])) + ` port ${r.contentTop}-${r.portBot}` : 'no sheet');
+
+      /* C — the MECHANISM as ORDER, never as pixels, so "it happened to fit on this phone" cannot
+         pass for the move (§75 row B's reasoning). HOURS leads, and everything §75 put below
+         STARTS is still below it -- that half of §75 row B is kept whole and is re-aimed, not
+         weakened: it asserted `SHIFT TYPE < HOURS` incidentally while buying "the two sections she
+         touches on almost no shift sit BELOW the universal ones", and both of those are universal.
+         The ordering BETWEEN them belongs to this section now. */
+      const li = (t) => (r ? r.labs.indexOf(t) : -1);
+      ok(`97 hours-first@${tag}: HOURS leads the form, and §75's order below STARTS is untouched`,
+        !!r && li('HOURS') >= 0 && li('HOURS') < li('SHIFT TYPE') && li('SHIFT TYPE') < li('OVERTIME')
+        && li('OVERTIME') < li('BONUS') && li('BONUS') < li('STARTS (OPTIONAL)')
+        && li('STARTS (OPTIONAL)') < li('MINIMUM PAY (OPTIONAL)')
+        && li('MINIMUM PAY (OPTIONAL)') < li('MEAL BREAK'),
+        r ? r.labs.join(' | ') : 'no sheet');
+
+      /* B2 — HOURS leads the FORM, and is not hoisted above the day itself. The plausible
+         over-reach ("put it first, first") is break 5, and in EDIT mode it is worse than the
+         defect it would be fixing: §96 scrolls the edited ROW to the port's content top, so a block
+         placed above the rows scrolls straight out of view and the chips go dark again. Asserted
+         as the relationship per mode, never as a pixel: in edit mode the day's own rows must still
+         come first, and in add mode (where that section does not render) the sheet's heading must
+         still be above it, which is what `rel > 0` reads -- `.sheet-h` lives inside this port. */
+      ok(`97 hours-first@${tag}: HOURS leads the form without being hoisted above the day itself`,
+        !!r && r.rel.HOURS !== null && r.rel.HOURS > 0
+        && (mode === 'edit'
+          ? (li('ON THIS DAY') >= 0 && li('ON THIS DAY') < li('HOURS'))
+          : li('ON THIS DAY') === -1),
+        r ? `HOURS rel ${r.rel.HOURS}, labels "${r.labs.slice(0, 3).join(' | ')}", scrollTop ${r.scrollTop}` : 'no sheet');
+      await s.cx.close();
+    }
+
+    /* D — the COST, from the side that pays it: at 390 the move costs SHIFT TYPE nothing at all,
+       and at 320 the four EVERYDAY types keep a drawn, tappable face in every state where the
+       footer is not already offering one of them. Stated per state because the Sunday edit state
+       is exactly the one the footer covers -- that is row E's half, and pretending one blanket
+       claim held both is the over-claim §96's own eval caught. */
+    for (const st of ST97) {
+      const everyday = st.r.type.slice(0, 4);
+      const covered = st.r.offer === true && st.tag === '320/sun/edit';
+      ok(`97 hours-first@${st.tag}: CONTROL — the four everyday SHIFT TYPE chips still take a tap${covered ? ' (or the footer offers one)' : ''}`,
+        covered
+          ? (/Weekend/.test(st.r.offerTxt) && everyday.length === 4)
+          : (everyday.length === 4 && everyday.every((c) => c.drawn > 0 && c.mine === true)),
+        JSON.stringify(everyday.map((c) => [c.txt, c.drawn, c.hit]))
+          + (covered ? ` / footer offers "${st.r.offerTxt.replace(/\s+/g, ' ').trim()}"` : ''));
+    }
+
+    /* E — the other end of that trade, and what stops row D being a story:  **Its two `every`
+       clauses carry a LENGTH guard, and that was a finding about this row rather than about the
+       app**: `[].every()` is `true` (§73's own trap, met again here), so break 7 -- the four chips
+       deleted outright -- left this row GREEN while every other row in the band went red. An
+       absence row is vacuous on a build where the thing is gone, and so is a universal one.
+       The rest: on the SAME Sunday with
+       a weekend type already lit the offer retires, the footer shrinks by its height, and all four
+       everyday chips come back to 100%. Measured 222.3 → 154px at 320. The two conditions are
+       anti-correlated, so the chips are dark only while the screen is offering them. */
+    if (DAYS97.sun) {
+      const a = await open97(320, 568, DAYS97.sun, ROW97('night'));
+      const ra = a.ok ? await read97(a.pg) : null;
+      if (a.ok) await a.cx.close(); else await a.cx.close();
+      const b = await open97(320, 568, DAYS97.sun, ROW97('weekend-eve'));
+      const rb = b.ok ? await read97(b.pg) : null;
+      await b.cx.close();
+      ok('97 hours-first: when the footer stops offering the weekend type, the everyday chips come back',
+        !!ra && !!rb && ra.offer === true && rb.offer === false && rb.footH < ra.footH
+        && rb.type.length === 6 && rb.hours.length === 4
+        && rb.type.slice(0, 4).every((c) => c.drawn === 100 && c.mine === true)
+        && rb.hours.every((c) => c.drawn === 100 && c.mine === true),
+        `offer ${ra && ra.offer}→${rb && rb.offer}, foot ${ra && ra.footH}→${rb && rb.footH}, `
+        + `types ${JSON.stringify(rb && rb.type.slice(0, 4).map((c) => [c.txt, c.drawn]))}, `
+        + `hours ${JSON.stringify(rb && rb.hours.map((c) => [c.txt, c.drawn]))}`);
+    }
+
+    /* G — CONTROL: the chips still DO the thing. "Drawn and tappable" is cheap to satisfy with a
+       drawn, labelled, inert control -- §82 break 2 measured exactly that shape on this sheet's
+       primary button, and §87 break 5 found the vacuity door one surface over. A real
+       `mouse.click` at the `8h` chip's own centre, at the width where it was never reachable. */
+    if (DAYS97.wk) {
+      const s = await open97(320, 568, DAYS97.wk, null);
+      let before = null, after = null, clicked = false;
+      if (s.ok) {
+        before = await read97(s.pg);
+        const box = await s.pg.evaluate(() => {
+          const sh = document.querySelector('.sheet.sheet-col');
+          const b = [...sh.querySelectorAll('.sheet-scroll .hrs button')].find((x) => x.textContent.trim() === '8h');
+          if (!b) return null;
+          const r = b.getBoundingClientRect();
+          return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };
+        });
+        if (box) { await s.pg.mouse.click(box.x, box.y); clicked = true; await s.pg.waitForTimeout(250); }
+        after = await read97(s.pg);
+      }
+      ok('97 hours-first: CONTROL — a real tap on the 8h chip at 320 re-prices the draft, so the chips are not merely drawn',
+        clicked === true && !!before && !!after
+        && /\+\$864 gross/.test(before.preview) && /\+\$576 gross/.test(after.preview),
+        `clicked=${clicked} "${before && before.preview}" → "${after && after.preview}"`);
+      /* H — and the figure is READ, never derived here: the wage-core-creep direction fails in
+         this band and nowhere else (§85, §88, §96 row B's shape). 12h at $62 + $10 night. */
+      ok('97 hours-first: CONTROL — the HOURS block prints no money, and the card prints the same bytes as before the move',
+        !!before && /^\+\$864 gross · about \+\$673 take-home$/.test(before.preview.trim())
+        && !/\$|gross|take-home/i.test(before.hoursText),
+        `"${before && before.preview}" / HOURS block reads "${(before && before.hoursText || '').replace(/\s+/g, ' ').trim()}"`);
+      await s.cx.close();
+    }
+
+    ok('97 hours-first: no page errors across section 97', err97.length === 0, err97[0] || '');
+  }
+
 
 
 
@@ -19030,8 +19382,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 95 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 95,
+    ok('roll-call: a full run means all 96 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 96,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58

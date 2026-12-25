@@ -7954,6 +7954,43 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
             })()}
           </div>}
 
+        {/* HOURS sits FIRST, above SHIFT TYPE, since 2026-12-25b (§97). It is the sixth dose on
+            one complaint -- the chips she needs on nearly every shift were not drawn at the
+            opening scroll -- and the first that reaches every state (all four chips 100% drawn
+            and taking their own tap in all seven driven states), because it is the only dimension
+            that buys more than OVERTIME's 84px: 272px at 390 and 304.5px at 320. Measured at both widths, both modes and
+            on a weekday AND a Sunday before anything was written: at 320 the four chips sat at
+            461-506 against a port ending at 414 (weekday) and 345.8 (Saturday/Sunday, where §81's
+            weekend offer is in the footer too), `drawnPct` 0 with `elementFromPoint` at each
+            centre returning `sheet`; in EDIT mode, after §96's 97px scroll, 527-572 at 320 and
+            502-547 at 390 on a Sunday -- 0% there too, which is the state §96's own blind eval
+            reported and the P2 phantom-tap hazard it filed.
+            Moving OVERTIME below HOURS was priced first and REFUSED as a dose, and that refusal
+            is a measured ROW rather than a paragraph (smoke break 2): the block is 84px at both
+            widths, so it closes BOTH 390 states, leaves 320/weekday/add at 82% -- tappable,
+            because the centre is inside the port, but not readable -- and leaves the other three
+            320 states at **0%**.
+            The trade this one takes instead is stated per state rather than as a blanket claim,
+            because a blanket claim is the over-claim §96's own eval caught one night earlier.
+            SHIFT TYPE's grid drops by HOURS' own 81px: at 390 that costs it NOTHING (all six chips
+            100% drawn before and after, in all four states), and at 320 it costs the LAST row --
+            Holiday and Bonus incentive, the two rarest types. In one state it costs more than
+            that: a Sunday in edit mode, where the everyday chips go dark too. That is also the one
+            state where the footer is offering the very chip in question -- `elementFromPoint` at
+            those chips' centres returns `wk-hint`, the offer painted where they would be -- and
+            when that offer retires the footer shrinks 222.3 → 154px and all four everyday types
+            come back to 100%. So the cost and its cover are anti-correlated by construction, which
+            is what rows D and E assert from each end. That exchange is legal for a reason §69 and
+            §75 could not have used, because it did not exist yet: a weekend mis-code -- the SHIFT
+            TYPE correction she actually meets -- already has a one-tap route at scroll 0 in the
+            footer (§77, §80, §81, §84), and HOURS has none anywhere.
+            Display/order only (Invariant 3): one block moved, not one expression changed. */}
+        <div className="sec-lab">HOURS</div>
+        <div className="hrs" style={{marginBottom:12}}>
+          {[4,8,12,16].map(h=><button key={h} className={'hc'+(hours===h?' on':'')} aria-pressed={hours===h} onClick={()=>{ setHours(h); configDirtySinceAdd.current=true; }}>{h}h</button>)}
+          <div className="inp suf" style={{flex:1}}><NumInput value={hours} onCommit={v=>{ setHours(v); configDirtySinceAdd.current=true; }} step="0.5" min={0.1} max={24} ariaLabel="Hours" style={{padding:'11px 12px',textAlign:'center',fontWeight:700}}/></div>
+        </div>
+
         <div className="sec-lab">SHIFT TYPE</div>
         <div className="chips-grid" style={{marginBottom:16}}>
           {active.map(([k,d])=>{
@@ -7990,12 +8027,6 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
           </div>
           <div style={{fontSize:11.5,color:'var(--muted-2)',lineHeight:1.5,marginBottom:16}}>{otMultOf({isOvertime:true, otMult})}× is applied to your <b>differential rate</b> — a night/weekend shift earns {otMultOf({isOvertime:true, otMult})}×(base + differential), not just ×base. Per-hour add-ons (charge, preceptor, on-call) stay at face value. Paid 2× only past 12 hours? Log those hours as a second shift at 2×.</div>
         </React.Fragment>}
-
-        <div className="sec-lab">HOURS</div>
-        <div className="hrs" style={{marginBottom:12}}>
-          {[4,8,12,16].map(h=><button key={h} className={'hc'+(hours===h?' on':'')} aria-pressed={hours===h} onClick={()=>{ setHours(h); configDirtySinceAdd.current=true; }}>{h}h</button>)}
-          <div className="inp suf" style={{flex:1}}><NumInput value={hours} onCommit={v=>{ setHours(v); configDirtySinceAdd.current=true; }} step="0.5" min={0.1} max={24} ariaLabel="Hours" style={{padding:'11px 12px',textAlign:'center',fontWeight:700}}/></div>
-        </div>
 
         {/* Charge, preceptor and on-call, as chips like every other control in this sheet. The
             `<select>` this replaces was the ONLY native picker here, and measured 2026-12-10 it
