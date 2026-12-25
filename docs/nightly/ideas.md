@@ -103,6 +103,16 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   chip grid's own height or OVERTIME's position, not the footer. Four doses have now been priced on
   this one complaint (§75 reorder eval 5, §78 shrink eval 3, §79 un-overlap eval 8, and this one
   declined), so by the 12-14 rule name the dimension before the next attempt.
+  **2026-12-25b: the VICTIM is served and the item stays open for its headline.** §97 took the one
+  dimension this note named and never priced -- not OVERTIME's 84px, which was measured and refused
+  as a dose (it closes both 390 states and leaves 320 at 0% in three), but HOURS **above** SHIFT
+  TYPE, worth 272px at 390 and 304.5px at 320. All four HOURS chips are now 100% drawn and take
+  their own tap in all seven driven states, at both widths, in both modes, on a weekday and on a
+  Sunday. So *"the four HOURS chips sit at 416-461 against a port ending at 414"* is closed, and the
+  **footer's own height is not**: it is still 154px on a weekday and 222.3px on a Sunday at 320, 27%
+  and 39% of the screen, and what pays for HOURS now is SHIFT TYPE's last chip row rather than the
+  footer. The remaining dimensions are unchanged (the chip grid's own 220.5px at 320, or the
+  footer), and the 12-14 rule still applies: five doses, so name the dimension before a sixth.
   **2026-12-17b, the blind eval of §82 named the victim and it is not BONUS, it is HOURS** —
   *"the moment I wanted 8h instead of the 12h default, the HOURS chips were completely undrawn at
   open"*, which for a per-diem is the most likely edit there is. Verified here rather than relayed,
@@ -238,6 +248,19 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   RARE sections down); it reorders the two commonest controls against each other, it would change
   ADD mode too unless it is made mode-conditional, and §69/§75 both measured a reorder trading one
   victim for another. Price that trade before taking it.
+  **2026-12-25b: that sixth dimension was priced and SHIPPED as §97, and it closes this item's own
+  residue.** The trade was driven rather than reasoned about, on both builds, at both widths, in
+  both modes, on a weekday and a Sunday: HOURS above SHIFT TYPE puts all four chips at 100% drawn
+  with `elementFromPoint` returning the chip in all seven states -- including the Sunday edit state
+  this item's own eval reported at 0% -- and it is NOT mode-conditional, because the ADD-mode
+  evidence (§82's eval: *"the moment I wanted 8h instead of the 12h default, the HOURS chips were
+  completely undrawn at open"*) is the strongest in the pool and one order is one thing to reason
+  about. What it costs is SHIFT TYPE's last chip row at 320 and, in the Sunday edit state, the
+  everyday pair as well -- which is exactly where the footer is offering the weekend chip with one
+  tap, measured as `wk-hint` painted at those chips' own centres. **The P2 phantom-tap hazard this
+  item filed goes with it**: the 390 Sunday chip is no longer clipped, so the pixel resolves to the
+  chip itself rather than to `BUTTON.wk-hint`, and a blind muscle-memory tap sets hours instead of
+  re-pricing the shift. `BACKLOG.md` → P2 updated.
   **One finding of the eval's is a measured regression this dose created, and it is FILED rather
   than dosed** (`BACKLOG.md` → P2): at 390 on a weekend day the clipped `8h` chip's phantom centre
   now resolves to `BUTTON.wk-hint`, where on the build WITHOUT the scroll it resolved to

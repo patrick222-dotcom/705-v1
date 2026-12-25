@@ -29,9 +29,15 @@ and the push P0 it pointed at was fixed the same day.
 ## Queue
 
 ### P2 (found 2026-12-25 by the blind eval of §96 — CAUSED by that build, in the blind-tap direction)
-- [ ] **On a weekend day the clipped HOURS chip's phantom centre now resolves to the weekend offer
-  instead of to the primary button** (P2 · a figure moves, but only on a BLIND tap ·
-  `harness:drivable`). §96 scrolls the edited row to the top of the day sheet's scrollport, which
+- [x] **RESOLVED 2026-12-25b by §97 — on a weekend day the clipped HOURS chip's phantom centre
+  resolved to the weekend offer instead of to the primary button** (was P2 · a figure moved, but
+  only on a BLIND tap · `harness:drivable`). **The fix is the one this entry names in its own last
+  sentence**: HOURS above SHIFT TYPE in the form. The chip is no longer clipped in that state --
+  at 390/Sunday/edit it reads 230.1-275.1 against a port ending at 476, **100% drawn**, and
+  `elementFromPoint` at its own centre returns `hc`, the chip -- so the pixel is not phantom any
+  more and the blind muscle-memory tap sets hours, which is what she came for. Pinned by
+  `tests/smoke.mjs` §97 row A at that exact state; break 1 reds it with the old `wk-hint` hit.
+  The record of the defect follows. §96 scrolls the edited row to the top of the day sheet's scrollport, which
   moves the HOURS chips 97px up. On a weekend day §81's offer also sits in the editor's footer
   (136 → 188px at 390, 154 → 222px at 320), so the chips still land past the port — 502.1-547.1
   against a port ending at 476 — and `elementFromPoint` at the `8h` chip's own centre returns
