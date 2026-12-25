@@ -120,9 +120,9 @@ the goals, the schedule, or the first five minutes. Gate-hardening, test-only an
 - A FLOOR that fires says what your change cost a neighbour: raise it, never re-base it — but a row
   pinning a CONSTANT never pinned the property it names, so THAT one is re-based to a measured
   neighbour (`row === 40` read "holds the slot" in 3 sections, 5 nights, one-line rows only). (2026-12-17b, 2026-12-14, 2026-12-24b)
-- A pixel or pointer sample is only as good as its REGION: sweep the SUBJECT's own box and no
-  further AND NO NARROWER — one x down its CENTRE shipped a pill whose right 18.6px was in the
-  deleting column — and take a region's MODE, never its lightest pixel. (2026-12-23, 12-23b, 12-21b)
+- A sample is only as good as the REGION **and the STATE** it comes from: sweep the SUBJECT's own
+  box, no further and no narrower, take a region's MODE not its lightest pixel — and drive the ASK's
+  own day, not the fixture that isolates your measurement. (2026-12-25, 12-23, 12-23b, 12-21b)
 - Price the top idea's DOSE and RE-DRIVE its headline claim; if defending the copy needs a paragraph
   about a control that does something else, that control IS the item — then price the FIGURE under
   it, because a definite voice or a committing control promotes its filed errors (33%, P2→P1, math untouched). (2026-12-18, 12-16b, 12-20b, 12-21)

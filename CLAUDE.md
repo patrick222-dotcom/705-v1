@@ -214,7 +214,7 @@ never looks at `rule.days`, and the Breakdown's label is the hard-coded string `
 they are dead data, not because the suite is blind**, so the mutations are on the literals the
 engine really reads (all four caught) and anyone who "fixes" the 8/80 threshold in the obvious
 place changes nothing. Five deliberate breaks, measured in both directions |
-| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1824 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
+| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1832 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
 §80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93, §94, §95 and §96 (read "1,799" until §96 made the tap
 that opens the editor MOVE THE VIEW 2026-12-25 — §72b made the whole row a target and §89 made every pixel of `Edit`
 safe, and NEITHER moved anything: measured at both widths before anything was written, on a day holding one synced
@@ -238,8 +238,20 @@ the two boxes when it runs, so it is right from any starting scroll, transform-i
 animating up, and a build that cannot find either box keeps exactly today's behaviour — and row D is what makes that a
 claim, because the scroll is **97px at every width** and a constant tuned to row 0 passes rows A, B and C in all four
 states (break 6 is that constant and reds D **alone**, 42/1, where editing the SECOND row needs 151px). **The ceiling is
-stated rather than hidden**: at 390 the chips come fully inside the port and take their own tap (`hc`), and at 320 this
-closes 97px of a 210px gap — the rest is the footer/height item in `docs/nightly/ideas.md`. Display only (Invariant 3):
+stated rather than hidden, and the first version of this sentence OVER-CLAIMED it — its own blind eval is what caught
+that, by driving the ask's literal day**: the payoff is **WEEKDAY-ONLY**. On a weekend day the editor's footer also
+carries §81's offer, 136 → **188px** at 390 and 154 → **222px** at 320, so the readable window shrinks with it and the
+chips land **26-71px past the port at 390** (502.1-547.1 against a port ending at 476) and **205px at 320** — 1 flick at
+390 and **3 at 320**, verified here rather than relayed and byte-identical to the eval's own figures. So what holds in
+all SIX driven states is that the view moves 97px and the row lands at the content top; the chips reach the port only
+at 390 on a non-weekend day, which is why row B states that clause PER STATE rather than as a blanket claim, and why
+the Sunday states are driven at all. The rest is the footer/height item in `docs/nightly/ideas.md`, the one four doses
+have already failed on. **One finding is a measured regression this dose created and it is FILED rather than dosed**
+(`BACKLOG.md` → P2): at 390 on a weekend day the clipped `8h` chip's phantom centre resolves to `BUTTON.wk-hint` where
+the build WITHOUT the scroll resolves it to `btn btn-primary`, so a BLIND muscle-memory tap re-prices the shift
+(`night` → `weekend-eve`, hours still 12, hero $1,059 → **$1,119**, **$284 the wrong way**) where before it would have
+SAVED — P2 and not P1 because the port clips, so nothing of the chip is painted there and the footer she can see is what
+takes the tap. Display only (Invariant 3):
 one effect assigning `scrollTop`, one render condition, no expression moved, the extracted core **byte-identical**, and
 there is deliberately **no row** pinning the figure, because scrolling a container cannot change `scrollHeight` or
 re-price a card and such a row would be forced by construction (the 12-13 rule, applied rather than re-learned).
@@ -261,8 +273,8 @@ a correct build**, because entering edit mode also GROWS the row she tapped (`Ed
 it UP and the real rise is `scrolled − growth` (97/73/90/73). Both terms are read now, so the equality is exact in every
 state rather than approximate in one. (b) Row H's first title said only *"that pixel is safe"* while its measurement
 also held the gate, and break 7 reds it at 390 on `edit buttons on screen=1` where the pixel itself is fine — so it is
-named for both halves (the 12-23 lesson, in the direction where the title UNDERSTATES the claim). Twenty-five
-assertions, **eight measured breaks**, every row covered, three of them CONTROLS. **Break 2 is a finding about the fix's
+named for both halves (the 12-23 lesson, in the direction where the title UNDERSTATES the claim). Thirty-three
+assertions across six driven states, **eight measured breaks**, every row covered, three of them CONTROLS. **Break 2 is a finding about the fix's
 own comment**: deleting the `editingId == null` gate in the effect fails **ZERO** rows, because no row carries
 `data-shift-id="null"` and the selector returns nothing, so that gate is defence in depth and the SELECTOR is what
 terminates it (§84 break 5's shape, by the zero-rows door) — the edit that really reaches row E is the SYMMETRIC one, an
@@ -2502,7 +2514,7 @@ measured breaks, and case 30 runs the regex it replaced and requires it to come 
 "simplify this back to a grep" fails there rather than silently dropping eight event names),
 `node tests/core.test.mjs` (207, the extracted core, no browser — 24 of those are a mutation
 band that re-runs the suite against a one-line break of the core and requires it to be caught, so
-since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1824,
+since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1832,
 iPhone 13 — §58 is its own roll-call: 95 declared sections, and a section that never ran or
 asserted nothing fails the suite; since 2026-12-01 it also holds the **condition guard**, so an
 assertion whose condition is not a boolean — above all an un-awaited Promise, which is truthy and

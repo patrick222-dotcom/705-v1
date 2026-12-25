@@ -28,6 +28,25 @@ and the push P0 it pointed at was fixed the same day.
 
 ## Queue
 
+### P2 (found 2026-12-25 by the blind eval of §96 — CAUSED by that build, in the blind-tap direction)
+- [ ] **On a weekend day the clipped HOURS chip's phantom centre now resolves to the weekend offer
+  instead of to the primary button** (P2 · a figure moves, but only on a BLIND tap ·
+  `harness:drivable`). §96 scrolls the edited row to the top of the day sheet's scrollport, which
+  moves the HOURS chips 97px up. On a weekend day §81's offer also sits in the editor's footer
+  (136 → 188px at 390, 154 → 222px at 320), so the chips still land past the port — 502.1-547.1
+  against a port ending at 476 — and `elementFromPoint` at the `8h` chip's own centre returns
+  **`BUTTON.wk-hint`**. VERIFIED against the build WITHOUT the scroll, where the same point returns
+  `btn btn-primary`, so the control at that pixel CHANGED. A real click there takes `shiftType`
+  `night` → `weekend-eve` with hours still 12 and the hero $1,059 → **$1,119** — **$284 the wrong
+  way** from the correction she opened the sheet for — under the same `✓ Shift updated.` toast,
+  where on the previous build the same blind tap would have SAVED.
+  **Why P2 and not P1, which is the eval's own caveat and it is right**: `.sheet-scroll` clips, so
+  nothing of the chip is painted at that y and what receives the tap is the footer she can plainly
+  see. This bites muscle memory, not an aimed finger. **Do not fix it by tuning the scroll** — §96
+  breaks 3 and 6 exist to refuse a dose tuned to one fixture. The real dimension is the footer's
+  height on a weekend day, or the eval's own suggestion (HOURS above SHIFT TYPE in the edit form),
+  both of which are in `docs/nightly/ideas.md` with their measurements.
+
 ### P2 (found 2026-12-24b by the blind eval of §95 — PRE-EXISTING, not caused by that build)
 - [ ] **The LAST row's `Remove` is not a full 44px target** (P2 · safe direction · no figure moves ·
   `harness:drivable`). VERIFIED by the eval on a 5-shift day at 390: hit-testing each `Remove`'s
