@@ -262,7 +262,26 @@ nothing), the OVER-REACH of pushing SHIFT TYPE below BONUS too (15, row D in six
 ROWS — "put it first, first" — (7, edit states only, where the hit is **`scrim`** because §96's scroll takes the chips
 clean off the top of the sheet; the add states are green because with no rows the two placements are identical, which is
 why that row is stated per mode), the money line under the chips (3, row H named) and the chips deleted outright (17,
-the FLOOR in all seven states). **It also closed a filed P2 by its own name**: that entry's last sentence proposed "HOURS
+the FLOOR in all seven states). **The CEILING is stated rather than hidden, and its own blind eval is what found it — a row COUNT,
+which is §96's Sunday lesson arriving through a new door.** Driven at 1/2/3/4 shifts on the day, both
+widths, weekday and weekend: at **390 there is no ceiling within four shifts** (100% drawn in all
+eight states, 44.9px of slack at the worst), at 320 on a weekday it holds to three (56.5px) and the
+fourth clips to 66% while still taking its own tap, and at **320 on a weekend day it holds to TWO** —
+132.3px of slack at one row, **36.3px** at two, and at three the chip reads 360.5-405.5 against a port
+ending at 345.8, **0% drawn with `wk-hint` at its centre**. So §97 seeds TWO rows, the shape the ask is
+reported from, and a third shift on one weekend day at 320 still costs a flick; what is left there is
+the footer's own 222.3px of a 568px screen (39%), the item four doses have failed on, so by the 12-14
+rule it is named and not dosed again. **One finding is a hazard §96 created, whose MAGNITUDE §97 made
+worse, and it is FILED rather than dosed** (`BACKLOG.md` → P2, `ideas.md` at 6.7): the scroll pulls
+97-301px of content up under the finger that asked for it, so a real 120ms double tap at `Edit`'s own
+pixel lands on a live control. **Verified against the deploy tip rather than assumed** — the SAME
+three of six cells move on both builds, so the hazard is the scroll's — and only the victim changed:
+at 320 on the second row it was `SPAN "Night"` worth a **$9** error and is now `BUTTON.hc "16h"`,
+taking a 4h overtime shift to 16h, **$449 → $1,796 gross**. The first version of that probe reported
+all six cells moving and was wrong: entering edit mode loads the row into the draft and moves the
+figure by itself, so the baseline has to be read BETWEEN the taps. P2 and not P1 because the changed
+value is visible — the chip lights, the figure moves, the row shows it — and `Save changes` is a
+third, deliberate tap. **It also closed a filed P2 by its own name**: that entry's last sentence proposed "HOURS
 above SHIFT TYPE in the edit form" as the real dimension, and at 390/Sunday/edit the chip now reads 230.1-275.1 against a
 port ending at 476 with its centre resolving to `hc`, so the phantom pixel is the chip and a blind muscle-memory tap sets
 hours instead of re-pricing the shift **$284 the wrong way**; read "1,799" until §96 made the tap

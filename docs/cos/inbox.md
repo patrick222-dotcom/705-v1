@@ -7,6 +7,23 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-25b · nightly · **The sixth dose on one complaint, and the first that reached every
+  state — plus a hazard it made worse, filed rather than patched.** The HOURS chips had NEVER been
+  drawn at the opening scroll on a 320px phone, in either mode (0% drawn, the tap landing on
+  `sheet`), so they now sit FIRST in the form, above SHIFT TYPE: 100% drawn and taking their own tap
+  in all seven driven states. The cheaper dose was refused as a measured row rather than as an
+  argument (OVERTIME's 84px closes two states and leaves three at 0%). What it costs is SHIFT TYPE's
+  last chip row at 320, and in the one state where it costs more the footer is already offering that
+  chip with one tap. **Nothing for Pat to decide**: display and order only, one block moved, no
+  expression changed, extracted core byte-identical. The eval's own finding — a 120ms double tap on
+  `Edit` landing on a live control, which the deploy tip does in the same three of six cells, so the
+  hazard is §96's scroll and only the magnitude is this build's ($9 → $1,347 of gross) — is
+  `BACKLOG.md` → P2 and the pool's new 6.7, because the fix is a new mechanism and not a tail-end
+  patch. → park: no decision needed.
+  *(Both of tonight's commits carry `Thread: personas` and should have carried `Thread: none` —
+  the day sheet's layout is not the beyond-nurses thread. The first was already merged when I
+  noticed; this line is the correction the hook asks for.)*
+
 - 2026-12-25 · nightly · **The dose fixed the complaint and CREATED a hazard, and the useful work
   was measuring the hazard against the build without it.** Tapping `Edit` moved nothing —
   `scrollTop` 0 before and after at every width, with the HOURS chips 92-262px past the port — so
