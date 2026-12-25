@@ -221,6 +221,33 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   describe this.
   **bet**: "I tapped Edit and the hours chips were right there — I didn't have to wonder whether
   the button had worked." Ask `val-fix-mistake`. Predicted eval **7**.
+  **SHIPPED 2026-12-25 as §96 (eval 7 against a predicted 7, all three acceptance lines PASS) — and
+  the item STAYS OPEN, because the eval drove the ask's literal day and the bet's second half is
+  FALSE there.** It opened Sunday (the ask says Sunday) where the fixture was a weekday, and on a
+  weekend day the editor's footer also carries §81's offer: 136 → **188px** at 390 and 154 → **222px**
+  at 320, so the readable window shrinks with it and the HOURS chips land **26-71px past the port at
+  390** (502.1-547.1 against a port ending at 476) and **205px at 320**. Verified here rather than
+  relayed — byte-identical to the eval's own figures. So the dose moves the view 97px at every width
+  and in every state (the "did the button work" half is fixed, and the eval confirms the heading and
+  `Editing below` both read), and the chips reach the port **only at 390 on a non-weekend day**:
+  1 flick at 390, **3 flicks at 320**. §96's row B is stated per state for exactly this reason and
+  the Sunday states are now driven.
+  **What is left is the FOOTER, which is the item four doses have already failed on**, so by the
+  12-14 rule the dimension is named before a fifth is attempted — and the eval named a sixth that
+  nothing here has tried: **HOURS first in the edit form**. That is not §75's move (which pushed the
+  RARE sections down); it reorders the two commonest controls against each other, it would change
+  ADD mode too unless it is made mode-conditional, and §69/§75 both measured a reorder trading one
+  victim for another. Price that trade before taking it.
+  **One finding of the eval's is a measured regression this dose created, and it is FILED rather
+  than dosed** (`BACKLOG.md` → P2): at 390 on a weekend day the clipped `8h` chip's phantom centre
+  now resolves to `BUTTON.wk-hint`, where on the build WITHOUT the scroll it resolved to
+  `btn btn-primary` — so a BLIND muscle-memory tap at where the chip "should" be re-prices the shift
+  (`night` → `weekend-eve`, hours still 12, hero $1,059 → **$1,119**, **$284 the wrong way** from the
+  correction she opened the sheet for) under the same `✓ Shift updated.` toast, where before it would
+  have SAVED. The eval's own caveat is right and is why this is P2 and not P1: the port clips, so
+  nothing of the chip is painted there and the footer she can see is what receives the tap — this
+  bites a blind tap, not an aimed one. Every dose for it is either tuning the scroll to one fixture
+  (which breaks 3 and 6 exist to refuse) or the footer item above.
 
 - [ ] **Restoring a shift drops her focus to `<body>`, in a 1,303px scroll column** —
   per-diem-priya · the pill she just activated is REMOVED from the DOM by its own success (the row

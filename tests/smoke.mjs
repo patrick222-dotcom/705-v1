@@ -18589,22 +18589,25 @@ const run = async () => {
       await pg.goto(url, { waitUntil: 'domcontentloaded' });
       const up = await pg.waitForSelector('.cell[data-date]', { timeout: 20000 }).then(() => true).catch(() => false);
       const d = up ? await pg.evaluate(() => {
+        const out = { wk: null, sun: null };
         for (const c of document.querySelectorAll('.cell[data-date]')) {
           const dd = c.getAttribute('data-date');
           const dow = new Date(Date.UTC(+dd.slice(0, 4), +dd.slice(5, 7) - 1, +dd.slice(8, 10))).getUTCDay();
           if (+dd.slice(8, 10) < 3) continue;
-          if (dow > 0 && dow < 6) return dd;
+          if (dow > 0 && dow < 6 && !out.wk) out.wk = dd;
+          if (dow === 0 && !out.sun) out.sun = dd;
         }
-        return null;
-      }) : null;
+        return out;
+      }) : { wk: null, sun: null };
       await cx.close();
       return d;
     };
-    const DAY96 = await grid96();
+    const DAYS96 = await grid96();
+    const DAY96 = DAYS96.wk;
     const NAME96 = (() => { let s = 'Night shift differential premium'; while (s.length < 44) s += 'x'; return s.slice(0, 44); })();
-    const mk96 = (longName) => {
+    const mk96 = (longName, key) => {
       const s = { ...SEEDED_STATE, baseRate: 62,
-        shifts: { [DAY96]: [
+        shifts: { [key]: [
           { id: 9601, shiftType: 'night', hours: 12, bonusType: 'none', customBonus: 0,
             isOvertime: false, start: '19:00', icsUid: 'feed-slot-96@nursegrid', templateId: 'tpl-96' },
           { id: 9602, shiftType: 'base', hours: 8, bonusType: 'none', customBonus: 0, isOvertime: false },
@@ -18612,19 +18615,19 @@ const run = async () => {
       if (longName) s.differentials = { night: { name: NAME96, amount: 10, type: 'flat', active: true } };
       return s;
     };
-    const open96 = async (w, h, longName) => {
+    const open96 = async (w, h, longName, key = DAY96) => {
       const cx = await browser.newContext({ ...devices['iPhone 13'], viewport: { width: w, height: h },
         timezoneId: 'America/New_York' });
       const pg = await cx.newPage();
       if (STEP_TIMEOUT) { pg.setDefaultTimeout(STEP_TIMEOUT); pg.setDefaultNavigationTimeout(30000); }
       pg.on('pageerror', (e) => err96.push(e.message));
       await pg.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
-        [STORAGE_KEY, mk96(longName)]);
+        [STORAGE_KEY, mk96(longName, key)]);
       await pg.goto(url, { waitUntil: 'domcontentloaded' });
       const up = await pg.waitForSelector('.avatar', { timeout: 20000 }).then(() => true).catch(() => false);
       if (!up) return { cx, pg, ok: false };
       const hit = await pg.evaluate((d) => { const c = document.querySelector(`.cell[data-date="${d}"]`);
-        if (!c) return false; c.click(); return true; }, DAY96);
+        if (!c) return false; c.click(); return true; }, key);
       if (!hit) return { cx, pg, ok: false };
       /* Swallowed through a boolean so a break that removes a control fails its own row instead of
          aborting the run on a 30s locator timeout (§50, §51, §80, §86, §89, §92, §93, §95). */
@@ -18681,10 +18684,16 @@ const run = async () => {
     }, i);
 
     const st96 = [];
-    for (const [w, h, longName] of [[390, 664, false], [320, 568, false], [320, 568, true], [390, 664, true]]) {
-      const tag = `${w}${longName ? '/wrapped' : ''}`;
-      if (!DAY96) { ok(`96 edit-scroll@${tag}: the grid offers a weekday`, false, 'no weekday cell'); continue; }
-      const s = await open96(w, h, longName);
+    /* The SUNDAY states were added after this band's own blind eval drove the ask's literal day
+       ("I put the wrong hours on Sunday") and found the 390 payoff below claimed for a state the
+       ask never visits. On a weekend day the editor's footer also carries §81's weekend offer, so
+       it is 136 → 188px at 390 and 154 → 222px at 320, and the readable window shrinks with it. */
+    for (const [w, h, longName, sun] of [[390, 664, false, false], [320, 568, false, false],
+      [320, 568, true, false], [390, 664, true, false], [390, 664, false, true], [320, 568, false, true]]) {
+      const tag = `${w}${longName ? '/wrapped' : ''}${sun ? '/sun' : ''}`;
+      const key = sun ? DAYS96.sun : DAY96;
+      if (!key) { ok(`96 edit-scroll@${tag}: the grid offers the day this state needs`, false, JSON.stringify(DAYS96)); continue; }
+      const s = await open96(w, h, longName, key);
       if (!s.ok) { ok(`96 edit-scroll@${tag}: the day sheet opens`, false, 'sheet never mounted'); await s.cx.close(); continue; }
       const before = await read96(s.pg);
       const tapped = await tapEdit96(s.pg, 0);
@@ -18717,7 +18726,12 @@ const run = async () => {
       const rise = (before && before.chip && after && after.chip)
         ? +(before.chip.t - after.chip.t).toFixed(1) : null;
       const inPort = !!(after && after.chip && after.chip.b <= after.portBot && after.chip.t >= after.contentTop - 1);
-      const wantIn = (w === 390 && !longName);
+      /* The 390 payoff is WEEKDAY-ONLY and that is a correction this band's own blind eval forced:
+         on a weekend day §81's offer takes 52px (390) / 68px (320) of footer, the readable window
+         shrinks with it, and the chips land 26-71px past the port instead of inside it. The clause
+         is stated per state rather than as a blanket claim, which is the whole reason it is a
+         variable: a row that pretended otherwise would have to be weakened later. */
+      const wantIn = (w === 390 && !longName && !sun);
       ok(`96 edit-scroll@${tag}: the HOURS chips rise by the scroll less the row's own growth${wantIn ? ', fully into the port, taking their own tap' : ''}`,
         rise !== null && grew !== null && near(rise, after.scrollTop - grew, 1.0) && rise > 0
         && (!wantIn || (inPort && after.chip.hit === 'hc')),
@@ -18815,10 +18829,12 @@ const run = async () => {
        (I) CONTROL and the vacuity floor: `Edit` comes BACK the moment she leaves edit mode, on
        every row, so the gate is a stand-down and not a deletion -- and switching rows still costs
        exactly the `Cancel edit` that is sitting in the sheet. */
-    for (const [w, h, longName] of [[390, 664, false], [320, 568, false], [320, 568, true], [390, 664, true]]) {
-      const tag = `${w}${longName ? '/wrapped' : ''}`;
-      if (!DAY96) { ok(`96 edit-scroll@${tag}: the grid offers a weekday for the double-tap drive`, false, 'no weekday'); continue; }
-      const s = await open96(w, h, longName);
+    for (const [w, h, longName, sun] of [[390, 664, false, false], [320, 568, false, false],
+      [320, 568, true, false], [390, 664, true, false], [390, 664, false, true]]) {
+      const tag = `${w}${longName ? '/wrapped' : ''}${sun ? '/sun' : ''}`;
+      const key = sun ? DAYS96.sun : DAY96;
+      if (!key) { ok(`96 edit-scroll@${tag}: the grid offers the day the double-tap drive needs`, false, JSON.stringify(DAYS96)); continue; }
+      const s = await open96(w, h, longName, key);
       if (!s.ok) { ok(`96 edit-scroll@${tag}: the sheet opens for the double-tap drive`, false, 'sheet never mounted'); await s.cx.close(); continue; }
       const px = await s.pg.evaluate(() => {
         const sh = document.querySelector('.sheet.sheet-col');
@@ -18877,8 +18893,13 @@ const run = async () => {
       await s.cx.close();
     }
 
+    /* 97px in all SIX states, weekend days included: the offset is the row's distance from the
+       port's content top, and nothing above the rows changes with the day. That is also what makes
+       the Sunday rows a real addition rather than a copy -- the dose is identical and the PAYOFF is
+       not, which is the thing the eval caught being over-claimed. */
     ok(`96 edit-scroll: the scroll is the same at every width — ${st96.map((x) => `${x.tag}:${x.scrolled}`).join(' ')}`,
-      st96.length === 4 && st96.every((x) => x.scrolled > 0),
+      st96.length === 6 && st96.every((x) => x.scrolled > 0)
+      && new Set(st96.map((x) => x.scrolled)).size === 1,
       JSON.stringify(st96));
     ok('96 edit-scroll: no page errors across section 96', err96.length === 0, err96[0] || '');
   }
