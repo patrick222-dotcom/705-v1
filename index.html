@@ -7505,7 +7505,25 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
                       the chip (section 80's rule about a second copy). Deliberately not on
                       `Remove`: naming a better-paying type on a destructive control is an
                       invitation to the wrong button. */}
-                  {s.id!==editingId &&
+                  {/* `editingId == null`, not `s.id !== editingId`, and the second form is what
+                      shipped until the editor started MOVING THE VIEW -- which is this dose's own
+                      hazard, measured before it was fixed and verified against the build without
+                      it. The scroll pulls 97px of content up under the finger that asked for it,
+                      and a real second tap at the EXACT pixel that opened the editor then landed on
+                      `edit-link` in three of the four states -- the NEXT row's -- taking
+                      `editingIdx` 0 -> 1, so an impatient double tap silently moved the form onto
+                      the other shift on that day with the heading unchanged and `Editing below`
+                      quietly relocated. On the previous build that same pixel returned `row-item`,
+                      `SPAN` and `B`, inert in all four states, so this is NOT pre-existing. It is
+                      section 90's story exactly: a fix that slides a control under her thumb.
+                      Nothing destructive is reachable (no `danger-link` anywhere in the sweep, and
+                      the day still holds both rows), but correcting the WRONG shift is hard line
+                      4's shape, and section 72b already refuses this for the whole-row tap --
+                      `onClick={editingId==null ? ... : undefined}`, for the same reason one line
+                      up. So the asymmetry goes rather than the scroll: while a row is being
+                      corrected, NO row offers `Edit`, both doors are shut, and switching rows costs
+                      the `Cancel edit` sitting in the sheet. */}
+                  {editingId==null &&
                     <button className="edit-link"
                       onClick={e=>{ e.stopPropagation(); startEdit(s); }}
                       aria-label={'Edit '+(differentials[s.shiftType]?.name||s.shiftType)+' ×'+s.hours+'h shift'
@@ -7595,9 +7613,15 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
     setPayEvent(s.payEvent||''); setMinHours(s.minHours!=null ? String(s.minHours) : '');
     setNoMeal(s.noMeal===true);
     /* The weekend confirmation belongs to the draft that ANSWERED the offer, so a new draft never
-       inherits it. Newly load-bearing: with the hint live in edit mode the strip can be answered
-       here, and without this a later `Edit` on a DIFFERENT row whose type happens to equal the
-       one she took reads "✓ Now priced as Weekend day" about a row she never touched. */
+       inherits it. It was load-bearing on its own while a row-to-row `Edit` existed: with the hint
+       answerable in edit mode, loading a DIFFERENT row whose type happens to equal the one she took
+       read "✓ Now priced as Weekend day" about a row she never touched. Since 2026-12-25 that
+       switch is shut (no row offers `Edit` while one is being corrected -- see the `edit-link`
+       condition below), so the jump goes through `Cancel edit` and therefore through `resetDraft`,
+       which clears the same flag. Measured: with either reset alone the property still holds, and
+       only removing BOTH reds smoke §81 row F. Kept as defence in depth for the other, and
+       load-bearing again the day anything opens a door into edit mode that does not pass through
+       `resetDraft`. */
     setWkTaken(null);
     configDirtySinceAdd.current = true;   // the controls now describe a saved row, not a fresh draft
     setSavingTpl(false);
@@ -7605,6 +7629,47 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
        button, which is the same convention `ics_autosync_pref` uses for Settings vs the banner. */
     track('shift_edit_open', src ? {src} : null, userId);
   };
+  /* The tap that opens the editor MOVES THE VIEW, because until now it did not: measured at both
+     widths on a day holding one synced `7:00 PM · Night ×12h` plus a hand-typed row, `scrollTop`
+     was 0 before AND after the tap in all four states, so the only things that changed were the
+     heading, the row's own border and a primary button 1,200px down -- and the control she came
+     to change was off screen. The HOURS chips landed 92px past the port at 390, 210px at 320,
+     122px and 262px with a differential renamed to 44 characters, every one of them with
+     `elementFromPoint` at the chip's centre returning the sheet or nothing at all. The eval that
+     found it named the failure mode exactly: "my first instinct was that the button hadn't
+     worked".
+     The target is the ROW, not the chips, and that is the whole decision. Section 72b priced an
+     auto-scroll for the ADD draft and declined it because it "would move the view off the row she
+     just tapped" -- which is right about landing ON a control and is not what this does: the
+     edited row carries `Editing below`, it is the only thing on screen that says WHICH shift this
+     form is about, and scrolling it to the top of the port is provably the position that shows the
+     MOST form while keeping it visible, since anything further hides it. At 390 that is enough to
+     bring the HOURS chips fully inside the port; at 320 it is 111px of a 210px gap and the rest
+     belongs to the height items in `docs/nightly/ideas.md`, which is stated rather than hidden.
+     DERIVED, never a constant (the 12-24b rule): the offset is read off the two boxes at the
+     moment it runs, so it is correct from any starting scroll, it is transform-invariant while the
+     sheet is still animating up, and a build that cannot find either box keeps exactly today's
+     behaviour. It fires on `editingId` becoming non-null and therefore for BOTH doors into edit
+     mode (the button and section 72b's whole-row tap); leaving edit mode is deliberately silent,
+     because yanking the view back on a cancel, a save or a remove is a second surprise rather than
+     an undo of the first -- and the `editingId == null` gate is DEFENCE IN DEPTH rather than what
+     holds that, which is a finding from this band's own breaks: deleting it fails ZERO assertions,
+     because no row carries `data-shift-id="null"` and the selector below returns nothing, so the
+     gate is load-bearing only if a future version gives the effect a fallback target (section 84's
+     break 5, one surface over). The edit that really reaches it is the symmetric one -- an `else`
+     putting the view back at 0 -- which is smoke §96's break 2 and reds its CONTROL alone.
+     Display only (Invariant 3): no expression moved, no figure recomputed. */
+  useEffect(()=>{
+    if(editingId==null) return;
+    try{
+      const port = document.querySelector('.sheet.sheet-col > .sheet-scroll');
+      const row = port && port.querySelector('.row-item[data-shift-id="'+editingId+'"]');
+      if(!port || !row) return;
+      const pad = parseFloat(getComputedStyle(port).paddingTop) || 0;
+      const delta = row.getBoundingClientRect().top - port.getBoundingClientRect().top - pad;
+      port.scrollTop = Math.max(0, port.scrollTop + delta);
+    }catch(_){}
+  },[editingId]);   // eslint-disable-line react-hooks/exhaustive-deps
   /* Back to the pristine draft `draftIsPristine` describes -- shared with `remove` above, which
      needs the same reset for a different reason. */
   const resetDraft = ()=>{

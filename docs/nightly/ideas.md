@@ -209,6 +209,18 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   at 320 the number is 450px, and the row she just tapped is the one the editor is about — so
   re-read that reason rather than trusting it (the 12-16 rule), and price keeping the edited row in
   view against landing on the chips.
+  **2026-12-25: PICKED, and both doses were priced rather than one assumed.** Re-measured at both
+  widths before anything was written: `scrollTop` is **0 before AND after** the tap in all four
+  states, and the HOURS chips sit 92px past the port at 390, **210px at 320**, 122px and 262px with
+  the differential renamed. Landing ON the chips needs 210px at 320, which puts the edited row at
+  **-53.5** — off screen, with nothing anywhere naming WHICH of the day's two shifts the form is
+  about, on exactly the day this is reported from (a mis-coded synced shift beside a hand-typed
+  one). That is hard line 4's shape, so the target is the ROW: its top at the port's content top is
+  provably the position showing the MOST form while keeping the row visible, since anything further
+  hides it. §72b's recorded reason is therefore right about landing on a control and does not
+  describe this.
+  **bet**: "I tapped Edit and the hours chips were right there — I didn't have to wonder whether
+  the button had worked." Ask `val-fix-mistake`. Predicted eval **7**.
 
 - [ ] **Restoring a shift drops her focus to `<body>`, in a 1,303px scroll column** —
   per-diem-priya · the pill she just activated is REMOVED from the DOM by its own success (the row

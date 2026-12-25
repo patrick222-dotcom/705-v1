@@ -214,8 +214,70 @@ never looks at `rule.days`, and the Breakdown's label is the hard-coded string `
 they are dead data, not because the suite is blind**, so the mutations are on the literals the
 engine really reads (all four caught) and anyone who "fixes" the 8/80 threshold in the obvious
 place changes nothing. Five deliberate breaks, measured in both directions |
-| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1799 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
-§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93, §94 and §95 (read "1,762" until §95 made the undo
+| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1824 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
+§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93, §94, §95 and §96 (read "1,799" until §96 made the tap
+that opens the editor MOVE THE VIEW 2026-12-25 — §72b made the whole row a target and §89 made every pixel of `Edit`
+safe, and NEITHER moved anything: measured at both widths before anything was written, on a day holding one synced
+`7:00 PM · Night ×12h` plus a hand-typed row, `scrollTop` was **0 before AND after** the tap in all four states, so the
+heading changed, the row grew a border and a primary button 1,200px down relabelled itself — and the control she came
+to change stayed off screen. The HOURS chips sat **92px past the port at 390** (575.1-620.1 against a port ending at
+528), **210px at 320** (624-669 against 414), and 122px / 262px with a differential renamed to 44 characters, every one
+with `elementFromPoint` at the chip's centre returning `sheet` or nothing at all. §95's blind eval named the failure
+mode rather than the geometry — *"my first instinct was that the button hadn't worked"* — and it is a **NEW dimension**
+on the complaint four doses have failed (§75 reorder eval 5, §78 shrink eval 3, §79 un-overlap eval 8, and the
+2026-12-22b collapse declined on a measurement): those made the chips VISIBLE at the opening scroll, this moves the
+scroll instead. **The target is the ROW and that is the whole decision, priced rather than assumed.** §72b declined an
+auto-scroll for the ADD draft because it *"would move the view off the row she just tapped"*, which is right about
+landing ON a control and does not describe this: the row's top at the port's content top is provably the position that
+shows the MOST form while keeping the row visible, since anything further hides it. The alternative was driven —
+landing on the chips needs 210px at 320, which puts the edited row at **-53.5**, off screen, leaving nothing anywhere
+naming WHICH of the day's two shifts the form is about on exactly the day this is reported from (a mis-coded synced
+shift beside a hand-typed one), which is hard line 4's shape; break 5 is that implementation and reds row C in all four
+states at **-319.9 / -384.5 / -436.5 / -394.9**. **DERIVED, never a constant** (the 12-24b rule): the offset is read off
+the two boxes when it runs, so it is right from any starting scroll, transform-invariant while the sheet is still
+animating up, and a build that cannot find either box keeps exactly today's behaviour — and row D is what makes that a
+claim, because the scroll is **97px at every width** and a constant tuned to row 0 passes rows A, B and C in all four
+states (break 6 is that constant and reds D **alone**, 42/1, where editing the SECOND row needs 151px). **The ceiling is
+stated rather than hidden**: at 390 the chips come fully inside the port and take their own tap (`hc`), and at 320 this
+closes 97px of a 210px gap — the rest is the footer/height item in `docs/nightly/ideas.md`. Display only (Invariant 3):
+one effect assigning `scrollTop`, one render condition, no expression moved, the extracted core **byte-identical**, and
+there is deliberately **no row** pinning the figure, because scrolling a container cannot change `scrollHeight` or
+re-price a card and such a row would be forced by construction (the 12-13 rule, applied rather than re-learned).
+**The dose created a hazard of its own and it was fixed in the same PR, which is §90's story arriving in the fix for a
+different complaint**: a scroll pulls 97px of content up under the finger that asked for it, so a real `mouse.click` at
+the EXACT pixel that opened the editor landed on `edit-link` — the **NEXT row's** — in three of the four states, taking
+`editingIdx` 0 → 1, so an impatient double tap silently moved the form onto the other shift on that day with the
+heading unchanged and `Editing below` quietly relocated. **Verified against the build WITHOUT the scroll rather than
+assumed**: there the same pixel returns `row-item`, `SPAN` and `B`, inert in all four states, so it was NEW. Nothing
+destructive was reachable (no `danger-link` anywhere in the sweep, the day still held both rows, zero undo lines), but
+correcting the WRONG shift is hard line 4's shape. The fix is **§72b's own gate applied to the other door** —
+`editingId == null` in place of `s.id !== editingId`, so while a row is being corrected NO row offers `Edit` and both
+doors are shut, which removes an asymmetry rather than inventing a rule; switching rows costs the `Cancel edit` already
+sitting in the sheet. Row I is the vacuity floor that pays for it, because "no row offers Edit" is otherwise free to
+satisfy by never offering it (§87 break 5's door). **TWO of the rows were findings about my own ASSERTIONS rather than
+about the app.** (a) Row B first pinned the chips' rise at the scroll distance and went **red in three of four states on
+a correct build**, because entering edit mode also GROWS the row she tapped (`Editing below` joins its wrap line: 45 →
+45 at 390, 45 → 69 at 320, 45 → 104 / 121 renamed), so everything below moves DOWN by that growth while the scroll moves
+it UP and the real rise is `scrolled − growth` (97/73/90/73). Both terms are read now, so the equality is exact in every
+state rather than approximate in one. (b) Row H's first title said only *"that pixel is safe"* while its measurement
+also held the gate, and break 7 reds it at 390 on `edit buttons on screen=1` where the pixel itself is fine — so it is
+named for both halves (the 12-23 lesson, in the direction where the title UNDERSTATES the claim). Twenty-five
+assertions, **eight measured breaks**, every row covered, three of them CONTROLS. **Break 2 is a finding about the fix's
+own comment**: deleting the `editingId == null` gate in the effect fails **ZERO** rows, because no row carries
+`data-shift-id="null"` and the selector returns nothing, so that gate is defence in depth and the SELECTOR is what
+terminates it (§84 break 5's shape, by the zero-rows door) — the edit that really reaches row E is the SYMMETRIC one, an
+`else` putting the view back at 0, which reds that CONTROL alone. And a break that failed zero rows was **my own stale
+copy**: the break tree's `tests/` predated rows H and I, caught only because every break run prints its tally.
+**One EXISTING row was RE-AIMED rather than weakened, and it was the full run that said so** (a narrowed run on §96
+could not): §81 row F drove the stale weekend ✓ through the row-to-row `Edit` it called *"the one switch section 72
+leaves open mid-edit"*, which is precisely the switch this gate shuts, so it failed on a correct build — 1823/1. The
+jump now goes through `Cancel edit`, and **which guard holds the property changed, measured rather than reasoned
+about, because the first answer written into the comment was wrong in BOTH directions**: on the old route only
+`startEdit`'s `setWkTaken(null)` stood between her and a ✓ about a row she never touched, while on this one the jump
+passes `resetDraft` as well and EITHER reset alone suffices — removing `resetDraft`'s leaves the row green (50/0) and
+so does removing `startEdit`'s (50/0), so the break is the COMBINED edit (49/1), which is §84 break 5's shape arriving
+in a row that had just been re-aimed. Both resets are kept as defence in depth for each other, and `startEdit`'s is
+load-bearing again the day anything opens a door into edit mode that does not pass through `resetDraft`; read "1,762" until §95 made the undo
 line hold the slot the removed row ACTUALLY left 2026-12-24b — §90 put the way back *in the slot it
 left*, and the arithmetic that made that true was written into the CSS as a constant: `40 + 14 is
 exactly .row-item's 45 + 9`. That is exact for a row fitting ONE line and false for every other, and
@@ -2440,8 +2502,8 @@ measured breaks, and case 30 runs the regex it replaced and requires it to come 
 "simplify this back to a grep" fails there rather than silently dropping eight event names),
 `node tests/core.test.mjs` (207, the extracted core, no browser — 24 of those are a mutation
 band that re-runs the suite against a one-line break of the core and requires it to be caught, so
-since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1799,
-iPhone 13 — §58 is its own roll-call: 94 declared sections, and a section that never ran or
+since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1824,
+iPhone 13 — §58 is its own roll-call: 95 declared sections, and a section that never ran or
 asserted nothing fails the suite; since 2026-12-01 it also holds the **condition guard**, so an
 assertion whose condition is not a boolean — above all an un-awaited Promise, which is truthy and
 therefore permanently green — is recorded as a FAILURE rather than a pass). `tests/equality.mjs` is the wage-core check against
