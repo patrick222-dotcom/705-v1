@@ -154,6 +154,7 @@ const SECTIONS = [
   [93, 'the way back is in the SAME PLACE every time, and out of the deleting column'],
   [94, 'the way back is a real target, not a 0.9px squeak over the floor'],
   [95, 'the slot a removed row leaves is the slot the undo line holds'],
+  [96, 'the tap that opens the editor moves the view to the controls'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -13653,12 +13654,26 @@ const run = async () => {
     await cxE.close();
 
 
-    /* F — the stale confirmation, which only this build can reach. Once the offer is answerable
-       in edit mode, `wkTaken` can be set here, and `startEdit` loading a DIFFERENT row whose type
-       happens to equal the one she took would render "✓ Now priced as Weekend day" about a row she
-       never touched. Driven through row-to-row `Edit`, which is the one switch section 72 leaves
-       open mid-edit and the only path that reaches `startEdit` without `resetDraft` clearing the
-       flag on the way. One width: the claim is about state, not geometry. */
+    /* F — the stale confirmation. Once the offer is answerable in edit mode, `wkTaken` can be set
+       here, and loading a DIFFERENT row whose type happens to equal the one she took would render
+       "✓ Now priced as Weekend day" about a row she never touched. The PROPERTY is unchanged and
+       the ROUTE to it changed on 2026-12-25: this row used to go row-to-row through `Edit`, which
+       it called "the one switch section 72 leaves open mid-edit", and §96 shut that switch --
+       because the editor now scrolls, and a real second tap at the pixel that opened it was landing
+       on the next row's `Edit` and silently moving the form onto the other shift (§96 rows H and
+       I). So the only way to correct a second row is the `Cancel edit` sitting in the sheet, and
+       that is what this drives now. **Which guard holds it changed too, and it was MEASURED rather
+       than reasoned about -- the first answer written here was wrong in both directions.** On the
+       old row-to-row route only `startEdit`'s `setWkTaken(null)` stood between her and the stale
+       ✓. On this one the jump passes through `resetDraft` as well, and EITHER reset alone is
+       sufficient: removing `resetDraft`'s leaves this row green (50/0) and so does removing
+       `startEdit`'s (50/0), because the one that survives clears the flag first. So the break is
+       the COMBINED edit, which reds it (49/1) -- §84 break 5's shape, and the 12-10b rule arriving
+       by the zero-rows door in a row that had just been re-aimed. Both resets are kept: each is
+       now defence in depth for the other, and `startEdit`'s becomes load-bearing again the day
+       anything reopens a door into edit mode that does not pass through `resetDraft`.
+       The row was RE-AIMED rather than deleted or loosened: it still fails if a stale ✓ survives a
+       switch of rows, which is the thing a nurse would see. One width: state, not geometry. */
     const cxF = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York' });
     const pgF = await cxF.newPage();
     if (STEP_TIMEOUT) { pgF.setDefaultTimeout(STEP_TIMEOUT); pgF.setDefaultNavigationTimeout(30000); }
@@ -13703,21 +13718,29 @@ const run = async () => {
       if (!b) return false; b.click(); return true; });
     await pgF.waitForTimeout(350);
     const F2 = upF ? await readF() : null;
-    /* `Edit` on ROW 2. Index 0 is right and not a typo: row 1 is the one being edited, so it
-       renders no `Edit` of its own (section 72), which leaves row 2's as the only one in the
-       collected list. Going row-to-row like this is the one switch section 72 leaves open
-       mid-edit, and it is the only path that reaches `startEdit` without `resetDraft` having
-       cleared the flag on the way. */
-    const fe2 = await editIdx(0);
+    /* Out of edit mode and into the OTHER row, which since §96 is the only route there: while a
+       row is being corrected no row offers `Edit` at all, so the jump has to go through
+       `Cancel edit`. Both legs are swallowed through booleans, so a build that removes either
+       control fails this row instead of aborting the run (§50, §51). */
+    const fCancel = await pgF.evaluate(() => {
+      const sh = document.querySelector('.sheet.sheet-col');
+      const b = [...sh.querySelectorAll('button')].find((x) => (x.innerText || '').trim() === 'Cancel edit');
+      if (!b) return false; b.click(); return true;
+    });
+    await pgF.waitForTimeout(300);
+    /* Index 1 now: out of edit mode BOTH rows offer `Edit` again (§96 row I), so row 2 is the
+       second in the collected list rather than the only one. */
+    const fe2 = await editIdx(1);
     await pgF.waitForTimeout(400);
     const F3 = upF ? await readF() : null;
     ok('81 edit-offer: F — the ✓ belongs to the draft that answered it, never to the next row edited',
-      bootedF && fe1 === true && fTap === true && fe2 === true
+      bootedF && fe1 === true && fTap === true && fCancel === true && fe2 === true
         && !!F1 && !!F2 && !!F3
         && F1.done === null && F2.done !== null && /✓ Now priced as Weekend day/.test(F2.done)
+        && F3.editing === 1
         && F3.done === null && F3.strip === null
         && F3.lit.length === 1 && F3.lit[0] === 'Weekend day',
-      `F1=${JSON.stringify(F1)} F2=${JSON.stringify(F2)} F3=${JSON.stringify(F3)}`);
+      `F1=${JSON.stringify(F1)} F2=${JSON.stringify(F2)} cancelled=${fCancel} F3=${JSON.stringify(F3)}`);
     await cxF.close();
 
     const real81 = err81.filter((e) => !isExpectedNetwork(e));
@@ -18513,6 +18536,353 @@ const run = async () => {
     ok('95 slot: no page errors across section 95', err95.length === 0, err95[0] || '');
   }
 
+  /* ---- 96. the tap that opens the editor moves the view ------------------------------------
+     Section 72b made the whole row a target and section 89 made every pixel of `Edit` safe; what
+     NEITHER did is move anything. Measured at both widths before this was written, on a day
+     holding one synced `7:00 PM · Night ×12h` plus a hand-typed row: `scrollTop` was **0 before
+     AND after** the tap in all four states, so the heading changed, the row grew a border and a
+     primary button 1,200px below relabelled itself -- and the control she came to change stayed
+     off screen. The HOURS chips sat **92px past the port at 390** (575.1-620.1 against a port
+     ending at 528), **210px at 320** (624-669 against 414), and 122px / 262px with a differential
+     renamed to 44 characters, with `elementFromPoint` at each chip's centre returning `sheet` or
+     nothing at all. The eval that found it named the failure mode rather than the geometry:
+     *"my first instinct was that the button hadn't worked"*.
+     **The target is the ROW, and that is the decision this band is really about.** Section 72b
+     priced an auto-scroll for the ADD draft and declined it because it *"would move the view off
+     the row she just tapped"*; that reason is right about landing ON a control and does not
+     describe this, because the row's top at the port's top is provably the position that shows the
+     MOST form while keeping the row visible -- anything further hides it. The alternative was
+     priced rather than dismissed: landing on the chips needs 210px at 320, which puts the edited
+     row at **-53.5**, off screen, leaving nothing anywhere saying WHICH of the day's two shifts
+     this form is about on exactly the day this defect is reported from (a mis-coded synced shift
+     beside a hand-typed one). That is hard line 4's shape, so break 5 is that implementation and
+     row C is what refuses it.
+     **The ceiling is stated rather than hidden**: the scroll is 97px, so at 390 the HOURS chips
+     come fully inside the port and take their own tap, and at 320 it closes 97px of a 210px gap.
+     The rest is the footer/height item four doses have already failed on (`docs/nightly/ideas.md`),
+     which is why this is a NEW dimension and not a fifth attempt at that one.
+     **The dose created a hazard of its own and rows H and I are what closed it**, which is section
+     90's story arriving in the fix for a different complaint: a scroll pulls 97px of content up
+     under the finger that asked for it, so a real second tap at the EXACT pixel that opened the
+     editor landed on `edit-link` -- the NEXT row's -- in three of the four states, taking
+     `editingIdx` 0 -> 1 and silently moving the form onto the other shift on that day. Verified
+     against the build WITHOUT the scroll rather than assumed: there the same pixel returns
+     `row-item`, `SPAN` and `B`, inert in all four states, so it was new. Nothing destructive was
+     reachable, but correcting the wrong shift is hard line 4's shape. The fix is section 72b's own
+     gate applied to the other door (`editingId == null` in place of `s.id !== editingId`), so while
+     a row is being corrected no row offers `Edit` at all -- and row I is the vacuity floor that
+     costs, because "no row offers Edit" is otherwise free to satisfy by never offering it (§87
+     break 5's door).
+     Display only (Invariant 3): one effect that assigns `scrollTop`, one render condition, no
+     expression moved, the extracted core **byte-identical**. There is deliberately **no row** pinning the figure here --
+     scrolling a container cannot change `scrollHeight` or re-price a card, so such a row would be
+     forced by construction and no edit in this band could red it (the 12-13 rule, applied rather
+     than re-learned). What holds that direction is the gate's core-sync check. */
+  if (want(96)) {
+    const err96 = [];
+    /* A WEEKDAY read off the rendered grid, never a pinned date (the 2026-12-20 lesson). */
+    const grid96 = async () => {
+      const cx = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York' });
+      const pg = await cx.newPage();
+      await pg.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+        [STORAGE_KEY, SEEDED_STATE]);
+      await pg.goto(url, { waitUntil: 'domcontentloaded' });
+      const up = await pg.waitForSelector('.cell[data-date]', { timeout: 20000 }).then(() => true).catch(() => false);
+      const d = up ? await pg.evaluate(() => {
+        for (const c of document.querySelectorAll('.cell[data-date]')) {
+          const dd = c.getAttribute('data-date');
+          const dow = new Date(Date.UTC(+dd.slice(0, 4), +dd.slice(5, 7) - 1, +dd.slice(8, 10))).getUTCDay();
+          if (+dd.slice(8, 10) < 3) continue;
+          if (dow > 0 && dow < 6) return dd;
+        }
+        return null;
+      }) : null;
+      await cx.close();
+      return d;
+    };
+    const DAY96 = await grid96();
+    const NAME96 = (() => { let s = 'Night shift differential premium'; while (s.length < 44) s += 'x'; return s.slice(0, 44); })();
+    const mk96 = (longName) => {
+      const s = { ...SEEDED_STATE, baseRate: 62,
+        shifts: { [DAY96]: [
+          { id: 9601, shiftType: 'night', hours: 12, bonusType: 'none', customBonus: 0,
+            isOvertime: false, start: '19:00', icsUid: 'feed-slot-96@nursegrid', templateId: 'tpl-96' },
+          { id: 9602, shiftType: 'base', hours: 8, bonusType: 'none', customBonus: 0, isOvertime: false },
+        ] } };
+      if (longName) s.differentials = { night: { name: NAME96, amount: 10, type: 'flat', active: true } };
+      return s;
+    };
+    const open96 = async (w, h, longName) => {
+      const cx = await browser.newContext({ ...devices['iPhone 13'], viewport: { width: w, height: h },
+        timezoneId: 'America/New_York' });
+      const pg = await cx.newPage();
+      if (STEP_TIMEOUT) { pg.setDefaultTimeout(STEP_TIMEOUT); pg.setDefaultNavigationTimeout(30000); }
+      pg.on('pageerror', (e) => err96.push(e.message));
+      await pg.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+        [STORAGE_KEY, mk96(longName)]);
+      await pg.goto(url, { waitUntil: 'domcontentloaded' });
+      const up = await pg.waitForSelector('.avatar', { timeout: 20000 }).then(() => true).catch(() => false);
+      if (!up) return { cx, pg, ok: false };
+      const hit = await pg.evaluate((d) => { const c = document.querySelector(`.cell[data-date="${d}"]`);
+        if (!c) return false; c.click(); return true; }, DAY96);
+      if (!hit) return { cx, pg, ok: false };
+      /* Swallowed through a boolean so a break that removes a control fails its own row instead of
+         aborting the run on a 30s locator timeout (§50, §51, §80, §86, §89, §92, §93, §95). */
+      const seen = await pg.waitForSelector('.sheet.sheet-col .preview', { timeout: 8000 })
+        .then(() => true).catch(() => false);
+      /* `.sheet` animates up from translateY(40px) over .26s (§68, §75, §80, §89, §90, §95). */
+      if (seen) await pg.waitForTimeout(350);
+      return { cx, pg, ok: seen };
+    };
+    /* The port's CONTENT top, never its border top: the 14px of top padding is what the dose
+       subtracts, and a read that ignores it cannot tell the derivation from the version that
+       lands the row flush against the edge (break 4). */
+    const read96 = (pg) => pg.evaluate(() => {
+      const sh = document.querySelector('.sheet.sheet-col');
+      if (!sh) return null;
+      const p = sh.querySelector('.sheet-scroll');
+      const pb = p.getBoundingClientRect();
+      const pad = parseFloat(getComputedStyle(p).paddingTop) || 0;
+      const rows = [...sh.querySelectorAll('.sheet-scroll .row-item')].filter((r) => !r.closest('.sheet-h'));
+      const hl = [...sh.querySelectorAll('.sheet-scroll .sec-lab')].find((l) => l.textContent.trim() === 'HOURS');
+      let chip = null;
+      if (hl) {
+        let n = hl.nextElementSibling;
+        while (n && !n.querySelector('button')) n = n.nextElementSibling;
+        const b = n && [...n.querySelectorAll('button')].find((x) => /^\d+h$/.test(x.textContent.trim()));
+        if (b) {
+          const r = b.getBoundingClientRect();
+          const el = document.elementFromPoint(Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2));
+          chip = { txt: b.textContent.trim(), t: +r.top.toFixed(1), b: +r.bottom.toFixed(1),
+            hit: el ? ((typeof el.className === 'string' && el.className) ? el.className.split(' ')[0] : el.tagName) : 'null' };
+        }
+      }
+      const ed = rows.findIndex((r) => r.classList.contains('editing'));
+      const erect = ed >= 0 ? rows[ed].getBoundingClientRect() : null;
+      return {
+        scrollTop: p.scrollTop, scrollH: p.scrollHeight, clientH: p.clientHeight,
+        portTop: +pb.top.toFixed(1), portBot: +pb.bottom.toFixed(1), contentTop: +(pb.top + pad).toFixed(1),
+        heading: sh.querySelector('.sheet-h .t').textContent.trim(),
+        rows: rows.length, editedIdx: ed,
+        edTop: erect ? +erect.top.toFixed(1) : null, edBot: erect ? +erect.bottom.toFixed(1) : null,
+        edTag: ed >= 0 ? !!rows[ed].querySelector('.edit-tag') : false,
+        rowTops: rows.map((r) => +r.getBoundingClientRect().top.toFixed(1)),
+        rowH: rows.map((r) => +r.getBoundingClientRect().height.toFixed(1)),
+        chip,
+        cancel: [...sh.querySelectorAll('.sheet-scroll button')].some((b) => b.textContent.trim() === 'Cancel edit'),
+      };
+    });
+    /* A real `.click()` on the control itself, swallowed through a boolean for the same reason. */
+    const tapEdit96 = (pg, i) => pg.evaluate((n) => {
+      const sh = document.querySelector('.sheet.sheet-col');
+      const rows = [...sh.querySelectorAll('.sheet-scroll .row-item')].filter((r) => !r.closest('.sheet-h'));
+      const b = rows[n] && rows[n].querySelector('.edit-link');
+      if (!b) return false; b.click(); return true;
+    }, i);
+
+    const st96 = [];
+    for (const [w, h, longName] of [[390, 664, false], [320, 568, false], [320, 568, true], [390, 664, true]]) {
+      const tag = `${w}${longName ? '/wrapped' : ''}`;
+      if (!DAY96) { ok(`96 edit-scroll@${tag}: the grid offers a weekday`, false, 'no weekday cell'); continue; }
+      const s = await open96(w, h, longName);
+      if (!s.ok) { ok(`96 edit-scroll@${tag}: the day sheet opens`, false, 'sheet never mounted'); await s.cx.close(); continue; }
+      const before = await read96(s.pg);
+      const tapped = await tapEdit96(s.pg, 0);
+      await s.pg.waitForTimeout(400);
+      const after = await read96(s.pg);
+
+      /* (A) THE HEADLINE, in two halves that fail separately: the view MOVED at all (which is the
+         whole of the reported failure mode), and it landed where the dose says -- the edited row's
+         top at the port's CONTENT top, which is the equality break 4 reds by 14px. */
+      ok(`96 edit-scroll@${tag}: the tap moves the view, and the edited row lands at the port's content top`,
+        !!tapped && !!before && !!after && before.scrollTop === 0 && after.scrollTop > 0
+        && after.editedIdx === 0 && near(after.edTop, after.contentTop, 1.0),
+        `scrollTop ${before && before.scrollTop} → ${after && after.scrollTop}; `
+        + `edited row top ${after && after.edTop} vs content top ${after && after.contentTop}; `
+        + `heading "${after && after.heading}"`);
+
+      /* (B) The form came up WITH it, and the quantity is DERIVED from two measurements rather
+         than asserted as the scroll distance -- which is a finding about this row rather than
+         about the app, and it cost it three red states on its first measurement. Entering edit
+         mode also GROWS the row she tapped, because `Editing below` joins its wrap line: 45 → 45
+         at 390, 45 → 69 at 320, and 45 → 104 / 121 with a renamed differential. Everything below
+         the row therefore moves DOWN by that growth while the scroll moves it UP, so the chip's
+         rise is `scrolled − growth` (97/73/90/73 across the four states), and a row that pinned
+         the scroll alone was measuring a quantity the page never claimed. Both terms are read,
+         so the equality is exact in every state instead of approximate in one.
+         The second clause is the 390 payoff and is stated PER STATE rather than as a blanket
+         claim, because at 320 this dose provably cannot reach it (97px of a 210px gap) and a row
+         that pretended otherwise would have to be weakened later. */
+      const grew = (before && after) ? +(after.rowH[0] - before.rowH[0]).toFixed(1) : null;
+      const rise = (before && before.chip && after && after.chip)
+        ? +(before.chip.t - after.chip.t).toFixed(1) : null;
+      const inPort = !!(after && after.chip && after.chip.b <= after.portBot && after.chip.t >= after.contentTop - 1);
+      const wantIn = (w === 390 && !longName);
+      ok(`96 edit-scroll@${tag}: the HOURS chips rise by the scroll less the row's own growth${wantIn ? ', fully into the port, taking their own tap' : ''}`,
+        rise !== null && grew !== null && near(rise, after.scrollTop - grew, 1.0) && rise > 0
+        && (!wantIn || (inPort && after.chip.hit === 'hc')),
+        `chip ${before && before.chip && before.chip.t} → ${after && after.chip && after.chip.t} `
+        + `(rose ${rise} = scrolled ${after && after.scrollTop} − row growth ${grew}); `
+        + `bottom ${after && after.chip && after.chip.b} vs port ${after && after.portBot}; `
+        + `hit=${after && after.chip && after.chip.hit}`);
+
+      /* (C) CONTROL -- the §72b constraint, and the row that refuses break 5's over-reach: the row
+         she tapped is still FULLY drawn inside the port and still carries `Editing below`, which is
+         the only thing on screen naming WHICH shift the form is about. */
+      ok(`96 edit-scroll@${tag}: CONTROL — the row she tapped is still fully on screen, still marked`,
+        !!after && after.edTop >= after.contentTop - 1 && after.edBot <= after.portBot
+        && after.edTag === true && after.heading === 'Edit a shift',
+        `row [${after && after.edTop},${after && after.edBot}] vs port [${after && after.contentTop},`
+        + `${after && after.portBot}] tag=${after && after.edTag}`);
+
+      st96.push({ tag, scrolled: after.scrollTop, contentTop: after.contentTop });
+      await s.cx.close();
+    }
+
+    /* (D) CONTROL and the ANTI-CONSTANT row: the offset is the ROW's, so editing the SECOND row
+       needs a different scroll from editing the first -- measured 97px against 151px, and
+       identical at both widths, which is exactly why row A on its own cannot tell the derivation
+       from a constant tuned to row 0. Break 6 is that constant and reds this row alone. */
+    if (DAY96) {
+      const s = await open96(390, 664, false);
+      if (!s.ok) { ok('96 edit-scroll: the sheet opens for the second-row drive', false, 'sheet never mounted'); }
+      else {
+        const b2 = await read96(s.pg);
+        const t2 = await tapEdit96(s.pg, 1);
+        await s.pg.waitForTimeout(400);
+        const a2 = await read96(s.pg);
+        ok('96 edit-scroll: it lands on the row SHE tapped — editing the second row scrolls further than the first',
+          !!t2 && !!a2 && a2.editedIdx === 1 && near(a2.edTop, a2.contentTop, 1.0)
+          && a2.scrollTop > (st96[0] ? st96[0].scrolled : 0),
+          `edited idx ${a2 && a2.editedIdx}, top ${a2 && a2.edTop} vs ${a2 && a2.contentTop}, `
+          + `scrolled ${a2 && a2.scrollTop} (row 1 needed ${st96[0] && st96[0].scrolled}) from ${b2 && b2.scrollTop}`);
+
+        /* (E) CONTROL -- leaving edit mode is SILENT. Yanking the view back on a cancel is a second
+           surprise rather than an undo of the first. Break 2 is the SYMMETRIC implementation (an
+           `else` that puts the view back at 0) and reds this row alone -- and it is that shape
+           because of a finding about the fix's own comment: deleting the `editingId == null` gate,
+           which read as the thing holding this, fails **ZERO** rows, since no row carries
+           `data-shift-id="null"` and the selector returns nothing. The gate is defence in depth and
+           the SELECTOR terminates it (§84 break 5's shape, and the 12-10b rule by the zero-rows
+           door). The ADD draft rides on the same selector, which is why it has no row of its own:
+           with no id there is no row to find, so no edit in this band can move it. */
+        const where = a2.scrollTop;
+        const cancelled = await s.pg.evaluate(() => {
+          const sh = document.querySelector('.sheet.sheet-col');
+          const b = [...sh.querySelectorAll('.sheet-scroll button')].find((x) => x.textContent.trim() === 'Cancel edit');
+          if (!b) return false; b.click(); return true;
+        });
+        await s.pg.waitForTimeout(400);
+        const a3 = await read96(s.pg);
+        ok('96 edit-scroll: CONTROL — leaving edit mode does not move the view back',
+          !!cancelled && !!a3 && a3.editedIdx === -1 && a3.heading === 'Add a shift'
+          && near(a3.scrollTop, where, 1.0),
+          `cancelled=${cancelled} heading "${a3 && a3.heading}" scrollTop ${where} → ${a3 && a3.scrollTop}`);
+        await s.cx.close();
+      }
+
+      /* (G) The OTHER door into edit mode: §72b's whole-row tap, which has the same failure mode
+         and must take the same dose. A real tap on the row's own description, not on `Edit`. */
+      const s2 = await open96(320, 568, false);
+      if (!s2.ok) { ok('96 edit-scroll: the sheet opens for the row-tap drive', false, 'sheet never mounted'); }
+      else {
+        const rowTap = await s2.pg.evaluate(() => {
+          const sh = document.querySelector('.sheet.sheet-col');
+          const rows = [...sh.querySelectorAll('.sheet-scroll .row-item')].filter((r) => !r.closest('.sheet-h'));
+          const b = rows[0] && rows[0].querySelector('b');
+          if (!b) return false;
+          const r = b.getBoundingClientRect();
+          const el = document.elementFromPoint(Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2));
+          if (!el) return false;
+          el.click(); return true;
+        });
+        await s2.pg.waitForTimeout(400);
+        const a4 = await read96(s2.pg);
+        ok('96 edit-scroll: the whole-row tap (§72b) moves the view too, not just the Edit button',
+          !!rowTap && !!a4 && a4.editedIdx === 0 && a4.scrollTop > 0
+          && near(a4.edTop, a4.contentTop, 1.0),
+          `tapped=${rowTap} idx=${a4 && a4.editedIdx} scrollTop=${a4 && a4.scrollTop} `
+          + `top ${a4 && a4.edTop} vs ${a4 && a4.contentTop}`);
+        await s2.cx.close();
+      }
+    }
+
+    /* (H) THE HAZARD THE DOSE CREATED, driven as a real gesture at both widths and in both wrap
+       states: the pixel her finger is on when the editor opens must not become a control. A real
+       `mouse.click` at that exact point, 400ms later, the way an impatient thumb arrives -- and
+       `editingIdx` must still name the row she asked for. Break 7 is the revert of the gate and
+       reds this alone, reading `at=edit-link` and `0 → 1`.
+       (I) CONTROL and the vacuity floor: `Edit` comes BACK the moment she leaves edit mode, on
+       every row, so the gate is a stand-down and not a deletion -- and switching rows still costs
+       exactly the `Cancel edit` that is sitting in the sheet. */
+    for (const [w, h, longName] of [[390, 664, false], [320, 568, false], [320, 568, true], [390, 664, true]]) {
+      const tag = `${w}${longName ? '/wrapped' : ''}`;
+      if (!DAY96) { ok(`96 edit-scroll@${tag}: the grid offers a weekday for the double-tap drive`, false, 'no weekday'); continue; }
+      const s = await open96(w, h, longName);
+      if (!s.ok) { ok(`96 edit-scroll@${tag}: the sheet opens for the double-tap drive`, false, 'sheet never mounted'); await s.cx.close(); continue; }
+      const px = await s.pg.evaluate(() => {
+        const sh = document.querySelector('.sheet.sheet-col');
+        const rows = [...sh.querySelectorAll('.sheet-scroll .row-item')].filter((r) => !r.closest('.sheet-h'));
+        const e = rows[0] && rows[0].querySelector('.edit-link');
+        if (!e) return null;
+        const b = e.getBoundingClientRect();
+        return { x: Math.round(b.left + b.width / 2), y: Math.round(b.top + b.height / 2) };
+      });
+      if (!px) { ok(`96 edit-scroll@${tag}: row 1 offers Edit before the tap`, false, 'no edit-link'); await s.cx.close(); continue; }
+      await s.pg.mouse.click(px.x, px.y);
+      await s.pg.waitForTimeout(400);
+      const land = await s.pg.evaluate(([x, y]) => {
+        const sh = document.querySelector('.sheet.sheet-col');
+        const cls = (ax, ay) => { const el = document.elementFromPoint(Math.round(ax), Math.round(ay));
+          if (!el) return 'null';
+          return (typeof el.className === 'string' && el.className) ? el.className.split(' ')[0] : el.tagName; };
+        const rows = [...sh.querySelectorAll('.sheet-scroll .row-item')].filter((r) => !r.closest('.sheet-h'));
+        return { at: cls(x, y), sweep: [-8, -4, 0, 4, 8, 12].map((d) => cls(x, y + d)),
+          idx: rows.findIndex((r) => r.classList.contains('editing')),
+          edits: sh.querySelectorAll('.sheet-scroll .row-item .edit-link').length };
+      }, [px.x, px.y]);
+      await s.pg.mouse.click(px.x, px.y);
+      await s.pg.waitForTimeout(400);
+      const dbl = await s.pg.evaluate(() => {
+        const sh = document.querySelector('.sheet.sheet-col');
+        const rows = [...sh.querySelectorAll('.sheet-scroll .row-item')].filter((r) => !r.closest('.sheet-h'));
+        return { rows: rows.length, idx: rows.findIndex((r) => r.classList.contains('editing')),
+          undoRows: sh.querySelectorAll('.undo-row').length };
+      });
+      /* Named for BOTH halves, because the measurement is stronger than "that pixel is safe": at
+         390 the revert puts the OTHER row's `Edit` back without putting it under this pixel, and
+         the row still reds there on `edit buttons on screen=1` -- the gate is the property, the
+         pixel is the gesture that found it (the 12-23 lesson, in the direction where the title
+         understates the claim rather than overstating it). */
+      ok(`96 edit-scroll@${tag}: while she is correcting a row NO row offers Edit, so a second tap at the pixel that opened the editor reaches no control and cannot move the form to the other shift`,
+        land.idx === 0 && land.edits === 0
+        && land.sweep.every((c) => c !== 'edit-link' && c !== 'danger-link')
+        && dbl.idx === 0 && dbl.rows === 2 && dbl.undoRows === 0,
+        `at=${land.at} sweep=${JSON.stringify(land.sweep)} edit buttons on screen=${land.edits}; `
+        + `editing row ${land.idx} → ${dbl.idx}; rows=${dbl.rows} undo=${dbl.undoRows}`);
+      const back = await s.pg.evaluate(() => {
+        const sh = document.querySelector('.sheet.sheet-col');
+        const b = [...sh.querySelectorAll('.sheet-scroll button')].find((x) => x.textContent.trim() === 'Cancel edit');
+        if (!b) return null; b.click(); return true;
+      });
+      await s.pg.waitForTimeout(400);
+      const again = await s.pg.evaluate(() => {
+        const sh = document.querySelector('.sheet.sheet-col');
+        const rows = [...sh.querySelectorAll('.sheet-scroll .row-item')].filter((r) => !r.closest('.sheet-h'));
+        return { edits: sh.querySelectorAll('.sheet-scroll .row-item .edit-link').length, rows: rows.length };
+      });
+      ok(`96 edit-scroll@${tag}: CONTROL — Edit comes back on every row the moment she leaves edit mode`,
+        back === true && again.rows === 2 && again.edits === 2,
+        `cancelled=${back} rows=${again.rows} edit buttons=${again.edits}`);
+      await s.cx.close();
+    }
+
+    ok(`96 edit-scroll: the scroll is the same at every width — ${st96.map((x) => `${x.tag}:${x.scrolled}`).join(' ')}`,
+      st96.length === 4 && st96.every((x) => x.scrolled > 0),
+      JSON.stringify(st96));
+    ok('96 edit-scroll: no page errors across section 96', err96.length === 0, err96[0] || '');
+  }
+
 
 
 
@@ -18639,8 +19009,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 94 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 94,
+    ok('roll-call: a full run means all 95 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 95,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58

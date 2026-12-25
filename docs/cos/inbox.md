@@ -7,6 +7,16 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-25 · nightly · **The dose fixed the complaint and CREATED a hazard, and the useful work
+  was measuring the hazard against the build without it.** Tapping `Edit` moved nothing —
+  `scrollTop` 0 before and after at every width, with the HOURS chips 92-262px past the port — so
+  the editor now scrolls the edited row to the top of the sheet's scrollport. That pulls 97px of
+  content up under the finger that asked for it, and a real second tap at the exact pixel landed on
+  the NEXT row's `Edit` in three of four states, silently moving the form onto the other shift on
+  that day. Verified inert on the previous build, so it was new, and closed with §72b's own gate
+  (no row offers `Edit` while a row is being corrected). **Nothing for Pat to decide**: display and
+  flow only, no figure moves, extracted core byte-identical. → park: no decision needed.
+
 - 2026-12-24b · nightly · **The P1 the previous run filed was taken, and re-driving it before
   building corrected the filing in two ways.** The undo line held a CONSTANT (40px, the slot a
   ONE-LINE row leaves) where §90 claimed it held the removed row's slot, so a thumb that drifted
