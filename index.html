@@ -4241,6 +4241,9 @@ function App(){
   const [dayEvents,setDayEvents] = useState({});   // 'YYYY-MM-DD' -> [{id,kind,hours?}] (PTO/education/appt/off)
   const [notes,setNotes] = useState({});           // 'YYYY-MM-DD' -> short free-text note
   const [icsIgnored,setIcsIgnored] = useState({}); // { icsUid: true } calendar entries dismissed as "not a shift"
+  /* {dateKey, entries:[{shift,at,slot}], uids:[icsUid]} -- the last removal a SAVE committed, or
+     null. Deliberately not persisted; see `saveDayShifts`. */
+  const [undoneSave,setUndoneSave] = useState(null);
   const [patterns,setPatterns] = useState([]);     // pattern lab: saved rotations [{id,name,anchor,cells}]
 
 
@@ -4426,6 +4429,9 @@ function App(){
     setPretax(P.pretaxDeductions); setPretaxHealth(P.pretaxHealth); setPosttax(P.posttaxDeductions); setFicaType(P.ficaType); setFicaPct(P.ficaPct);
     setPPS(todayISO()); setShifts({}); setCW([]); setDiff(P.differentials); setTemplates([]);
     setDayEvents({}); setNotes({}); setIcsIgnored({}); setGoals([]); setPatterns([]); setSetupComplete(false); setEstimateMode('');
+    /* The pending removal goes with her data: it names a day and holds a shift object, so leaving
+       it across "Clear all data" or a sign-out would offer the previous account's shift back. */
+    setUndoneSave(null);
     setWorkPeriod(P.workPeriod); setOtMethod(P.otMethod);
     setOtPeriodHours(null); setOtPeriodDays(null); setOtPeriodStart(null);
     setMealMins(P.mealBreakMins); setMealMode(P.mealBreakMode);
@@ -5163,20 +5169,40 @@ function App(){
      deleted. And the sheet has no in-place row edit — correcting a mis-coded synced shift means
      Remove, then add it back by hand, which is precisely what she described doing; recording the
      uid there is the point, not a side effect. */
+  /* RETURNS the uids it forgot, since 2026-12-26b, because the undo below has to un-write exactly
+     those and recomputing the set from a second place is a second place to get it wrong. */
   const forgetRemovedIcsUids = (dateKey, arr)=>{
     const before = shifts[dateKey] || [];
-    if(!before.length) return;
+    if(!before.length) return [];
     const kept = new Set((arr||[]).map(s=>s && s.icsUid).filter(Boolean));
     const gone = [...new Set(before.map(s=>s && s.icsUid).filter(u=>u && !kept.has(u)))];
-    if(!gone.length) return;
+    if(!gone.length) return [];
     setIcsIgnored(prev=>{ const n={...prev}; gone.forEach(u=>{ n[u]=true; }); return n; });
     track('ics_uid_forgotten', {n:gone.length}, user?.id);
+    return gone;
   };
 
   // Shifts, day events, and a day note are all committed together from the AddShiftSheet's
   // single save/dismiss flow — one write point, all covered by the same debounced cloud save.
-  const saveDayShifts = (dateKey, arr, events, note)=>{
-    forgetRemovedIcsUids(dateKey, arr);
+  const saveDayShifts = (dateKey, arr, events, note, removed)=>{
+    const forgot = forgetRemovedIcsUids(dateKey, arr) || [];
+    /* The LAST committed removal, so the gesture she actually uses -- remove, then tap the primary
+       button -- is no longer the one with no way back. Section 90 put `Undo` in the slot the row
+       left and section 91 made the X and the scrim restore it, which between them cover every way
+       of LEAVING the sheet except the one that means "yes": measured on the build before this, a
+       scan of every `button`/`a`/`[role=button]` on the page for /undo|restore|put back/ after
+       `Save changes` returned `[]`, and `icsIgnored` already held the feed's uid, so NurseGrid
+       stops tracking that shift for good.
+       IN MEMORY, never the blob and never a storage key (hard line 4): a recovery that survives a
+       reload is a second copy of her shifts, and this one is for the minute after a mis-tap. It is
+       keyed by `dateKey` so it can only ever offer a row back to the day it came from, and it
+       carries the uids THIS save forgot rather than every uid on the row, so an undo un-writes
+       exactly what the removal wrote. Replaced (or cleared) by the next save of the same day: a
+       save is her saying the day is right, and a buffer that outlived it would offer to undo a
+       removal she has since confirmed. A save of ANOTHER day leaves it alone, which is what makes
+       the carried line in that sheet a claim about that day. */
+    if(removed && removed.length) setUndoneSave({dateKey, entries:removed.map(e=>({...e})), uids:forgot});
+    else setUndoneSave(prev=> (prev && prev.dateKey===dateKey) ? null : prev);
     setShifts(prev=>{ const n={...prev}; if(arr.length) n[dateKey]=arr; else delete n[dateKey]; return n; });
     if(arr.length) track('shift_saved', {n:arr.length}, user?.id);
     setDayEvents(prev=>{
@@ -5194,6 +5220,44 @@ function App(){
       if(trimmed && trimmed!==before) track('note_saved', null, user?.id);
       const n={...prev}; if(trimmed) n[dateKey]=trimmed; else delete n[dateKey]; return n;
     });
+  };
+
+  /* Puts a SAVED removal back. Returns the shift objects it restored, so the open sheet can show
+     the rows again rather than reading a stale `existing`; an empty array means it restored
+     nothing and the caller leaves its own list alone.
+     Three properties, each with its own assertion in section 99:
+     - NEWEST-FIRST, the only order that is an exact inverse. Each `at` was recorded against the
+       list as it stood at THAT removal, so oldest-first transposes two rows removed from the same
+       index -- measured in section 90, where it wrote her two shifts back as `[9002, 9001]`.
+     - The uids this save forgot are un-written, or the feed never tracks that shift again and the
+       row she just got back quietly stops being updated (section 66's whole subject).
+     - A shift already on the day is SKIPPED, by `id` and by `icsUid`, because a re-sync between
+       the removal and the undo can have put it back -- and restoring it again would give one day
+       two rows with one id, which is hard line 4 arriving through the recovery path.
+     Read off the closure's `shifts[dateKey]` rather than the updater's `prev`, the same choice
+     `forgetRemovedIcsUids` records: the list she is looking at is the list the decision is about,
+     and the caller needs the answer synchronously. */
+  const undoSavedRemoval = (dateKey)=>{
+    const u = undoneSave;
+    if(!u || u.dateKey!==dateKey || !u.entries.length) return [];
+    const cur = [...(shifts[dateKey]||[])];
+    const haveId = new Set(cur.map(s=> s && s.id));
+    const haveUid = new Set(cur.map(s=> s && s.icsUid).filter(Boolean));
+    const back = [];
+    u.entries.forEach(e=>{
+      const sh = e && e.shift;
+      if(!sh || haveId.has(sh.id)) return;
+      if(sh.icsUid && haveUid.has(sh.icsUid)) return;
+      cur.splice(Math.min(e.at, cur.length), 0, sh);
+      haveId.add(sh.id); if(sh.icsUid) haveUid.add(sh.icsUid);
+      back.push(sh);
+    });
+    setUndoneSave(null);
+    if(!back.length) return [];
+    setShifts(prev=>{ const n={...prev}; n[dateKey]=cur; return n; });
+    if(u.uids.length) setIcsIgnored(prev=>{ const n={...prev}; u.uids.forEach(x=>{ delete n[x]; }); return n; });
+    track('shift_remove_undone', {saved:true}, user?.id);
+    return back;
   };
 
   // Open the add-shift sheet for a day. Quick-fill mode and the sheet are mutually exclusive —
@@ -6387,7 +6451,9 @@ function App(){
           existing={shifts[sheetDate]||[]} existingEvents={dayEvents[sheetDate]||[]} existingNote={notes[sheetDate]||''}
           baseRate={rateOnDate(sheetDate)} keepRatio={keepRatio}
           templates={templates} goals={goals} onSaveTemplate={saveTemplate} onDeleteTemplate={deleteTemplate} userId={user?.id}
-          onClose={()=>setSheetDate(null)} onSave={(arr,events,note)=>{ saveDayShifts(sheetDate,arr,events,note); setSheetDate(null); }} />}
+          carriedRemovals={(undoneSave && undoneSave.dateKey===sheetDate) ? undoneSave.entries : null}
+          onUndoCarried={()=>undoSavedRemoval(sheetDate)}
+          onClose={()=>setSheetDate(null)} onSave={(arr,events,note,removed)=>{ saveDayShifts(sheetDate,arr,events,note,removed); setSheetDate(null); }} />}
 
       {showBreakdown &&
         <div className="scrim" onClick={()=>setShowBreakdown(false)}>
@@ -7301,7 +7367,7 @@ function weekendSuggestion(dateKeyStr, shiftType, differentials, startStr){
   const startLabel = k===WEEKEND_COUNTERPART[shiftType] ? null : fmtTime12(startStr);
   return { key:k, name:cand.name, day: dow===6 ? 'Saturday' : 'Sunday', startLabel };
 }
-function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents,existingNote,baseRate,keepRatio,templates,goals,onSaveTemplate,onDeleteTemplate,userId,onClose,onSave,job}){
+function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents,existingNote,baseRate,keepRatio,templates,goals,onSaveTemplate,onDeleteTemplate,userId,onClose,onSave,job,carriedRemovals,onUndoCarried}){
   const [list,setList] = useState(existing.map(s=>({...s})));
   const [shiftType,setType] = useState(()=>firstActiveShiftType(differentials));
   const [hours,setHours] = useState(12);
@@ -7323,6 +7389,32 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
      gone, so the feed keeps tracking it. Nothing here is persisted; `remove` has only ever
      filtered this sheet's own `list`. */
   const [undone,setUndone] = useState([]);
+  /* Rows a PREVIOUS save of this day removed and she has not taken back -- the same `{shift,at,slot}`
+     entries, handed down from `App` because this component is remounted per day (`key={sheetDate}`,
+     section 72b) and could not hold them itself. They render as the same `.undo-row` the in-sheet
+     removals do, so the five nights of geometry, safety, target-size and a11y work in sections
+     90-95 serves both, and there is one way back rather than two that can disagree.
+     DELIBERATELY SEPARATE FROM `undone`, and that separation is the whole safety argument rather
+     than tidiness. `undone` means "on its way out of this sheet", and three things read it:
+     `removedAny` (which relabels the primary button and suppresses `commitDraft`), and
+     `listWithRestored`, which a DISMISS writes. Seeding `undone` with a carried entry would make
+     all three true about a removal that is already committed -- so merely opening the day and
+     closing it again would UN-DELETE the shift, a write to her data on a gesture that means
+     nothing, which is section 91's rule inverted. These entries therefore feed nothing but the
+     line itself; the restore is `App`'s, runs immediately, and is not part of this sheet's save. */
+  const [carried,setCarried] = useState(()=> (carriedRemovals||[]).map(e=>({...e})));
+  /* The restore is already persisted by the time this runs, so the row is spliced into `list` at
+     the index it sat at WITHOUT setting `dirty`: there is nothing left for a save to do, and a
+     sheet that believes it is dirty starts writing on dismiss. */
+  const undoCarried = ()=>{
+    const back = (onUndoCarried ? onUndoCarried() : []) || [];
+    setCarried([]);
+    if(!back.length) return;
+    const byId = new Map(carried.map(e=>[e.shift && e.shift.id, e]));
+    setList(prev=>{ const n=[...prev];
+      back.forEach(sh=>{ const e=byId.get(sh.id); n.splice(Math.min(e?e.at:n.length, n.length), 0, sh); });
+      return n; });
+  };
   /* DERIVED, never a second flag. `removedAny` used to be set true and never cleared, so a
      removal she took back still read as a removal: the primary button stayed `Save changes` and
      `commitDraft` stayed suppressed. One binding read by both means the label, the acknowledgement
@@ -7841,7 +7933,15 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
      Counted from the rows actually WRITTEN rather than from the `removedAny` flag, so the
      sentence cannot disagree with what the save did, and the plural is right for two. */
   const removedFrom = (written)=> existing.filter(s=> !written.some(w=> w.id===s.id)).length;
-  const removalToast = (n)=> toast(n===1 ? 'Shift removed.' : n+' shifts removed.','success');
+  /* The route is named, because a way back nobody can find is the same as none: this is the one
+     acknowledgement in the app that follows an irreversible action, and until 2026-12-26b it was
+     `Shift removed.` with nothing after it. It cannot carry a control of its own -- section 88
+     made `.toast` `pointer-events:none` after measuring it swallow a tap aimed at the sheet's
+     primary button -- so it names the surface that already holds one. `back` is the SAME value
+     the save hands up for the buffer, so the sentence cannot promise an undo that was not
+     recorded (one binding, two readers; section 85's rule). */
+  const removalToast = (n, back)=> toast((n===1 ? 'Shift removed.' : n+' shifts removed.')
+    + (back ? ' Tap the day again to undo.' : ''),'success');
   /* `list` with every row she removed and has NOT taken back spliced back where it sat. It is the
      same reconstruction the undo region renders two hundred lines down, so the line she can SEE
      and the list a close actually WRITES cannot disagree about whether a row is still there or
@@ -7875,11 +7975,16 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
        `listWithEdit()` is `list` here. */
     const written = commitDraft ? [...listWithEdit(), draftShift()] : listWithEdit();
     const gone = removedFrom(written);
-    onSave(written, events, note.trim());
+    /* Handed up so the removal survives this component, which is remounted per day. Only the rows
+       she has NOT taken back travel: `undone` is already exactly that set (section 90 derives it
+       rather than keeping a flag), so an undone removal carries nothing and the toast below says
+       nothing about one. */
+    const back = undone.length ? undone : null;
+    onSave(written, events, note.trim(), back);
     /* The irreversible outcome is named FIRST: a removal plus a correction in one tap used to say
        only `Shift updated.`, which names the recoverable half of what just happened. `wasAdd` is
        already `commitDraft && !removedAny`, so it could never collide with this. */
-    if(gone) removalToast(gone);
+    if(gone) removalToast(gone, back);
     else if(wasEditing) toast('Shift updated.','success');
     else if(wasAdd) toast('Shift added.','success');
   };
@@ -7995,7 +8100,7 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
         {/* `|| undone.length>0` is load-bearing, not tidiness: removing the ONLY row empties
             `list`, and on the old gate the whole region unmounted -- taking the slot the undo
             line has to live in with it, which is the single commonest shape of this mis-tap. */}
-        {(list.length>0 || undone.length>0) &&
+        {(list.length>0 || undone.length>0 || carried.length>0) &&
           <div style={{marginBottom:16}}>
             <div className="sec-lab">ON THIS DAY</div>
             {/* Each undo line sits AT THE INDEX ITS ROW SAT AT, and holds that row's whole slot.
@@ -8014,6 +8119,11 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
                 not written for. */}
             {(() => {
               const out = list.map(s=>({kind:'row', s}));
+              /* Carried lines are spliced BEFORE this session's own, because their `at` was
+                 recorded against the list as it stood a save ago -- which is `existing`, i.e.
+                 `list` before anything she has done tonight. Both passes are newest-first for the
+                 reason below. */
+              carried.forEach(u=>{ out.splice(Math.min(u.at, out.length), 0, {kind:'undo', u, carried:true}); });
               /* NEWEST-FIRST, for the reason `listWithRestored` records: each `at` was recorded
                  against the list as it stood at that removal, so only reverse chronological order
                  puts every line back in the slot it left. Oldest-first (what this was until
@@ -8025,11 +8135,11 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
                    `Shift removed.` toast only fires on EXIT, so inside the sheet the blind eval
                    measured no live region for it at all and `document.activeElement` back on
                    BODY. §81's eval closed exactly this shape one surface over. */
-                <div className="undo-row" role="status" key={'u'+it.u.shift.id}
+                <div className="undo-row" role="status" key={(it.carried?'c':'u')+it.u.shift.id}
                   style={it.u.slot ? {minHeight:Math.max(40, it.u.slot - 14)} : undefined}>
                   <span className="undo-t">{(fmtTime12(it.u.shift.start) ? fmtTime12(it.u.shift.start)+' · ' : '')
                     +(differentials[it.u.shift.shiftType]?.name||it.u.shift.shiftType)+' ×'+it.u.shift.hours+'h'} removed</span>
-                  <button className="undo-link" onClick={e=>{ e.stopPropagation(); undoRemove(it.u.shift.id); }}
+                  <button className="undo-link" onClick={e=>{ e.stopPropagation(); if(it.carried) undoCarried(); else undoRemove(it.u.shift.id); }}
                     aria-label={'Undo removing '+(differentials[it.u.shift.shiftType]?.name||it.u.shift.shiftType)+' ×'+it.u.shift.hours+'h shift'}>Undo</button>
                 </div>
               ));

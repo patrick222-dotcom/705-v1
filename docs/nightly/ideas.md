@@ -24,6 +24,15 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   is state outliving a component and a new surface, so price the surface before the state. Note
   before building: `forgetRemovedIcsUids` has already written the uid by then, so any such undo
   has to un-write `icsIgnored` as well, which is a second data path and the reason this is E3.
+  **bet** (2026-12-26b, picked): "I deleted the wrong shift and tapped save before I noticed —
+  I opened the day again and it was still offering to put it back." Ask `none` (no persona ask
+  covers undoing a delete; the item is per-diem-priya's own, from §91's blind eval). Predicted
+  eval **7**. The surface was priced first, as the item asked: it is the one that already exists
+  (§90-§95's `.undo-row`, with its slot-hold, bounded pill, fixed left x and 57x44 target), so the
+  only new thing is that the entries OUTLIVE the sheet — which is `App` state, because
+  `AddShiftSheet` is remounted per day. It is deliberately kept OUT of `undone`: three things read
+  that state, and a dismiss is one of them, so merging them would make opening the day and closing
+  it again un-delete the shift.
 
 - [ ] **§97's reorder moved the `Charge` chip off the opening screen, at BOTH widths** —
   veteran-charge-val · measured by the 2026-12-26 canary run, incidentally and not by any canary's
@@ -36,6 +45,22 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   simply swaps victims, so **price which control pays before dosing** — and note this is the same
   320-height complaint family five doses have already failed on, except that this one is at 390 too.
   Charge is the differential Val sets on nearly every shift, which is why it is V3 and not V2.
+  **2026-12-26b: the DOSE was priced and every reorder of it swaps a bigger victim, so this was
+  passed over rather than attempted.** Re-driven at both widths, in both modes, on a weekday and a
+  Sunday before picking: `Charge` is **25% drawn at 390/weekday** (517.1-561.1 against a port ending
+  at 528, `elementFromPoint` at its centre returning `sheet`) and **0% in the other six states**;
+  `On-call` and `Custom (per shift)` are 0% in all seven. The map above it is HOURS 81px, SHIFT TYPE
+  188px (220.5 at 320), OVERTIME 84px — so the only two blocks that can pay are the ones §97 and §69
+  already settled. Moving OVERTIME below BONUS buys **84px**, which closes 390/weekday and leaves
+  **320 at 0% in all four of its states** (the chips need 128px there before they even start, 172px
+  to be whole) — the same shape §97 measured as its own break 2 and refused. And it costs the
+  OVERTIME toggle its only two drawn states, for a control that pays **1.5× the whole shift** where
+  a missing charge differential is ~5% of it, which is §69 row E's refusal exactly. Moving BONUS
+  above SHIFT TYPE buys 304.5px and takes the everyday Day/Night pair off screen at 320. So the
+  dimension named by the 12-14 rule is **not order**: what is left is the chip grid's own height
+  (220.5px at 320 for six two-line chips, which is §70's rate line) or the footer, and both are the
+  other pool item. V stays 3; what changed is that the cheap dose is now closed with figures rather
+  than open.
 
 - [ ] **A pristine draft on a populated day is a figure with no reachable button** —
   per-diem-priya · the 2026-12-21 build banked the CONFIGURED draft, and the untouched one is the
