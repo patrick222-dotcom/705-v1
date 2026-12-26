@@ -157,6 +157,7 @@ const SECTIONS = [
   [96, 'the tap that opens the editor moves the view to the controls'],
   [97, 'HOURS sits first, so the chips she needs on every shift are drawn'],
   [98, 'for a beat after the view moves, the control she just tapped is inert'],
+  [99, 'a removal she confirmed still has a way back'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -16388,13 +16389,22 @@ const run = async () => {
         { id: 8912, shiftType: 'night', hours: 8, bonusType: 'none', customBonus: 0, isOvertime: false, start: '07:00' },
       ] } };
 
-      /* L. The primary-button exit. */
+      /* L. The primary-button exit.
+         RE-AIMED 2026-12-26b by §99, not weakened, and the FULL run is what said so -- a narrowed
+         run on §99 could not. All three of these rows anchored the sentence's END (`\.$`), and §99
+         appended ` Tap the day again to undo.` to it, so they were the only reds in the whole suite
+         (1912/3). The `$` was never the claim: L buys *the removal is named*, N buys *the count is
+         right*, and P buys *the irreversible half is named FIRST*. Each now asserts that, and P is
+         strictly STRONGER than it was, because the `$` had been carrying its precedence clause
+         implicitly and it is written out now. The claim moved rather than vanishing, which is the
+         test for a re-aim; §99 rows A and K own the new clause from both ends. */
       const tL = await openT(TWO89);
       let toastL = '', idsL = [];
       if (tL.ok && await rmNth(tL.pg, 0)) { await primary(tL.pg); await tL.pg.waitForTimeout(900);
         toastL = await toastOf(tL.pg); idsL = await shiftIds(tL.pg); }
       ok('89 edit-seam: L — a removal that lands SAYS SO, where it used to close in silence',
-        /(^|\s)Shift removed\.$/.test(toastL) && idsL.length === 1 && idsL[0] === 8912,
+        /(^|\s)Shift removed\./.test(toastL) && !/Shift updated\.|Shift added\./.test(toastL)
+        && idsL.length === 1 && idsL[0] === 8912,
         `toast="${toastL}" ids=[${idsL.join(',')}]`);
       await tL.pg.close();
 
@@ -16425,7 +16435,8 @@ const run = async () => {
         toastN = await toastOf(tN.pg); idsN = await shiftIds(tN.pg);
       }
       ok('89 edit-seam: N — two removals say TWO, because the count comes from the rows written',
-        /(^|\s)2 shifts removed\.$/.test(toastN) && idsN.length === 0,
+        /(^|\s)2 shifts removed\./.test(toastN) && !/(^|\s)Shift removed\./.test(toastN)
+        && idsN.length === 0,
         `toast="${toastN}" ids=[${idsN.join(',')}]`);
       await tN.pg.close();
 
@@ -16439,7 +16450,7 @@ const run = async () => {
         toastP = await toastOf(tP.pg); idsP = await shiftIds(tP.pg);
       }
       ok('89 edit-seam: P — a removal AND a correction in one tap names the removal, not the edit',
-        /(^|\s)Shift removed\.$/.test(toastP) && idsP.length === 1,
+        /(^|\s)Shift removed\./.test(toastP) && !/Shift updated\./.test(toastP) && idsP.length === 1,
         `toast="${toastP}" ids=[${idsP.join(',')}]`);
       await tP.pg.close();
 
@@ -19627,6 +19638,334 @@ const run = async () => {
     ok('98 shield: no page errors across section 98', err98.length === 0, err98[0] || '');
   }
 
+  /* ---- 99. a removal she CONFIRMED still has a way back ------------------------------------
+     §90 put `Undo` in the slot the row left and §91 made the X and the scrim restore it, which
+     between them cover every way of LEAVING this sheet except the one that means "yes". Measured
+     on the build this replaces, at both widths, on a day holding one synced `7:00 PM · Night ×12h`
+     beside a hand-typed row: remove the synced row, tap the primary button, and a scan of every
+     `button`/`a`/`[role=button]` on the page for /undo|restore|put back/ returned **`[]`** under a
+     toast reading `✓ Shift removed.` -- while the blob had already lost the row AND written
+     `feed-99@nursegrid` into `icsIgnored`, so NurseGrid stops tracking that shift for good (the
+     loss §66 exists to mitigate). §91's own blind eval named exactly this as what was left.
+     The dose is NOT a new surface, and that was the item's own instruction -- "price the surface
+     before the state". The surface already exists: the same `.undo-row` with its slot-hold (§95),
+     its bounded pill (§92), its fixed left x out of the destructive column (§93) and its 57x44
+     target (§94). What was missing is that it could not OUTLIVE the sheet, because `AddShiftSheet`
+     is remounted per day (`key={sheetDate}`, §72b), so the entries now live in `App` and are
+     handed back down for that one day.
+     **The separation from `undone` is the whole safety argument.** Three things read that state --
+     `removedAny` (which relabels the primary button and suppresses `commitDraft`) and
+     `listWithRestored`, which a DISMISS writes -- so seeding it with a carried entry would mean
+     merely opening the day and closing it again UN-DELETES the shift: a write to her data on a
+     gesture that means nothing, §91's rule inverted. Rows D and E are the two halves of that from
+     each end, and break 3 is that implementation.
+     Display + an in-memory buffer only (Invariant 3): not one expression moved, the extracted core
+     **byte-identical**, and row H pins the carried line as carrying no `$`. */
+  if (want(99)) {
+    const err99 = [];
+    /* Two rows, the §96/§97 fixture and the shape the complaint is reported from: a synced shift
+       she means to correct beside one she typed. The synced row carries `icsUid` AND `templateId`
+       because the restore's whole claim is that the SHIFT OBJECT comes back, not a rebuild of the
+       fields the draft owns. */
+    const ROWS99 = () => [
+      { id: 9901, shiftType: 'night', hours: 12, bonusType: 'none', customBonus: 0,
+        isOvertime: false, start: '19:00', icsUid: 'feed-99@nursegrid', templateId: 't9' },
+      { id: 9902, shiftType: 'base', hours: 8, bonusType: 'none', customBonus: 0, isOvertime: false }];
+    /* Anchored to TODAY in the BROWSER's zone, never pinned and never read off Node: the runner is
+       UTC and the context is New York, so for five hours a night Node's date is already tomorrow in
+       the page -- the 2026-12-20 lesson, applied rather than re-learned. Two ordinary weekdays, so
+       §81's weekend offer can never move the footer any row here reads. */
+    const DAYS99 = await (async () => {
+      const cx = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York' });
+      const pg = await cx.newPage();
+      await pg.goto(url, { waitUntil: 'domcontentloaded' });
+      const out = await pg.evaluate(() => {
+        const f = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York',
+          year: 'numeric', month: '2-digit', day: '2-digit' });
+        const t = f.format(new Date()).split('-').map(Number);
+        const base = Date.UTC(t[0], t[1] - 1, t[2]);
+        const got = [];
+        for (let i = 1; i < 25 && got.length < 2; i++) {
+          const d = new Date(base + i * 86400000);
+          if (d.getUTCMonth() !== t[1] - 1) break;
+          if (d.getUTCDay() >= 2 && d.getUTCDay() <= 4) {
+            got.push(`${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`);
+          }
+        }
+        return got;
+      });
+      await cx.close();
+      return out;
+    })();
+
+    const seed99 = (rows, other) => ({ setupComplete: true, baseRate: 62,
+      shifts: Object.assign({ [DAYS99[0]]: rows },
+        other ? { [DAYS99[1]]: [{ id: 9903, shiftType: 'night', hours: 12, bonusType: 'none',
+          customBonus: 0, isOvertime: false }] } : {}) });
+
+    const boot99 = async (w, h, rows, other) => {
+      const cx = await browser.newContext({ ...devices['iPhone 13'], viewport: { width: w, height: h },
+        timezoneId: 'America/New_York' });
+      const pg = await cx.newPage();
+      if (STEP_TIMEOUT) { pg.setDefaultTimeout(STEP_TIMEOUT); pg.setDefaultNavigationTimeout(30000); }
+      pg.on('pageerror', (e) => err99.push(e.message));
+      await pg.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+        [STORAGE_KEY, seed99(rows, other)]);
+      await pg.goto(url, { waitUntil: 'domcontentloaded' });
+      const up = await pg.waitForSelector('.avatar', { timeout: 20000 }).then(() => true).catch(() => false);
+      return { cx, pg, ok: up };
+    };
+    /* Every gesture is swallowed through a boolean so a break that removes a control fails its own
+       row instead of aborting the run on a 30s locator timeout (§50, §51, §86, §96, §97, §98). */
+    const openDay99 = async (pg, key) => {
+      const hit = await pg.evaluate((d) => { const c = document.querySelector(`.cell[data-date="${d}"]`);
+        if (!c) return false; c.click(); return true; }, key);
+      if (!hit) return false;
+      const seen = await pg.waitForSelector('.sheet.sheet-col .preview', { timeout: 8000 })
+        .then(() => true).catch(() => false);
+      /* `.sheet` animates up from translateY(40px) over .26s (§68, §75, §80, §95, §96, §97). */
+      if (seen) await pg.waitForTimeout(380);
+      return seen;
+    };
+    const tap99 = (pg, sel) => pg.evaluate((s) => { const n = document.querySelector(s);
+      if (!n) return false; n.click(); return true; }, sel);
+    const removeTop99 = (pg) => pg.evaluate(() => { const sh = document.querySelector('.sheet.sheet-col');
+      if (!sh) return false;
+      const r = [...sh.querySelectorAll('.sheet-scroll .row-item')].filter((x) => !x.closest('.sheet-h'));
+      const b = r[0] && r[0].querySelector('.danger-link');
+      if (!b) return false; b.click(); return true; });
+    /* Read off the PERSISTED blob, past the 500ms save debounce -- the half she cannot see, and
+       the half `icsIgnored` lives in. */
+    const blob99 = async (pg) => { await pg.waitForTimeout(900);
+      return pg.evaluate((k) => JSON.parse(localStorage.getItem(k) || '{}'), STORAGE_KEY); };
+    const read99 = (pg) => pg.evaluate(() => {
+      const sh = document.querySelector('.sheet.sheet-col');
+      if (!sh) return null;
+      const p = sh.querySelector('.sheet-scroll');
+      const undos = [...p.querySelectorAll('.undo-row')];
+      const items = [...p.querySelectorAll('.row-item')].filter((x) => !x.closest('.sheet-h'));
+      const pill = p.querySelector('.undo-link');
+      const r = pill ? pill.getBoundingClientRect() : null;
+      /* The FIRST surviving row's own destructive control, which is what §93 keeps the pill clear
+         of: a recovery control inside the deleting column is §89's seam one line up. */
+      const dz = items[0] && items[0].querySelector('.danger-link');
+      const dr = dz ? dz.getBoundingClientRect() : null;
+      const el = r ? document.elementFromPoint(Math.round(r.left + r.width / 2),
+        Math.round(r.top + r.height / 2)) : null;
+      return {
+        undos: undos.length,
+        undoText: undos.map((x) => (x.innerText || '').replace(/\s+/g, ' ').trim()),
+        live: undos.map((x) => x.getAttribute('role')),
+        /* Paint order of the whole region, so a carried line is asserted to sit AT the index its
+           row sat at rather than merely to exist (§90's measured lesson). */
+        order: [...p.querySelectorAll('.undo-row, .row-item')].filter((x) => !x.closest('.sheet-h'))
+          .map((x) => (x.classList.contains('undo-row') ? 'undo' : 'row')),
+        ids: items.map((x) => x.getAttribute('data-shift-id')),
+        primary: ((sh.querySelector('.sheet-foot .btn-primary') || {}).textContent || '').trim(),
+        pill: r ? { x: +r.left.toFixed(1), w: +r.width.toFixed(1), h: +r.height.toFixed(1) } : null,
+        pillAria: pill ? pill.getAttribute('aria-label') : null,
+        pillMine: !!el && (el === pill || (pill && pill.contains(el))),
+        pillHit: el ? ((typeof el.className === 'string' && el.className)
+          ? el.className.split(' ')[0] : el.tagName) : 'null',
+        clearOfDelete: (r && dr) ? +(dr.left - (r.left + r.width)).toFixed(1) : null,
+      };
+    });
+    const scan99 = (pg) => pg.evaluate(() => [...document.querySelectorAll('button,a,[role=button]')]
+      .filter((b) => /undo|restore|put back/i.test((b.innerText || '') + ' ' + (b.getAttribute('aria-label') || '')))
+      .map((b) => (b.innerText || b.getAttribute('aria-label') || '').trim()));
+
+    if (DAYS99.length < 2) {
+      ok('99 undo-after-save: the grid offers the two weekdays this band needs', false, JSON.stringify(DAYS99));
+    } else {
+    const KEY99 = DAYS99[0], OTHER99 = DAYS99[1];
+
+    for (const [w, h] of [[390, 664], [320, 568]]) {
+      const tag = `${w}`;
+
+      /* ---- the headline: remove, CONFIRM, then come back for it --------------------------- */
+      {
+        const s = await boot99(w, h, ROWS99(), false);
+        let step = s.ok && await openDay99(s.pg, KEY99);
+        step = step && await removeTop99(s.pg);
+        if (step) await s.pg.waitForTimeout(250);
+        step = step && await tap99(s.pg, '.sheet-foot .btn-primary');
+        const b1 = step ? await blob99(s.pg) : null;
+        const toast = step ? await s.pg.evaluate(() => { const t = document.querySelector('.toast');
+          return t ? (t.innerText || '').replace(/\s+/g, ' ').trim() : ''; }) : '';
+
+        /* FLOOR — the damage this band exists for is REAL on this build. Without it every row
+           below is a claim about a removal that never happened, and an absence row is vacuously
+           true on a build where nothing was removed (§85 break 1's door, the 12-13b rule).
+           Deliberately claimed by NO break, with its reason stated rather than left for the eval:
+           the removal is §90's code and the save is §91's, and nothing in this band can move
+           either, so its outcome is forced by code tonight does not touch (the 12-13b rule asked
+           the other way round -- what ELSE forces this row). It is anti-vacuity for rows E, J, K
+           and L, not a claim about tonight's change. */
+        ok(`99 undo-after-save@${tag}: FLOOR — the save really removed the row, uid and all`,
+          !!b1 && (b1.shifts[KEY99] || []).length === 1
+          && (b1.shifts[KEY99] || []).every((x) => x.id !== 9901)
+          && b1.icsIgnored && b1.icsIgnored['feed-99@nursegrid'] === true,
+          `rows ${JSON.stringify((b1 && b1.shifts[KEY99] || []).map((x) => x.id))} · icsIgnored ${JSON.stringify(b1 && b1.icsIgnored)}`);
+
+        /* A — the acknowledgement names the route. It cannot carry a control of its own: §88 made
+           `.toast` pointer-events:none after measuring it swallow a tap aimed at the primary
+           button, so a pill there would be drawn, labelled and inert (§82's shape). */
+        ok(`99 undo-after-save@${tag}: A — the toast names where the way back is`,
+          /shift removed/i.test(toast) && /tap the day again to undo/i.test(toast), `toast "${toast}"`);
+
+        /* B — and it is TRUE: reopening the day offers the row back, at the index it sat at, with
+           §92-§95's pill. `clearOfDelete` is §93's property re-asked in the carried case rather
+           than assumed to survive: a recovery control in the deleting column is §89's seam. */
+        const reopened = step && await openDay99(s.pg, KEY99);
+        const r2 = reopened ? await read99(s.pg) : null;
+        ok(`99 undo-after-save@${tag}: B — reopening the day offers that row back, in its slot`,
+          !!r2 && r2.undos === 1 && /Night ×12h removed/.test(r2.undoText[0] || '')
+          && r2.order.join(',') === 'undo,row' && r2.live[0] === 'status',
+          r2 ? `${r2.undos} line(s) ${JSON.stringify(r2.undoText)} order ${r2.order.join(',')} role ${r2.live[0]}` : 'no sheet');
+        ok(`99 undo-after-save@${tag}: C — the pill is a real target, out of the deleting column`,
+          !!r2 && !!r2.pill && r2.pill.w >= 44 && r2.pill.h >= 44 && r2.pill.x < 70
+          && r2.pillMine && r2.clearOfDelete > 20,
+          r2 ? `pill ${JSON.stringify(r2.pill)} hit=${r2.pillHit} clear=${r2.clearOfDelete}` : 'no sheet');
+
+        /* D — CONTROL, and the half that makes the `undone` separation a property rather than a
+           preference: a carried line must NOT relabel the primary button, because that label is
+           read off `removedAny`, which a DISMISS writes through `listWithRestored`. Break 3 is the
+           seeded-into-`undone` implementation and reds this with E. */
+        ok(`99 undo-after-save@${tag}: D — CONTROL the carried line does not relabel the save`,
+          !!r2 && r2.primary === 'Save day', r2 ? `primary "${r2.primary}"` : 'no sheet');
+
+        /* E — CONTROL, the other end of the same property, driven rather than reasoned about:
+           closing the reopened sheet must change NOTHING. A buffer that a close reads would mean
+           opening a day and shutting it again un-deletes the shift. */
+        const was = JSON.stringify(b1 && b1.shifts[KEY99]);
+        const closed = reopened && await tap99(s.pg, '.sheet-h .back[aria-label="Close"]');
+        const b2 = closed ? await blob99(s.pg) : null;
+        ok(`99 undo-after-save@${tag}: E — CONTROL closing the reopened sheet restores nothing`,
+          !!b2 && JSON.stringify(b2.shifts[KEY99]) === was
+          && b2.icsIgnored['feed-99@nursegrid'] === true,
+          b2 ? `was ${was} · now ${JSON.stringify(b2.shifts[KEY99])} · ignored ${JSON.stringify(b2.icsIgnored)}` : 'never closed');
+
+        /* F — the real gesture, read off the PERSISTED blob: the SHIFT OBJECT comes back (`id`,
+           `icsUid`, `templateId`, `start`), at its own index, and `icsIgnored` is EMPTY again --
+           which is the half she cannot see and the half §66 exists for. */
+        const again = closed && await openDay99(s.pg, KEY99);
+        const tapped = again && await tap99(s.pg, '.sheet-scroll .undo-link');
+        const b3 = tapped ? await blob99(s.pg) : null;
+        const got = b3 ? (b3.shifts[KEY99] || []) : [];
+        const back = got.find((x) => x.id === 9901);
+        ok(`99 undo-after-save@${tag}: F — a real tap puts the SHIFT back, uid and all`,
+          !!back && back.icsUid === 'feed-99@nursegrid' && back.templateId === 't9'
+          && back.start === '19:00' && back.hours === 12 && got.length === 2 && got[0].id === 9901
+          && b3 && b3.icsIgnored && b3.icsIgnored['feed-99@nursegrid'] === undefined,
+          `rows ${JSON.stringify(got.map((x) => x.id))} · back ${JSON.stringify(back || null)} · ignored ${JSON.stringify(b3 && b3.icsIgnored)}`);
+
+        /* G — and the OPEN sheet shows it, not just the blob. The sheet seeds `list` from
+           `existing` once at mount, so a build that writes through `App` and leaves this component
+           alone looks exactly like a no-op to the one person watching (break 8). */
+        const r3 = tapped ? await read99(s.pg) : null;
+        ok(`99 undo-after-save@${tag}: G — the row is back on screen, the line gone`,
+          !!r3 && r3.undos === 0 && r3.ids.join(',') === '9901,9902'
+          && r3.order.join(',') === 'row,row',
+          r3 ? `${r3.undos} line(s) · ids ${r3.ids.join(',')} · order ${r3.order.join(',')}` : 'never tapped');
+
+        /* H — the wage-core-creep direction fails in this band and nowhere else: the carried line
+           states a shift, never a figure. Scoped to the LINE's whole text rather than its label,
+           which was §97 row H's own finding. */
+        ok(`99 undo-after-save@${tag}: H — the carried line prints no money`,
+          !!r2 && !/\$/.test(r2.undoText[0] || '') && !/take-home|gross/i.test(r2.undoText[0] || ''),
+          r2 ? `"${r2.undoText[0]}"` : 'no sheet');
+
+        await s.cx.close();
+      }
+    }
+
+    /* ---- the two rows that need their own device state ----------------------------------- */
+    {
+      /* I — TWO rows removed from the SAME index in one save come back in the order she had them.
+         N=1 forces the outcome of any ordering claim, so this is the only place it can surface --
+         §90's measured transposition (`[9002, 9001]`), re-asked on the path that survives a save. */
+      const s = await boot99(390, 664, ROWS99(), false);
+      let step = s.ok && await openDay99(s.pg, KEY99);
+      for (const _ of [0, 1]) {
+        step = step && await removeTop99(s.pg);
+        if (step) await s.pg.waitForTimeout(220);
+      }
+      step = step && await tap99(s.pg, '.sheet-foot .btn-primary');
+      const b1 = step ? await blob99(s.pg) : null;
+      const emptied = !!b1 && !b1.shifts[KEY99];
+      step = step && await openDay99(s.pg, KEY99);
+      const r = step ? await read99(s.pg) : null;
+      step = step && await tap99(s.pg, '.sheet-scroll .undo-link');
+      const b2 = step ? await blob99(s.pg) : null;
+      const ids = b2 ? (b2.shifts[KEY99] || []).map((x) => x.id) : [];
+      ok('99 undo-after-save: I — two rows removed in one save come back in HER order',
+        emptied && !!r && r.undos === 2 && ids.join(',') === '9901,9902',
+        `emptied ${emptied} · ${r ? r.undos : 'no'} line(s) · back ${JSON.stringify(ids)}`);
+      await s.cx.close();
+    }
+    {
+      /* J — CONTROL: the buffer names ONE day. A build that offers the row back on whatever day
+         she opens next is a build that can splice a shift onto the wrong date (hard line 4).
+         Break 7 drops the dateKey comparison and reds this alone. */
+      const s = await boot99(390, 664, ROWS99(), true);
+      let step = s.ok && await openDay99(s.pg, KEY99);
+      step = step && await removeTop99(s.pg);
+      if (step) await s.pg.waitForTimeout(250);
+      step = step && await tap99(s.pg, '.sheet-foot .btn-primary');
+      if (step) await blob99(s.pg);
+      step = step && await openDay99(s.pg, OTHER99);
+      const r = step ? await read99(s.pg) : null;
+      ok('99 undo-after-save: J — CONTROL another day is offered nothing back',
+        !!r && r.undos === 0 && r.ids.join(',') === '9903' && r.primary === 'Save day',
+        r ? `${r.undos} line(s) · ids ${r.ids.join(',')} · primary "${r.primary}"` : 'no sheet');
+      await s.cx.close();
+    }
+    {
+      /* K — CONTROL: a removal she TOOK BACK inside the sheet carries nothing out of it, and the
+         toast says nothing about an undo. `undone` is derived (§90), so this is the one state
+         where the handoff and the acknowledgement must both be silent. */
+      const s = await boot99(390, 664, ROWS99(), false);
+      let step = s.ok && await openDay99(s.pg, KEY99);
+      step = step && await removeTop99(s.pg);
+      if (step) await s.pg.waitForTimeout(220);
+      step = step && await tap99(s.pg, '.sheet-scroll .undo-link');
+      if (step) await s.pg.waitForTimeout(220);
+      step = step && await tap99(s.pg, '.sheet-foot .btn-primary');
+      const toast = step ? await s.pg.evaluate(() => { const t = document.querySelector('.toast');
+        return t ? (t.innerText || '').replace(/\s+/g, ' ').trim() : ''; }) : '';
+      const b1 = step ? await blob99(s.pg) : null;
+      step = step && await openDay99(s.pg, KEY99);
+      const r = step ? await read99(s.pg) : null;
+      ok('99 undo-after-save: K — CONTROL a removal she took back carries nothing out',
+        !!r && r.undos === 0 && r.ids.join(',') === '9901,9902'
+        && !/undo/i.test(toast) && !!b1 && (b1.shifts[KEY99] || []).length === 2,
+        `${r ? r.undos : 'no'} line(s) · ids ${r ? r.ids.join(',') : '-'} · toast "${toast}"`);
+      await s.cx.close();
+    }
+    {
+      /* L — the FLOOR for row A, from the other end and on the build this replaces: before
+         tonight the page held NO control matching /undo|restore|put back/ once the sheet closed,
+         and now it holds exactly one, reachable by reopening the day. Break 1 (the buffer never
+         recorded) reds this with B, F and G. */
+      const s = await boot99(390, 664, ROWS99(), false);
+      let step = s.ok && await openDay99(s.pg, KEY99);
+      step = step && await removeTop99(s.pg);
+      if (step) await s.pg.waitForTimeout(250);
+      step = step && await tap99(s.pg, '.sheet-foot .btn-primary');
+      if (step) await blob99(s.pg);
+      const shut = step ? await scan99(s.pg) : null;
+      step = step && await openDay99(s.pg, KEY99);
+      const open = step ? await scan99(s.pg) : null;
+      ok('99 undo-after-save: L — no way back with the sheet shut, exactly one once it is open',
+        !!shut && shut.length === 0 && !!open && open.length === 1 && /undo/i.test(open[0]),
+        `shut ${JSON.stringify(shut)} · open ${JSON.stringify(open)}`);
+      await s.cx.close();
+    }
+    }
+
+    ok('99 undo-after-save: no page errors across section 99', err99.length === 0, err99[0] || '');
+  }
+
 
 
 
@@ -19753,8 +20092,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 97 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 97,
+    ok('roll-call: a full run means all 98 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 98,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58

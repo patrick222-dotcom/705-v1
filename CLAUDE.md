@@ -214,8 +214,84 @@ never looks at `rule.days`, and the Breakdown's label is the hard-coded string `
 they are dead data, not because the suite is blind**, so the mutations are on the literals the
 engine really reads (all four caught) and anyone who "fixes" the 8/80 threshold in the obvious
 place changes nothing. Five deliberate breaks, measured in both directions |
-| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1892 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
-§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93, §94, §95, §96, §97 and §98 (read "1,871" until §98 made
+| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1915 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
+§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93, §94, §95, §96, §97, §98 and §99 (read "1,892" until §99 gave a removal she CONFIRMED a way back 2026-12-26b -- §90 put `Undo` in the slot the row left
+and §91 made the X and the scrim restore it, which between them cover every way of LEAVING the
+sheet except the one that means "yes". Measured at both widths before anything was written, on a
+day holding one synced `7:00 PM · Night ×12h` beside a hand-typed row: remove the synced row, tap
+the primary button, and a scan of every `button`/`a`/`[role=button]` on the page for
+/undo|restore|put back/ returned **`[]`** under a toast reading `✓ Shift removed.` -- while the blob
+had already lost the row AND written `feed-99@nursegrid` into `icsIgnored`, so NurseGrid stops
+tracking that shift for good (the loss §66 exists to mitigate, reached by the one gesture that
+means she is done). §91's own blind eval named exactly this as what was left, and five nights of
+work on this control had all been inside the sheet. **The dose is NOT a new surface, which was the
+item's own instruction -- "price the surface before the state".** The surface already exists: the
+same `.undo-row`, with its slot-hold read off the removed row (§95), its bounded pill (§92), its
+fixed left x out of the destructive column (§93) and its 57x44 target (§94). What was missing is
+that it could not OUTLIVE the sheet, because `AddShiftSheet` is remounted per day
+(`key={sheetDate}`, §72b) -- so the `{shift,at,slot}` entries now live in `App`, keyed by dateKey,
+and are handed back down for that one day. One way back, not two that can disagree, and the route
+is NAMED: the toast reads `Shift removed. Tap the day again to undo.`, quoted from the same `back`
+value the save hands up, so the sentence cannot promise an undo that was not recorded (§85's
+one-binding-two-readers rule). It cannot carry a control of its own -- §88 made `.toast`
+`pointer-events:none` after measuring it swallow a tap aimed at the primary button -- so it names
+the surface that already holds one. **The separation from `undone` is the whole safety argument
+rather than tidiness, and row E is what makes it a claim**: three things read that state --
+`removedAny`, which relabels the primary button and suppresses `commitDraft`, and
+`listWithRestored`, which a DISMISS writes -- so seeding it with a carried entry would mean merely
+opening the day and closing it again UN-DELETES the shift, a write to her data on a gesture that
+means nothing, which is §91's rule inverted and applied one session too late. Break 3 is that
+implementation and reds row D at `primary "Save changes"`; break 4 is §91's rule over-reached onto
+the carried removal and reds row E at both widths, the blob coming back with `icsIgnored {}` after
+a plain Close. **Three further properties are each a measurement rather than an argument**: the
+restore is NEWEST-FIRST, the only order that is an exact inverse (break 5 reverses it and reds row I
+alone at `[9902, 9901]` -- §90's measured transposition, re-asked on the path that survives a save,
+and N=1 forces the outcome so the two-removal state is the only place it can surface); the uids
+THIS save forgot are un-written, so `forgetRemovedIcsUids` returns them rather than the set being
+recomputed somewhere else (break 2 reds row F at both widths with the row back and
+`icsIgnored {"feed-99@nursegrid":true}` -- the half she cannot see); and a shift already on the day
+is SKIPPED by `id` and by `icsUid`, because a re-sync between the removal and the undo can have put
+it back and restoring it again would give one day two rows with one id, which is hard line 4
+arriving through the recovery path. The buffer is **in memory, never the blob and never a storage
+key** (hard line 4): a recovery that survives a reload is a second copy of her shifts, and this one
+is for the minute after a mis-tap. It is replaced or cleared by the next save of the SAME day -- a
+save is her saying the day is right -- and goes with `resetToDefaults`, so it cannot offer the
+previous account's shift back. Display + that buffer only (Invariant 3): not one expression moved,
+the extracted core **byte-identical**, and row H pins the carried line as printing no `$` and no
+gross/take-home, so the wage-core-creep direction fails in this band and nowhere else (break 9
+appends `· $744 gross` and reds it alone at both widths). Twenty-four assertions across two widths
+and four device states, **twelve measured breaks**, every substantive row covered, four of them
+CONTROLS -- D (the carried line does not relabel the save), E (a close restores nothing), J (the
+buffer names ONE day, because a build that offers the row back on whatever day she opens next can
+splice a shift onto the wrong date -- break 7 drops the dateKey comparison and reds it alone) and
+K (a removal she TOOK BACK inside the sheet carries nothing out and the toast says nothing about an
+undo). **Row K had no break that could red it until one was written for it** (the 12-13b rule):
+break 11 is the naive build -- remember every id she removed, never pruned -- which is §90's own
+`removedAny` defect arriving on the handoff, and it reds K and I together. **Row G exists because
+the obvious half-build is invisible to the one person watching**: the sheet seeds `list` from
+`existing` once at mount, so a build that writes through `App` and leaves this component alone
+restores the shift in the blob and shows her nothing (break 8 reds G alone at both widths, `ids
+9902`). **Row C is §93's property re-asked in the carried case rather than assumed to survive the
+move** -- the pill is at x18, w57, h44 at both widths with 228.6px (390) and 158.6px (320) of
+clearance to the surviving row's `Remove` -- and break 10, §93's `order:-1` reverted, reds it at
+`x315 / clear -68.4` and `x245 / clear -68.4`, the recovery control back inside the deleting column.
+**The FLOOR is claimed by NO break and its reason is stated rather than left for the eval**: the
+removal is §90's code and the save is §91's, and nothing in this band can move either, so its
+outcome is forced by code tonight does not touch -- it is anti-vacuity for the four absence rows,
+not a claim about tonight's change. **What this does NOT cover is stated rather than hidden**: on a
+day emptied to zero rows the reopened sheet reads `Add shift` beside two `... removed / Undo` lines,
+because `carried` deliberately does not feed `commitDraft` -- that gate is the 2026-10-15
+phantom-hours fix and reaching it is a wage-adjacent edit, so the juxtaposition is left as it is;
+and tapping that button, or any later save of the day, CLEARS the buffer, which is the "a save is
+her saying the day is right" rule and costs her the way back with nothing on screen saying so.
+**One EXISTING row family was RE-AIMED rather than weakened, and only the FULL run could say so**:
+§89 rows L, N and P anchored the removal toast's END (`\.$`) and were the ONLY reds in the whole
+suite (**1912/3**) once this clause was appended. The `$` was never their claim -- L buys *the
+removal is named*, N *the count is right*, P *the irreversible half is named FIRST* -- and P is now
+strictly STRONGER, because the anchor had been carrying its precedence clause implicitly and it is
+written out. Negative-tested rather than assumed (break 12, the acknowledgement deleted outright):
+all three go red, P at `✓ Shift updated.` over a day it removed a row from.
+ read "1,871" until §98 made
 the control she just tapped INERT FOR A BEAT after the view moves 2026-12-26 — §96 scrolls the edited row to the top of
 the scrollport and the footer grows in the same commit (79 → 147px at 390, 97 → 165px at 320, §81's offer), so 97-301px
 of content comes up under the finger that asked for it and **the pixel she just tapped becomes a different, LIVE
@@ -2637,8 +2713,8 @@ measured breaks, and case 30 runs the regex it replaced and requires it to come 
 "simplify this back to a grep" fails there rather than silently dropping eight event names),
 `node tests/core.test.mjs` (207, the extracted core, no browser — 24 of those are a mutation
 band that re-runs the suite against a one-line break of the core and requires it to be caught, so
-since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1892,
-iPhone 13 — §58 is its own roll-call: 97 declared sections, and a section that never ran or
+since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1915,
+iPhone 13 — §58 is its own roll-call: 98 declared sections, and a section that never ran or
 asserted nothing fails the suite; since 2026-12-01 it also holds the **condition guard**, so an
 assertion whose condition is not a boolean — above all an un-awaited Promise, which is truthy and
 therefore permanently green — is recorded as a FAILURE rather than a pass). `tests/equality.mjs` is the wage-core check against
