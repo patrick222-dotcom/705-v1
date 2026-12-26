@@ -111,9 +111,9 @@ the goals, the schedule, or the first five minutes. Gate-hardening, test-only an
   win), and a seam row sees where things ARE, not what MOVES. (2026-12-22, 12-21b, 12-20, 12-15)
 - When two cheap fixes for one complaint both score low, the DIMENSION is wrong, not the dose — and
   re-measure the deferral's own cost before believing it: "~30 geometry rows" was 14. (2026-12-14, 2026-12-15b, 2026-12-16)
-- A guard's recorded REASON expires while the guard stays ("no in-place row edit yet" outlived §72
-  by five days) — and a reason still GOOD can leave a half the gate CANNOT reach: ask what it
-  cannot cover, not only whether it is right. (2026-12-16, 2026-12-17, 2026-12-19)
+- A guard's recorded REASON expires while the guard stays, a reason still GOOD can leave a half it
+  CANNOT reach — and one you write TONIGHT can be void already, its layout a night old: "that box
+  holds nothing she can mean" died on §97's chip landing 1px off. (2026-12-16, 12-17, 12-19, 12-26)
 - A row tests the change only if nothing ELSE already forces its outcome — ask what does, because
   no break will say: the fold was forced by the banner's position, an absent clause by an absent
   banner, equal cells by `aspect-ratio`. (2026-12-13b, 2026-12-13, 2026-12-12)

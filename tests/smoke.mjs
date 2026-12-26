@@ -156,6 +156,7 @@ const SECTIONS = [
   [95, 'the slot a removed row leaves is the slot the undo line holds'],
   [96, 'the tap that opens the editor moves the view to the controls'],
   [97, 'HOURS sits first, so the chips she needs on every shift are drawn'],
+  [98, 'for a beat after the view moves, the control she just tapped is inert'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -16050,12 +16051,21 @@ const run = async () => {
     const todayNY89 = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York',
       year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
     const [Y89, M89, D89] = todayNY89.split('-').map(Number);
-    /* A day inside the month the calendar opens on, so the cell is in the rendered grid. */
+    /* A WEEKDAY inside the month the calendar opens on, so the cell is in the rendered grid.
+       The weekday clause was added 2026-12-26, when row F below failed on a CORRECT build at both
+       widths (`rowH=69`, verified byte-identical on the deploy tip): the picker took the first
+       day with a date past the 2nd, that day was a Saturday, and on a weekend §85 renders its
+       `pays more` tag, which wraps the row to 69px. Row F's claim — a DEFAULT row is one line —
+       was never about a weekend row, so the fixture is what moved, not the property; this is the
+       2026-12-20 fixture-expiry lesson arriving in a band that had been anchored to today but not
+       to a day of the WEEK. The backward sweep is for a month that ends before a weekday is
+       found. */
     let off89 = 0;
-    for (let i = 0; i < 12; i++) {
-      const d = new Date(Date.UTC(Y89, M89 - 1, D89 + i));
-      if (d.getUTCMonth() === M89 - 1 && d.getUTCDate() > 2) { off89 = i; break; }
-    }
+    const ok89 = (i) => { const d = new Date(Date.UTC(Y89, M89 - 1, D89 + i));
+      return d.getUTCMonth() === M89 - 1 && d.getUTCDate() > 2
+        && d.getUTCDay() > 0 && d.getUTCDay() < 6; };
+    for (let i = 0; i < 14; i++) { if (ok89(i)) { off89 = i; break; } }
+    if (!ok89(off89)) { for (let i = -1; i > -14; i--) { if (ok89(i)) { off89 = i; break; } } }
     const DAY89 = new Date(Date.UTC(Y89, M89 - 1, D89 + off89)).toISOString().slice(0, 10);
     const UID89 = 'feed-seam-89@nursegrid';
     /* The shift carries an `icsUid` on purpose: row K is about what a mis-tap COSTS, and the
@@ -19270,6 +19280,353 @@ const run = async () => {
     ok('97 hours-first: no page errors across section 97', err97.length === 0, err97[0] || '');
   }
 
+  /* ---- 98. for a beat after the view moves, the control she just tapped is inert -------------
+     §96 scrolls the edited row to the top of the scrollport and the footer grows in the same
+     commit (79 -> 147px at 390, 97 -> 165px at 320, §81's offer), so 97-301px of content comes up
+     under the finger that asked for it and THE PIXEL SHE JUST TAPPED BECOMES A DIFFERENT, LIVE
+     CONTROL. Measured on the build this replaces, both widths, on a 3-shift Sunday at a $62 base,
+     a real `mouse.click` at `Edit`'s own centre then the same pixel 120ms later -- the baseline
+     read BETWEEN the taps, because entering edit mode loads the row into the draft and moves the
+     figure by itself: at 320 the second tap landed on `BUTTON.wk-hint` and re-priced the shift
+     `+$744 -> +$882`, and at 390 on a SHIFT TYPE chip, `+$744 -> +$924`. The backlog's own table
+     records a fixture whose victim is `BUTTON.hc "16h"`, which takes a 4h overtime shift to 16h,
+     **$449 -> $1,796 gross** -- the HOURS chips are the biggest lever on this sheet and §97 put
+     them first, which is why the magnitude is tonight's and the hazard is §96's.
+     The dose shields ONE BOX for ONE WINDOW, and the cost of it is ZERO by construction: the only
+     two doors into edit mode are `Edit` and §72b's whole-row tap, and BOTH stop being controls the
+     instant edit mode opens (§96's `editingId == null` gate), so a tap inside that box can only
+     reach something she did not aim at. Rows D and H are what refuse the blanket version, which
+     would also swallow `Cancel edit` -- a control she CAN mean.
+     Display/input only (Invariant 3): nothing computed, no expression moved, the extracted core
+     byte-identical, and row A pins the figure as BYTE-IDENTICAL across the shielded tap, so the
+     wage-core-creep direction fails in this band and nowhere else. */
+  if (want(98)) {
+    const err98 = [];
+    /* The day is read off the RENDERED grid in the browser's own zone, never pinned (the
+       2026-12-20 lesson, and §68's trap arriving in a fixture). */
+    const DAYS98 = await (async () => {
+      const cx = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York' });
+      const pg = await cx.newPage();
+      await pg.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+        [STORAGE_KEY, SEEDED_STATE]);
+      await pg.goto(url, { waitUntil: 'domcontentloaded' });
+      const up = await pg.waitForSelector('.cell[data-date]', { timeout: 20000 }).then(() => true).catch(() => false);
+      const d = up ? await pg.evaluate(() => {
+        const out = { wk: null, sun: null };
+        for (const c of document.querySelectorAll('.cell[data-date]')) {
+          const dd = c.getAttribute('data-date');
+          const dow = new Date(Date.UTC(+dd.slice(0, 4), +dd.slice(5, 7) - 1, +dd.slice(8, 10))).getUTCDay();
+          if (+dd.slice(8, 10) < 3) continue;
+          if (dow > 0 && dow < 6 && !out.wk) out.wk = dd;
+          if (dow === 0 && !out.sun) out.sun = dd;
+        }
+        return out;
+      }) : { wk: null, sun: null };
+      await cx.close();
+      return d;
+    })();
+    /* THREE rows, the third of them the one edited: the shield is only interesting where the
+       scroll is big enough to bring a live control up under the finger, and on row 0 the view
+       moves 97px and the pixel lands on an inert `.row-item` at both widths (measured). The first
+       row is the mis-coded synced shift the ask is reported from. */
+    const ROWS98 = [
+      { id: 9801, shiftType: 'night', hours: 4, bonusType: 'none', customBonus: 0, isOvertime: true, start: '19:00', icsUid: 'feed-98@nursegrid' },
+      { id: 9802, shiftType: 'base', hours: 8, bonusType: 'none', customBonus: 0, isOvertime: false },
+      { id: 9803, shiftType: 'base', hours: 12, bonusType: 'none', customBonus: 0, isOvertime: false },
+    ];
+    const open98 = async (w, h, key, rows) => {
+      const cx = await browser.newContext({ ...devices['iPhone 13'], viewport: { width: w, height: h },
+        timezoneId: 'America/New_York' });
+      const pg = await cx.newPage();
+      if (STEP_TIMEOUT) { pg.setDefaultTimeout(STEP_TIMEOUT); pg.setDefaultNavigationTimeout(30000); }
+      pg.on('pageerror', (e) => err98.push(e.message));
+      await pg.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+        [STORAGE_KEY, { ...SEEDED_STATE, baseRate: 62, shifts: rows ? { [key]: rows } : {} }]);
+      await pg.goto(url, { waitUntil: 'domcontentloaded' });
+      const up = await pg.waitForSelector('.avatar', { timeout: 20000 }).then(() => true).catch(() => false);
+      if (!up) return { cx, pg, ok: false };
+      const hit = await pg.evaluate((d) => { const c = document.querySelector(`.cell[data-date="${d}"]`);
+        if (!c) return false; c.click(); return true; }, key);
+      if (!hit) return { cx, pg, ok: false };
+      /* Swallowed through a boolean so a break that removes a control fails its own row rather
+         than aborting the run on a 30s locator timeout (§50, §51, §86, §96, §97). */
+      const seen = await pg.waitForSelector('.sheet.sheet-col .preview', { timeout: 8000 })
+        .then(() => true).catch(() => false);
+      /* `.sheet` animates up from translateY(40px) over .26s (§68, §75, §80, §95, §96, §97). */
+      if (seen) await pg.waitForTimeout(350);
+      return { cx, pg, ok: seen };
+    };
+    const fig98 = (pg) => pg.evaluate(() => {
+      const v = document.querySelector('.sheet.sheet-col .preview .v');
+      return v ? v.textContent.replace(/\s+/g, ' ').trim() : null;
+    });
+    /* The box of the `Edit` button on the row about to be edited, read BEFORE the tap -- which is
+       the shielded region, so every row in this band is aimed at the same pixels the app is. */
+    const editBox98 = (pg, i) => pg.evaluate((n) => {
+      const sh = document.querySelector('.sheet.sheet-col');
+      if (!sh) return null;
+      const r = [...sh.querySelectorAll('.sheet-scroll .row-item')].filter((x) => !x.closest('.sheet-h'));
+      const b = r[n] && r[n].querySelector('.edit-link');
+      if (!b) return null;
+      const q = b.getBoundingClientRect();
+      return { x: Math.round(q.left + q.width / 2), y: Math.round(q.top + q.height / 2),
+        l: +q.left.toFixed(1), t: +q.top.toFixed(1), r: +q.right.toFixed(1), b: +q.bottom.toFixed(1) };
+    }, i);
+    /* What is painted at a point, and whether it is ACTIONABLE -- `elementFromPoint` returns the
+       deepest node, so a chip's label span is reported as a SPAN and its own button is one
+       `closest` away (§97's `mine` clause, asked here about a hazard instead of a payoff). */
+    const atPoint98 = (pg, x, y) => pg.evaluate(([x, y]) => {
+      const el = document.elementFromPoint(x, y);
+      if (!el) return { node: 'null', live: false };
+      const btn = el.closest ? el.closest('button,[role="button"]') : null;
+      const cn = (typeof el.className === 'string' && el.className) ? el.className.split(' ')[0] : '';
+      return { node: el.tagName + (cn ? '.' + cn : ''), live: !!btn,
+        label: ((btn || el).textContent || '').replace(/\s+/g, ' ').trim().slice(0, 16) };
+    }, [x, y]);
+    const mode98 = (pg) => pg.evaluate(() => {
+      const sh = document.querySelector('.sheet.sheet-col');
+      if (!sh) return { open: false };
+      const h = sh.querySelector('.sheet-h h3, .sheet-h h2, .sheet-h .sheet-t');
+      return { open: true, label: sh.getAttribute('aria-label'),
+        editing: !!sh.querySelector('.sheet-scroll .row-item.editing'),
+        head: h ? h.textContent.replace(/\s+/g, ' ').trim().slice(0, 24) : null };
+    });
+
+    for (const [w, h] of [[320, 568], [390, 664]]) {
+      const tag = `${w}/sun/edit`;
+      /* ---- A, B, C, E: the double tap, what it would have hit, and the clock releasing it ---- */
+      {
+        const s = await open98(w, h, DAYS98.sun, ROWS98);
+        const box = s.ok ? await editBox98(s.pg, 2) : null;
+        if (box) {
+          const before = await fig98(s.pg);
+          await s.pg.mouse.click(box.x, box.y);
+          await s.pg.waitForTimeout(120);
+          /* The baseline is read BETWEEN the taps: opening the editor loads the row into the
+             draft and moves the figure by itself, and the first version of this probe conflated
+             the two and reported every cell moving. */
+          const mid = await fig98(s.pg);
+          const scrolled = await s.pg.evaluate(() => {
+            const p = document.querySelector('.sheet.sheet-col > .sheet-scroll');
+            return p ? Math.round(p.scrollTop) : -1;
+          });
+          const under = await atPoint98(s.pg, box.x, box.y);
+          const openedOk = await mode98(s.pg);
+          await s.pg.mouse.click(box.x, box.y);
+          await s.pg.waitForTimeout(250);
+          const after = await fig98(s.pg);
+          const still = await mode98(s.pg);
+
+          /* A alone is satisfied by a build where EVERY tap is dead -- measured, break 7 leaves
+             it green while reding fourteen other rows -- so rows B and F are what carry it from
+             the other end, and C is what says the pixel was dangerous in the first place. */
+          ok(`98 shield A: ${tag} — the second tap 120ms later leaves the figure BYTE-IDENTICAL`,
+            !!mid && mid === after,
+            `scrolled ${scrolled}px · pixel now ${under.node} "${under.label}" · ${mid} -> ${after}`);
+          ok(`98 shield B: ${tag} — the shielded tap neither dismisses the sheet nor leaves edit mode`,
+            still.open === true && still.editing === true && still.label === 'Edit a shift',
+            JSON.stringify(still));
+          /* FLOOR. "No figure moved" is free to satisfy on a build where that pixel paints
+             nothing actionable, which is §87 break 5's vacuity door: this asks whether the
+             shield is being tested against a REAL hazard. */
+          ok(`98 shield C: ${tag} — FLOOR: the pixel she tapped really does paint a live control after the view moves`,
+            under.live === true && scrolled > 0,
+            `scrolled ${scrolled}px · ${under.node} "${under.label}" live=${under.live}`);
+          /* CONTROL. The shield is released by the CLOCK, not by having fired once: a third tap
+             past the window must reach the control underneath, or this is a permanent dead zone
+             rather than a beat. */
+          await s.pg.waitForTimeout(500);
+          await s.pg.mouse.click(box.x, box.y);
+          await s.pg.waitForTimeout(250);
+          const late = await fig98(s.pg);
+          ok(`98 shield E: ${tag} — CONTROL: past the window the same pixel reaches the control underneath`,
+            !!late && late !== after,
+            `${after} -> ${late} (pixel ${under.node} "${under.label}")`);
+          /* CONTROL. The FIRST tap is never shielded. */
+          ok(`98 shield F: ${tag} — CONTROL: the tap that opens the editor is itself never swallowed`,
+            openedOk.open === true && openedOk.editing === true && openedOk.label === 'Edit a shift',
+            JSON.stringify(openedOk));
+        } else {
+          ok(`98 shield A: ${tag} — the second tap 120ms later leaves the figure BYTE-IDENTICAL`, false, 'no Edit button on row 3');
+        }
+        await s.cx.close();
+      }
+      /* ---- D: a DELIBERATE tap on another control, in the same 120ms, still works ------------ */
+      {
+        const s = await open98(w, h, DAYS98.sun, ROWS98);
+        const box = s.ok ? await editBox98(s.pg, 2) : null;
+        let picked = null, moved = null, mid = null;
+        if (box) {
+          await s.pg.mouse.click(box.x, box.y);
+          await s.pg.waitForTimeout(120);
+          mid = await fig98(s.pg);
+          /* An HOURS chip whose centre is OUTSIDE the shielded box and inside the scrollport --
+             derived, because a row that happened to aim at a chip inside the box would be
+             measuring the shield rather than the exemption from it. */
+          picked = await s.pg.evaluate((bx) => {
+            const sh = document.querySelector('.sheet.sheet-col');
+            const p = sh && sh.querySelector('.sheet-scroll');
+            if (!p) return null;
+            const lab = [...sh.querySelectorAll('.sheet-scroll .sec-lab')]
+              .find((l) => l.textContent.trim().startsWith('HOURS'));
+            let n = lab && lab.nextElementSibling;
+            while (n && !n.querySelector('button')) n = n.nextElementSibling;
+            const bs = n ? [...n.querySelectorAll('button')].filter((b) => /^\d+h$/.test(b.textContent.trim())) : [];
+            const pb = p.getBoundingClientRect();
+            for (const b of bs) {
+              const r = b.getBoundingClientRect();
+              const cx = Math.round(r.left + r.width / 2), cy = Math.round(r.top + r.height / 2);
+              const inBox = cx >= bx.l && cx <= bx.r && cy >= bx.t && cy <= bx.b;
+              const drawn = r.top >= pb.top && r.bottom <= pb.bottom;
+              const el = document.elementFromPoint(cx, cy);
+              if (!inBox && drawn && el && (el === b || b.contains(el))) {
+                return { txt: b.textContent.trim(), x: cx, y: cy };
+              }
+            }
+            return null;
+          }, box);
+          if (picked) {
+            await s.pg.mouse.click(picked.x, picked.y);
+            await s.pg.waitForTimeout(250);
+            moved = await fig98(s.pg);
+          }
+        }
+        ok(`98 shield D: ${tag} — CONTROL: a deliberate tap on another control in the same 120ms still registers`,
+          !!picked && !!mid && !!moved && moved !== mid,
+          picked ? `tapped ${picked.txt} at ${picked.x},${picked.y} · ${mid} -> ${moved}` : 'no drawn HOURS chip outside the shielded box');
+        await s.cx.close();
+      }
+      /* ---- G: §72b's whole-row tap is the second door into the same scroll ------------------- */
+      {
+        const s = await open98(w, h, DAYS98.sun, ROWS98);
+        let pt = null, mid = null, after = null, still = null, under = null;
+        if (s.ok) {
+          /* The row's own left column, which is the part §72b made tappable and the part a thumb
+             reaches for first -- never the `Edit` button, which door A already drives. */
+          pt = await s.pg.evaluate(() => {
+            const sh = document.querySelector('.sheet.sheet-col');
+            const r = [...sh.querySelectorAll('.sheet-scroll .row-item')].filter((x) => !x.closest('.sheet-h'));
+            const row = r[2];
+            if (!row) return null;
+            const q = row.getBoundingClientRect();
+            return { x: Math.round(q.left + 40), y: Math.round(q.top + q.height / 2) };
+          });
+          if (pt) {
+            await s.pg.mouse.click(pt.x, pt.y);
+            await s.pg.waitForTimeout(120);
+            mid = await fig98(s.pg);
+            under = await atPoint98(s.pg, pt.x, pt.y);
+            await s.pg.mouse.click(pt.x, pt.y);
+            await s.pg.waitForTimeout(250);
+            after = await fig98(s.pg);
+            still = await mode98(s.pg);
+          }
+        }
+        ok(`98 shield G: ${tag} — the whole-row door takes the same dose: figure identical, sheet still in edit mode`,
+          !!mid && mid === after && !!still && still.open === true && still.editing === true,
+          `pixel now ${under && under.node} "${under && under.label}" · ${mid} -> ${after} · ${JSON.stringify(still)}`);
+        await s.cx.close();
+      }
+      /* ---- H: ADD mode arms nothing, because nothing moved --------------------------------
+         The figures are the app's OWN weekday add-mode defaults at a $62 base with `Night` lit
+         (+$10/hr): 4h at $72 is $288 and 16h is $1,152. They are pinned so the row fails if the
+         two taps collapse into one OR if one of them stops reaching the chip -- "f1 !== f2" alone
+         is satisfied by a build where the first tap is the one that is lost. The first draft
+         pinned the EDIT draft's numbers ($248/$992, base rate on a 12h row) and failed a correct
+         build at both widths: a figure read in one mode is not a figure in the other.
+         The title is what this row HOLDS, not the stronger thing it first claimed: break 9 arms
+         the shield after every tap in the sheet and this row stays GREEN, because the two taps
+         land on two different controls and only the control she just tapped is ever shielded.
+         What it does refuse is the blanket version -- break 7 arms on the pointerdown itself and
+         reds it, with both taps reading the untouched `+$864`. */
+      {
+        const s = await open98(w, h, DAYS98.wk, null);
+        let two = null;
+        if (s.ok) {
+          two = await s.pg.evaluate(() => {
+            const sh = document.querySelector('.sheet.sheet-col');
+            const lab = [...sh.querySelectorAll('.sheet-scroll .sec-lab')]
+              .find((l) => l.textContent.trim().startsWith('HOURS'));
+            let n = lab && lab.nextElementSibling;
+            while (n && !n.querySelector('button')) n = n.nextElementSibling;
+            const bs = n ? [...n.querySelectorAll('button')].filter((b) => /^\d+h$/.test(b.textContent.trim())) : [];
+            const pick = (t) => { const b = bs.find((x) => x.textContent.trim() === t); if (!b) return null;
+              const r = b.getBoundingClientRect();
+              return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; };
+            const a = pick('4h'), c = pick('16h');
+            return a && c ? { a, c } : null;
+          });
+        }
+        let f1 = null, f2 = null;
+        if (two) {
+          await s.pg.mouse.click(two.a.x, two.a.y);
+          await s.pg.waitForTimeout(120);
+          f1 = await fig98(s.pg);
+          await s.pg.mouse.click(two.c.x, two.c.y);
+          await s.pg.waitForTimeout(250);
+          f2 = await fig98(s.pg);
+        }
+        ok(`98 shield H: ${w}/wk/add — CONTROL: in ADD mode two taps 120ms apart both register, so the sheet is never globally inert`,
+          !!f1 && !!f2 && f1 !== f2 && /^\+\$288 /.test(f1 || '') && /^\+\$1,152 /.test(f2 || ''),
+          `4h -> "${f1}" then 16h -> "${f2}"`);
+        await s.cx.close();
+      }
+    }
+
+    /* ---- I and J: ONE shift on the Sunday, which is the ask's own shape and the WORST case ----
+       A finding about this band's own fixture rather than about the app, and the blind eval is
+       what found it: with THREE rows the pixel lands on a live control in 2 of 6 cells, and with
+       ONE row -- a single wrong shift on a Sunday, which is literally what `val-fix-mistake` says
+       -- it lands on `BUTTON.hc "16h"` at BOTH widths, taking an 8h charge shift to 16h. The eval
+       swept eight single-shift states and measured 8/8 mispriced on the build this replaces. The
+       fixture that matters is the one the ask is reported from (the 12-25b rule), so it is driven
+       here as well as the three-row one.
+       Row J is the COST, stated as a row rather than as a paragraph. At 390 the `16h` chip's own
+       centre sits **1px** from the `Edit` pixel (measured: dx 1 at 390, 22 at 320), so it is
+       inside the shielded box and a DELIBERATE tap on it is swallowed while the shield holds --
+       which is why the window is 250ms and not the 400ms this band first shipped with: the eval
+       measured a real double tap at 120ms, and 250ms is under the time it takes to look at a
+       screen that has just moved, re-aim and tap. So the claim is NOT "zero cost": it is "the cost
+       is a deliberate tap on that pixel inside a quarter second", and J is what holds the bound. */
+    for (const [w, h] of [[320, 568], [390, 664]]) {
+      const ONE98 = [{ id: 9811, shiftType: 'weekend-eve', hours: 8, bonusType: 'charge',
+        customBonus: 0, isOvertime: false, start: '19:00', icsUid: 'feed-98b@nursegrid' }];
+      for (const [delay, shielded] of [[120, true], [300, false]]) {
+        const s = await open98(w, h, DAYS98.sun, ONE98);
+        const box = s.ok ? await editBox98(s.pg, 0) : null;
+        let mid = null, after = null, under = null, chipDx = null;
+        if (box) {
+          await s.pg.mouse.click(box.x, box.y);
+          await s.pg.waitForTimeout(delay);
+          mid = await fig98(s.pg);
+          under = await atPoint98(s.pg, box.x, box.y);
+          chipDx = await s.pg.evaluate((bx) => {
+            const c = [...document.querySelectorAll('.sheet-scroll button')]
+              .find((b) => b.textContent.trim() === '16h');
+            if (!c) return null;
+            const r = c.getBoundingClientRect();
+            return Math.round(r.left + r.width / 2) - bx.x;
+          }, box);
+          await s.pg.mouse.click(box.x, box.y);
+          await s.pg.waitForTimeout(250);
+          after = await fig98(s.pg);
+        }
+        if (shielded) {
+          ok(`98 shield I: ${w}/sun/edit/1row — the ask's OWN shape: a 120ms double tap leaves the 8h charge shift at 8h`,
+            !!mid && mid === after && under && under.live === true,
+            `pixel ${under && under.node} "${under && under.label}" (16h centre dx ${chipDx}) · ${mid} -> ${after}`);
+        } else {
+          ok(`98 shield J: ${w}/sun/edit/1row — COST BOUND: past 250ms a deliberate tap on that same chip DOES register`,
+            !!mid && !!after && mid !== after,
+            `pixel ${under && under.node} "${under && under.label}" (16h centre dx ${chipDx}) · ${mid} -> ${after}`);
+        }
+        await s.cx.close();
+      }
+    }
+
+    ok('98 shield: no page errors across section 98', err98.length === 0, err98[0] || '');
+  }
+
 
 
 
@@ -19396,8 +19753,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 96 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 96,
+    ok('roll-call: a full run means all 97 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 97,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58

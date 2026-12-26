@@ -54,7 +54,22 @@ and the push P0 it pointed at was fixed the same day.
   both of which are in `docs/nightly/ideas.md` with their measurements.
 
 ### P2 (found 2026-12-25b by the blind eval of §97 — PRE-EXISTING from §96, magnitude WORSE)
-- [ ] **A double tap on `Edit` lands the second tap on a live control and re-prices the shift**
+- [x] ~~**A double tap on `Edit` lands the second tap on a live control and re-prices the shift**~~
+  — **SHIPPED 2026-12-26 as §98** (see the Done log): for 400ms after edit mode opens, the box of
+  the control she tapped is inert — every pixel of it and nothing else — so the second tap reaches
+  nothing instead of reaching whatever moved there. Re-measured before anything was written: at 320
+  the second tap landed on `BUTTON.wk-hint` (`+$744 → +$882`) and at 390 on a SHIFT TYPE chip
+  (`+$744 → +$924`); both inert after, with the figure byte-identical across the shielded tap and
+  the sheet still in edit mode. **The scope was a measurement**: the footer grows in the same commit
+  (§81's offer), so the 320 victim is OUTSIDE the scrollport — break 8 scopes the shield to
+  `.sheet-scroll` and reds three rows at 320 alone. The cost is zero by construction, because §96's
+  `editingId == null` gate already stops both doors into edit mode being controls, so that box holds
+  nothing she can mean. Ten measured breaks, every substantive row covered; break 10 is the
+  FORBIDDEN repair (remove the scroll) and reds 22 rows across §96, §97 and §98.
+  **What is NOT covered and is the honest residue**: leaving edit mode moves content too (the footer
+  shrinks back), so the same shape exists one gesture later, at `Save changes`. Nothing was measured
+  there tonight — the shield arms on edit-OPEN only, which is stated in the code rather than implied.
+  The original filing follows, because the figures are what made it a P2:
   (P2 · a figure moves on a muscle-memory tap, nothing saves without a third · `harness:drivable`).
   §96 scrolls the edited row to the top of the scrollport, so 97-301px of content comes up under
   the finger that asked for it and the pixel she just tapped becomes a different, LIVE control.
