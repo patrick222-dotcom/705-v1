@@ -7629,6 +7629,76 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
        button, which is the same convention `ics_autosync_pref` uses for Settings vs the banner. */
     track('shift_edit_open', src ? {src} : null, userId);
   };
+  /* FOR A BEAT AFTER THE VIEW MOVES, THE CONTROL SHE JUST TAPPED IS INERT -- every pixel of it,
+     and nothing else. The effect below pulls 97-301px of content up under the finger that asked
+     for it, and the footer grows at the same moment (79 -> 147px at 390, 97 -> 165px at 320,
+     section 81's offer), so the pixel she tapped becomes a DIFFERENT, LIVE control. Measured on
+     this build before anything was written, a real `mouse.click` at `Edit`'s own centre, 120ms,
+     then the same pixel again, on a 3-shift Sunday with a $62 base -- the baseline read BETWEEN
+     the taps, because entering edit mode loads the row into the draft and moves the figure by
+     itself: at 320 the second tap landed on `BUTTON.wk-hint` and re-priced the shift
+     `+$744 -> +$882`, and at 390 on a SHIFT TYPE chip, `+$744 -> +$924`. Two of six driven cells,
+     and the backlog's own table records three of six on a fixture whose victim was
+     `BUTTON.hc "16h"` -- a 4h overtime shift taken to 16h, $449 -> $1,796 gross.
+     **The cost of swallowing that tap is ZERO by construction, which is the whole argument.** The
+     shielded region is the box of the control she tapped, and the only two doors into edit mode
+     are `Edit` and section 72b's whole-row tap -- BOTH of which stop being controls the instant
+     edit mode opens (`editingId == null` gates them, section 96). So a second tap inside that box
+     can only ever reach something she did not aim at, and there is no legitimate action to lose.
+     That is why this is a shield over one box rather than a delay over the sheet: a blanket
+     `pointer-events:none` for 400ms would also swallow `Cancel edit`, which she CAN mean.
+     DERIVED from the gesture, never a constant tuned to a fixture (the 12-24b rule): the box is
+     read off the DOM at `pointerdown`, so it is right at any scroll and at any width, and it is
+     required to be FRESH -- a tap older than the window arms nothing, which is also what keeps a
+     programmatic `.click()` (every pre-existing smoke section opens the editor with one) from
+     arming a shield off a stale box. A keyboard `Enter` reports `clientX/clientY` of 0 in
+     Chromium, outside any box in an inset sheet, so it is never shielded.
+     Display/input only (Invariant 3): nothing is computed, no expression moved, and this band's
+     own rows pin the figure as BYTE-IDENTICAL across the shielded tap. */
+  const TAP_SHIELD_MS = 400;
+  const lastTap = useRef(null);     // the box of the control under the most recent pointerdown
+  const tapShield = useRef(null);   // that box, armed, while the view is settling under her finger
+  const noteTap = (e)=>{
+    try{
+      const el = e.target && e.target.closest
+        ? (e.target.closest('button,[role="button"],.row-item') || e.target) : null;
+      const r = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+      lastTap.current = r && r.width>0 && r.height>0
+        ? {l:r.left, t:r.top, r:r.right, b:r.bottom, at:Date.now()} : null;
+    }catch(_){ lastTap.current = null; }
+  };
+  /* Armed ONLY when edit mode opens, which is narrowness rather than safety -- also measured:
+     break 9 arms it after EVERY tap in this sheet and reds **ZERO** rows, because no control here
+     changes its meaning on a rapid second tap (a chip re-set to the value it already has is a
+     no-op), so the suite cannot show that the wider version costs anything. The gate stays because
+     the smallest mechanism that covers the measured hazard is the one to ship, and it is claimed
+     by no row rather than by a contrived one (the 12-13b rule). */
+  const armTapShield = ()=>{
+    const p = lastTap.current;
+    tapShield.current = (p && Date.now() - p.at <= TAP_SHIELD_MS) ? {...p, at:Date.now()} : null;
+  };
+  /* TIME-bounded, not count-bounded: the box stays inert for the whole window however many taps
+     land in it, because "inert for a beat" is what a settling view needs and a triple tap is the
+     same accident as a double one. The shield is therefore released only by the clock, which is
+     what smoke §98 row E asserts from the other end (break 3 stretches the window to 5s and reds
+     that row ALONE).
+     Capture phase, so the control's own handler never runs. Stopping propagation here also stops
+     the scrim's `onClick`, which is why the shielded tap cannot close the sheet either -- pinned
+     by row B, because "the tap did nothing" and "the tap dismissed the sheet" are different
+     outcomes and only one of them is the fix.
+     `stopPropagation` is the load-bearing half and `preventDefault` is defence in depth, which is
+     MEASURED rather than assumed: break 5 (preventDefault alone) reds six rows, and break 6
+     (stopPropagation alone) reds **ZERO** -- nothing this sheet paints has a native default worth
+     suppressing, so that call is load-bearing only the day a link or a `<label for>` lands in
+     here. The comment says which is which rather than implying both do work (the 12-10b rule, by
+     the zero-rows door). */
+  const shieldTap = (e)=>{
+    const s = tapShield.current;
+    if(!s) return;
+    if(Date.now() - s.at > TAP_SHIELD_MS){ tapShield.current = null; return; }
+    if(e.clientX < s.l || e.clientX > s.r || e.clientY < s.t || e.clientY > s.b) return;
+    e.preventDefault(); e.stopPropagation();
+  };
   /* The tap that opens the editor MOVES THE VIEW, because until now it did not: measured at both
      widths on a day holding one synced `7:00 PM · Night ×12h` plus a hand-typed row, `scrollTop`
      was 0 before AND after the tap in all four states, so the only things that changed were the
@@ -7661,6 +7731,7 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
      Display only (Invariant 3): no expression moved, no figure recomputed. */
   useEffect(()=>{
     if(editingId==null) return;
+    armTapShield();
     try{
       const port = document.querySelector('.sheet.sheet-col > .sheet-scroll');
       const row = port && port.querySelector('.row-item[data-shift-id="'+editingId+'"]');
@@ -7877,7 +7948,8 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
 
   return (
     <div className="scrim" onClick={dismiss}>
-      <div className="sheet sheet-col" onClick={e=>e.stopPropagation()} role="dialog" aria-modal="true" aria-label={editing ? 'Edit a shift' : 'Add a shift'}>
+      <div className="sheet sheet-col" onClick={e=>e.stopPropagation()} role="dialog" aria-modal="true" aria-label={editing ? 'Edit a shift' : 'Add a shift'}
+           onPointerDownCapture={noteTap} onClickCapture={shieldTap}>
         {/* The scroll region. The pinned money card is this sheet's FOOTER now (below),
            a flex sibling OUTSIDE this box, so nothing she can tap ever sits underneath it.
            Everything else -- header, every control, the detail lines, the primary button --

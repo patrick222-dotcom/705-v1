@@ -10,21 +10,6 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Open
 
-- [ ] **A double tap on `Edit` lands the second tap on a live control and re-prices the shift** —
-  veteran-charge-val · §96's scroll pulls 97-301px of content up under the finger that asked for it,
-  so the pixel she just tapped becomes a different, LIVE control: on a 3-shift Sunday at 320 the
-  second tap lands on `BUTTON.hc "16h"` and takes a 4h overtime shift to 16h, **$449 → $1,796
-  gross** · V4/C5/E3 = 6.7 · added 2026-12-25b (blind eval of §97, reproduced and then verified
-  against the deploy tip). **Pre-existing, and the magnitude is tonight's**: the same three of six
-  cells move on BOTH builds -- before §97 that cell was a SHIFT TYPE chip worth a $9 error -- so
-  the hazard belongs to §96's scroll and the 4x figure belongs to the HOURS chips being the biggest
-  lever on the sheet. Note before building: the dose is the eval's own wish, *"the pixel under my
-  thumb should be inert for a beat"*, which is a NEW mechanism touching every tap in this sheet, so
-  it needs its own rows and breaks -- and it must NOT be bought by tuning or removing the scroll
-  (§96 breaks 3 and 6 refuse a fixture-tuned dose, §97 row A pins the payoff in seven states).
-  §72b's row tap is a second door into the same scroll and has to take the same dose. Figures and
-  the both-builds table: `BACKLOG.md` → P2.
-
 - [ ] **The tap she actually uses to remove a shift is still the unrecoverable one** —
   per-diem-priya · §91 made both BACK-OUT gestures safe, and the blind eval's own verdict names
   what is left: after `Save changes` a scan of every `button`/`a`/`[role=button]` on the page for
@@ -204,77 +189,6 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   a 7:00 AM Saturday), because saying "this is priced too high" means naming the lower figure.
   That is unchanged and deliberate.
 
-- [ ] **Tapping `Edit` does not scroll the sheet to the control she is about to change** —
-  veteran-charge-val · measured by §95's blind eval and re-stated as a NEW dimension on a complaint
-  four doses have failed: in edit mode at 390 the scrollport is 423px, the footer 188px (28% of the
-  screen), the HOURS label sits at y599 and its chips at y623-668 — **192px past the port**, with
-  `elementFromPoint` at each chip's centre returning `BUTTON.btn-primary` — and at 320 with a
-  renamed differential the `12h` chip is at y750.5, **450px and two swipes** below the window, while
-  `scrollTop` is 0 before and after the tap · V3/C5/E2 = 7.5 · added 2026-12-24b. Her own words:
-  *"my first instinct was that the button hadn't worked"*, which is the failure mode that matters —
-  nothing on screen moves when she taps the control that opens the editor. **Why this is a new
-  dimension and not a fifth dose on the footer**: §75 (reorder, eval 5), §78 (shrink, eval 3), §79
-  (un-overlap, eval 8) and 2026-12-22b (the collapse, declined on a measurement) all tried to make
-  the chips VISIBLE at the opening scroll; this makes them reachable by moving the scroll instead.
-  **Note before building — the recorded reason against it is 25px and was measured in the OTHER
-  mode**: §72b priced an auto-scroll for the ADD draft at 390, where HOURS lands 25px below the
-  fold, and declined it because it *"would move the view off the row she just tapped"*. In EDIT mode
-  at 320 the number is 450px, and the row she just tapped is the one the editor is about — so
-  re-read that reason rather than trusting it (the 12-16 rule), and price keeping the edited row in
-  view against landing on the chips.
-  **2026-12-25: PICKED, and both doses were priced rather than one assumed.** Re-measured at both
-  widths before anything was written: `scrollTop` is **0 before AND after** the tap in all four
-  states, and the HOURS chips sit 92px past the port at 390, **210px at 320**, 122px and 262px with
-  the differential renamed. Landing ON the chips needs 210px at 320, which puts the edited row at
-  **-53.5** — off screen, with nothing anywhere naming WHICH of the day's two shifts the form is
-  about, on exactly the day this is reported from (a mis-coded synced shift beside a hand-typed
-  one). That is hard line 4's shape, so the target is the ROW: its top at the port's content top is
-  provably the position showing the MOST form while keeping the row visible, since anything further
-  hides it. §72b's recorded reason is therefore right about landing on a control and does not
-  describe this.
-  **bet**: "I tapped Edit and the hours chips were right there — I didn't have to wonder whether
-  the button had worked." Ask `val-fix-mistake`. Predicted eval **7**.
-  **SHIPPED 2026-12-25 as §96 (eval 7 against a predicted 7, all three acceptance lines PASS) — and
-  the item STAYS OPEN, because the eval drove the ask's literal day and the bet's second half is
-  FALSE there.** It opened Sunday (the ask says Sunday) where the fixture was a weekday, and on a
-  weekend day the editor's footer also carries §81's offer: 136 → **188px** at 390 and 154 → **222px**
-  at 320, so the readable window shrinks with it and the HOURS chips land **26-71px past the port at
-  390** (502.1-547.1 against a port ending at 476) and **205px at 320**. Verified here rather than
-  relayed — byte-identical to the eval's own figures. So the dose moves the view 97px at every width
-  and in every state (the "did the button work" half is fixed, and the eval confirms the heading and
-  `Editing below` both read), and the chips reach the port **only at 390 on a non-weekend day**:
-  1 flick at 390, **3 flicks at 320**. §96's row B is stated per state for exactly this reason and
-  the Sunday states are now driven.
-  **What is left is the FOOTER, which is the item four doses have already failed on**, so by the
-  12-14 rule the dimension is named before a fifth is attempted — and the eval named a sixth that
-  nothing here has tried: **HOURS first in the edit form**. That is not §75's move (which pushed the
-  RARE sections down); it reorders the two commonest controls against each other, it would change
-  ADD mode too unless it is made mode-conditional, and §69/§75 both measured a reorder trading one
-  victim for another. Price that trade before taking it.
-  **2026-12-25b: that sixth dimension was priced and SHIPPED as §97, and it closes this item's own
-  residue.** The trade was driven rather than reasoned about, on both builds, at both widths, in
-  both modes, on a weekday and a Sunday: HOURS above SHIFT TYPE puts all four chips at 100% drawn
-  with `elementFromPoint` returning the chip in all seven states -- including the Sunday edit state
-  this item's own eval reported at 0% -- and it is NOT mode-conditional, because the ADD-mode
-  evidence (§82's eval: *"the moment I wanted 8h instead of the 12h default, the HOURS chips were
-  completely undrawn at open"*) is the strongest in the pool and one order is one thing to reason
-  about. What it costs is SHIFT TYPE's last chip row at 320 and, in the Sunday edit state, the
-  everyday pair as well -- which is exactly where the footer is offering the weekend chip with one
-  tap, measured as `wk-hint` painted at those chips' own centres. **The P2 phantom-tap hazard this
-  item filed goes with it**: the 390 Sunday chip is no longer clipped, so the pixel resolves to the
-  chip itself rather than to `BUTTON.wk-hint`, and a blind muscle-memory tap sets hours instead of
-  re-pricing the shift. `BACKLOG.md` → P2 updated.
-  **One finding of the eval's is a measured regression this dose created, and it is FILED rather
-  than dosed** (`BACKLOG.md` → P2): at 390 on a weekend day the clipped `8h` chip's phantom centre
-  now resolves to `BUTTON.wk-hint`, where on the build WITHOUT the scroll it resolved to
-  `btn btn-primary` — so a BLIND muscle-memory tap at where the chip "should" be re-prices the shift
-  (`night` → `weekend-eve`, hours still 12, hero $1,059 → **$1,119**, **$284 the wrong way** from the
-  correction she opened the sheet for) under the same `✓ Shift updated.` toast, where before it would
-  have SAVED. The eval's own caveat is right and is why this is P2 and not P1: the port clips, so
-  nothing of the chip is painted there and the footer she can see is what receives the tap — this
-  bites a blind tap, not an aimed one. Every dose for it is either tuning the scroll to one fixture
-  (which breaks 3 and 6 exist to refuse) or the footer item above.
-
 - [ ] **Restoring a shift drops her focus to `<body>`, in a 1,303px scroll column** —
   per-diem-priya · the pill she just activated is REMOVED from the DOM by its own success (the row
   comes back in its place), so a keyboard or switch user lands nowhere: measured by §94's blind
@@ -339,6 +253,19 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   item in that session rather than the dearest.
 
 ## Shipped / dropped (newest first, max 30 lines)
+- [x] _(2026-12-26 SHIPPED as §98: **a double tap on `Edit` re-prices the shift** — bet: "I
+  double-tapped Edit out of habit and nothing jumped — the second tap just didn't count, instead of
+  changing what the shift pays." Ask `val-fix-mistake`, predicted **7**. NOT the eval's literal
+  wish: a delay over the whole sheet also swallows `Cancel edit` (break 4 reds row D alone). The
+  dose shields ONE BOX — the control she tapped, read off the DOM at `pointerdown`, 400ms from
+  edit-open — and costs ZERO by construction, since §96's `editingId == null` gate already stops
+  both doors being controls. Scope was MEASURED: break 8 scopes it to `.sheet-scroll` and reds
+  three rows at 320 only, where the footer §81 grows is the victim. Two breaks failed zero rows,
+  both recorded in the code)_
+- [x] _(2026-12-26 CLOSED: **tapping `Edit` does not scroll the sheet**. Headline shipped as §96,
+  residue as §97, the P2 it filed closed by §97 and the P2 it CREATED closed by §98. What is left
+  is the footer's own height, which is its own pool item with five doses priced — nothing here that
+  entry does not already carry)_
 - [x] _(2026-12-25b DROPPED at V2/C4/E2 = 4, tied weakest, to make room for the §97 eval's 6.7:
   "the one-tap route out of the import questionnaire exists on card 1 only". Its headline was
   already measured FALSE on 2026-12-20b -- after a stray `Next` the route is TWO taps, not seven,
@@ -351,20 +278,6 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   a MEASUREMENT: the naive dose reds §93 row G in all four states, because the pixel her finger is
   on when the row goes is inside `.undo-t`'s box in every state, so a live sentence means a 120ms
   double tap on `Remove` RESTORES the shift she just deleted)_
-- [x] - [x] _(2026-12-24: the way back is a real target, §94 — **bet**: "The Undo is a proper button now,
-  not a word I have to aim at." Predicted **5**. One declaration: the side padding §92 cut 11px → 5px
-  under duress goes back, so the pill is **57x44** rather than 44.9x44 in all four states. What makes
-  it legal is a property it does not itself contain — §93 put the pill FIRST on screen at x18, so the
-  clearance from the destructive column (233.6 at 320) is carried by the ORDER, and break 3 is that
-  pairing from the other end: 11px with `order:-1` dropped reds 33 rows, §94 row D among them at
-  `clear=-40.4` with `danger-link` 12px below the pill's centre — §92's measured hazard restored
-  exactly. The deferral's own stated cost is DISPROVED: 12px off the sentence's column changes
-  nothing, row 40px and scroll content byte-identical (1388/1421/1303/1336) in all four states. The
-  CEILING is measured rather than guessed and row C holds it as a budget — 24px of padding is the
-  last free step, 28px gives the 320 wrapped sentence a third line and grows the row 40 → 48px, which
-  slides every surviving row (§90's hazard). Six breaks, every row covered, three CONTROLS)_
-- [x] _(2026-12-23b DROPPED at V4/C3/E3 = 4, tied weakest, to make room for the §93 eval's 7.5:
-  "the import stepper can mark a synced shift as overtime". Open since 2026-12-09 and parked by its
-  own note the whole time — marking sets a field the pay math reads, so the nightly can only offer a
-  choice the Settings flow already offers, and nobody has established that it does. It is a real ask
-  and it belongs to a wage-core session, not to this pool)_
+- [x] _(2026-12-24 SHIPPED §94 the way back is a real 57x44 target; 2026-12-23b DROPPED the
+  overtime-marking idea at 4 — it sets a field the pay math reads, so it belongs to a wage-core
+  session rather than this pool)_

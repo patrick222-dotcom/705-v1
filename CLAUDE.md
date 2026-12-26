@@ -214,8 +214,52 @@ never looks at `rule.days`, and the Breakdown's label is the hard-coded string `
 they are dead data, not because the suite is blind**, so the mutations are on the literals the
 engine really reads (all four caught) and anyone who "fixes" the 8/80 threshold in the obvious
 place changes nothing. Five deliberate breaks, measured in both directions |
-| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1871 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
-§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93, §94, §95, §96 and §97 (read "1,832" until §97 put the
+| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1888 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
+§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93, §94, §95, §96, §97 and §98 (read "1,871" until §98 made
+the control she just tapped INERT FOR A BEAT after the view moves 2026-12-26 — §96 scrolls the edited row to the top of
+the scrollport and the footer grows in the same commit (79 → 147px at 390, 97 → 165px at 320, §81's offer), so 97-301px
+of content comes up under the finger that asked for it and **the pixel she just tapped becomes a different, LIVE
+control**. Measured on the build this replaces, both widths, on a 3-shift Sunday at a $62 base, a real `mouse.click` at
+`Edit`'s own centre then the same pixel 120ms later — the baseline read BETWEEN the taps, because entering edit mode
+loads the row into the draft and moves the figure by itself: at 320 the second tap landed on `BUTTON.wk-hint` and
+re-priced the shift **`+$744 → +$882`**, and at 390 on a SHIFT TYPE chip, **`+$744 → +$924`**. Two of six driven cells,
+and `BACKLOG.md`'s own table records a fixture whose victim is `BUTTON.hc "16h"` — a 4h overtime shift taken to 16h,
+**$449 → $1,796 gross**, which is why the hazard is §96's and the magnitude is §97's (the HOURS chips are the biggest
+lever on this sheet and §97 put them first). **The dose is NOT the eval's literal wish**, which was *"the pixel under my
+thumb should be inert for a beat"*: a delay over the whole sheet also swallows `Cancel edit`, a control she CAN mean —
+break 4 is that version and reds row D **alone** at both widths. What ships shields **ONE BOX** (the control she tapped,
+read off the DOM at `pointerdown`) for **ONE WINDOW** (400ms from the moment edit mode opens), and **its cost is zero by
+construction, which is the whole argument**: the only two doors into edit mode are `Edit` and §72b's whole-row tap, and
+§96's `editingId == null` gate already stops BOTH being controls the instant it opens, so a tap inside that box can only
+ever reach something she did not aim at and there is no legitimate action to lose. **The SCOPE was a measurement rather
+than a guess**: the handlers sit on the sheet ROOT, not on `.sheet-scroll`, because the footer moves too — break 8 scopes
+them to the scrollport and reds three rows **at 320 only**, which is exactly where the victim (`wk-hint`) lives in the
+footer. **TIME-bounded, not count-bounded** (a triple tap is the same accident as a double one), so the clock is the only
+release: break 3 stretches the window to 5s and reds row E **alone**. Display/input only (Invariant 3): nothing computed,
+no expression moved, the extracted core **byte-identical**, and row A pins the figure as BYTE-IDENTICAL across the
+shielded tap, so the wage-core-creep direction fails in this band and nowhere else. Forty-three assertions across six
+driven states, **ten measured breaks**, every substantive row covered, five of them CONTROLS — B (the shielded tap
+neither dismisses the sheet nor leaves edit mode, because "the tap did nothing" and "the tap closed the sheet" are
+different outcomes and only one is the fix), D (a deliberate tap on ANOTHER control in the same 120ms still registers),
+E (past the window the same pixel reaches the control underneath, or this is a dead zone rather than a beat), F (the tap
+that OPENS the editor is itself never swallowed) and H (in ADD mode two taps 120ms apart both register). **Row A is
+vacuous on its own and the breaks are what said so**: break 7 arms the shield from the `pointerdown` itself, which
+swallows the opening tap, and A stays **green** while fourteen other rows go red — so B and F carry it from the other
+end, and the FLOOR, row C, is what says the pixel was dangerous in the first place. **C is red-able only by the FORBIDDEN
+repair**, which is break 10: remove the scroll and nothing moves under her finger, and it reds **22 rows across §96, §97
+and §98** including C at both widths — the dose §96 breaks 3 and 6 and §97 row A exist to refuse, caught here from a
+third side. **TWO breaks failed ZERO rows and both are findings about my own comment, recorded in the code rather than
+papered over** (the 12-10b rule, by the zero-rows door): `preventDefault` carries nothing here — break 5, which drops
+`stopPropagation` and keeps it, reds six rows, while break 6, which keeps `stopPropagation` alone, reds none — so that
+call is defence in depth, load-bearing only the day a link or a `<label for>` lands in this sheet; and arming the shield
+after **every** tap in the sheet (break 9) costs nothing the suite can see, because no control here changes its meaning
+on a rapid second tap, so the edit-open gate is **narrowness, not safety** and is deliberately claimed by no row (the
+12-13b rule). Row H's title was corrected to what it HOLDS rather than the stronger thing it first claimed, since break 9
+leaves it green. One row was a finding about my own fixture: H first pinned the EDIT draft's figures ($248/$992, the base
+rate on a 12h row) and failed a correct build at both widths — a figure read in one mode is not a figure in the other.
+**What this does NOT cover is stated rather than left for the eval**: leaving edit mode moves content too (the footer
+shrinks back), so the same shape exists one gesture later at `Save changes`, and nothing was measured there — the shield
+arms on edit-OPEN only; read "1,832" until §97 put the
 HOURS chips FIRST 2026-12-25b — the sixth dose on one complaint and the first that reaches every state. Five earlier
 ones aimed at the footer or at the order below SHIFT TYPE (§75 reorder eval 5, §78 shrink eval 3, §79 un-overlap eval 8,
 the 12-22b collapse declined on a measurement, §96's scroll eval 7), and §96's own blind eval named the one dimension
@@ -2583,8 +2627,8 @@ measured breaks, and case 30 runs the regex it replaced and requires it to come 
 "simplify this back to a grep" fails there rather than silently dropping eight event names),
 `node tests/core.test.mjs` (207, the extracted core, no browser — 24 of those are a mutation
 band that re-runs the suite against a one-line break of the core and requires it to be caught, so
-since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1871,
-iPhone 13 — §58 is its own roll-call: 96 declared sections, and a section that never ran or
+since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1888,
+iPhone 13 — §58 is its own roll-call: 97 declared sections, and a section that never ran or
 asserted nothing fails the suite; since 2026-12-01 it also holds the **condition guard**, so an
 assertion whose condition is not a boolean — above all an un-awaited Promise, which is truthy and
 therefore permanently green — is recorded as a FAILURE rather than a pass). `tests/equality.mjs` is the wage-core check against
