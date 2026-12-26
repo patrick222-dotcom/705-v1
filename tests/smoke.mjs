@@ -19573,6 +19573,57 @@ const run = async () => {
       }
     }
 
+    /* ---- I and J: ONE shift on the Sunday, which is the ask's own shape and the WORST case ----
+       A finding about this band's own fixture rather than about the app, and the blind eval is
+       what found it: with THREE rows the pixel lands on a live control in 2 of 6 cells, and with
+       ONE row -- a single wrong shift on a Sunday, which is literally what `val-fix-mistake` says
+       -- it lands on `BUTTON.hc "16h"` at BOTH widths, taking an 8h charge shift to 16h. The eval
+       swept eight single-shift states and measured 8/8 mispriced on the build this replaces. The
+       fixture that matters is the one the ask is reported from (the 12-25b rule), so it is driven
+       here as well as the three-row one.
+       Row J is the COST, stated as a row rather than as a paragraph. At 390 the `16h` chip's own
+       centre sits **1px** from the `Edit` pixel (measured: dx 1 at 390, 22 at 320), so it is
+       inside the shielded box and a DELIBERATE tap on it is swallowed while the shield holds --
+       which is why the window is 250ms and not the 400ms this band first shipped with: the eval
+       measured a real double tap at 120ms, and 250ms is under the time it takes to look at a
+       screen that has just moved, re-aim and tap. So the claim is NOT "zero cost": it is "the cost
+       is a deliberate tap on that pixel inside a quarter second", and J is what holds the bound. */
+    for (const [w, h] of [[320, 568], [390, 664]]) {
+      const ONE98 = [{ id: 9811, shiftType: 'weekend-eve', hours: 8, bonusType: 'charge',
+        customBonus: 0, isOvertime: false, start: '19:00', icsUid: 'feed-98b@nursegrid' }];
+      for (const [delay, shielded] of [[120, true], [300, false]]) {
+        const s = await open98(w, h, DAYS98.sun, ONE98);
+        const box = s.ok ? await editBox98(s.pg, 0) : null;
+        let mid = null, after = null, under = null, chipDx = null;
+        if (box) {
+          await s.pg.mouse.click(box.x, box.y);
+          await s.pg.waitForTimeout(delay);
+          mid = await fig98(s.pg);
+          under = await atPoint98(s.pg, box.x, box.y);
+          chipDx = await s.pg.evaluate((bx) => {
+            const c = [...document.querySelectorAll('.sheet-scroll button')]
+              .find((b) => b.textContent.trim() === '16h');
+            if (!c) return null;
+            const r = c.getBoundingClientRect();
+            return Math.round(r.left + r.width / 2) - bx.x;
+          }, box);
+          await s.pg.mouse.click(box.x, box.y);
+          await s.pg.waitForTimeout(250);
+          after = await fig98(s.pg);
+        }
+        if (shielded) {
+          ok(`98 shield I: ${w}/sun/edit/1row — the ask's OWN shape: a 120ms double tap leaves the 8h charge shift at 8h`,
+            !!mid && mid === after && under && under.live === true,
+            `pixel ${under && under.node} "${under && under.label}" (16h centre dx ${chipDx}) · ${mid} -> ${after}`);
+        } else {
+          ok(`98 shield J: ${w}/sun/edit/1row — COST BOUND: past 250ms a deliberate tap on that same chip DOES register`,
+            !!mid && !!after && mid !== after,
+            `pixel ${under && under.node} "${under && under.label}" (16h centre dx ${chipDx}) · ${mid} -> ${after}`);
+        }
+        await s.cx.close();
+      }
+    }
+
     ok('98 shield: no page errors across section 98', err98.length === 0, err98[0] || '');
   }
 

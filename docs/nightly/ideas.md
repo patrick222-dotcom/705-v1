@@ -25,6 +25,18 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   before building: `forgetRemovedIcsUids` has already written the uid by then, so any such undo
   has to un-write `icsIgnored` as well, which is a second data path and the reason this is E3.
 
+- [ ] **§97's reorder moved the `Charge` chip off the opening screen, at BOTH widths** —
+  veteran-charge-val · measured by the 2026-12-26 canary run, incidentally and not by any canary's
+  own assertion: on the Add-a-shift sheet the `Charge` chip sits at **y517-561 against a scrollport
+  ending at y528**, so `elementFromPoint` at its centre returns `sheet sheet-col` and a tap there
+  does nothing until she scrolls · V3/C5/E2 = 7.5 · added 2026-12-26. `val-log-fast` still PASSES
+  (3 taps, with one scroll between them — a scroll is not a tap), so this is friction rather than a
+  failure, and it is the OTHER SIDE of §97's measured trade: HOURS went above SHIFT TYPE, which
+  pushed BONUS down. §69 put BONUS where it is on a measurement and §69 row E refuses a reorder that
+  simply swaps victims, so **price which control pays before dosing** — and note this is the same
+  320-height complaint family five doses have already failed on, except that this one is at 390 too.
+  Charge is the differential Val sets on nearly every shift, which is why it is V3 and not V2.
+
 - [ ] **A pristine draft on a populated day is a figure with no reachable button** —
   per-diem-priya · the 2026-12-21 build banked the CONFIGURED draft, and the untouched one is the
   half it could not reach: at the opening scroll the card reads `Another shift here would add +$864
