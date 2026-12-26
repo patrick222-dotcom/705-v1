@@ -214,8 +214,8 @@ never looks at `rule.days`, and the Breakdown's label is the hard-coded string `
 they are dead data, not because the suite is blind**, so the mutations are on the literals the
 engine really reads (all four caught) and anyone who "fixes" the 8/80 threshold in the obvious
 place changes nothing. Five deliberate breaks, measured in both directions |
-| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1915 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
-§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93, §94, §95, §96, §97, §98 and §99 (read "1,892" until §99 gave a removal she CONFIRMED a way back 2026-12-26b -- §90 put `Undo` in the slot the row left
+| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1917 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
+§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93, §94, §95, §96, §97, §98 and §99 (read "1,915" until §99 gave a removal she CONFIRMED a way back 2026-12-26b -- §90 put `Undo` in the slot the row left
 and §91 made the X and the scrim restore it, which between them cover every way of LEAVING the
 sheet except the one that means "yes". Measured at both widths before anything was written, on a
 day holding one synced `7:00 PM · Night ×12h` beside a hand-typed row: remove the synced row, tap
@@ -259,8 +259,8 @@ save is her saying the day is right -- and goes with `resetToDefaults`, so it ca
 previous account's shift back. Display + that buffer only (Invariant 3): not one expression moved,
 the extracted core **byte-identical**, and row H pins the carried line as printing no `$` and no
 gross/take-home, so the wage-core-creep direction fails in this band and nowhere else (break 9
-appends `· $744 gross` and reds it alone at both widths). Twenty-four assertions across two widths
-and four device states, **twelve measured breaks**, every substantive row covered, four of them
+appends `· $744 gross` and reds it alone at both widths). Twenty-six assertions across two widths
+and six device states, **fifteen measured breaks**, every substantive row covered, four of them
 CONTROLS -- D (the carried line does not relabel the save), E (a close restores nothing), J (the
 buffer names ONE day, because a build that offers the row back on whatever day she opens next can
 splice a shift onto the wrong date -- break 7 drops the dateKey comparison and reds it alone) and
@@ -291,6 +291,29 @@ removal is named*, N *the count is right*, P *the irreversible half is named FIR
 strictly STRONGER, because the anchor had been carrying its precedence clause implicitly and it is
 written out. Negative-tested rather than assumed (break 12, the acknowledgement deleted outright):
 all three go red, P at `✓ Shift updated.` over a day it removed a row from.
+**The blind eval scored it 8 against a predicted 7 — beating the prediction — and found TWO defects
+this build had created, both fixed the same night (rows M and N, breaks 13-15).** (a) The buffer was
+ONE SLOT, so tidying a second day silently cancelled the first day's way back while its toast had
+already promised one: measured, remove+save on day A, remove+save on day B, reopen day A and the
+line is gone with the blob still short a shift. A per-diem edits two days in a sitting, which is how
+the eval met it. It is keyed by day now and bounded to `UNDO_DAYS` (3) most-recently-removed-from
+days, oldest dropped, because nothing prunes it on a session that never reloads; break 13 is the
+single slot restored and reds row M alone. (b) **A pill restored the BATCH, not the row it names** —
+the eval tapped the SECOND of two pills and watched both rows come back — so the control's label
+disagreed with what it did, and she could not recover only the one she regretted without deleting
+the other again. Break 14 is that build and reds rows N and I. **Fixing (b) imported §90's filed P2
+and closed it on this path rather than re-filing it**: entry `at` is recorded against a SHRINKING
+list, so splicing two of them at their own `at` transposes her shifts when she taps TOP-first, which
+is the obvious order and the one her eye starts at. The record now carries the day's own id
+sequence as SAVED and each row goes back behind every row that was ahead of it then, so the result
+is identical whichever pill she taps first — row I drives BOTH orders, because a row that only
+drives the lucky one proves nothing, and break 15 reds it at `top-first [9902,9901] / bottom-first
+[9901,9902]`. The in-sheet §90 path still has that P2 and it stays filed. Two eval findings were
+verified as PRE-EXISTING and filed rather than fixed: a hurried double tap on the pill lands on the
+restored row and opens the editor (`Edit a shift`, then `✓ Shift updated.` having changed nothing —
+reproduces on the deploy tip with the pre-save pill), and the toast covers 52% of the very cell it
+tells her to tap at 390 (40% at 320) while handing the tap through, §88's `pointer-events:none`
+doing its job.
  read "1,871" until §98 made
 the control she just tapped INERT FOR A BEAT after the view moves 2026-12-26 — §96 scrolls the edited row to the top of
 the scrollport and the footer grows in the same commit (79 → 147px at 390, 97 → 165px at 320, §81's offer), so 97-301px
@@ -2713,7 +2736,7 @@ measured breaks, and case 30 runs the regex it replaced and requires it to come 
 "simplify this back to a grep" fails there rather than silently dropping eight event names),
 `node tests/core.test.mjs` (207, the extracted core, no browser — 24 of those are a mutation
 band that re-runs the suite against a one-line break of the core and requires it to be caught, so
-since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1915,
+since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1917,
 iPhone 13 — §58 is its own roll-call: 98 declared sections, and a section that never ran or
 asserted nothing fails the suite; since 2026-12-01 it also holds the **condition guard**, so an
 assertion whose condition is not a boolean — above all an un-awaited Promise, which is truthy and
