@@ -10,29 +10,18 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Open
 
-- [ ] **The tap she actually uses to remove a shift is still the unrecoverable one** —
-  per-diem-priya · §91 made both BACK-OUT gestures safe, and the blind eval's own verdict names
-  what is left: after `Save changes` a scan of every `button`/`a`/`[role=button]` on the page for
-  /undo|restore|put back/ returns **`[]`**, and the feed uid is already in `icsIgnored`, so
-  NurseGrid stops tracking that shift for good · V4/C5/E3 = 6.7 · added 2026-12-22b (blind eval of
-  §91, measured). So recovery exists only for someone who reads the line that replaced their row
-  and acts on it *before* committing — the muscle-memory tap has none. **The obvious dose is
-  refused**: an Undo on the `✓ Shift removed.` toast cannot work, because §88 made `.toast`
-  `pointer-events:none` after measuring it swallow a tap aimed at the sheet's primary button, so a
-  control there would be drawn, labelled and inert (the §82 shape). What is left is a recovery
-  surface that OUTLIVES the sheet — a removal buffer in `App` plus a non-toast affordance — which
-  is state outliving a component and a new surface, so price the surface before the state. Note
-  before building: `forgetRemovedIcsUids` has already written the uid by then, so any such undo
-  has to un-write `icsIgnored` as well, which is a second data path and the reason this is E3.
-  **bet** (2026-12-26b, picked): "I deleted the wrong shift and tapped save before I noticed —
-  I opened the day again and it was still offering to put it back." Ask `none` (no persona ask
-  covers undoing a delete; the item is per-diem-priya's own, from §91's blind eval). Predicted
-  eval **7**. The surface was priced first, as the item asked: it is the one that already exists
-  (§90-§95's `.undo-row`, with its slot-hold, bounded pill, fixed left x and 57x44 target), so the
-  only new thing is that the entries OUTLIVE the sheet — which is `App` state, because
-  `AddShiftSheet` is remounted per day. It is deliberately kept OUT of `undone`: three things read
-  that state, and a dismiss is one of them, so merging them would make opening the day and closing
-  it again un-delete the shift.
+- [ ] **The toast that says "tap the day again" covers the day it means** — per-diem-priya · the
+  removal acknowledgement sits at `[16,598,358,44]` and the day cell it names is at
+  `[75.3,618.1,46.3,46.3]`, so it hides **23.9px of a 46.3px cell (52%) at 390** and 14.7 of 36.3
+  (40%) at 320 for the 3.6s it lives · V2/C5/E1 = 10 · added 2026-12-26b (blind eval of §99,
+  measured). **Cosmetic, not a hazard, and that distinction is measured**: `.toast` is
+  `pointer-events:none` since §88, so `elementFromPoint` at the cell's centre returns `DIV.dots` /
+  `DIV.d` and the tap goes straight through — what is lost is sight of the target, not the target.
+  Note before building: the toaster is `position:fixed; bottom:22px` and every toast in the app
+  shares it, so moving it is a global change that §88 rows Q and R already constrain (it must not
+  cover the day sheet's primary button either); the cheap version is this one sentence's own
+  placement, and the honest question is whether the sentence should name a surface it occludes at
+  all.
 
 - [ ] **§97's reorder moved the `Charge` chip off the opening screen, at BOTH widths** —
   veteran-charge-val · measured by the 2026-12-26 canary run, incidentally and not by any canary's
@@ -290,6 +279,14 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   item in that session rather than the dearest.
 
 ## Shipped / dropped (newest first, max 30 lines)
+- [x] _(2026-12-26b SHIPPED as §99: **the tap she actually uses to remove a shift is still the
+  unrecoverable one** — bet: "I deleted the wrong shift and tapped save before I noticed — I opened
+  the day again and it was still offering to put it back." Ask `none`, predicted **7**, scored
+  **8**. The item's own instruction — price the surface before the state — is what made it a one-PR
+  night: the surface is §90-§95's `.undo-row`, and only its STATE was new, in `App` because the
+  sheet is remounted per day. Kept out of `undone`, or a dismiss would un-delete. The eval found a
+  single-slot buffer and a pill that restored the batch; both fixed the same run, and the second fix
+  closed §90's filed tap-order P2 on this path)_
 - [x] _(2026-12-26 SHIPPED as §98: **a double tap on `Edit` re-prices the shift** — bet: "I
   double-tapped Edit out of habit and nothing jumped — the second tap just didn't count, instead of
   changing what the shift pays." Ask `val-fix-mistake`, predicted **7**. NOT the eval's literal
@@ -308,13 +305,6 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   already measured FALSE on 2026-12-20b -- after a stray `Next` the route is TWO taps, not seven,
   driven end to end -- so what was left was discoverability of a 44px `‹` whose accessible name is
   `Back`, which is a smaller ask than the one replacing it and has no second source)_
-- [x] _(2026-12-24b DROPPED at V3/C2/E3 = 2, the pool's weakest: **the way back is a 276x40 line of
-  which only 57x44 does anything**. §94's own blind eval drove the inert sentence and called it
-  *"correct now rather than a defect"* -- `cursor` is `auto` on the sentence and `pointer` on the
-  pill -- and §94 widened the live control to 57x44, which is where the value was. What killed it is
-  a MEASUREMENT: the naive dose reds §93 row G in all four states, because the pixel her finger is
-  on when the row goes is inside `.undo-t`'s box in every state, so a live sentence means a 120ms
-  double tap on `Remove` RESTORES the shift she just deleted)_
 - [x] _(2026-12-24 SHIPPED §94 the way back is a real 57x44 target; 2026-12-23b DROPPED the
   overtime-marking idea at 4 — it sets a field the pay math reads, so it belongs to a wage-core
   session rather than this pool)_

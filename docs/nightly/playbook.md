@@ -118,8 +118,8 @@ the goals, the schedule, or the first five minutes. Gate-hardening, test-only an
   no break will say: the fold was forced by the banner's position, an absent clause by an absent
   banner, equal cells by `aspect-ratio`. (2026-12-13b, 2026-12-13, 2026-12-12)
 - A FLOOR that fires says what your change cost a neighbour: raise it, never re-base it — but a row
-  pinning a CONSTANT never pinned the property it names, so THAT one is re-based to a measured
-  neighbour (`row === 40` read "holds the slot" in 3 sections, 5 nights, one-line rows only). (2026-12-17b, 2026-12-14, 2026-12-24b)
+  pinning a CONSTANT or an exact STRING never pinned the property it names, so re-AIM that one to the
+  claim, which can come out stronger (`row === 40`; `Shift removed.$`, the only 3 reds in 1,915). (2026-12-17b, 12-14, 12-24b, 12-26b)
 - A sample is only as good as the REGION **and the STATE** it comes from: sweep the SUBJECT's own
   box, take a region's MODE not its lightest pixel, and drive the ASK's own day **and its own row
   count** — one row is 54px kinder than two, and the break went green on it. (2026-12-25b, 12-25, 12-23, 12-21b)

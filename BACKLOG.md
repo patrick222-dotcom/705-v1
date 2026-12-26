@@ -28,6 +28,21 @@ and the push P0 it pointed at was fixed the same day.
 
 ## Queue
 
+### P2 (found 2026-12-26b by the blind eval of §99 — PRE-EXISTING, reproduces on the deploy tip)
+- [ ] **A hurried double tap on the undo pill opens an editor she never asked for** (P2 ·
+  non-destructive, but it puts a false sentence in a toast · `harness:drivable`). Two real clicks
+  120ms apart at `.undo-link`'s own centre: the restore slides the row up into the pill's slot, so
+  120ms later that pixel is a `SPAN` inside the restored `.row-item`, §72b's whole-row tap fires,
+  the heading becomes `Edit a shift` and the primary relabels to `Save changes` — and tapping that
+  to get out reports **`✓ Shift updated.` having changed nothing** (field for field identical,
+  `icsUid`/`templateId`/`start` all kept). Measured at both widths by §99's blind eval and
+  **verified against the deploy tip, where the pre-save pill does the same**, so this is §90's
+  shape and not §99's. P2 and not P1 because nothing is lost and the mode is visible; it is on the
+  list because it is the one control in the app that exists to repair a mistake, and the toast
+  tells her something happened when nothing did. **The dose is almost certainly §98's**, which
+  already shields the box a tap landed on for 250ms after the view moves — asked here about a row
+  that arrives rather than a view that scrolls — so price that before inventing anything.
+
 ### P2 (found 2026-12-25 by the blind eval of §96 — CAUSED by that build, in the blind-tap direction)
 - [x] **RESOLVED 2026-12-25b by §97 — on a weekend day the clipped HOURS chip's phantom centre
   resolved to the weekend offer instead of to the primary button** (was P2 · a figure moved, but

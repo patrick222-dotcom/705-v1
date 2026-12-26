@@ -19881,9 +19881,15 @@ const run = async () => {
 
     /* ---- the two rows that need their own device state ----------------------------------- */
     {
-      /* I — TWO rows removed from the SAME index in one save come back in the order she had them.
-         N=1 forces the outcome of any ordering claim, so this is the only place it can surface --
-         §90's measured transposition (`[9002, 9001]`), re-asked on the path that survives a save. */
+      /* I — TWO rows removed from the SAME index in one save come back in the order she had them,
+         AND the result does not depend on which pill she taps first. N=1 forces the outcome of any
+         ordering claim, so this is the only place it can surface. It is §90's measured
+         transposition (`[9002, 9001]`) re-asked on the path that survives a save -- and the
+         per-pill fix is what made it live here: entry `at` is relative to a shrinking list, so
+         splicing two of them at their own `at` gives `[9902, 9901]` when she taps TOP-first, which
+         is the obvious order and the one her eye starts at. Driven BOTH ways round, because a row
+         that only drives the lucky order proves nothing; break 15 is the rank derivation dropped
+         back to `at` and reds this alone. */
       const s = await boot99(390, 664, ROWS99(), false);
       let step = s.ok && await openDay99(s.pg, KEY99);
       for (const _ of [0, 1]) {
@@ -19895,13 +19901,32 @@ const run = async () => {
       const emptied = !!b1 && !b1.shifts[KEY99];
       step = step && await openDay99(s.pg, KEY99);
       const r = step ? await read99(s.pg) : null;
-      step = step && await tap99(s.pg, '.sheet-scroll .undo-link');
+      /* TOP pill first -- the obvious order, and the one that transposes without the rank. */
+      const nth = (pg, i) => pg.evaluate((k) => { const p = document.querySelector('.sheet-scroll');
+        const ps = [...p.querySelectorAll('.undo-row .undo-link')];
+        if (ps.length <= k) return false; ps[k].click(); return true; }, i);
+      step = step && await nth(s.pg, 0);
+      if (step) await s.pg.waitForTimeout(250);
+      step = step && await nth(s.pg, 0);
       const b2 = step ? await blob99(s.pg) : null;
       const ids = b2 ? (b2.shifts[KEY99] || []).map((x) => x.id) : [];
-      ok('99 undo-after-save: I — two rows removed in one save come back in HER order',
-        emptied && !!r && r.undos === 2 && ids.join(',') === '9901,9902',
-        `emptied ${emptied} · ${r ? r.undos : 'no'} line(s) · back ${JSON.stringify(ids)}`);
       await s.cx.close();
+      /* And BOTTOM pill first, on its own device, which must land on the identical list. */
+      const s2 = await boot99(390, 664, ROWS99(), false);
+      let st2 = s2.ok && await openDay99(s2.pg, KEY99);
+      for (const _ of [0, 1]) { st2 = st2 && await removeTop99(s2.pg); if (st2) await s2.pg.waitForTimeout(220); }
+      st2 = st2 && await tap99(s2.pg, '.sheet-foot .btn-primary');
+      if (st2) await blob99(s2.pg);
+      st2 = st2 && await openDay99(s2.pg, KEY99);
+      st2 = st2 && await nth(s2.pg, 1);
+      if (st2) await s2.pg.waitForTimeout(250);
+      st2 = st2 && await nth(s2.pg, 0);
+      const b3 = st2 ? await blob99(s2.pg) : null;
+      const ids2 = b3 ? (b3.shifts[KEY99] || []).map((x) => x.id) : [];
+      ok('99 undo-after-save: I — two rows come back in HER order, whichever pill she taps first',
+        emptied && !!r && r.undos === 2 && ids.join(',') === '9901,9902' && ids2.join(',') === '9901,9902',
+        `emptied ${emptied} · ${r ? r.undos : 'no'} line(s) · top-first ${JSON.stringify(ids)} · bottom-first ${JSON.stringify(ids2)}`);
+      await s2.cx.close();
     }
     {
       /* J — CONTROL: the buffer names ONE day. A build that offers the row back on whatever day
@@ -19959,6 +19984,70 @@ const run = async () => {
       ok('99 undo-after-save: L — no way back with the sheet shut, exactly one once it is open',
         !!shut && shut.length === 0 && !!open && open.length === 1 && /undo/i.test(open[0]),
         `shut ${JSON.stringify(shut)} · open ${JSON.stringify(open)}`);
+      await s.cx.close();
+    }
+    {
+      /* M — the offer is PER DAY. The first build kept one slot, so tidying a second day silently
+         cancelled the first day's way back while its toast had already promised one -- and a
+         per-diem edits two days in a sitting, which is exactly how §99's blind eval found it (it
+         scored the build 8 against a predicted 7 and spent its one wish here). Two days, a
+         remove+save on each, then the FIRST day is reopened: its line must still be there and its
+         pill must still work. Break 13 is the single slot restored and reds this alone. */
+      const s = await boot99(390, 664, ROWS99(), true);
+      let step = s.ok && await openDay99(s.pg, KEY99);
+      step = step && await removeTop99(s.pg);
+      if (step) await s.pg.waitForTimeout(220);
+      step = step && await tap99(s.pg, '.sheet-foot .btn-primary');
+      if (step) await blob99(s.pg);
+      /* The SECOND day, removed and saved after it -- the tidy that used to cancel the first. */
+      step = step && await openDay99(s.pg, OTHER99);
+      step = step && await removeTop99(s.pg);
+      if (step) await s.pg.waitForTimeout(220);
+      step = step && await tap99(s.pg, '.sheet-foot .btn-primary');
+      if (step) await blob99(s.pg);
+      step = step && await openDay99(s.pg, KEY99);
+      const r = step ? await read99(s.pg) : null;
+      const tapped = step && await tap99(s.pg, '.sheet-scroll .undo-link');
+      const b = tapped ? await blob99(s.pg) : null;
+      const ids = b ? (b.shifts[KEY99] || []).map((x) => x.id) : [];
+      ok('99 undo-after-save: M — a second day tidied does not cancel the first day\'s way back',
+        !!r && r.undos === 1 && /Night ×12h removed/.test(r.undoText[0] || '')
+        && ids.join(',') === '9901,9902'
+        && !!b && b.icsIgnored && b.icsIgnored['feed-99@nursegrid'] === undefined,
+        `${r ? r.undos : 'no'} line(s) on day 1 · back ${JSON.stringify(ids)} · ignored ${JSON.stringify(b && b.icsIgnored)}`);
+      await s.cx.close();
+    }
+    {
+      /* N — a pill restores the row it NAMES, not the batch. Each line carries one shift's time,
+         type and hours in its own sentence and its own aria-label, so a pill that brings back both
+         is a control whose label disagrees with what it does -- and she cannot recover only the one
+         she regrets without deleting the other again, which restarts the whole dance. §99's blind
+         eval tapped the SECOND of two pills and watched both rows come back. Three rows seeded, two
+         removed, so there is a survivor to prove the restore is partial rather than total, and the
+         SECOND pill is the one tapped because the first is the one a batch-restore would get right
+         by accident. Break 14 is the batch restore and reds this alone. */
+      const s = await boot99(390, 664, [...ROWS99(),
+        { id: 9904, shiftType: 'base', hours: 4, bonusType: 'none', customBonus: 0, isOvertime: false }], false);
+      let step = s.ok && await openDay99(s.pg, KEY99);
+      for (const _ of [0, 1]) { step = step && await removeTop99(s.pg); if (step) await s.pg.waitForTimeout(220); }
+      step = step && await tap99(s.pg, '.sheet-foot .btn-primary');
+      if (step) await blob99(s.pg);
+      step = step && await openDay99(s.pg, KEY99);
+      const r1 = step ? await read99(s.pg) : null;
+      /* The second line's own pill, by position in the region rather than by selector order. */
+      const tapped = step && await s.pg.evaluate(() => { const p = document.querySelector('.sheet-scroll');
+        const ps = [...p.querySelectorAll('.undo-row .undo-link')];
+        if (ps.length < 2) return false; ps[1].click(); return true; });
+      const b = tapped ? await blob99(s.pg) : null;
+      const r2 = tapped ? await read99(s.pg) : null;
+      const ids = b ? (b.shifts[KEY99] || []).map((x) => x.id) : [];
+      /* 9902 is the one its pill names; 9901 stays removed AND stays suppressed, or the feed
+         re-proposes a shift she has not asked back. */
+      ok('99 undo-after-save: N — a pill restores the row it NAMES, and leaves the other removed',
+        !!r1 && r1.undos === 2 && ids.join(',') === '9902,9904' && !!r2 && r2.undos === 1
+        && /Night ×12h removed/.test(r2.undoText[0] || '')
+        && !!b && b.icsIgnored && b.icsIgnored['feed-99@nursegrid'] === true,
+        `${r1 ? r1.undos : 'no'} line(s) -> ${r2 ? r2.undos : 'no'} · rows ${JSON.stringify(ids)} · ignored ${JSON.stringify(b && b.icsIgnored)}`);
       await s.cx.close();
     }
     }

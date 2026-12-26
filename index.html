@@ -1165,6 +1165,11 @@ const HYDRATE_RETRY_MIN_MS = 5*1000;
 /* ---------- model ---------- */
 const STORE_KEY = 'nursingWagePlannerData';
 const MAX_BLOB_BYTES = 512 * 1024;  // cap the per-user cloud blob (free-tier safety; real data is a few KB)
+/* How many days keep a committed removal's way back at once (in memory only; see `saveDayShifts`).
+   Three, because a per-diem tidying her week touches a handful of days in one sitting and the cost
+   of each is one shift object -- but it is bounded rather than open, since nothing prunes it on a
+   session that never reloads. */
+const UNDO_DAYS = 3;
 /* Size of a blob as Postgres will see it (UTF-8 bytes), not JS string length (UTF-16 units). Every
    path that writes user_data measures with this so the cap means one thing (council 2026-09-13,
    security-05: the check lived at one of three save sites, and flush/retry bypassed it). */
@@ -4241,9 +4246,13 @@ function App(){
   const [dayEvents,setDayEvents] = useState({});   // 'YYYY-MM-DD' -> [{id,kind,hours?}] (PTO/education/appt/off)
   const [notes,setNotes] = useState({});           // 'YYYY-MM-DD' -> short free-text note
   const [icsIgnored,setIcsIgnored] = useState({}); // { icsUid: true } calendar entries dismissed as "not a shift"
-  /* {dateKey, entries:[{shift,at,slot}], uids:[icsUid]} -- the last removal a SAVE committed, or
-     null. Deliberately not persisted; see `saveDayShifts`. */
-  const [undoneSave,setUndoneSave] = useState(null);
+  /* { [dateKey]: {entries:[{shift,at,slot}], uids:[icsUid]} } -- what a SAVE removed from each day
+     and she has not taken back. Keyed BY DAY since 2026-12-26b, because a single slot meant tidying
+     a second day silently cancelled the first day's way back while the toast had promised one; a
+     per-diem edits two days in a sitting, which is exactly how the blind eval found it. Bounded to
+     the `UNDO_DAYS` most recently removed-from days, oldest dropped, so a long session cannot grow
+     it without limit. Deliberately not persisted; see `saveDayShifts`. */
+  const [undoneSave,setUndoneSave] = useState({});
   const [patterns,setPatterns] = useState([]);     // pattern lab: saved rotations [{id,name,anchor,cells}]
 
 
@@ -4431,7 +4440,7 @@ function App(){
     setDayEvents({}); setNotes({}); setIcsIgnored({}); setGoals([]); setPatterns([]); setSetupComplete(false); setEstimateMode('');
     /* The pending removal goes with her data: it names a day and holds a shift object, so leaving
        it across "Clear all data" or a sign-out would offer the previous account's shift back. */
-    setUndoneSave(null);
+    setUndoneSave({});
     setWorkPeriod(P.workPeriod); setOtMethod(P.otMethod);
     setOtPeriodHours(null); setOtPeriodDays(null); setOtPeriodStart(null);
     setMealMins(P.mealBreakMins); setMealMode(P.mealBreakMode);
@@ -5201,8 +5210,25 @@ function App(){
        save is her saying the day is right, and a buffer that outlived it would offer to undo a
        removal she has since confirmed. A save of ANOTHER day leaves it alone, which is what makes
        the carried line in that sheet a claim about that day. */
-    if(removed && removed.length) setUndoneSave({dateKey, entries:removed.map(e=>({...e})), uids:forgot});
-    else setUndoneSave(prev=> (prev && prev.dateKey===dateKey) ? null : prev);
+    setUndoneSave(prev=>{
+      const n = {...prev};
+      /* `order` is the day's own id sequence as SAVED, so a row can be put back by rank rather than
+         by an index that was recorded against a list which has since changed. That is what makes a
+         single-pill restore order-INDEPENDENT: entry `at` is relative to a shrinking list, so
+         splicing two of them at their own `at` in the order she happens to tap transposes her
+         shifts -- which is the P2 §90 filed against the in-sheet path, imported by the per-pill fix
+         and closed here rather than re-filed. Read off the closure's `shifts[dateKey]`, the list
+         this save is replacing. */
+      if(removed && removed.length) n[dateKey] = {entries:removed.map(e=>({...e})), uids:forgot,
+        order:(shifts[dateKey]||[]).map(x=> x && x.id), at:Date.now()};
+      else delete n[dateKey];
+      const keys = Object.keys(n);
+      if(keys.length > UNDO_DAYS){
+        keys.sort((a,b)=> (n[a].at||0) - (n[b].at||0)).slice(0, keys.length - UNDO_DAYS)
+          .forEach(k=>{ delete n[k]; });
+      }
+      return n;
+    });
     setShifts(prev=>{ const n={...prev}; if(arr.length) n[dateKey]=arr; else delete n[dateKey]; return n; });
     if(arr.length) track('shift_saved', {n:arr.length}, user?.id);
     setDayEvents(prev=>{
@@ -5237,25 +5263,50 @@ function App(){
      Read off the closure's `shifts[dateKey]` rather than the updater's `prev`, the same choice
      `forgetRemovedIcsUids` records: the list she is looking at is the list the decision is about,
      and the caller needs the answer synchronously. */
-  const undoSavedRemoval = (dateKey)=>{
-    const u = undoneSave;
-    if(!u || u.dateKey!==dateKey || !u.entries.length) return [];
+  const undoSavedRemoval = (dateKey, id)=>{
+    const u = undoneSave[dateKey];
+    if(!u || !u.entries.length) return [];
+    /* Exactly the row the pill NAMES, since 2026-12-26b. Each line carries one shift's time, type
+       and hours in its own sentence and its own aria-label, so a pill that restores the batch is a
+       control whose label disagrees with what it does -- and she cannot get back only the one she
+       regrets without deleting the other again. Found by the blind eval, which tapped the SECOND
+       of two pills and watched both rows come back. `id == null` restores the lot, which nothing
+       calls today and is kept only so a future caller cannot silently restore the wrong one. */
+    const want = id==null ? u.entries : u.entries.filter(e=> e && e.shift && e.shift.id===id);
+    if(!want.length) return [];
     const cur = [...(shifts[dateKey]||[])];
     const haveId = new Set(cur.map(s=> s && s.id));
     const haveUid = new Set(cur.map(s=> s && s.icsUid).filter(Boolean));
     const back = [];
-    u.entries.forEach(e=>{
+    /* Rank in the day as it was SAVED. A row she has added since is not in it and ranks last, so
+       a restored row never jumps over one she typed after the removal. */
+    const order = u.order || [];
+    const rankOf = (x)=>{ const i = order.indexOf(x && x.id); return i<0 ? Infinity : i; };
+    want.forEach(e=>{
       const sh = e && e.shift;
       if(!sh || haveId.has(sh.id)) return;
       if(sh.icsUid && haveUid.has(sh.icsUid)) return;
-      cur.splice(Math.min(e.at, cur.length), 0, sh);
+      /* Behind every row that was ahead of it on the saved day, and ahead of the rest -- so the
+         result is the same whichever pill she taps first. Falls back to the recorded index for a
+         record with no `order`, which nothing writes today. */
+      const r = rankOf(sh);
+      const pos = r===Infinity ? Math.min(e.at, cur.length) : cur.filter(x=> rankOf(x) < r).length;
+      cur.splice(Math.min(pos, cur.length), 0, sh);
       haveId.add(sh.id); if(sh.icsUid) haveUid.add(sh.icsUid);
       back.push(sh);
     });
-    setUndoneSave(null);
+    /* This day's remaining entries, and this day's alone: another day's way back is not this tap's
+       business. The record goes when its last entry does. */
+    const rest = u.entries.filter(e=> !back.some(sh=> sh.id===(e.shift && e.shift.id)));
+    setUndoneSave(prev=>{ const n={...prev};
+      if(rest.length) n[dateKey] = {...u, entries:rest}; else delete n[dateKey];
+      return n; });
     if(!back.length) return [];
     setShifts(prev=>{ const n={...prev}; n[dateKey]=cur; return n; });
-    if(u.uids.length) setIcsIgnored(prev=>{ const n={...prev}; u.uids.forEach(x=>{ delete n[x]; }); return n; });
+    /* Only the uids of the rows that actually came back -- the other pill's shift is still removed,
+       so its uid must stay suppressed or the feed re-proposes a shift she has not asked back. */
+    const give = back.map(sh=> sh.icsUid).filter(x=> x && u.uids.indexOf(x)>=0);
+    if(give.length) setIcsIgnored(prev=>{ const n={...prev}; give.forEach(x=>{ delete n[x]; }); return n; });
     track('shift_remove_undone', {saved:true}, user?.id);
     return back;
   };
@@ -6451,8 +6502,8 @@ function App(){
           existing={shifts[sheetDate]||[]} existingEvents={dayEvents[sheetDate]||[]} existingNote={notes[sheetDate]||''}
           baseRate={rateOnDate(sheetDate)} keepRatio={keepRatio}
           templates={templates} goals={goals} onSaveTemplate={saveTemplate} onDeleteTemplate={deleteTemplate} userId={user?.id}
-          carriedRemovals={(undoneSave && undoneSave.dateKey===sheetDate) ? undoneSave.entries : null}
-          onUndoCarried={()=>undoSavedRemoval(sheetDate)}
+          carriedRemovals={(undoneSave[sheetDate] || {}).entries || null}
+          onUndoCarried={(id)=>undoSavedRemoval(sheetDate, id)}
           onClose={()=>setSheetDate(null)} onSave={(arr,events,note,removed)=>{ saveDayShifts(sheetDate,arr,events,note,removed); setSheetDate(null); }} />}
 
       {showBreakdown &&
@@ -7406,9 +7457,9 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
   /* The restore is already persisted by the time this runs, so the row is spliced into `list` at
      the index it sat at WITHOUT setting `dirty`: there is nothing left for a save to do, and a
      sheet that believes it is dirty starts writing on dismiss. */
-  const undoCarried = ()=>{
-    const back = (onUndoCarried ? onUndoCarried() : []) || [];
-    setCarried([]);
+  const undoCarried = (id)=>{
+    const back = (onUndoCarried ? onUndoCarried(id) : []) || [];
+    setCarried(prev=> prev.filter(e=> !back.some(sh=> sh.id===(e.shift && e.shift.id))));
     if(!back.length) return;
     const byId = new Map(carried.map(e=>[e.shift && e.shift.id, e]));
     setList(prev=>{ const n=[...prev];
@@ -8139,7 +8190,7 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
                   style={it.u.slot ? {minHeight:Math.max(40, it.u.slot - 14)} : undefined}>
                   <span className="undo-t">{(fmtTime12(it.u.shift.start) ? fmtTime12(it.u.shift.start)+' · ' : '')
                     +(differentials[it.u.shift.shiftType]?.name||it.u.shift.shiftType)+' ×'+it.u.shift.hours+'h'} removed</span>
-                  <button className="undo-link" onClick={e=>{ e.stopPropagation(); if(it.carried) undoCarried(); else undoRemove(it.u.shift.id); }}
+                  <button className="undo-link" onClick={e=>{ e.stopPropagation(); if(it.carried) undoCarried(it.u.shift.id); else undoRemove(it.u.shift.id); }}
                     aria-label={'Undo removing '+(differentials[it.u.shift.shiftType]?.name||it.u.shift.shiftType)+' ×'+it.u.shift.hours+'h shift'}>Undo</button>
                 </div>
               ));
