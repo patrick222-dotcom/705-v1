@@ -28,6 +28,32 @@ and the push P0 it pointed at was fixed the same day.
 
 ## Queue
 
+### P2 (found 2026-12-27 by the blind eval of §100 — PRE-EXISTING, all of it §99's own recorded costs, each now carrying a FIGURE)
+- [ ] **On an emptied day the reopened sheet's primary button writes a shift she never worked, and
+  misprices the day by $287** (P2 · wage-adjacent, so NOT a nightly · `harness:drivable`). Measured
+  at both widths: remove `7:00 AM · Day (regular) ×8h` (cell `2 ☀ ~$386`), save, tap the day — the
+  undo line names the removed row and the primary reads **`Add shift`** — one tap gives
+  `✓ Shift added.` and the cell reads **`2 ☾ ~$673`**, **+$287 take-home / +$368 gross on a day she
+  was clearing**, with the blob holding a new id, `shiftType:"night"`, `hours:12` and **`start`
+  gone**, and the undo destroyed. §99's comment already names this juxtaposition and leaves it,
+  because `commitDraft`'s sibling clause is the 2026-10-15 phantom-hours fix; what is new is the
+  figure. The money card does say `This shift adds +$864 gross` above the button, which reads as a
+  promise rather than a warning.
+- [ ] **The reopened sheet's primary button silently destroys the undo** (P2 · recoverable only by
+  re-typing · `harness:drivable`). The `Undo` pill is `{18,162.1,57,44}` = 2,506px²; the primary is
+  `{22,607,346,49}` = **16,954px² — 6.8× the area, 400.9px lower, at the bottom where a one-handed
+  thumb sits, and the exact pixel that read `Save changes` when she committed the removal 4s
+  earlier**. One tap closes the sheet with `toast: NULL`, and the day then reads `undo=[] pills=0`
+  with the blob still a shift short. This is §99's "a save is her saying the day is right" rule,
+  which that build records as costing her the way back *with nothing on screen saying so*.
+- [ ] **The undo buffer holds three days and the sentence promises it for all of them** (P2 ·
+  `harness:drivable`). Driven at the boundary: remove+save on Dec 2, then 4, then 9 — day 2's undo
+  survives all three — then 11, and day 2 reads `undo=[] pills=0` with the blob still short. A
+  per-diem tidying a week of synced shifts in one sitting hits `UNDO_DAYS` (3), which §99 chose
+  deliberately so nothing grows unbounded on a session that never reloads; what is missing is that
+  the toast says nothing about it. Same shape for a reload, which drops the buffer by design
+  (hard line 4: a recovery that survives a reload is a second copy of her shifts).
+
 ### P2 (found 2026-12-26b by the blind eval of §99 — PRE-EXISTING, reproduces on the deploy tip)
 - [ ] **A hurried double tap on the undo pill opens an editor she never asked for** (P2 ·
   non-destructive, but it puts a false sentence in a toast · `harness:drivable`). Two real clicks

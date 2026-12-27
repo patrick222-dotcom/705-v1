@@ -266,12 +266,19 @@ both say what they mean at the call site, and both are claimed by no row. **Row 
 weakness and is named rather than left for the eval**: no single-clause edit here reds it alone,
 because nothing in this band touches the cell, so it is anti-vacuity for row A — 0% covered is worth
 nothing unless the cell under that 0% is drawn, hers at its own centre, and still opens the day.
-**What this does NOT cover is stated rather than hidden**: when the named cell is not on screen at all
-there is nothing to clear and the position is unchanged, so the sentence is unfollowable until she
-scrolls. Not reachable by a finger through the calendar — she must scroll the grid into view to tap a
-day, and the scroll survives the sheet (**498/498 at 390, 596/596 at 320**, measured) — and closing it
-would mean scrolling the page under a finger that has just left the primary button, which is §98's
-measured hazard one surface over. Filed, not dosed; read "1,915" until §99 gave a removal she CONFIRMED a way back 2026-12-26b -- §90 put `Undo` in the slot the row left
+**What this does NOT cover was stated rather than hidden, and the blind eval CORRECTED the second half
+of it the same night**: when the named cell is not on screen at all there is nothing to clear and the
+position is unchanged, so the sentence is unfollowable until she scrolls. That is unreachable through
+the **calendar**, which is all the first draft measured — she must scroll the grid into view to tap a
+day, and the scroll survives the sheet (**498/498 at 390, 596/596 at 320**). It is reachable through
+the **other door**: `+ Log a shift` opens TODAY's sheet from scrollTop 0, and the eval drove it end to
+end — remove, save, and today's cell sits at **y1003.4 at 390, 339px below the fold** (`elementFromPoint`
+returning `DIV.card`) and **y1042 at 320, 474px below**, needing 671px and 758px of scrolling. The
+recovery survives; *"right there to tap"* does not. **A probe here tried that door, read
+`elementFromPoint` at the FAB's own centre as `DIV`, concluded it could not be opened and moved on** —
+which is how the over-claim got written, and the lesson is that a door one probe failed to open is not
+a door a finger cannot. Still not dosed, because closing it means scrolling the page under a finger
+that has just left the primary button (§98's measured hazard one surface over). Filed; read "1,915" until §99 gave a removal she CONFIRMED a way back 2026-12-26b -- §90 put `Undo` in the slot the row left
 and §91 made the X and the scrim restore it, which between them cover every way of LEAVING the
 sheet except the one that means "yes". Measured at both widths before anything was written, on a
 day holding one synced `7:00 PM · Night ×12h` beside a hand-typed row: remove the synced row, tap

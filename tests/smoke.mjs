@@ -20097,13 +20097,20 @@ const run = async () => {
      can never step aside for a day it did not send her to. Row D is the control: a global nudge
      passes row A and moves every toast in the app.
 
-     What this does NOT cover is stated rather than left for the eval: when the named cell is not
-     on screen AT ALL there is nothing to clear and the position is unchanged, so the sentence is
-     unfollowable until she scrolls. That state is not reachable by a finger through the calendar
-     (she must scroll the grid into view to tap a day, and the scroll survives the sheet -- measured
-     identical before and after, 498/498 at 390 and 596/596 at 320), and closing it would mean
-     scrolling the page under a finger that has just left the primary button, which is section 98's
-     measured hazard arriving one surface over. Filed, not dosed.
+     What this does NOT cover is stated rather than left for the eval -- and the eval CORRECTED the
+     second half of it, which is the part worth keeping. When the named cell is not on screen AT ALL
+     there is nothing to clear and the position is unchanged, so the sentence is unfollowable until
+     she scrolls. That is unreachable through the CALENDAR, which is all the first draft measured:
+     she must scroll the grid into view to tap a day, and the scroll survives the sheet (498/498 at
+     390, 596/596 at 320). It is reachable through the OTHER door. `+ Log a shift` opens TODAY's
+     sheet from scrollTop 0, and the eval drove it end to end: remove, save, and today's cell sits
+     at y1003.4 at 390 -- 339px below the fold, `elementFromPoint` returning `DIV.card` -- and
+     y1042 at 320, 474px below, needing 671px and 758px of scrolling. The recovery survives; "right
+     there to tap" does not. A probe here tried that door and read `elementFromPoint` at the FAB's
+     own centre as `DIV`, concluded it could not be opened, and moved on -- which is how the
+     over-claim got written: a door that one probe failed to open is not a door a finger cannot.
+     Still not dosed, because closing it means scrolling the page under a finger that has just left
+     the primary button, which is section 98's measured hazard one surface over. Filed.
 
      Display only (Invariant 3): one CSS custom property, one layout effect that assigns a pixel
      offset, no expression moved, nothing re-priced, and the extracted core byte-identical.

@@ -4108,6 +4108,15 @@ function Toaster(){
     if(!el || !items.length){ if(lift!==0) setLift(0); return; }
     const vh = window.innerHeight || 0;
     const br = el.getBoundingClientRect();
+    /* What this does NOT reach, CORRECTED by this build's own blind eval: when the named cell is
+       not on screen at all there is nothing to clear and the position is unchanged, so the sentence
+       is unfollowable until she scrolls. The first version of this note called that state
+       unreachable by a finger, which is true only of the calendar door -- `+ Log a shift` opens
+       TODAY's sheet from scrollTop 0, and the eval drove it: remove, save, and today's cell is at
+       y1003.4 at 390 (339px below the fold) and y1042 at 320 (474px below), needing 671/758px of
+       scrolling. The recovery still works there; "right there to tap" does not. Not dosed here,
+       because closing it means scrolling the page under a finger that has just left the primary
+       button -- section 98's measured hazard one surface over. Filed in docs/nightly/ideas.md. */
     /* The RESTING offset off the viewport bottom, captured the first time this runs -- which is
        always before any lift, since `lift` starts at 0 -- and then HELD. Re-reading it would read
        the LIFTED box, conclude the cell is already clear, ask for nothing, and oscillate; height
