@@ -214,8 +214,8 @@ never looks at `rule.days`, and the Breakdown's label is the hard-coded string `
 they are dead data, not because the suite is blind**, so the mutations are on the literals the
 engine really reads (all four caught) and anyone who "fixes" the 8/80 threshold in the obvious
 place changes nothing. Five deliberate breaks, measured in both directions |
-| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1958 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
-§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93, §94, §95, §96, §97, §98, §99, §100 and §101 (read "1,930" until §101 told YEAR view what it is showing
+| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1959 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
+§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93, §94, §95, §96, §97, §98, §99, §100 and §101 (read "1,958" until §101 told YEAR view what it is showing
 2026-12-27b — the one calendar surface the loop had never touched, and the one that paints nothing it
 explains. Measured at both widths before anything was written, on a year holding three example shifts in
 one month, six examples beside two of her own in another and two of hers alone in a third:
@@ -244,8 +244,8 @@ no `$`, no `hrs` and no decimal, **scoped to the clause's own box rather than to
 row legitimately carries both (§97 row H's lesson). **It costs NEGATIVE height on the one screen it
 changes**, measured rather than claimed: docH **2245 → 2165** at 390 and **2384 → 2303** at 320, because
 three legends about marks this view does not paint cost more than the two named rows gained (9px each at
-390, 16px at 320 — one wrapped line, which is row M's bound). Twenty-eight assertions across two widths
-plus a pure-function half, **fifteen measured breaks**, every one of the fifteen rows covered, five of
+390, 16px at 320 — one wrapped line, which is row M's bound). Twenty-nine assertions across two widths
+plus a pure-function half, **seventeen measured breaks**, every one of the sixteen rows covered, five of
 them CONTROLS — C (a month with shifts and no examples says nothing about examples), D (an empty month
 is untouched), J (month view keeps all three legends, faded-marks line included), K's month half, and N
 (the row still opens that month). The derivation is driven against `monthShiftLabel` **directly** and the
@@ -2898,7 +2898,7 @@ measured breaks, and case 30 runs the regex it replaced and requires it to come 
 "simplify this back to a grep" fails there rather than silently dropping eight event names),
 `node tests/core.test.mjs` (207, the extracted core, no browser — 24 of those are a mutation
 band that re-runs the suite against a one-line break of the core and requires it to be caught, so
-since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1958,
+since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1959,
 iPhone 13 — §58 is its own roll-call: 100 declared sections, and a section that never ran or
 asserted nothing fails the suite; since 2026-12-01 it also holds the **condition guard**, so an
 assertion whose condition is not a boolean — above all an un-awaited Promise, which is truthy and
