@@ -214,8 +214,64 @@ never looks at `rule.days`, and the Breakdown's label is the hard-coded string `
 they are dead data, not because the suite is blind**, so the mutations are on the literals the
 engine really reads (all four caught) and anyone who "fixes" the 8/80 threshold in the obvious
 place changes nothing. Five deliberate breaks, measured in both directions |
-| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1917 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
-§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93, §94, §95, §96, §97, §98 and §99 (read "1,915" until §99 gave a removal she CONFIRMED a way back 2026-12-26b -- §90 put `Undo` in the slot the row left
+| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1930 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
+§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93, §94, §95, §96, §97, §98, §99 and §100 (read "1,917" until §100 made the acknowledgement step OFF the day it sends her to
+2026-12-27 — §99 named the route in the toast (`Shift removed. Tap the day again to undo.`) because
+`.toast` is `pointer-events:none` since §88 and cannot carry a control, and its own blind eval then
+measured what that sentence does to the surface it names: the toaster is `position:fixed` at
+`bottom:22px`, so it lands on the calendar grid and the day it says to tap is one of the cells under
+it. **The first probe got the STATE wrong and it looked exactly like a clean sweep** — a programmatic
+`.click()` on a cell scrolls nothing, so the grid is below the fold and **10 of 10 driven cells read
+`pct 0` with `elementFromPoint` returning `null`**, i.e. 0% of a cell that is not on screen at all. A
+finger has to scroll the grid into view to tap a day, and `scrollIntoView` with `block:'nearest'` —
+what a browser does when the tap is already near the bottom edge — puts the cell at viewport
+**y617.1 at 390** (the eval's own figure, byte-identical) and **y531.3 at 320**, where the toast sat
+at y598-642 / y484-546 and hid **24.9 of the cell's 46.3px (53.7%)** and **15.7 of 36.3 (43.2%)** for
+the 3.6s it lives, having just told her to tap it. **COSMETIC and not a hazard, measured rather than
+assumed**: `pointer-events:none` holds, so the centre returns `DIV.d` / `DIV.dots` and the tap goes
+through — what is lost is sight of the target, not the target, which is why the dose is the toaster's
+position and never its `pointer-events` (that declaration is §89 rows Q and R, and buying anything
+with it restores the measured defect where a toast swallowed a tap aimed at `Save day`).
+**DERIVED from the two boxes when it runs, never a constant** (the 12-24b rule): the toaster's height
+changes with the sentence — 44px at 390, **62px at 320 where it wraps** — and a cell is 46.3 or
+36.3px, so any tuned number is right at one width and wrong at the other; row E is what makes that a
+claim, because a constant passes A, B, C and F. After: the toast sits at **y565-609 (lift 33px)** and
+**y461-523 (lift 23px)**, the named cell is **0% covered at both**, and the total cells under the
+toast went **14 → 7** in the 12-23 state, because the lifted band falls inside one grid row instead of
+straddling two — so the lift covers FEWER days rather than trading one row for another.
+**Bounded BY CONSTRUCTION, which is why it can never reach the top bar** (the avatar rule): the band
+only intersects a cell while `cr.top` is inside it, so the most it can ask for is the resting offset
+plus the toaster's height plus one cell plus the gap — **120px at 390 and 128px at 320**. The clamp at
+40% of the viewport is defence in depth and is claimed by no row.
+**SCOPED off the SAME `back` binding that decides whether the clause is printed at all** (§85's
+one-binding-two-readers rule), so the toast can never step aside for a day it did not send her to,
+nor send her to a day it is painting over; break 7 is the plausible tidy — lift off whatever cell is
+under it, for every toast — and reds **both** controls, moving `Shift added.` by 87px at 390.
+**One break was a finding about the FIRST BUILD rather than about the app, and it is the sharpest
+row here.** That build derived the resting band by adding `lift` back to the measured box, which
+silently assumed the CSS had applied it — so break 2, dropping the custom property, sent the effect
+into an update loop that took the whole React tree down: **8 rows red reading `never reached that
+state`, and NO `pageerror`**, so the band's own no-page-errors row stayed **green while the app was
+dead**. An infinite update loop is invisible to this suite except as a missing node, which is worth
+knowing beyond this section. The resting offset is captured once, before any lift, and held; the band
+is rebuilt from it and from `height`, the only part of the box a lift does not move. That break now
+reds row A **honestly** (`lift 0px, covered 55.3%`), from the other end than the revert does.
+**Nine measured breaks**, every row covered, two of them CONTROLS and one a FLOOR — break 9 hides the
+toast rather than moving it and reds the FLOOR while **row A stays green**, which is the whole reason
+the FLOOR is here (§87 break 5's vacuity door). **TWO breaks failed ZERO rows and both are findings
+about my own comment** (the 12-10b rule): the on-screen guard is terminated by the intersection test
+(a cell below the viewport fails `restTop < cr.bottom`, one above fails `restBottom > cr.top`) and the
+horizontal test only bites on a screen wider than the toaster's 400px cap — both are defence in depth,
+both say what they mean at the call site, and both are claimed by no row. **Row C is the one honest
+weakness and is named rather than left for the eval**: no single-clause edit here reds it alone,
+because nothing in this band touches the cell, so it is anti-vacuity for row A — 0% covered is worth
+nothing unless the cell under that 0% is drawn, hers at its own centre, and still opens the day.
+**What this does NOT cover is stated rather than hidden**: when the named cell is not on screen at all
+there is nothing to clear and the position is unchanged, so the sentence is unfollowable until she
+scrolls. Not reachable by a finger through the calendar — she must scroll the grid into view to tap a
+day, and the scroll survives the sheet (**498/498 at 390, 596/596 at 320**, measured) — and closing it
+would mean scrolling the page under a finger that has just left the primary button, which is §98's
+measured hazard one surface over. Filed, not dosed; read "1,915" until §99 gave a removal she CONFIRMED a way back 2026-12-26b -- §90 put `Undo` in the slot the row left
 and §91 made the X and the scrim restore it, which between them cover every way of LEAVING the
 sheet except the one that means "yes". Measured at both widths before anything was written, on a
 day holding one synced `7:00 PM · Night ×12h` beside a hand-typed row: remove the synced row, tap
