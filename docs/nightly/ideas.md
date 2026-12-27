@@ -265,6 +265,19 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   re-displaying an existing number rather than a new computation, which may make it the cheapest
   item in that session rather than the dearest.
 
+- [ ] **The sentence names a day that is a third of a screen below the fold when she came through
+  "+ Log a shift"** — per-diem-priya · the FAB opens TODAY's sheet from scrollTop 0, so after a
+  remove + save the toast says *"Tap the day again to undo"* and today's cell is at **y1003.4 at 390
+  (339px below the fold, `elementFromPoint` → `DIV.card`)** and **y1042 at 320 (474px below)**,
+  needing **671px / 758px** of scrolling — the recovery survives, "right there to tap" does not ·
+  V2/C5/E2 = 5 · added 2026-12-27 (blind eval of §100, measured end to end). §100 closed the
+  calendar door (0% overlap in 7 placements × 2 widths) and deliberately left this one, and the
+  reason is still good: the dose is a page scroll under a finger that has just left the primary
+  button, which is §98's measured hazard one surface over. Note before building: the honest variants
+  are a scroll that is SAFE (nothing live lands where her finger just was — §98's shield is in the
+  sheet, not the page) or a sentence that does not promise a tap it cannot place. Do not reach for
+  a control in the toast: `.toast` is `pointer-events:none` and §89 rows Q and R are what hold that.
+
 ## Shipped / dropped (newest first, max 30 lines)
 - [x] _(2026-12-27 SHIPPED as §100: **the toast that says "tap the day again" covers the day it
   means** -- bet: "It told me to tap the day again, and the day was right there to tap." Ask `none`,
