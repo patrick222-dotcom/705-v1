@@ -543,7 +543,7 @@
   .grab{width:42px;height:5px;border-radius:3px;background:#D8D5CC;margin:0 auto 16px}
   .modal{margin:auto;width:100%;max-width:560px;background:rgba(246,245,241,.88);backdrop-filter:blur(var(--blur)) saturate(1.5);-webkit-backdrop-filter:blur(var(--blur)) saturate(1.5);box-shadow:inset 0 1px 0 var(--glass-hi),0 24px 60px rgba(30,26,20,.18);border-radius:var(--r-lg);max-height:90dvh;overflow-y:auto;padding:24px;animation:up .24s ease}
   /* toast notifications (replace native alert) */
-  .toaster{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));z-index:200;display:flex;flex-direction:column;gap:8px;width:calc(100% - 32px);max-width:400px;pointer-events:none}
+  .toaster{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom) + var(--toast-lift,0px));z-index:200;display:flex;flex-direction:column;gap:8px;width:calc(100% - 32px);max-width:400px;pointer-events:none}
   /* INERT, and that is load-bearing rather than tidy. The toaster is `position:fixed` at
      `bottom:22px`, and since section 79 made the Add-a-shift sheet's footer a real sibling at the
      bottom of the sheet -- and section 82 put the primary button in it -- a toast lands directly
@@ -4057,7 +4057,10 @@ function FeedbackSheet({user, surface, onClose}){
 
 /* ---------- global toast + confirm (module-scoped, avoids prop-drilling) ---------- */
 const _ui = { toastFns:new Set(), confirmFn:null };
-function toast(msg, kind){ _ui.toastFns.forEach(fn=>fn(msg, kind||'info')); }
+/* `opts.clear` is a dateKey the toast's own SENTENCE sends her to, and the toaster lifts off that
+   cell rather than painting over it (section 100). Optional and ignored by every other caller, so
+   nothing else in the app changes position by a pixel. */
+function toast(msg, kind, opts){ _ui.toastFns.forEach(fn=>fn(msg, kind||'info', opts||null)); }
 /* Clipboard write + result toast. execCommand is the fallback for the older iOS Safari versions
    where navigator.clipboard is missing outside a trusted gesture; both paths report through the
    same toast so a silent failure can never look like a success. */
@@ -4079,21 +4082,68 @@ function confirmAsync(msg, opts){
   if(_ui.confirmFn) return _ui.confirmFn(msg, opts||{});
   return Promise.resolve(window.confirm(msg));  // fallback if host isn't mounted
 }
+/* The gap the toaster keeps between itself and a cell its own sentence names. Hoisted so the
+   geometry below reads the same constant the comment quotes. */
+const TOAST_CLEAR_GAP = 8;
 function Toaster(){
   const [items,setItems] = useState([]);
+  const boxRef = useRef(null);
+  const restRef = useRef(null);
+  const [lift,setLift] = useState(0);
   useEffect(()=>{
-    const add=(msg,kind)=>{
+    const add=(msg,kind,opts)=>{
       const id=Date.now()+Math.random();
-      setItems(x=>[...x,{id,msg,kind}]);
+      setItems(x=>[...x,{id,msg,kind,clear:(opts&&opts.clear)||null}]);
       setTimeout(()=>setItems(x=>x.filter(i=>i.id!==id)), 3600);
     };
     _ui.toastFns.add(add);
     return ()=>{ _ui.toastFns.delete(add); };
   },[]);
+  /* DERIVED from the two boxes when it runs, never a constant: the toaster's own height changes
+     with the sentence (44px at 390, 62px at 320 where it wraps) and a cell is 46.3px or 36.3px, so
+     any tuned number would be right at one width and wrong at the other. A build that cannot find
+     the cell, or finds it off screen, keeps exactly today's position -- there is no cell to clear. */
+  useLayoutEffect(()=>{
+    const el = boxRef.current;
+    if(!el || !items.length){ if(lift!==0) setLift(0); return; }
+    const vh = window.innerHeight || 0;
+    const br = el.getBoundingClientRect();
+    /* The RESTING offset off the viewport bottom, captured the first time this runs -- which is
+       always before any lift, since `lift` starts at 0 -- and then HELD. Re-reading it would read
+       the LIFTED box, conclude the cell is already clear, ask for nothing, and oscillate; height
+       is the only part of the box that is lift-independent, so the band is rebuilt from `rest`
+       and `height` rather than from `top`/`bottom`. Deliberately NOT derived from the APPLIED
+       position, so the arithmetic cannot lean on the CSS having honoured the lift -- the first
+       build did, and a measured break that drops the custom property then took the whole React
+       tree down in an update loop instead of reporting an uncovered cell (row F, break 2). */
+    if(restRef.current == null && lift === 0) restRef.current = Math.round(vh - br.bottom);
+    if(restRef.current == null) return;
+    const restBottom = vh - restRef.current, restTop = restBottom - br.height;
+    let need = 0;
+    for(const it of items){
+      if(!it.clear) continue;
+      const c = document.querySelector('.cell[data-date="'+it.clear+'"]');
+      if(!c) continue;
+      const cr = c.getBoundingClientRect();
+      if(!(cr.width > 0 && cr.height > 0)) continue;       // not drawn
+      if(cr.bottom <= 0 || cr.top >= vh) continue;         // not on screen: nothing to clear
+      if(!(restBottom > cr.top && restTop < cr.bottom)) continue;   // not over it
+      if(!(br.right > cr.left && br.left < cr.right)) continue;     // beside it, not on it
+      need = Math.max(need, Math.ceil(restBottom - (cr.top - TOAST_CLEAR_GAP)));
+    }
+    /* Bounded BY CONSTRUCTION, which is why this can never reach the top bar: the band only
+       intersects a cell while `cr.top` is inside it, so the most this can ask for is the resting
+       offset plus the toaster's height plus one cell plus the gap -- 120px at 390 and 128px at 320,
+       measured. The clamp is defence in depth for a layout that breaks that argument, and is
+       deliberately claimed by no assertion. */
+    need = Math.max(0, Math.min(need, Math.round(vh * 0.4)));
+    if(need !== lift) setLift(need);
+  },[items,lift]);
   if(!items.length) return null;
   const icon={success:'✓',error:'⚠️',info:'•'};
   return (
-    <div className="toaster" role="status" aria-live="polite">
+    <div className="toaster" role="status" aria-live="polite" ref={boxRef}
+         style={lift ? {'--toast-lift': lift+'px'} : undefined}>
       {/* No `onClick` on the toast: it is `pointer-events:none` (see the CSS), so a handler there
           could never fire and would read as a control that does nothing. */}
       {items.map(t=>(
@@ -7990,9 +8040,15 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
      made `.toast` `pointer-events:none` after measuring it swallow a tap aimed at the sheet's
      primary button -- so it names the surface that already holds one. `back` is the SAME value
      the save hands up for the buffer, so the sentence cannot promise an undo that was not
-     recorded (one binding, two readers; section 85's rule). */
+     recorded (one binding, two readers; section 85's rule).
+     The route is also what the toaster keeps CLEAR of, since section 100: `back` gates the clause
+     and the `clear` key alike, read from the one binding, so the toast can never step aside for a
+     day it did not send her to -- nor send her to a day it is painting over. Measured on the build
+     before it, at the scroll a tap on a bottom-row day leaves behind: the toast sat at y598-642
+     over a cell at y617.1, hiding 24.9 of its 46.3px (53.7%) at 390 and 15.7 of 36.3 (43.2%) at
+     320, for the 3.6s it lives. */
   const removalToast = (n, back)=> toast((n===1 ? 'Shift removed.' : n+' shifts removed.')
-    + (back ? ' Tap the day again to undo.' : ''),'success');
+    + (back ? ' Tap the day again to undo.' : ''),'success', back ? {clear:dateKey} : null);
   /* `list` with every row she removed and has NOT taken back spliced back where it sat. It is the
      same reconstruction the undo region renders two hundred lines down, so the line she can SEE
      and the list a close actually WRITES cannot disagree about whether a row is still there or

@@ -10,19 +10,6 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Open
 
-- [ ] **The toast that says "tap the day again" covers the day it means** — per-diem-priya · the
-  removal acknowledgement sits at `[16,598,358,44]` and the day cell it names is at
-  `[75.3,618.1,46.3,46.3]`, so it hides **23.9px of a 46.3px cell (52%) at 390** and 14.7 of 36.3
-  (40%) at 320 for the 3.6s it lives · V2/C5/E1 = 10 · added 2026-12-26b (blind eval of §99,
-  measured). **Cosmetic, not a hazard, and that distinction is measured**: `.toast` is
-  `pointer-events:none` since §88, so `elementFromPoint` at the cell's centre returns `DIV.dots` /
-  `DIV.d` and the tap goes straight through — what is lost is sight of the target, not the target.
-  Note before building: the toaster is `position:fixed; bottom:22px` and every toast in the app
-  shares it, so moving it is a global change that §88 rows Q and R already constrain (it must not
-  cover the day sheet's primary button either); the cheap version is this one sentence's own
-  placement, and the honest question is whether the sentence should name a surface it occludes at
-  all.
-
 - [ ] **§97's reorder moved the `Charge` chip off the opening screen, at BOTH widths** —
   veteran-charge-val · measured by the 2026-12-26 canary run, incidentally and not by any canary's
   own assertion: on the Add-a-shift sheet the `Charge` chip sits at **y517-561 against a scrollport
@@ -279,6 +266,20 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   item in that session rather than the dearest.
 
 ## Shipped / dropped (newest first, max 30 lines)
+- [x] _(2026-12-27 SHIPPED as §100: **the toast that says "tap the day again" covers the day it
+  means** -- bet: "It told me to tap the day again, and the day was right there to tap." Ask `none`,
+  per-diem-priya, predicted **7**. The headline needed RE-DRIVING and the first probe got the STATE
+  wrong: a programmatic `.click()` scrolls nothing, so 10 of 10 cells read `pct 0` about a grid below
+  the fold with `elementFromPoint` returning `null` -- a clean sweep that measured nothing. With the
+  gesture a finger makes (`scrollIntoView` then a real `mouse.click`) the eval's figure reproduces
+  byte-identically, cell top **y617.1** at 390, **53.7%** hidden, 43.2% at 320. The item's own note
+  asked whether the sentence should name a surface it occludes, and the answer is that it should name
+  it and step off it: the lift is DERIVED from the two boxes (the toaster is 44px at 390 and 62px at
+  320 where it wraps), gated off the same `back` binding that prints the clause, and bounded by
+  construction to 120/128px so it can never reach the avatar. Named cell 0% at both widths, and total
+  cells under the toast 14 -> 7. Nine breaks; break 2 found that the FIRST build's convergence trick
+  leaned on the CSS having applied the lift and took the React tree down in an update loop with NO
+  `pageerror`, so the no-page-errors row stayed green while the app was dead)_
 - [x] _(2026-12-26b SHIPPED as §99: **the tap she actually uses to remove a shift is still the
   unrecoverable one** — bet: "I deleted the wrong shift and tapped save before I noticed — I opened
   the day again and it was still offering to put it back." Ask `none`, predicted **7**, scored
@@ -287,24 +288,3 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   sheet is remounted per day. Kept out of `undone`, or a dismiss would un-delete. The eval found a
   single-slot buffer and a pill that restored the batch; both fixed the same run, and the second fix
   closed §90's filed tap-order P2 on this path)_
-- [x] _(2026-12-26 SHIPPED as §98: **a double tap on `Edit` re-prices the shift** — bet: "I
-  double-tapped Edit out of habit and nothing jumped — the second tap just didn't count, instead of
-  changing what the shift pays." Ask `val-fix-mistake`, predicted **7**. NOT the eval's literal
-  wish: a delay over the whole sheet also swallows `Cancel edit` (break 4 reds row D alone). The
-  dose shields ONE BOX — the control she tapped, read off the DOM at `pointerdown`, 400ms from
-  edit-open — and costs ZERO by construction, since §96's `editingId == null` gate already stops
-  both doors being controls. Scope was MEASURED: break 8 scopes it to `.sheet-scroll` and reds
-  three rows at 320 only, where the footer §81 grows is the victim. Two breaks failed zero rows,
-  both recorded in the code)_
-- [x] _(2026-12-26 CLOSED: **tapping `Edit` does not scroll the sheet**. Headline shipped as §96,
-  residue as §97, the P2 it filed closed by §97 and the P2 it CREATED closed by §98. What is left
-  is the footer's own height, which is its own pool item with five doses priced — nothing here that
-  entry does not already carry)_
-- [x] _(2026-12-25b DROPPED at V2/C4/E2 = 4, tied weakest, to make room for the §97 eval's 6.7:
-  "the one-tap route out of the import questionnaire exists on card 1 only". Its headline was
-  already measured FALSE on 2026-12-20b -- after a stray `Next` the route is TWO taps, not seven,
-  driven end to end -- so what was left was discoverability of a 44px `‹` whose accessible name is
-  `Back`, which is a smaller ask than the one replacing it and has no second source)_
-- [x] _(2026-12-24 SHIPPED §94 the way back is a real 57x44 target; 2026-12-23b DROPPED the
-  overtime-marking idea at 4 — it sets a field the pay math reads, so it belongs to a wage-core
-  session rather than this pool)_

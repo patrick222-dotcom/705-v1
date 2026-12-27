@@ -158,6 +158,7 @@ const SECTIONS = [
   [97, 'HOURS sits first, so the chips she needs on every shift are drawn'],
   [98, 'for a beat after the view moves, the control she just tapped is inert'],
   [99, 'a removal she confirmed still has a way back'],
+  [100, 'the acknowledgement steps off the day it sends her to'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -20055,6 +20056,306 @@ const run = async () => {
     ok('99 undo-after-save: no page errors across section 99', err99.length === 0, err99[0] || '');
   }
 
+  /* ============================ 100 ============================
+     The acknowledgement steps off the day it sends her to.
+
+     Section 99 gave a CONFIRMED removal a way back and named the route in the toast --
+     `Shift removed. Tap the day again to undo.` -- because `.toast` is `pointer-events:none`
+     since section 88 and therefore cannot carry a control of its own. Its own blind eval then
+     measured what the sentence does to the surface it names: the toaster is `position:fixed` at
+     `bottom:22px`, so the toast lands on the calendar grid, and the day it tells her to tap is
+     one of the cells under it.
+
+     Re-driven here at both widths before anything was written, and the eval's state is what the
+     first probe got WRONG: a programmatic `.click()` on a cell scrolls nothing, so the grid is
+     below the fold and the toast covers 0% of a cell that is not on screen at all -- 10 of 10
+     cells read `pct 0` with `elementFromPoint` returning `null`, which looks exactly like a clean
+     sweep. A finger has to scroll the grid into view to tap a day, and `scrollIntoView` with
+     `block:'nearest'` -- what a browser does when the tap is already near the bottom edge -- puts
+     the cell at viewport y617.1 at 390 and y531.3 at 320, which is where the eval was. There the
+     toast sat at y598-642 and y484-546 and hid 24.9 of the cell's 46.3px (53.7%) and 15.7 of
+     36.3 (43.2%), for the 3.6s it lives, having just told her to tap it.
+
+     COSMETIC and not a hazard, measured rather than assumed: `pointer-events:none` holds, so
+     `elementFromPoint` at the covered cell's centre returns `DIV.d` / `DIV.dots` and the tap goes
+     straight through. What is lost is sight of the target, not the target -- which is why the dose
+     is the toaster's position and never its `pointer-events` (that declaration is section 89 rows
+     Q and R, and buying anything with it would restore the measured defect where a toast swallowed
+     a tap aimed at `Save day`).
+
+     The dose is DERIVED from the two boxes when it runs, never a constant (the 2026-12-24b rule):
+     the toaster's own height changes with the sentence -- 44px at 390, 62px at 320 where it wraps
+     -- and a cell is 46.3px or 36.3px, so any tuned number is right at one width and wrong at the
+     other. Row E is what makes that a claim, because a constant passes rows A, B and C. After:
+     the toast sits at y565-609 (390) and y461-523 (320), the named cell is 0% covered at both,
+     and the total number of grid cells the toast covers went 14 -> 7 in the 12-23 state, because
+     the lifted band falls inside one grid row instead of straddling two. So the lift does not
+     trade one row of days for another; it covers fewer.
+
+     SCOPED to a toast whose own sentence names a day, off the SAME `back` binding that decides
+     whether the clause is printed at all (section 85's one-binding-two-readers rule), so the toast
+     can never step aside for a day it did not send her to. Row D is the control: a global nudge
+     passes row A and moves every toast in the app.
+
+     What this does NOT cover is stated rather than left for the eval: when the named cell is not
+     on screen AT ALL there is nothing to clear and the position is unchanged, so the sentence is
+     unfollowable until she scrolls. That state is not reachable by a finger through the calendar
+     (she must scroll the grid into view to tap a day, and the scroll survives the sheet -- measured
+     identical before and after, 498/498 at 390 and 596/596 at 320), and closing it would mean
+     scrolling the page under a finger that has just left the primary button, which is section 98's
+     measured hazard arriving one surface over. Filed, not dosed.
+
+     Display only (Invariant 3): one CSS custom property, one layout effect that assigns a pixel
+     offset, no expression moved, nothing re-priced, and the extracted core byte-identical.
+
+     Thirteen assertions across two widths and four driven states, NINE measured breaks, every row
+     covered by at least one, two of them CONTROLS and one a FLOOR:
+       1. the `clear` key dropped at the call site (the revert) -- reds A at both widths, 55.3% and
+          42.4%, which is the defect this band is for;
+       2. the CSS custom property dropped, so the lift is computed and never applied -- reds A at
+          both widths too, and HONESTLY (`lift 0px, covered 55.3%`). That is the decoupling paying
+          for itself: the first build derived the resting band by adding `lift` back to the
+          measured box, which silently assumed the CSS had honoured it, and this same break then
+          sent the effect into an update loop that took the whole React tree down -- 8 rows red
+          reading `never reached that state`, and NO `pageerror`, so the band's own no-page-errors
+          row stayed green while the app was dead. An infinite update loop is invisible to this
+          suite except as a missing node, which is worth knowing beyond this section;
+       3. a CONSTANT lift (33px) in place of the derived offset -- reds E ALONE at both widths,
+          which is the row written for exactly that and the reason E is driven at all;
+       4. the on-screen guard dropped -- ZERO rows, and that is a FINDING rather than a gap (the
+          2026-12-10b rule): a cell below the viewport fails `restTop < cr.bottom` and one above it
+          fails `restBottom > cr.top`, so the intersection test already terminates it. The guard is
+          defence in depth, it says what it means at the call site, and it is claimed by no row;
+       5. the resting offset re-read on every pass instead of held -- reds F, with B and C beside
+          it, by oscillating between 33 and 1 until React gives up;
+       6. the horizontal test dropped -- ZERO rows, the same finding as 4: the toaster spans the
+          cell's x at both phone widths, so that clause only bites on a screen wider than its
+          400px cap. Claimed by no row;
+       7. the lift taken off whatever cell is under the toast, for every toast (the plausible wrong
+          build, and the one that reads as a tidy) -- reds BOTH controls at both widths, moving
+          `Shift added.` by 87px at 390;
+       8. the 8px clearance gap removed -- reds A at both widths at 1.2% and 1%, so that constant
+          is load-bearing to within a pixel of the cell's fractional top rather than decorative;
+       9. the toast hidden (`visibility:hidden`) rather than moved -- reds the FLOOR while row A
+          stays GREEN, which is the whole reason the FLOOR is here: "does not cover the cell" is
+          free to satisfy by rendering nothing she can see (§87 break 5's vacuity door).
+     Row C is the one honest weakness and is named rather than left for the eval: no single-clause
+     edit in this band reds it alone, because nothing here touches the cell. It is anti-vacuity for
+     row A -- 0% covered is worth nothing unless the cell under that 0% is drawn, hers at its own
+     centre, and still opens the day -- and break 5 is what reds it. */
+  if (want(100)) {
+    const err100 = [];
+    const ROWS100 = () => [
+      { id: 10001, shiftType: 'night', hours: 12, bonusType: 'none', customBonus: 0,
+        isOvertime: false, start: '19:00', icsUid: 'feed-100@nursegrid', templateId: 't100' },
+      { id: 10002, shiftType: 'base', hours: 8, bonusType: 'none', customBonus: 0, isOvertime: false }];
+    /* Anchored to TODAY in the BROWSER's zone, never pinned and never read off Node (the
+       2026-12-20 lesson): the runner is UTC and the context is New York, so for five hours a night
+       Node's date is already tomorrow in the page. Two days in DIFFERENT calendar rows, because
+       row E's whole claim is that a day the toast never reached keeps the resting position --
+       `>= 7` apart guarantees a different grid row whatever weekday the month starts on. */
+    const DAYS100 = await (async () => {
+      const cx = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York' });
+      const pg = await cx.newPage();
+      await pg.goto(url, { waitUntil: 'domcontentloaded' });
+      const out = await pg.evaluate(() => {
+        const f = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York',
+          year: 'numeric', month: '2-digit', day: '2-digit' });
+        const t = f.format(new Date()).split('-').map(Number);
+        const iso = (ms) => { const d = new Date(ms);
+          return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`; };
+        /* The LAST two same-weekday days of this month that are still in it, so both sit low in
+           the grid and the later one is reachable by a tap near the bottom edge. */
+        const last = new Date(Date.UTC(t[0], t[1], 0)).getUTCDate();
+        const out2 = [];
+        for (let d = last; d >= 1 && out2.length < 2; d--) {
+          const ms = Date.UTC(t[0], t[1] - 1, d);
+          if (out2.length === 0) { out2.push(iso(ms)); continue; }
+          const first = Date.UTC(t[0], t[1] - 1, Number(out2[0].slice(8)));
+          if ((first - ms) / 86400000 >= 7) out2.push(iso(ms));
+        }
+        return out2;
+      });
+      await cx.close();
+      return out;
+    })();
+
+    const seed100 = (key, rows) => ({ setupComplete: true, baseRate: 62,
+      shifts: rows ? { [key]: rows } : {} });
+
+    const boot100 = async (w, h, key, rows) => {
+      const cx = await browser.newContext({ ...devices['iPhone 13'], viewport: { width: w, height: h },
+        timezoneId: 'America/New_York' });
+      const pg = await cx.newPage();
+      if (STEP_TIMEOUT) { pg.setDefaultTimeout(STEP_TIMEOUT); pg.setDefaultNavigationTimeout(30000); }
+      pg.on('pageerror', (e) => err100.push(e.message));
+      await pg.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+        [STORAGE_KEY, seed100(key, rows)]);
+      await pg.goto(url, { waitUntil: 'domcontentloaded' });
+      const up = await pg.waitForSelector('.avatar', { timeout: 20000 }).then(() => true).catch(() => false);
+      return { cx, pg, ok: up };
+    };
+    /* The gesture, not a shortcut: scroll the grid the way a finger would, then click the cell's
+       own centre with a real mouse. `block` chooses WHERE in the viewport the day lands, which is
+       the whole variable this band is about. */
+    const tapDay100 = async (pg, key, block) => {
+      const got = await pg.evaluate(([d, b]) => { const c = document.querySelector(`.cell[data-date="${d}"]`);
+        if (!c) return null; c.scrollIntoView({ block: b }); return true; }, [key, block]);
+      if (!got) return false;
+      await pg.waitForTimeout(420);
+      const pt = await pg.evaluate((d) => { const c = document.querySelector(`.cell[data-date="${d}"]`);
+        if (!c) return null; const r = c.getBoundingClientRect();
+        return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; }, key);
+      if (!pt) return false;
+      await pg.mouse.click(pt[0], pt[1]);
+      const seen = await pg.waitForSelector('.sheet.sheet-col .preview', { timeout: 8000 })
+        .then(() => true).catch(() => false);
+      /* `.sheet` animates up from translateY(40px) over .26s (§68, §75, §80, §95, §96, §97). */
+      if (seen) await pg.waitForTimeout(400);
+      return seen;
+    };
+    const removeTop100 = (pg) => pg.evaluate(() => { const sh = document.querySelector('.sheet.sheet-col');
+      if (!sh) return false;
+      const r = [...sh.querySelectorAll('.sheet-scroll .row-item')].filter((x) => !x.closest('.sheet-h'));
+      const b = r[0] && r[0].querySelector('.danger-link');
+      if (!b) return false; b.click(); return true; });
+    const savePrimary100 = (pg) => pg.evaluate(() => {
+      const b = document.querySelector('.sheet.sheet-col .sheet-foot .btn-primary');
+      if (!b) return false; b.click(); return true; });
+    /* Every figure this band reads, off the rendered page: the toast's own box, the named cell's,
+       what the overlap is, whether the cell still takes its own tap, how far the toaster sits off
+       its resting offset, and how many cells of the grid the toast covers at all. */
+    const read100 = (pg, key) => pg.evaluate((d) => {
+      const el = document.querySelector('.toaster');
+      const t = document.querySelector('.toaster .toast');
+      const c = document.querySelector(`.cell[data-date="${d}"]`);
+      if (!el || !t || !c) return null;
+      const er = el.getBoundingClientRect(), tr = t.getBoundingClientRect(), cr = c.getBoundingClientRect();
+      const vh = window.innerHeight || 0;
+      const cs = getComputedStyle(t);
+      const oy = Math.max(0, Math.min(tr.bottom, cr.bottom) - Math.max(tr.top, cr.top));
+      const ox = Math.max(0, Math.min(tr.right, cr.right) - Math.max(tr.left, cr.left));
+      const mid = document.elementFromPoint(Math.round(cr.left + cr.width / 2), Math.round(cr.top + cr.height / 2));
+      const covered = [...document.querySelectorAll('.cell[data-date]')].filter((x) => {
+        const r = x.getBoundingClientRect();
+        return Math.max(0, Math.min(tr.bottom, r.bottom) - Math.max(tr.top, r.top)) > 0
+          && Math.max(0, Math.min(tr.right, r.right) - Math.max(tr.left, r.left)) > 0; }).length;
+      return {
+        text: (t.innerText || '').replace(/\s+/g, ' ').trim(),
+        drawn: tr.width > 0 && tr.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none'
+          && Number(cs.opacity) > 0.1,
+        toast: { y: +tr.top.toFixed(1), b: +tr.bottom.toFixed(1), h: +tr.height.toFixed(1) },
+        cell: { y: +cr.top.toFixed(1), b: +cr.bottom.toFixed(1), h: +cr.height.toFixed(1) },
+        /* How far the toaster sits above its RESTING offset. `env(safe-area-inset-bottom)` is 0 in
+           this profile, so the resting gap is the CSS's own 22px and anything more is the lift. */
+        lift: Math.round(vh - er.bottom - 22),
+        pct: +(100 * (ox * oy) / (cr.width * cr.height)).toFixed(1),
+        cellDrawn: cr.width > 0 && cr.height > 0 && cr.top >= 0 && cr.bottom <= vh,
+        cellMine: !!mid && (mid === c || c.contains(mid)),
+        cellHit: mid ? ((typeof mid.className === 'string' && mid.className)
+          ? mid.className.split(' ')[0] : mid.tagName) : 'null',
+        covered,
+      };
+    }, key);
+
+    if (DAYS100.length < 2) {
+      ok('100 toast-clears-day: the grid offers the two days in different rows this band needs',
+        false, JSON.stringify(DAYS100));
+    } else {
+    const LOW100 = DAYS100[0], HIGH100 = DAYS100[1];
+
+    for (const [w, h] of [[390, 664], [320, 568]]) {
+      const tag = `${w}`;
+
+      /* ---- A/B/C/F: the headline, its floor, the route, and convergence ------------------- */
+      {
+        const s = await boot100(w, h, LOW100, ROWS100());
+        let step = s.ok && await tapDay100(s.pg, LOW100, 'nearest');
+        step = step && await removeTop100(s.pg);
+        if (step) await s.pg.waitForTimeout(250);
+        step = step && await savePrimary100(s.pg);
+        if (step) await s.pg.waitForTimeout(400);
+        const r = step ? await read100(s.pg, LOW100) : null;
+        /* F. The lift is computed from the toaster's RESTING band, which is what keeps the effect
+           from feeding on itself: measure the box after the lift, forget to add it back, and the
+           next pass reads a band that already clears the cell, asks for 0, and the pass after that
+           asks for the lift again -- an oscillation, not a position. Read twice. */
+        if (step) await s.pg.waitForTimeout(450);
+        const r2 = step ? await read100(s.pg, LOW100) : null;
+
+        ok(`100 toast-clears-day: A @${tag} — the acknowledgement does not cover the day it sends her to`,
+          !!r && r.pct === 0 && r.cellDrawn === true,
+          r ? `toast y${r.toast.y}-${r.toast.b} (h${r.toast.h}), cell y${r.cell.y}-${r.cell.b}, `
+            + `covered ${r.pct}%, lift ${r.lift}px, cells under the toast ${r.covered}` : 'never reached that state');
+        /* B. FLOOR. "Does not cover it" is free to satisfy by rendering no toast at all, or by
+           dropping the half of the sentence that names the route (§87 break 5's vacuity door). */
+        ok(`100 toast-clears-day: B @${tag} — FLOOR — and it is still drawn, still naming the removal AND the route`,
+          !!r && r.drawn === true && /Shift removed\./.test(r.text) && /Tap the day again to undo\./.test(r.text),
+          r ? `drawn=${r.drawn} text="${r.text}"` : 'no read');
+        /* C. The route the sentence names still works: the cell is hers at its own centre, and a
+           real tap there reopens the day. Without this, the lift could be bought by anything that
+           puts the cell out of reach. */
+        let reopened = null;
+        if (r) {
+          const pt = await s.pg.evaluate((d) => { const c = document.querySelector(`.cell[data-date="${d}"]`);
+            if (!c) return null; const q = c.getBoundingClientRect();
+            return [Math.round(q.left + q.width / 2), Math.round(q.top + q.height / 2)]; }, LOW100);
+          if (pt) { await s.pg.mouse.click(pt[0], pt[1]);
+            reopened = await s.pg.waitForSelector('.sheet.sheet-col .preview', { timeout: 8000 })
+              .then(() => true).catch(() => false); }
+        }
+        ok(`100 toast-clears-day: C @${tag} — the day it names is still hers to tap, and the tap reopens it`,
+          !!r && r.cellMine === true && reopened === true,
+          r ? `centre=${r.cellHit} mine=${r.cellMine} reopened=${reopened}` : 'no read');
+        ok(`100 toast-clears-day: F @${tag} — and that position is STABLE, not an oscillation`,
+          !!r && !!r2 && r.toast.y === r2.toast.y && r.lift === r2.lift,
+          (r && r2) ? `y ${r.toast.y} then ${r2.toast.y}, lift ${r.lift} then ${r2.lift}` : 'no read');
+        await s.cx.close();
+      }
+
+      /* ---- D: CONTROL — a toast that names no day does not move ------------------------- */
+      {
+        const s = await boot100(w, h, LOW100, null);
+        let step = s.ok && await tapDay100(s.pg, LOW100, 'nearest');
+        /* An empty day: the primary button reads `Add shift` and the toast is `Shift added.`,
+           which names no day and must therefore sit exactly where every other toast in the app
+           does. The plausible wrong build -- lift off whatever cell is under the toast -- passes
+           row A and moves all of them. */
+        step = step && await savePrimary100(s.pg);
+        if (step) await s.pg.waitForTimeout(400);
+        const r = step ? await read100(s.pg, LOW100) : null;
+        ok(`100 toast-clears-day: D @${tag} — CONTROL — a toast that names no day keeps the resting position`,
+          !!r && /Shift added\./.test(r.text) && !/Tap the day again/.test(r.text) && r.lift === 0,
+          r ? `text="${r.text}" lift ${r.lift}px, toast y${r.toast.y}-${r.toast.b}, cell y${r.cell.y}` : 'no read');
+        await s.cx.close();
+      }
+
+      /* ---- E: CONTROL — DERIVED, not a constant ----------------------------------------- */
+      {
+        /* The same removal, on a day the toast never reached: `block:'center'` is the natural
+           result of scrolling the grid into view, and it puts the cell at y~308 (390) and y~265
+           (320), far above a toast at y598 / y484 -- measured 0% covered on the build before this
+           one, in 12 of 12 cells. A constant lift passes rows A, B, C and F and reds this. */
+        const s = await boot100(w, h, HIGH100, ROWS100());
+        let step = s.ok && await tapDay100(s.pg, HIGH100, 'center');
+        step = step && await removeTop100(s.pg);
+        if (step) await s.pg.waitForTimeout(250);
+        step = step && await savePrimary100(s.pg);
+        if (step) await s.pg.waitForTimeout(400);
+        const r = step ? await read100(s.pg, HIGH100) : null;
+        ok(`100 toast-clears-day: E @${tag} — CONTROL — a day the toast never covered gets no lift at all`,
+          !!r && r.lift === 0 && r.pct === 0 && /Tap the day again to undo\./.test(r.text)
+            && r.cell.b < r.toast.y,
+          r ? `lift ${r.lift}px, covered ${r.pct}%, cell y${r.cell.y}-${r.cell.b} vs toast y${r.toast.y}` : 'no read');
+        await s.cx.close();
+      }
+    }
+    }
+
+    const real100 = err100.filter((e) => !isExpectedNetwork(e));
+    ok('100 toast-clears-day: no page errors across section 100', real100.length === 0, real100[0] || '');
+  }
+
 
 
 
@@ -20181,8 +20482,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 98 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 98,
+    ok('roll-call: a full run means all 99 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 99,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58
