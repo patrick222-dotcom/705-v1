@@ -214,8 +214,74 @@ never looks at `rule.days`, and the Breakdown's label is the hard-coded string `
 they are dead data, not because the suite is blind**, so the mutations are on the literals the
 engine really reads (all four caught) and anyone who "fixes" the 8/80 threshold in the obvious
 place changes nothing. Five deliberate breaks, measured in both directions |
-| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1930 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
-§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93, §94, §95, §96, §97, §98, §99 and §100 (read "1,917" until §100 made the acknowledgement step OFF the day it sends her to
+| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1958 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
+§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93, §94, §95, §96, §97, §98, §99, §100 and §101 (read "1,930" until §101 told YEAR view what it is showing
+2026-12-27b — the one calendar surface the loop had never touched, and the one that paints nothing it
+explains. Measured at both widths before anything was written, on a year holding three example shifts in
+one month, six examples beside two of her own in another and two of hers alone in a third:
+`.cell[data-date]` is **0** there and `.cal-vscroll .glyph` is **0**, while **all three legends rendered
+verbatim** — including `☾ Faded marks are examples, not shifts you logged`, which decodes a fade on a
+screen with no marks to fade — and the hint beneath them read `Day amounts are estimated take-home.`
+over a list of MONTH totals. The rows said nothing at all: `96 hrs · $6,672 · 8 shifts` for a month that
+is three quarters the app's guess, **identical in shape** to `24 hrs · $1,488 · 2 shifts`, which is
+entirely hers. So §73's fade, §74's legend and §76's clause on the paycheck all stop at the edge of this
+view — and the §74 banner one node up has carried `calView!=='year'` since it shipped **for exactly this
+reason**, while the three legends never did, which is the 12-16 rule arriving as a guard that was spelled
+in one place and not in its three neighbours. Two halves of one change, and the split is forced by the
+surface rather than chosen: year view has no glyphs, so **words are the only channel**, and the rows now
+name the examples while the three legends and the unit in the hint stand down. **DERIVED, never a
+template with a number poured in** (§76's rule), keeping §73's three honest states: an all-example month
+folds the word into the noun — `3 example shifts`, the day cell's own aria wording, so the two surfaces
+name the same thing the same way — a MIXED month keeps her count whole and names the examples beside it
+(`8 shifts · 6 examples`), because six of her eight shifts really are hers and marking the row would be
+the other lie, and a month with none says nothing (§71). Display only (Invariant 3): `yearMonths` gains
+a count of ROWS carrying `SAMPLE_PATTERN_ID` beside the `n` it already counted, not one expression
+moved, the extracted core **byte-identical** — and row F is what makes that a claim rather than a
+comment, driving the SAME year a second time with `patternId` stripped from every seeded shift and
+requiring all twelve months' hours and dollars to come back byte-identical (break 13 is the plausible
+next edit — exclude the examples from the month total — and reds it). Row E pins the clause as carrying
+no `$`, no `hrs` and no decimal, **scoped to the clause's own box rather than to the row**, because the
+row legitimately carries both (§97 row H's lesson). **It costs NEGATIVE height on the one screen it
+changes**, measured rather than claimed: docH **2245 → 2165** at 390 and **2384 → 2303** at 320, because
+three legends about marks this view does not paint cost more than the two named rows gained (9px each at
+390, 16px at 320 — one wrapped line, which is row M's bound). Twenty-eight assertions across two widths
+plus a pure-function half, **fifteen measured breaks**, every one of the fifteen rows covered, five of
+them CONTROLS — C (a month with shifts and no examples says nothing about examples), D (an empty month
+is untouched), J (month view keeps all three legends, faded-marks line included), K's month half, and N
+(the row still opens that month). The derivation is driven against `monthShiftLabel` **directly** and the
+states against the DOM, which is §66's two-halves shape: the pure half proves the rule — including the
+n=1 grammar no seed here reaches — and the DOM half proves it is WIRED; break 11 (`ex` never leaving the
+memo) reds the DOM rows while the pure rows stay green, and break 2 (the count hardcoded to one month's
+mix) does the reverse.
+**FOUR of the rows were findings about my own assertions rather than about the app, and two of them are
+new shapes.** (a) CONTROLS J and K were handed the YEAR view by an ordering slip their own comment
+denied — `const inYear = … toYear101()` was declared above the month read while the comment on that read
+said *"read BEFORE the switch"* — so both failed a correct build in both directions. (b) **The FLOOR
+measured the fading boot splash.** `#splash` is `position:fixed; inset:0; z-index:9999` and is removed
+**400ms after** its opacity reaches 0, and year view is reachable the instant the app renders, where
+every other geometry band in this suite opens a sheet first and never meets it — so row L was FLAKY,
+the same box (`604.0-664.0` at 390) coming back as `SPAN.yex` on one run and a classless `DIV` on the
+next, and the `DIV` was `<div id="splash" style="opacity: 0">`. A hit test taken inside 400ms of boot
+measures the splash and not the app; `boot101` waits for it to detach, and that is the one lesson this
+band put into *Rules learned*. (c) **A DIFFERENTIAL row cannot see a change that moves both its terms**:
+row M compared the clause-bearing row to a same-shape row without one, and break 10 — giving the clause
+a block of its own — grows EVERY month row by a line, so the difference was unchanged and M stayed green
+on a build costing ~19px a row at both widths. A per-width ceiling would be a constant that is right at
+one width and wrong at the other (§100's rule), so the second clause is read off the element instead:
+an inline-level box cannot take a line of its own. (d) **`element.click()` walks straight through
+`pointer-events:none`** — row N used the programmatic call and break 9, the §82 drawn-labelled-and-inert
+shape, PASSED it; it is a real `mouse.click` at the row's own centre now, so break 9 reds L and N
+together while break 12 (the handler no-opped) reds N alone. That is this repo's own *"a selector click
+succeeds where a finger misses"* caveat (§72b) met in a row of mine.
+**One finding is PRE-EXISTING and FILED rather than dosed** (`BACKLOG.md` → the FAB P1, sixth
+confirmation): year view replaces the grid with 12 tappable month rows and the FAB keeps its fixed rect,
+so whichever row sits at its height loses its right-hand side — including the `›` chevron, the
+affordance that says *tap me*. With December scrolled to the bottom edge the row is `604-664` against a
+FAB at `x236-374 y593-642`, and sweeping the row returns `SPAN.ym`/`SPAN.ym`/`SPAN.yex` at x69/x116/x195
+and **`BUTTON.fab` at x274 and x321**; at 320 the box is `492-568` against `x166-304 y497-546` and x222
+and x258 are both the FAB. Scrolled to the page bottom instead, December sits at `y2-62` and its
+chevron's centre resolves to **`avatar`** — the sticky top bar. Row L passes because the row's CENTRE is
+still the row's; read "1,917" until §100 made the acknowledgement step OFF the day it sends her to
 2026-12-27 — §99 named the route in the toast (`Shift removed. Tap the day again to undo.`) because
 `.toast` is `pointer-events:none` since §88 and cannot carry a control, and its own blind eval then
 measured what that sentence does to the surface it names: the toaster is `position:fixed` at
@@ -2799,8 +2865,8 @@ measured breaks, and case 30 runs the regex it replaced and requires it to come 
 "simplify this back to a grep" fails there rather than silently dropping eight event names),
 `node tests/core.test.mjs` (207, the extracted core, no browser — 24 of those are a mutation
 band that re-runs the suite against a one-line break of the core and requires it to be caught, so
-since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1917,
-iPhone 13 — §58 is its own roll-call: 98 declared sections, and a section that never ran or
+since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1958,
+iPhone 13 — §58 is its own roll-call: 100 declared sections, and a section that never ran or
 asserted nothing fails the suite; since 2026-12-01 it also holds the **condition guard**, so an
 assertion whose condition is not a boolean — above all an un-awaited Promise, which is truthy and
 therefore permanently green — is recorded as a FAILURE rather than a pass). `tests/equality.mjs` is the wage-core check against

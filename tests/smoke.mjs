@@ -159,6 +159,7 @@ const SECTIONS = [
   [98, 'for a beat after the view moves, the control she just tapped is inert'],
   [99, 'a removal she confirmed still has a way back'],
   [100, 'the acknowledgement steps off the day it sends her to'],
+  [101, 'year view says what it is showing'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -20363,6 +20364,313 @@ const run = async () => {
     ok('100 toast-clears-day: no page errors across section 100', real100.length === 0, real100[0] || '');
   }
 
+  /* ======================= 101: year view says what it is showing =========================
+   *
+   * Year view is the one calendar surface the loop has never touched, and the one that paints
+   * NOTHING it explains. Measured at both widths before anything was written, on a year holding
+   * three example shifts in one month, six examples beside two of her own in another, and two of
+   * hers alone in a third: `.cell[data-date]` is **0** and `.cal-vscroll .glyph` is **0** there,
+   * while all THREE legends rendered verbatim -- including `☾ Faded marks are examples, not
+   * shifts you logged`, which decodes a fade on a screen that paints no marks to fade -- and the
+   * hint under them read `Day amounts are estimated take-home.` over a list of MONTH totals.
+   * The rows themselves said nothing: `96 hrs · $6,672 · 8 shifts` for a month that is three
+   * quarters the app's guess, byte-identical in shape to `24 hrs · $1,488 · 2 shifts`, which is
+   * entirely hers. So §73's fade, §74's legend and §76's clause on the paycheck all stop at the
+   * edge of this view, and the §74 banner one node up has carried `calView!=='year'` since it
+   * shipped for exactly this reason -- the three legends never did.
+   *
+   * Two halves of one change. The rows NAME the examples (words are the only channel here), and
+   * the three legends plus the unit in the hint stop describing the month grid. Display only
+   * (Invariant 3): `yearMonths` gains a count of ROWS carrying SAMPLE_PATTERN_ID beside the `n`
+   * it already counted, not one expression moved, and the extracted core is BYTE-IDENTICAL.
+   * Row F is what makes that a claim rather than a comment -- the same year is driven a second
+   * time with `patternId` stripped from every seeded shift, and every month's hours and dollars
+   * must come back byte-identical.
+   *
+   * Measured after, both widths: `3 example shifts` and `8 shifts · 6 examples`, the no-example
+   * month untouched at `2 shifts`, legends **0**, the hint reading `Month amounts …`, and the
+   * page SHORTER than before -- docH 2245 → 2165 at 390 and 2384 → 2303 at 320 -- because three
+   * legends about marks this view does not paint cost more than the two named rows gained
+   * (9px each at 390, 16px at 320: one wrapped line, which is row M's bound).
+   *
+   * The grammar matrix is driven against `monthShiftLabel` directly and the states against the
+   * DOM, which is §66's two-halves shape: the pure half proves the derivation (a hardcoded
+   * literal, a lost singular, a mixed month wearing the all-example wording), the DOM half proves
+   * it is WIRED. Neither alone is the claim. */
+  if (want(101)) {
+    const err101 = [];
+    /* The year is read in the BROWSER's zone, never Node's (§83's trap): the runner is UTC and
+       the context is New York, so for five hours every night Node's year could differ from the
+       page's on New Year's Eve -- and `yearMonths` is keyed on the focused year. */
+    const Y101 = Number(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' })
+      .format(new Date()).slice(0, 4));
+    const EX101 = (id) => ({ id, shiftType: 'night', hours: 12, bonusType: 'none', customBonus: 0,
+      isOvertime: false, patternId: '__sample__' });
+    const MINE101 = (id) => ({ id, shiftType: 'base', hours: 12, bonusType: 'none', customBonus: 0,
+      isOvertime: false });
+    /* Three months, three states, and the example counts DIFFER (6 against 3) so a hardcoded
+       literal cannot satisfy both rows -- plus nine empty months, which carry CONTROL row D. */
+    const shifts101 = (tagged) => {
+      const ex = (id) => { const s = EX101(id); if (!tagged) delete s.patternId; return [s]; };
+      return {
+        [`${Y101}-10-03`]: [MINE101(10101)], [`${Y101}-10-05`]: [MINE101(10102)],
+        [`${Y101}-11-03`]: ex(10111), [`${Y101}-11-05`]: ex(10112), [`${Y101}-11-07`]: ex(10113),
+        [`${Y101}-12-02`]: ex(10121), [`${Y101}-12-04`]: ex(10122), [`${Y101}-12-06`]: ex(10123),
+        [`${Y101}-12-08`]: ex(10124), [`${Y101}-12-10`]: ex(10125), [`${Y101}-12-12`]: ex(10126),
+        [`${Y101}-12-15`]: [MINE101(10127)], [`${Y101}-12-17`]: [MINE101(10128)],
+      };
+    };
+    const read101 = (pg) => pg.evaluate(() => {
+      const rows = [...document.querySelectorAll('.yearlist .yrow')].map((r) => {
+        const b = r.getBoundingClientRect();
+        const ym = r.querySelector('.ym'), yd = r.querySelector('.yd'), yex = r.querySelector('.yex');
+        const el = document.elementFromPoint(Math.round(b.left + b.width / 2),
+          Math.round(b.top + b.height / 2));
+        return {
+          month: ym ? ym.textContent.trim() : '',
+          line: yd ? yd.innerText.replace(/\s+/g, ' ').trim() : '',
+          clause: yex ? yex.textContent.trim() : null,
+          h: +b.height.toFixed(1),
+          aria: r.getAttribute('aria-label'),
+          name: r.innerText.replace(/\s+/g, ' ').trim(),
+          mine: !!el && (el === r || r.contains(el)),
+          hit: el ? ((typeof el.className === 'string' && el.className)
+            ? el.className.split(' ')[0] : el.tagName) : 'null',
+        };
+      });
+      return { rows,
+        legends: document.querySelectorAll('.legend').length,
+        legendText: [...document.querySelectorAll('.legend')]
+          .map((l) => l.innerText.replace(/\s+/g, ' ').trim()).join(' || '),
+        legendsH: [...document.querySelectorAll('.legend')]
+          .reduce((a, l) => a + l.getBoundingClientRect().height, 0),
+        disc: document.querySelector('.disclaimer')
+          ? document.querySelector('.disclaimer').textContent.trim() : null,
+        cells: document.querySelectorAll('.cell[data-date]').length,
+        gridGlyphs: document.querySelectorAll('.cal-vscroll .glyph').length,
+        docH: document.documentElement.scrollHeight };
+    });
+    const boot101 = async (w, h, tagged = true) => {
+      const cx = await browser.newContext({ ...devices['iPhone 13'], viewport: { width: w, height: h },
+        timezoneId: 'America/New_York' });
+      const pg = await cx.newPage();
+      if (STEP_TIMEOUT) { pg.setDefaultTimeout(STEP_TIMEOUT); pg.setDefaultNavigationTimeout(30000); }
+      pg.on('pageerror', (e) => err101.push(e.message));
+      await pg.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+        [STORAGE_KEY, { ...SEEDED_STATE, baseRate: 62, shifts: shifts101(tagged) }]);
+      await pg.goto(url, { waitUntil: 'domcontentloaded' });
+      const up = await pg.waitForSelector('.avatar', { timeout: 20000 }).then(() => true).catch(() => false);
+      /* WAIT FOR THE SPLASH TO GO, and that was a finding about this band rather than about the
+         page. `#splash` is `position:fixed; inset:0; z-index:9999` and is removed 400ms AFTER its
+         opacity reaches 0, so for that window it is still hit-testable over the WHOLE viewport --
+         and year view is reachable the instant the app renders, where every other geometry band in
+         this suite opens a sheet first and never meets it. Row L was flaky because of it (`SPAN.yex`
+         on one run, a classless `DIV` on the next, same box), and the `DIV` was
+         `<div id="splash" style="opacity: 0">`: a hit test taken inside 400ms of boot measures the
+         splash and not the app. Nothing here is a page defect -- a finger cannot reach year view
+         that fast -- but a FLOOR that measures a fading splash is a floor that proves nothing. */
+      if (up) await pg.waitForSelector('#splash', { state: 'detached', timeout: 6000 }).catch(() => {});
+      return { cx, pg, ok: up };
+    };
+    /* Swallowed through a boolean so a break that removes the toggle fails its own row rather
+       than aborting the run on a 30s locator timeout (§50, §51, §86, §96). */
+    const toYear101 = async (pg) => {
+      const hit = await pg.evaluate(() => {
+        const b = [...document.querySelectorAll('.viewseg button')].find((x) => x.textContent.trim() === 'Year');
+        if (!b) return false; b.click(); return true;
+      });
+      if (!hit) return false;
+      return await pg.waitForSelector('.yearlist .yrow', { timeout: 8000 }).then(() => true).catch(() => false);
+    };
+
+    /* ---- the PURE half: the derivation itself, including the grammar no seed reaches -------- */
+    {
+      const s = await boot101(390, 664);
+      const lab = s.ok ? await s.pg.evaluate(() => {
+        if (typeof monthShiftLabel !== 'function') return null;
+        return { mixed: monthShiftLabel(8, 6), all: monthShiftLabel(3, 3), none: monthShiftLabel(2, 0),
+          allOne: monthShiftLabel(1, 1), mixedOne: monthShiftLabel(2, 1), noneOne: monthShiftLabel(1, 0),
+          over: monthShiftLabel(2, 5) };
+      }) : null;
+      ok('101 year-examples: G — the count is DERIVED, so two months with different mixes read differently',
+        !!lab && lab.mixed === '8 shifts · 6 examples' && lab.all === '3 example shifts'
+          && lab.none === '2 shifts',
+        lab ? JSON.stringify(lab) : 'monthShiftLabel not reachable');
+      ok('101 year-examples: H — n=1 keeps the singular in all three states',
+        !!lab && lab.allOne === '1 example shift' && lab.mixedOne === '2 shifts · 1 example'
+          && lab.noneOne === '1 shift',
+        lab ? `${lab.allOne} | ${lab.mixedOne} | ${lab.noneOne}` : 'no read');
+      await s.cx.close();
+    }
+
+    for (const [w, h] of [[390, 664], [320, 568]]) {
+      const tag = `${w}x${h}`;
+
+      /* ---- the WIRED half: three real months, three states ------------------------------- */
+      const s = await boot101(w, h);
+      /* Read month view FIRST and only then switch. The first draft declared `inYear` above this
+         line while its own comment claimed the read came before the switch, so CONTROLS J and K
+         were handed the YEAR view and failed a correct build in both directions -- the 12-13b
+         family arriving as an ordering slip rather than as a forced outcome. */
+      const month = s.ok ? await read101(s.pg) : null;
+      const inYear = s.ok && await toYear101(s.pg);
+      const r = inYear ? await read101(s.pg) : null;
+      const byName = (n) => r && r.rows.find((x) => x.month === n);
+      const dec = byName('December'), nov = byName('November'), oct = byName('October'),
+        jan = byName('January');
+
+      ok(`101 year-examples: A @${tag} — a MIXED month keeps her count whole and names the examples beside it`,
+        !!dec && dec.clause === '8 shifts · 6 examples' && /96 hrs · \$6,672 · 8 shifts · 6 examples/.test(dec.line),
+        dec ? `clause="${dec.clause}" line="${dec.line}"` : 'no December row');
+      ok(`101 year-examples: B @${tag} — an ALL-example month folds the word into the noun`,
+        !!nov && nov.clause === '3 example shifts' && /36 hrs · \$2,592 · 3 example shifts/.test(nov.line),
+        nov ? `clause="${nov.clause}" line="${nov.line}"` : 'no November row');
+      ok(`101 year-examples: C @${tag} — CONTROL — a month with shifts and no examples says nothing about examples`,
+        !!oct && oct.clause === '2 shifts' && !/example/i.test(oct.line),
+        oct ? `clause="${oct.clause}" line="${oct.line}"` : 'no October row');
+      ok(`101 year-examples: D @${tag} — CONTROL — an empty month is untouched`,
+        !!jan && jan.line === 'No shifts' && jan.clause === null,
+        jan ? `line="${jan.line}" clause=${JSON.stringify(jan.clause)}` : 'no January row');
+
+      /* The wage-core-creep direction: the clause may name a COUNT and never a figure. What the
+         year would be without the examples is `shiftGross` over a filtered set -- Invariant 3's
+         dedicated session, and `BACKLOG.md`'s business, not a nightly's. Scoped to the clause's
+         own box rather than to the row, because the row legitimately carries both (§97 row H's
+         lesson about scoping to the block and not its label). */
+      ok(`101 year-examples: E @${tag} — the clause carries no $ and no hours of its own`,
+        !!dec && !!nov && [dec.clause, nov.clause].every((c) => !/\$|\bhrs?\b|\d+\.\d/.test(c)),
+        dec && nov ? `"${dec.clause}" | "${nov.clause}"` : 'no read');
+
+      /* Row L, the FLOOR: every absence row above is cheap to satisfy with a view that failed to
+         render. The rows must be DRAWN, take their own tap, and still do the job they had --
+         open that month (§87 break 5's vacuity door).
+         The hit is taken SCROLLED, which was a finding about this row rather than about the app:
+         twelve rows of 51-76px do not fit a phone, so December sits below the fold at both widths
+         and `elementFromPoint` at its centre returned **null** -- a point outside the viewport,
+         which is §80 row L's mistake met again (a sample is only as good as the REGION and the
+         STATE it comes from). A finger scrolls the list to reach the twelfth month.
+         What the row claims is `mine` -- the centre paints to the row itself, which is drawn AND
+         actionable -- plus a 44px target floor; the whole-box-in-viewport clause the first draft
+         carried was dropped rather than loosened, because `elementFromPoint` returns null outside
+         the viewport, so `mine` already forces the centre and the rest was a claim about
+         `scrollIntoView` and not about this change (the 12-10b rule, by the forced-outcome door).
+         The 44px floor is defence in depth against a future clause that shrinks the row; row M is
+         its upper bound, and nothing in tonight's change can breach either. */
+      const decHit = inYear ? await s.pg.evaluate(() => {
+        const x = [...document.querySelectorAll('.yearlist .yrow')]
+          .find((n) => n.querySelector('.ym') && n.querySelector('.ym').textContent.trim() === 'December');
+        if (!x) return null;
+        /* Scroll and read in ONE task. The first draft split them across two `evaluate` calls with
+           a 200ms wait between, and that row was FLAKY -- the same box (604.0-664.0 at 390) came
+           back as `SPAN.yex` on one run and a classless `DIV` on the next, which is a scroll that
+           had not settled, not a finding about the page. `getBoundingClientRect` forces layout, so
+           one task is deterministic. */
+        x.scrollIntoView({ block: 'nearest' });
+        const b = x.getBoundingClientRect();
+        const el = document.elementFromPoint(Math.round(b.left + b.width / 2),
+          Math.round(b.top + b.height / 2));
+        return { box: `${b.top.toFixed(1)}-${b.bottom.toFixed(1)} of ${window.innerHeight}`,
+          at: `${Math.round(b.left + b.width / 2)},${Math.round(b.top + b.height / 2)}`,
+          mine: !!el && (el === x || x.contains(el)), h: +b.height.toFixed(1),
+          hit: el ? ((typeof el.className === 'string' && el.className)
+            ? el.className.split(' ')[0] : el.tagName) : 'null' };
+      }) : null;
+      ok(`101 year-examples: L @${tag} — FLOOR — all 12 rows render and the named one takes its own tap`,
+        !!r && r.rows.length === 12 && !!decHit && decHit.mine && decHit.h >= 44,
+        r ? `${r.rows.length} rows, December box ${decHit ? decHit.box : '?'} at ${decHit ? decHit.at : '?'} `
+          + `hit=${decHit ? decHit.hit : '?'} h=${decHit ? decHit.h : '?'}` : 'no read');
+
+      /* The clause rides in the row's own accessible name -- `.yrow` carries no aria-label
+         (measured: null on all 12), so its name IS its text and a screen reader meets the
+         examples without a second copy of the sentence to disagree with the visible one (§80). */
+      ok(`101 year-examples: O @${tag} — the clause is inside the row's accessible name, not a second copy`,
+        !!dec && dec.aria === null && dec.name.includes('8 shifts · 6 examples'),
+        dec ? `aria=${JSON.stringify(dec.aria)} name="${dec.name}"` : 'no read');
+
+      /* At most ONE wrapped line, and the clause REFLOWS inside the line rather than taking one.
+         The differential alone was not enough, and the break is what said so: giving `.yex` a block
+         of its own grows EVERY month row by a line, October included, so `dec.h - oct.h` is
+         unchanged and row M stayed green on a build that costs ~19px a row at both widths. A
+         per-width ceiling would be a constant that is right at one width and wrong at the other
+         (§100's rule), so the second clause is read off the element instead: an inline-level box
+         cannot take a line of its own, which is the property, where `display:inline` is merely how
+         it is spelled today. */
+      const grew = dec && oct ? +(dec.h - oct.h).toFixed(1) : null;
+      const inline = inYear ? await s.pg.evaluate(() => {
+        const y = document.querySelector('.yearlist .yrow .yex');
+        return y ? getComputedStyle(y).display : null;
+      }) : null;
+      ok(`101 year-examples: M @${tag} — the clause costs at most one wrapped line and never one of its own`,
+        grew !== null && grew >= 0 && grew <= 20 && /^inline/.test(String(inline)),
+        `December ${dec ? dec.h : '?'}px vs October ${oct ? oct.h : '?'}px (grew ${grew}px), `
+        + `clause display=${inline}, docH ${r ? r.docH : '?'}`);
+
+      /* ---- the two halves of the VIEW claim --------------------------------------------- */
+      ok(`101 year-examples: I @${tag} — year view paints no cells and no glyphs, and no legend claims otherwise`,
+        !!r && r.cells === 0 && r.gridGlyphs === 0 && r.legends === 0 && r.rows.length === 12,
+        r ? `cells ${r.cells}, grid glyphs ${r.gridGlyphs}, legends ${r.legends}, rows ${r.rows.length}` : 'no read');
+      ok(`101 year-examples: J @${tag} — CONTROL — month view keeps all three legends, faded-marks line included`,
+        !!month && month.legends === 3 && month.cells > 27
+          && /Faded marks are examples, not shifts you logged/.test(month.legendText)
+          && /Weekend night/.test(month.legendText) && /PTO/.test(month.legendText),
+        month ? `legends ${month.legends}, cells ${month.cells}, legendsH ${month.legendsH.toFixed(1)}px`
+          + `  "${month.legendText.slice(0, 120)}"` : 'no read');
+      ok(`101 year-examples: K @${tag} — the hint names the unit the figures above it actually are`,
+        !!r && !!month && r.disc === 'Month amounts are estimated take-home.'
+          && month.disc === 'Day amounts are estimated take-home.',
+        `year="${r ? r.disc : '?'}" month="${month ? month.disc : '?'}"`);
+      await s.cx.close();
+
+      /* ---- F: display only, measured rather than asserted in a comment -------------------- */
+      {
+        const u = await boot101(w, h, false);
+        const inY = u.ok && await toYear101(u.pg);
+        const ru = inY ? await read101(u.pg) : null;
+        const money = (x) => x ? x.rows.map((m) => m.line.replace(/ · \d+ examples?$/, '')
+          .replace(/(\d+) example (shifts?)/, '$1 $2')) : null;
+        const a = money(r), b = money(ru);
+        ok(`101 year-examples: F @${tag} — tagging a shift as an example moves NO figure`,
+          !!a && !!b && a.length === 12 && JSON.stringify(a) === JSON.stringify(b),
+          a && b ? `${a[11]}  ||  ${b[11]}` : 'no read');
+        await u.cx.close();
+      }
+    }
+
+    /* ---- the row still opens that month, driven once ------------------------------------ */
+    {
+      const s = await boot101(390, 664);
+      const inYear = s.ok && await toYear101(s.pg);
+      /* A REAL tap, not `element.click()`. The first draft used the programmatic call and break 9
+         -- `pointer-events:none` on `.yrow`, the §82 drawn-labelled-and-inert shape -- passed it,
+         because a scripted click bypasses hit testing entirely. That is this repo's own
+         "a selector click succeeds where a finger misses" caveat (§72b), met in a row of mine. */
+      const spot = inYear ? await s.pg.evaluate(() => {
+        const r = [...document.querySelectorAll('.yearlist .yrow')]
+          .find((x) => x.querySelector('.ym') && x.querySelector('.ym').textContent.trim() === 'December');
+        if (!r) return null;
+        r.scrollIntoView({ block: 'nearest' });
+        const b = r.getBoundingClientRect();
+        return { x: Math.round(b.left + b.width / 2), y: Math.round(b.top + b.height / 2) };
+      }) : null;
+      if (spot) await s.pg.waitForTimeout(250);
+      const tapped = !!spot;
+      if (spot) { await s.pg.mouse.click(spot.x, spot.y); await s.pg.waitForTimeout(500); }
+      const after = tapped ? await s.pg.evaluate((y) => ({
+        yearlist: !!document.querySelector('.yearlist'),
+        cells: document.querySelectorAll('.cell[data-date]').length,
+        dec: !!document.querySelector(`.cell[data-date="${y}-12-15"]`),
+        legends: document.querySelectorAll('.legend').length,
+      }), Y101) : null;
+      ok('101 year-examples: N — tapping an example month still opens that month, legends and all',
+        !!after && after.yearlist === false && after.cells > 27 && after.dec && after.legends === 3,
+        after ? JSON.stringify(after) : 'tap did not land');
+      await s.cx.close();
+    }
+
+    const real101 = err101.filter((e) => !isExpectedNetwork(e));
+    ok('101 year-examples: no page errors across section 101', real101.length === 0, real101[0] || '');
+  }
+
 
 
 
@@ -20489,8 +20797,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 99 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 99,
+    ok('roll-call: a full run means all 100 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 100,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58

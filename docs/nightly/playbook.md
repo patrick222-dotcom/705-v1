@@ -120,9 +120,9 @@ the goals, the schedule, or the first five minutes. Gate-hardening, test-only an
 - A FLOOR that fires says what your change cost a neighbour: raise it, never re-base it — but a row
   pinning a CONSTANT or an exact STRING never pinned the property it names, so re-AIM that one to the
   claim, which can come out stronger (`row === 40`; `Shift removed.$`, the only 3 reds in 1,915). (2026-12-17b, 12-14, 12-24b, 12-26b)
-- A sample is only as good as the REGION **and the STATE** it comes from: sweep the SUBJECT's own
-  box, take a region's MODE not its lightest pixel, and drive the ASK's own day **and its own row
-  count** — one row is 54px kinder than two, and the break went green on it. (2026-12-25b, 12-25, 12-23, 12-21b)
+- A sample is only as good as the REGION, the STATE **and the MOMENT** it comes from: sweep the
+  SUBJECT's box, take a region's MODE, drive the ASK's own row count — and wait for `#splash`, which
+  is `inset:0 z-index:9999` for 400ms past opacity 0 and made a FLOOR flaky. (2026-12-27b, 12-25b, 12-25, 12-21b)
 - Price the top idea's DOSE and RE-DRIVE its headline claim; if defending the copy needs a paragraph
   about a control that does something else, that control IS the item — then price the FIGURE under
   it, because a definite voice or a committing control promotes its filed errors (33%, P2→P1, math untouched). (2026-12-18, 12-16b, 12-20b, 12-21)

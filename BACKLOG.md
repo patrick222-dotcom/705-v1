@@ -320,6 +320,23 @@ and the push P0 it pointed at was fixed the same day.
   reproducible at every covered point.** The fix is unchanged and so is the P1 — a control that
   silently does nothing is this persona's stated bounce condition — but anyone pinning this
   should expect BOTH outcomes from the sweep and assert on the coverage, not on the sheet.
+  **A SIXTH pass, 2026-12-27b (§101's own measurement), adds a victim nothing had looked at: the
+  YEAR LIST.** Year view replaces the grid with 12 tappable month rows and the FAB keeps its fixed
+  rect, so whichever row sits at the FAB's height loses its right-hand side — including the `›`
+  chevron, which is the affordance that says *tap me*. Measured with December scrolled to the
+  bottom edge (`scrollIntoView({block:'nearest'})`, the state a finger reaches by flicking the
+  list): at **390** the row box is `604-664` and the FAB is `x236-374 y593-642`, so sweeping the
+  row's own width returns `SPAN.ym`, `SPAN.ym`, `SPAN.yex` at x69/x116/x195 and **`BUTTON.fab` at
+  x274 and x321** — the right ~40% of a row whose job is "open that month"; at **320** the box is
+  `492-568` against a FAB at `x166-304 y497-546`, and x222 and x258 both return **`BUTTON.fab`**.
+  A second occluder shows up in the same view at the OTHER end of the scroll: with the page scrolled
+  to its bottom, December sits at `y2-62` and the centre of its chevron resolves to **`avatar`** —
+  the sticky top bar. **PRE-EXISTING, not caused by §101**: the FAB's CSS is untouched, `.yrow` and
+  its chevron predate tonight, and the only thing that build changed is that two of the twelve rows
+  are 9px (390) / 16px (320) taller. What it adds to the fix's scope is that the sweep cannot be
+  grid-only — it has to cover the year list at both ends of its scroll, and `tests/smoke.mjs` §101
+  row L is the first row in this suite that hit-tests a year row at all (it passes, because the
+  row's CENTRE is still the row's).
 
 ### P3 (found 2026-12-10 by the blind eval of #250 — both PRE-EXISTING, neither caused by that build)
 - [ ] **The custom-bonus field starts at `0`, so typing 36 reads "036"** (P3 ·
