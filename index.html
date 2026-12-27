@@ -6518,9 +6518,26 @@ function App(){
                 <div className="legend" style={{marginTop:6}}>
                   <span><i className="glyph" style={{color:'var(--muted-2)',opacity:.45}}>{glyphFor('night')}</i>Faded marks are examples, not shifts you logged</span>
                 </div>}
-              {/* The same sentence named the wrong unit in year view, where every figure above it
-                  is a MONTH total. Derived from the view rather than two copies of one string. */}
-              <div className="disclaimer">{calView==='year' ? 'Month' : 'Day'} amounts are estimated take-home.</div>
+              {/* This sentence named the wrong unit in year view, where every figure above it is a
+                  MONTH total -- and the first fix for that, "Month amounts are estimated
+                  take-home.", made it WORSE rather than merely wrong-unit, which §101's own blind
+                  eval caught the same night. A day cell renders `t.g * keepRatio` (take-home,
+                  prefixed `~`), while a year row renders `fmt(mm.g)` -- GROSS. Measured on one 12h
+                  day shift at a $62 base: the hero reads `Projected take-home $579` against
+                  `Gross $744`, the day cell reads `~$579`, and the year row reads `$744`. On a
+                  seeded December the row read **$6,672** where that month's own day cells sum to
+                  **$5,196** -- 28.4% high, under a label that said take-home, on the ONE screen in
+                  the app that gives her a month total. So the two views name what their own figures
+                  ARE, in the breakdown's own words (`Gross pay / before taxes & take-outs`), so the
+                  calendar and the paycheck card cannot disagree about the term. Nothing is computed
+                  here (Invariant 3): what that month would be after tax is `periodPaycheck` over a
+                  month's shifts, which is a new displayed dollar figure and a dedicated session.
+                  Pinned by `tests/smoke.mjs` §101 rows K and P -- P is the pairing that makes the
+                  label a claim, reading the SAME month's figure in both views and requiring them to
+                  differ. */}
+              <div className="disclaimer">{calView==='year'
+                ? 'Month amounts are gross — before taxes & take-outs.'
+                : 'Day amounts are estimated take-home.'}</div>
             </div>
           </div>
 

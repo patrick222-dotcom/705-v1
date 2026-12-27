@@ -20615,9 +20615,17 @@ const run = async () => {
           && /Weekend night/.test(month.legendText) && /PTO/.test(month.legendText),
         month ? `legends ${month.legends}, cells ${month.cells}, legendsH ${month.legendsH.toFixed(1)}px`
           + `  "${month.legendText.slice(0, 120)}"` : 'no read');
-      ok(`101 year-examples: K @${tag} — the hint names the unit the figures above it actually are`,
-        !!r && !!month && r.disc === 'Month amounts are estimated take-home.'
-          && month.disc === 'Day amounts are estimated take-home.',
+      /* Row K was RE-AIMED, not weakened, and the re-aim makes it strictly stronger. Its first
+         version pinned the literal `Month amounts are estimated take-home.` -- which is this
+         band's own defect, caught by its blind eval: a day cell renders `t.g * keepRatio` and a
+         year row renders `fmt(mm.g)`, so changing the UNIT alone turned a sentence about the wrong
+         figures into a false claim about the right ones. It now asserts what each view's figures
+         ARE: the year hint names gross and must NOT say take-home, the month hint says take-home
+         and must NOT say gross. Either direction fails. */
+      ok(`101 year-examples: K @${tag} — each view's hint names what its own figures ARE`,
+        !!r && !!month
+          && /gross/i.test(r.disc) && !/take-home/i.test(r.disc)
+          && /take-home/i.test(month.disc) && !/gross/i.test(month.disc),
         `year="${r ? r.disc : '?'}" month="${month ? month.disc : '?'}"`);
       await s.cx.close();
 
@@ -20665,6 +20673,52 @@ const run = async () => {
         !!after && after.yearlist === false && after.cells > 27 && after.dec && after.legends === 3,
         after ? JSON.stringify(after) : 'tap did not land');
       await s.cx.close();
+    }
+
+    /* ---- P: the hint's term is a CLAIM about the figures, driven in both views -------------
+       The pairing row K needs to mean anything. A year row renders `fmt(mm.g)` and a day cell
+       renders `'~' + fmt(t.g * keepRatio)`, so on one 12h shift the same money appears as TWO
+       different numbers on two screens -- which is why naming the term is load-bearing and why
+       labelling the month total "take-home" (this band's own first draft, caught by its blind
+       eval) was worse than naming the wrong unit. Nothing is computed here: both figures are read
+       off the rendered DOM, and the only assertion is that they DIFFER while each view's hint
+       names its own kind. The keep ratio is required to be under 1 first, because on a tax-free
+       setup the two would legitimately coincide and the row would sweep clean for the wrong
+       reason. */
+    {
+      const d1 = `${Y101}-11-04`;
+      const cx = await browser.newContext({ ...devices['iPhone 13'], viewport: { width: 390, height: 664 },
+        timezoneId: 'America/New_York' });
+      const pg = await cx.newPage();
+      if (STEP_TIMEOUT) { pg.setDefaultTimeout(STEP_TIMEOUT); pg.setDefaultNavigationTimeout(30000); }
+      pg.on('pageerror', (e) => err101.push(e.message));
+      await pg.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+        [STORAGE_KEY, { ...SEEDED_STATE, baseRate: 62, shifts: { [d1]: [MINE101(10190)] } }]);
+      await pg.goto(url, { waitUntil: 'domcontentloaded' });
+      const up1 = await pg.waitForSelector('.avatar', { timeout: 20000 }).then(() => true).catch(() => false);
+      if (up1) await pg.waitForSelector('#splash', { state: 'detached', timeout: 6000 }).catch(() => {});
+      const cell = up1 ? await pg.evaluate((d) => {
+        const c = document.querySelector(`.cell[data-date="${d}"]`);
+        const a = c && c.querySelector('.amt');
+        return { amt: a ? a.textContent.trim() : null,
+          disc: document.querySelector('.disclaimer') ? document.querySelector('.disclaimer').textContent.trim() : null };
+      }, d1) : null;
+      const inY1 = up1 && await toYear101(pg);
+      const yr = inY1 ? await pg.evaluate(() => {
+        const r = [...document.querySelectorAll('.yearlist .yrow')]
+          .find((x) => x.querySelector('.ym') && x.querySelector('.ym').textContent.trim() === 'November');
+        const n = r && r.querySelector('.num');
+        return { amt: n ? n.textContent.trim() : null,
+          line: r ? r.querySelector('.yd').innerText.replace(/\s+/g, ' ').trim() : null,
+          disc: document.querySelector('.disclaimer') ? document.querySelector('.disclaimer').textContent.trim() : null };
+      }) : null;
+      const bare = (x) => x ? x.replace(/[~$,]/g, '') : null;
+      ok('101 year-examples: P — the month total is NOT the take-home figure its own day cells show',
+        !!cell && !!yr && !!cell.amt && !!yr.amt && Number(bare(yr.amt)) > Number(bare(cell.amt))
+          && /gross/i.test(String(yr.disc)) && /take-home/i.test(String(cell.disc)),
+        `year row ${yr ? yr.amt : '?'} under "${yr ? yr.disc : '?'}" vs day cell `
+        + `${cell ? cell.amt : '?'} under "${cell ? cell.disc : '?'}"  (${yr ? yr.line : '?'})`);
+      await cx.close();
     }
 
     const real101 = err101.filter((e) => !isExpectedNetwork(e));

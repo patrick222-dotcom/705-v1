@@ -285,6 +285,17 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   re-displaying an existing number rather than a new computation, which may make it the cheapest
   item in that session rather than the dearest.
 
+- [ ] **Year view names the examples and never says what an example IS** — new-grad-nia · §101
+  put `8 shifts · 6 examples` on the month rows, and the only sentence in the app that defines the
+  word (`Your 12 example shifts look faded on the calendar — the shifts you add don't.`) sits at
+  **y264** and is scrolled off by the time a December row is in view — measured by §101's blind
+  eval, which reached the December row at y302 with the banner nowhere in the viewport · V2/C5/E2 =
+  5 · added 2026-12-27b. Two notes before building: the definition it would borrow is about a
+  **fade**, and year view paints no cells to fade, so the year-view wording has to stand on its own
+  (§101's whole premise); and the n=1 form of the existing banner reads awkwardly (`Your 1 example
+  shift looks faded…`) where the paycheck clause handles n=1 gracefully, so fix that spelling in
+  the same pass rather than leaving two voices.
+
 - [ ] **The sentence names a day that is a third of a screen below the fold when she came through
   "+ Log a shift"** — per-diem-priya · the FAB opens TODAY's sheet from scrollTop 0, so after a
   remove + save the toast says *"Tap the day again to undo"* and today's cell is at **y1003.4 at 390
@@ -311,18 +322,13 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   assertions: CONTROLS J and K were handed the year view by an ordering slip their own comment
   denied, and the FLOOR measured the fading `#splash`. Fifteen breaks, two more findings about rows
   rather than the app -- a DIFFERENTIAL height row cannot see a block that grows every row, and
-  `element.click()` walks straight through `pointer-events:none`)_
-- [x] _(2026-12-27 SHIPPED as §100: **the toast that says "tap the day again" covers the day it
-  means** -- bet: "It told me to tap the day again, and the day was right there to tap." Ask `none`,
-  per-diem-priya, predicted **7**. The headline needed RE-DRIVING and the first probe got the STATE
-  wrong: a programmatic `.click()` scrolls nothing, so 10 of 10 cells read `pct 0` about a grid below
-  the fold with `elementFromPoint` returning `null` -- a clean sweep that measured nothing. With the
-  gesture a finger makes (`scrollIntoView` then a real `mouse.click`) the eval's figure reproduces
-  byte-identically, cell top **y617.1** at 390, **53.7%** hidden, 43.2% at 320. The item's own note
-  asked whether the sentence should name a surface it occludes, and the answer is that it should name
-  it and step off it: the lift is DERIVED from the two boxes (the toaster is 44px at 390 and 62px at
-  320 where it wraps), gated off the same `back` binding that prints the clause, and bounded by
-  construction to 120/128px so it can never reach the avatar. Named cell 0% at both widths, and total
-  cells under the toast 14 -> 7. Nine breaks; break 2 found that the FIRST build's convergence trick
-  leaned on the CSS having applied the lift and took the React tree down in an update loop with NO
-  `pageerror`, so the no-page-errors row stayed green while the app was dead)_
+  `element.click()` walks straight through `pointer-events:none`. **Scored 6 against a predicted 7,
+  and the eval overturned the build's SECOND half**: the bet's sentence was true word for word on
+  the row, and its FIGURE is gross wearing a take-home label -- a day cell renders
+  `t.g * keepRatio` and a year row renders `fmt(mm.g)`, so changing `Day` to `Month amounts are
+  estimated take-home.` turned a sentence that was true about cells into a false claim about month
+  totals, **28.4% high** on the eval's seed ($6,672 against $5,196 of day-cell take-home). Fixed the
+  same night: each view names what its own figures ARE, in the breakdown's own words, with row K
+  re-aimed off the literal it had pinned and row P driving the same month in both views ($744
+  against ~$579). Canaries 5/6, the FAIL being the recorded `expected: fail`)_
+- [x] _(2026-12-27 SHIPPED as §100: the removal toast steps off the day it names — scored 8 vs 7. Full record in CLAUDE.md §100.)_

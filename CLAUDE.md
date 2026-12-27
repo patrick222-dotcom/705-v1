@@ -281,7 +281,40 @@ FAB at `x236-374 y593-642`, and sweeping the row returns `SPAN.ym`/`SPAN.ym`/`SP
 and **`BUTTON.fab` at x274 and x321**; at 320 the box is `492-568` against `x166-304 y497-546` and x222
 and x258 are both the FAB. Scrolled to the page bottom instead, December sits at `y2-62` and its
 chevron's centre resolves to **`avatar`** — the sticky top bar. Row L passes because the row's CENTRE is
-still the row's; read "1,917" until §100 made the acknowledgement step OFF the day it sends her to
+still the row's.
+**The blind eval scored it 6 against a predicted 7, and it overturned the build's own SECOND half
+rather than its first — the half this file had just called a fix.** The bet's sentence was true
+word for word on the row (`December 96 hrs · $6,672 · 8 shifts · 6 examples`, byte-identical at
+both widths, the clause in its own `SPAN.yex` at 5.71:1), and the FIGURE in it is **gross wearing a
+take-home label**. A day cell renders `'~' + fmt(t.g * keepRatio)` and a year row renders
+`fmt(mm.g)`, so the first fix for the unit — `Day` → `Month amounts are estimated take-home.` —
+turned a sentence that was true about CELLS into a false claim about MONTH TOTALS, which is worse
+than the wrong unit it replaced. Measured on the eval's own seed: the December row read **$6,672**
+where that month's eight day cells, each aria-labelled *"about $X take-home"*, sum to **$5,196** —
+**28.4% high**; isolated to one 12h day shift at a $62 base, the hero reads `Projected take-home
+$579` against `Gross $744`, the cell reads `~$579` and the row reads `$744`. This is the ONE screen
+in the app that gives her a month total, the new clause is what makes a nurse read that row
+carefully for the first time, and *"why is take-home less than gross?"* is this persona's own
+stated confusion. Fixed the same night: each view names what its own figures ARE, in the
+breakdown's own words (`Gross pay / before taxes & take-outs`), so the calendar and the paycheck
+card cannot disagree about the term — and it is still display only, because what that month would
+be after tax is `periodPaycheck` over a month's shifts, a new displayed dollar figure and a
+dedicated session. **Row K was RE-AIMED rather than weakened** — it had pinned the literal
+`Month amounts are estimated take-home.`, i.e. the defect — and now asserts that the year hint
+names gross and never take-home while the month hint does the reverse, so either direction fails;
+**row P is the pairing that makes the term a claim**, reading the same single-shift month in BOTH
+views off the rendered DOM and requiring `$744` against `~$579`, with the keep ratio required to
+be under 1 first so a tax-free setup cannot sweep it clean. Breaks 7, 16 and 17 are the three ways
+to get it wrong (never switched, the first draft restored, the month hint relabelled) and each reds
+K and P. **Two further findings were verified and FILED rather than fixed**: at 320 the FAB covers
+the hero's starter-schedule clause — `.hero .ex-note` `x42 y530.5 w236 h34.8` against
+`BUTTON.fab` `x165.6 y497 w138.4 h49`, **5 of 11 points along its first line returning
+`BUTTON.fab`** — which is the FAB P1's fourth confirmation re-measured, PRE-EXISTING and already in
+`BACKLOG.md`; and year view never says what an *example* IS, because the explainer that defines it
+(`Your 12 example shifts look faded on the calendar…`) sits at y264 and is scrolled off by the time
+a December row is in view, which is `docs/nightly/ideas.md`'s business. The canary run was
+**5 passed / 6 run** with the one FAIL being the recorded `expected: fail`, and no pass→fail flip.
+read "1,917" until §100 made the acknowledgement step OFF the day it sends her to
 2026-12-27 — §99 named the route in the toast (`Shift removed. Tap the day again to undo.`) because
 `.toast` is `pointer-events:none` since §88 and cannot carry a control, and its own blind eval then
 measured what that sentence does to the surface it names: the toaster is `position:fixed` at
