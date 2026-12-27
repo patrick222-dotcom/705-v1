@@ -5078,8 +5078,8 @@ function App(){
     const y = parseISO(calFocus).getFullYear();
     return Array.from({length:12},(_,m)=>{
       const prefix = `${y}-${String(m+1).padStart(2,'0')}-`;
-      let g=0,h=0,n=0;
-      Object.keys(shifts).forEach(k=>{ if(k.indexOf(prefix)===0){ const rate=rateOn(baseRate,activeJob.rateChanges,k); (shifts[k]||[]).forEach(s=>{ g+=shiftGross(rate,differentials[s.shiftType],s,activeJob); h+=paidHoursOf(s,activeJob); n++; }); } });
+      let g=0,h=0,n=0,ex=0;
+      Object.keys(shifts).forEach(k=>{ if(k.indexOf(prefix)===0){ const rate=rateOn(baseRate,activeJob.rateChanges,k); (shifts[k]||[]).forEach(s=>{ g+=shiftGross(rate,differentials[s.shiftType],s,activeJob); h+=paidHoursOf(s,activeJob); n++; if(s && s.patternId===SAMPLE_PATTERN_ID) ex++; }); } });
       // PTO adds to gross/hours like every other rollup (statOf/calc) — n counts shifts only, not PTO days.
       Object.keys(dayEvents).forEach(k=>{ if(k.indexOf(prefix)===0){ const rate=rateOn(baseRate,activeJob.rateChanges,k); (dayEvents[k]||[]).forEach(e=>{ if(e.kind==='pto' && e.hours>0){ g+=e.hours*rate; h+=e.hours; } }); } });
       // Dated pay items land in the month of their date (no hours: they are not time worked).
@@ -5090,7 +5090,7 @@ function App(){
         payItemOccurrences(activeJob.payItems, keys).forEach(o=>{ x += fromCents(payItemCents(o.item, o.date, baseRate, activeJob.rateChanges)); });
         g += x;
       }
-      return {m,g,h,n,x};
+      return {m,g,h,n,x,ex};
     });
   },[calView,calFocus,shifts,dayEvents,baseRate,differentials,activeJob]);
 
@@ -6495,22 +6495,49 @@ function App(){
                     </div>
                     <div className="cal-vscroll-fade" aria-hidden="true"></div>
                   </div>}
-              <div className="legend">
-                {[['night','Night'],['weekend-day','Weekend day'],['weekend-eve','Weekend night'],['holiday','Holiday'],['bonus-incentive','Bonus']].map(([k,l])=>
-                  <span key={k}><i className="glyph" style={{color:differentials[k]?.color||'#9A9082'}}>{glyphFor(k)}</i>{l}</span>)}
-              </div>
-              <div className="legend" style={{marginTop:6}}>
-                {EVENT_KINDS.map(k=>
-                  <span key={k}><i style={{background:'transparent',border:'1.3px solid '+EVENT_KIND_META[k].color,boxSizing:'border-box'}}></i>{EVENT_KIND_META[k].label}</span>)}
-              </div>
+              {/* All three legends decode MARKS ON CELLS, and year view paints neither -- measured
+                  2026-12-27b, `.cell[data-date]` and `.glyph` are both 0 there while all three
+                  rendered verbatim, the faded-marks line included. The §74 banner directly above
+                  has carried `calView!=='year'` since it shipped, for exactly this reason; these
+                  three are spelled the same way so there is one voice about it rather than two.
+                  What year view DOES show is named on the rows themselves (monthShiftLabel). */}
+              {calView!=='year' &&
+                <div className="legend">
+                  {[['night','Night'],['weekend-day','Weekend day'],['weekend-eve','Weekend night'],['holiday','Holiday'],['bonus-incentive','Bonus']].map(([k,l])=>
+                    <span key={k}><i className="glyph" style={{color:differentials[k]?.color||'#9A9082'}}>{glyphFor(k)}</i>{l}</span>)}
+                </div>}
+              {calView!=='year' &&
+                <div className="legend" style={{marginTop:6}}>
+                  {EVENT_KINDS.map(k=>
+                    <span key={k}><i style={{background:'transparent',border:'1.3px solid '+EVENT_KIND_META[k].color,boxSizing:'border-box'}}></i>{EVENT_KIND_META[k].label}</span>)}
+                </div>}
               {/* Only while seeded shifts remain. A mark she cannot read is the mirror of the mark
                   she cannot see, and the rule from §71 is that copy describing a setup she does not
                   have is noise -- so this retires itself the moment "Clear the sample" lands. */}
-              {hasSampleShifts &&
+              {hasSampleShifts && calView!=='year' &&
                 <div className="legend" style={{marginTop:6}}>
                   <span><i className="glyph" style={{color:'var(--muted-2)',opacity:.45}}>{glyphFor('night')}</i>Faded marks are examples, not shifts you logged</span>
                 </div>}
-              <div className="disclaimer">Day amounts are estimated take-home.</div>
+              {/* This sentence named the wrong unit in year view, where every figure above it is a
+                  MONTH total -- and the first fix for that, "Month amounts are estimated
+                  take-home.", made it WORSE rather than merely wrong-unit, which §101's own blind
+                  eval caught the same night. A day cell renders `t.g * keepRatio` (take-home,
+                  prefixed `~`), while a year row renders `fmt(mm.g)` -- GROSS. Measured on one 12h
+                  day shift at a $62 base: the hero reads `Projected take-home $579` against
+                  `Gross $744`, the day cell reads `~$579`, and the year row reads `$744`. On a
+                  seeded December the row read **$6,672** where that month's own day cells sum to
+                  **$5,196** -- 28.4% high, under a label that said take-home, on the ONE screen in
+                  the app that gives her a month total. So the two views name what their own figures
+                  ARE, in the breakdown's own words (`Gross pay / before taxes & take-outs`), so the
+                  calendar and the paycheck card cannot disagree about the term. Nothing is computed
+                  here (Invariant 3): what that month would be after tax is `periodPaycheck` over a
+                  month's shifts, which is a new displayed dollar figure and a dedicated session.
+                  Pinned by `tests/smoke.mjs` §101 rows K and P -- P is the pairing that makes the
+                  label a claim, reading the SAME month's figure in both views and requiring them to
+                  differ. */}
+              <div className="disclaimer">{calView==='year'
+                ? 'Month amounts are gross — before taxes & take-outs.'
+                : 'Day amounts are estimated take-home.'}</div>
             </div>
           </div>
 
@@ -7138,6 +7165,27 @@ function MonthSection({y,m,keyOf,statOf,differentials,shifts,dayEvents,notes,onP
 }
 
 /* ---------- Year view: 12-month summary list ---------- */
+/* The shift count, with the examples named. Year view paints NO cells and NO glyphs -- measured,
+   `.cell[data-date]` and `.glyph` are both 0 there -- so the fade sections 73 and 74 built, and the
+   legend that decodes it, reach nothing on this screen: a month holding six seeded shifts and two
+   of her own read `96 hrs · $6,672 · 8 shifts`, identical to a month that is entirely hers. Words
+   are the only channel here, which is the whole of this change.
+   DERIVED rather than a template with a number poured in (the section 76 rule), and it keeps
+   section 73's three honest states: an all-example month folds the word into the noun --
+   `3 example shifts`, the day cell's own aria wording, so the two surfaces name the same thing the
+   same way -- while a MIXED month keeps her count whole and names the examples beside it, because
+   six of her eight shifts really are hers and marking the row would be the other lie. A month with
+   none says nothing at all (section 71: copy describing a setup she does not have is noise).
+   Counts of ROWS, never money (Invariant 3): what the year would be without the examples is
+   `shiftGross` over a filtered set, which moves a displayed dollar figure and belongs to Invariant
+   3's dedicated session. This prints no `$` and no hours of its own -- pinned by smoke 101 row E. */
+function monthShiftLabel(n, ex){
+  const s = n===1 ? 'shift' : 'shifts';
+  if(ex>0 && ex===n) return n + ' example ' + s;
+  if(ex>0) return n + ' ' + s + ' \u00b7 ' + ex + (ex===1 ? ' example' : ' examples');
+  return n + ' ' + s;
+}
+
 function YearList({months,onPick}){
   const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
   return (
@@ -7145,7 +7193,7 @@ function YearList({months,onPick}){
       {months.map(mm=>(
         <button key={mm.m} className={'yrow'+(mm.n>0?' has':'')} onClick={()=>onPick(mm.m)}>
           <span className="ym">{MN[mm.m]}</span>
-          <span className="yd">{mm.n>0 ? <>{mm.h.toFixed(mm.h%1?1:0)} hrs · <span className="num">{fmt(mm.g)}</span> · {mm.n} {mm.n===1?'shift':'shifts'}</> : mm.x>0 ? <>No shifts · <span className="num">{fmt(mm.x)}</span> paid on a set date</> : 'No shifts'}</span>
+          <span className="yd">{mm.n>0 ? <>{mm.h.toFixed(mm.h%1?1:0)} hrs · <span className="num">{fmt(mm.g)}</span> · <span className="yex">{monthShiftLabel(mm.n, mm.ex||0)}</span></> : mm.x>0 ? <>No shifts · <span className="num">{fmt(mm.x)}</span> paid on a set date</> : 'No shifts'}</span>
           <span className="ychev" aria-hidden="true">›</span>
         </button>
       ))}

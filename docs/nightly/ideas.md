@@ -21,6 +21,24 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   simply swaps victims, so **price which control pays before dosing** — and note this is the same
   320-height complaint family five doses have already failed on, except that this one is at 390 too.
   Charge is the differential Val sets on nearly every shift, which is why it is V3 and not V2.
+  **2026-12-27b: the LAST dimension this item named was PRICED and it is closed, with figures.**
+  Both 7.5 items end on "what is left is the chip grid's own height (220.5px at 320) or the footer",
+  and the grid had never been measured. Driven at both widths, add mode, weekday and Sunday, before
+  picking: at **390 the SHIFT TYPE block is 188px and there is NO slack in it** -- all six chips are
+  44px, which is the tap-target floor §87 row D and §89 row E hold, and 3 rows x 44 + 2 gaps of 8
+  is 148 of the 188, the rest being the 12px label and a 16px margin. At **320 it is 220.5px**
+  because four of the six chips wrap their NAME to a second line (44 / 60.3 / 60.3 per row), so
+  un-wrapping every name is worth **32.6px** -- against the **128px** the BONUS chips need at 320
+  before they even start and 172px to be whole (`Charge` top 542, `On-call` top 594, port ending at
+  414 on a weekday and 345.8 on a Sunday, `drawnPct` 0 and `elementFromPoint` returning `sheet` or
+  null in all four of its states; at 390 `Charge` is 25% on a weekday and 0% on a Sunday).
+  So the grid cannot pay either: there is nothing to give at 390 and a tenth of what is needed at
+  320. With OVERTIME's 84px refused on 12-26b and the footer's 60px refused on 12-22b, **every
+  dimension this complaint has is now measured and closed at nightly size**, and the remaining dose
+  is a sheet restructure (a collapsed section, a second scroll region, or a different interaction
+  model). **E goes 2 → 3 on that measurement, not to justify a pick** -- it was added at E2 on the
+  assumption a reorder would do it, and the reorder is now measured as impossible. V3/C5/E3 = 5.
+  Six doses priced on one complaint; by the 12-14 rule this belongs to a dedicated session.
   **2026-12-26b: the DOSE was priced and every reorder of it swaps a bigger victim, so this was
   passed over rather than attempted.** Re-driven at both widths, in both modes, on a weekday and a
   Sunday before picking: `Charge` is **25% drawn at 390/weekday** (517.1-561.1 against a port ending
@@ -106,6 +124,15 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   and 39% of the screen, and what pays for HOURS now is SHIFT TYPE's last chip row rather than the
   footer. The remaining dimensions are unchanged (the chip grid's own 220.5px at 320, or the
   footer), and the 12-14 rule still applies: five doses, so name the dimension before a sixth.
+  **2026-12-27b: the chip grid, the one dimension left on this list, was measured and cannot pay**
+  -- no slack at all at 390 (every chip already at the 44px floor) and 32.6px of name-wrap at 320
+  against the 128px needed; figures in the Charge-chip item above. With that, the footer item's
+  own remaining trigger is the narrow one §97's eval established -- **320 + a weekend day + 3 or
+  more shifts on that day**, i.e. 36 hours logged on one date -- so **V goes 3 → 2 and E goes
+  2 → 3** (the dose is an IntersectionObserver or a sheet restructure, both measured, neither
+  nightly). V2/C5/E3 = 3.3. This is bookkeeping off a measurement, not a re-score to move a pick:
+  the headline sentence is still true and still worth fixing, in a session that may restructure
+  the sheet.
   **bet** (2026-12-25b, picked): "I tapped Edit on the Sunday shift and the hours chips were right
   there — I didn't have to go hunting for them." Ask `val-fix-mistake`. Predicted eval **7**.
   **The trigger for what is left is now EXACT, measured by §97's own eval and re-driven here**: at
@@ -158,13 +185,6 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   clause-K mirror, so a filled start can change WHICH type the footer offers and therefore which
   figure the offer prints — hard line 2. A nightly-safe fragment may exist (offer the start as a
   tappable suggestion rather than writing it), but that is a new control, not this item.
-
-- [ ] **Year view says nothing about examples, while the legend under it explains a fade** —
-  new-grad-nia · December reads `92 hrs · $3,976 · 8 shifts` with six of them seeded and no hint,
-  and all three legends render there although year view paints no cells · V2/C5/E2 = 5 · added
-  2026-12-13 (blind eval of #264). Note before building: the two PRE-EXISTING legends have the
-  same problem, so either gate all three on `calView!=='year'` or mark the month tiles — do not
-  fix only the newest line and leave a worse inconsistency.
 
 - [ ] **The weekend hint is silent when the honest correction would LOWER the number** —
   per-diem-priya · `weekendSuggestion` refuses a counterpart that pays less (§68 clause K, on
@@ -265,6 +285,17 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   re-displaying an existing number rather than a new computation, which may make it the cheapest
   item in that session rather than the dearest.
 
+- [ ] **Year view names the examples and never says what an example IS** — new-grad-nia · §101
+  put `8 shifts · 6 examples` on the month rows, and the only sentence in the app that defines the
+  word (`Your 12 example shifts look faded on the calendar — the shifts you add don't.`) sits at
+  **y264** and is scrolled off by the time a December row is in view — measured by §101's blind
+  eval, which reached the December row at y302 with the banner nowhere in the viewport · V2/C5/E2 =
+  5 · added 2026-12-27b. Two notes before building: the definition it would borrow is about a
+  **fade**, and year view paints no cells to fade, so the year-view wording has to stand on its own
+  (§101's whole premise); and the n=1 form of the existing banner reads awkwardly (`Your 1 example
+  shift looks faded…`) where the paycheck clause handles n=1 gracefully, so fix that spelling in
+  the same pass rather than leaving two voices.
+
 - [ ] **The sentence names a day that is a third of a screen below the fold when she came through
   "+ Log a shift"** — per-diem-priya · the FAB opens TODAY's sheet from scrollTop 0, so after a
   remove + save the toast says *"Tap the day again to undo"* and today's cell is at **y1003.4 at 390
@@ -279,25 +310,25 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   a control in the toast: `.toast` is `pointer-events:none` and §89 rows Q and R are what hold that.
 
 ## Shipped / dropped (newest first, max 30 lines)
-- [x] _(2026-12-27 SHIPPED as §100: **the toast that says "tap the day again" covers the day it
-  means** -- bet: "It told me to tap the day again, and the day was right there to tap." Ask `none`,
-  per-diem-priya, predicted **7**. The headline needed RE-DRIVING and the first probe got the STATE
-  wrong: a programmatic `.click()` scrolls nothing, so 10 of 10 cells read `pct 0` about a grid below
-  the fold with `elementFromPoint` returning `null` -- a clean sweep that measured nothing. With the
-  gesture a finger makes (`scrollIntoView` then a real `mouse.click`) the eval's figure reproduces
-  byte-identically, cell top **y617.1** at 390, **53.7%** hidden, 43.2% at 320. The item's own note
-  asked whether the sentence should name a surface it occludes, and the answer is that it should name
-  it and step off it: the lift is DERIVED from the two boxes (the toaster is 44px at 390 and 62px at
-  320 where it wraps), gated off the same `back` binding that prints the clause, and bounded by
-  construction to 120/128px so it can never reach the avatar. Named cell 0% at both widths, and total
-  cells under the toast 14 -> 7. Nine breaks; break 2 found that the FIRST build's convergence trick
-  leaned on the CSS having applied the lift and took the React tree down in an update loop with NO
-  `pageerror`, so the no-page-errors row stayed green while the app was dead)_
-- [x] _(2026-12-26b SHIPPED as §99: **the tap she actually uses to remove a shift is still the
-  unrecoverable one** — bet: "I deleted the wrong shift and tapped save before I noticed — I opened
-  the day again and it was still offering to put it back." Ask `none`, predicted **7**, scored
-  **8**. The item's own instruction — price the surface before the state — is what made it a one-PR
-  night: the surface is §90-§95's `.undo-row`, and only its STATE was new, in `App` because the
-  sheet is remounted per day. Kept out of `undone`, or a dismiss would un-delete. The eval found a
-  single-slot buffer and a pill that restored the batch; both fixed the same run, and the second fix
-  closed §90's filed tap-order P2 on this path)_
+- [x] _(2026-12-27b SHIPPED as §101: **year view says what it is showing** -- bet: "December says
+  $6,672 and now it tells me six of those eight shifts are the app's examples." Ask `none`,
+  new-grad-nia, predicted **7**. Measured first, both widths: `.cell[data-date]` and
+  `.cal-vscroll .glyph` are both **0** in year view while all THREE legends rendered verbatim -- the
+  faded-marks line included, decoding a fade on a screen with no marks -- and the hint read `Day
+  amounts are estimated take-home.` over MONTH totals, with a month three quarters guess reading
+  `96 hrs · $6,672 · 8 shifts`, identical in shape to one entirely hers. The rows NAME the examples
+  now (§73's three honest states; words are the only channel here) and the legends and the unit stand
+  down. docH 2245 -> 2165 at 390, 2384 -> 2303 at 320. Two rows were findings about my own
+  assertions: CONTROLS J and K were handed the year view by an ordering slip their own comment
+  denied, and the FLOOR measured the fading `#splash`. Fifteen breaks, two more findings about rows
+  rather than the app -- a DIFFERENTIAL height row cannot see a block that grows every row, and
+  `element.click()` walks straight through `pointer-events:none`. **Scored 6 against a predicted 7,
+  and the eval overturned the build's SECOND half**: the bet's sentence was true word for word on
+  the row, and its FIGURE is gross wearing a take-home label -- a day cell renders
+  `t.g * keepRatio` and a year row renders `fmt(mm.g)`, so changing `Day` to `Month amounts are
+  estimated take-home.` turned a sentence that was true about cells into a false claim about month
+  totals, **28.4% high** on the eval's seed ($6,672 against $5,196 of day-cell take-home). Fixed the
+  same night: each view names what its own figures ARE, in the breakdown's own words, with row K
+  re-aimed off the literal it had pinned and row P driving the same month in both views ($744
+  against ~$579). Canaries 5/6, the FAIL being the recorded `expected: fail`)_
+- [x] _(2026-12-27 SHIPPED as §100: the removal toast steps off the day it names — scored 8 vs 7. Full record in CLAUDE.md §100.)_

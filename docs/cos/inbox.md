@@ -7,6 +7,22 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-27b · nightly · **The three top-scored pool items are one complaint, and tonight closed
+  its LAST named dimension with figures — so the night's build came from the next tier and the
+  closure is the other output.** Both 7.5 items end on *"what is left is the chip grid's own height
+  or the footer"*, and the grid had never been measured: at 390 the SHIFT TYPE block has NO slack
+  (every chip already at the 44px target floor) and at 320 the whole name-wrap is worth 32.6px
+  against the 128px the BONUS chips need before they even start. With OVERTIME's 84px refused on
+  12-26b and the footer's 60px on 12-22b, six doses are priced and closed; both items were re-scored
+  off the measurement (E2→E3, plus V3→V2 on the footer) and what remains is a sheet restructure.
+  Shipped instead: **year view now says what it is showing** — the month rows name the example
+  shifts (§73's three honest states, words being the only channel on a view with no glyphs) and the
+  three legends that decode a cell fade, plus the hint that said *Day amounts* over MONTH totals,
+  stand down there. **Nothing for Pat to decide**: display only, a count of rows, extracted core
+  byte-identical, and the page got shorter. Filed rather than fixed: the FAB owns the right ~40% of
+  whichever year row sits at its height, chevron included (`BACKLOG.md`, the FAB P1's sixth
+  confirmation, PRE-EXISTING). → park: no decision needed.
+
 - 2026-12-25b · nightly · **The sixth dose on one complaint, and the first that reached every
   state — plus a hazard it made worse, filed rather than patched.** The HOURS chips had NEVER been
   drawn at the opening scroll on a 320px phone, in either mode (0% drawn, the tap landing on
