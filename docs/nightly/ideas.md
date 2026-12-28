@@ -282,6 +282,15 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   **bet**: "I hit Undo and it put me straight on the shift that came back — I didn't have to find
   my place again in a page that long." Ask `none`. Predicted eval **6**, because a pointer user
   sees nothing change: the whole payoff is for keyboard, switch control and VoiceOver.
+  **Scored 4 against that 6, and the eval FAILED the bet** -- rightly: it diffed the rendered DOM
+  between the builds, found the whole delta to be `tabindex="-1"` plus the focus call, and measured
+  the focused row's resolved style as **identical to the row beside it**. Its own sentence is what
+  the item was missing: *"on a day with three rows reading `7:00 AM · Day (regular) ×8h` I still
+  cannot tell which one came back."* It also measured that the half of the bet that IS true
+  (*"didn't have to find my place"*) was already true last night, because the undo line holds the
+  slot. Both halves were fixed the same night -- a 1.1s mark on the restored row, and a minimum
+  nudge when the pill is clipped at the port's edge (it had been bringing the row back **20px
+  hidden**). The focus half of this item is CLOSED; the sibling corner-radius nit stays filed.
 
 - [ ] **The paycheck figure admits a COUNT, and the money is far more lopsided than the count
   suggests** — new-grad-nia · "4 of these 6 shifts are examples" sounds like two thirds; clearing
@@ -352,26 +361,35 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   sheet, not the page) or a sentence that does not promise a tap it cannot place. Do not reach for
   a control in the toast: `.toast` is `pointer-events:none` and §89 rows Q and R are what hold that.
 
+- [ ] **`FICA` is printed to her and never expanded** — new-grad-nia · `Your paycheck math` is one
+  tap from the first screen and names three deductions in plain words, and the only acronym in it
+  is the one that is never spelled out: its gloss reads *"Social Security + Medicare — required,
+  same for everyone"*, which says what it COVERS and leaves the four letters undefined, and
+  "Federal Insurance Contributions Act" appears nowhere in the app · V2/C5/E1 = 10 · added
+  2026-12-28 (canary run, `nia-why-less`, measured: the modal's only acronym). This is §64's own
+  gloss doing three quarters of its job — that session shipped the gloss to answer *"what is this
+  line?"* and the expansion is the quarter it left out, which for a first-year nurse reading her
+  first stub is the word she would google. Nightly-safe by construction: it is a label beside a
+  figure `calc.fica` already computes, no arithmetic, and §64's two CONTROLS (the gloss lands on
+  FICA and nowhere else; the bar scale and the `.filter` read index 1) are what a build here must
+  not disturb. Note before building: §64 pinned this copy off the rendered DOM precisely because
+  the 2026-08-20 glosses were deleted by a later rewrite with nothing to notice, so the expansion
+  needs its own assertion in the same band rather than riding §64's.
+
 ## Shipped / dropped (newest first, max 30 lines)
-- [x] _(2026-12-27b SHIPPED as §101: **year view says what it is showing** -- bet: "December says
-  $6,672 and now it tells me six of those eight shifts are the app's examples." Ask `none`,
-  new-grad-nia, predicted **7**. Measured first, both widths: `.cell[data-date]` and
-  `.cal-vscroll .glyph` are both **0** in year view while all THREE legends rendered verbatim -- the
-  faded-marks line included, decoding a fade on a screen with no marks -- and the hint read `Day
-  amounts are estimated take-home.` over MONTH totals, with a month three quarters guess reading
-  `96 hrs · $6,672 · 8 shifts`, identical in shape to one entirely hers. The rows NAME the examples
-  now (§73's three honest states; words are the only channel here) and the legends and the unit stand
-  down. docH 2245 -> 2165 at 390, 2384 -> 2303 at 320. Two rows were findings about my own
-  assertions: CONTROLS J and K were handed the year view by an ordering slip their own comment
-  denied, and the FLOOR measured the fading `#splash`. Fifteen breaks, two more findings about rows
-  rather than the app -- a DIFFERENTIAL height row cannot see a block that grows every row, and
-  `element.click()` walks straight through `pointer-events:none`. **Scored 6 against a predicted 7,
-  and the eval overturned the build's SECOND half**: the bet's sentence was true word for word on
-  the row, and its FIGURE is gross wearing a take-home label -- a day cell renders
-  `t.g * keepRatio` and a year row renders `fmt(mm.g)`, so changing `Day` to `Month amounts are
-  estimated take-home.` turned a sentence that was true about cells into a false claim about month
-  totals, **28.4% high** on the eval's seed ($6,672 against $5,196 of day-cell take-home). Fixed the
-  same night: each view names what its own figures ARE, in the breakdown's own words, with row K
-  re-aimed off the literal it had pinned and row P driving the same month in both views ($744
-  against ~$579). Canaries 5/6, the FAIL being the recorded `expected: fail`)_
+- [x] _(2026-12-28 SHIPPED as §102: **the way back lands her somewhere** -- bet: "I hit Undo and it
+  put me straight on the shift that came back." Ask `none`, per-diem-priya, predicted **6**, scored
+  **4**. Measured first: Enter on the pill left `document.activeElement` on **BODY** in a 1,303px
+  column (1,353 at 320), with the restore announced nowhere. Focus lands on the restored ROW now --
+  not its `Edit`, which §96's gate removes mid-correction, and never `Remove` -- with
+  `tabIndex={-1}` adding no tab stop. **The eval failed the bet and was right**: the focus move was
+  invisible, the row's resolved style identical to its neighbour, and the half of the sentence that
+  was true was already true last night. Fixed the same night: a 1.1s mark on the restored row, and
+  a minimum nudge when the pill is clipped at the port's edge (the row had been coming back 20px
+  hidden). Fifteen breaks; the mark's class collided with the sheet's own `.back` and shrank every
+  marked row 45px -> 36px, caught by **§95's** column CONTROL on the full run and now by row N.
+  Canaries 3/6, two flips on stricter readings of standing gaps -- both filed, neither tonight's)_
+- [x] _(2026-12-27b SHIPPED as §101: year view names the examples on its month rows and each
+  view says whether its figures are gross or take-home — scored 6 vs 7, the eval overturning the
+  build's own second half. Full record in CLAUDE.md §101.)_
 - [x] _(2026-12-27 SHIPPED as §100: the removal toast steps off the day it names — scored 8 vs 7. Full record in CLAUDE.md §100.)_

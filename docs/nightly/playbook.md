@@ -123,6 +123,6 @@ the goals, the schedule, or the first five minutes. Gate-hardening, test-only an
 - A sample is only as good as the REGION, the STATE **and the MOMENT** it comes from: sweep the
   SUBJECT's box, take a region's MODE, drive the ASK's own row count — and wait for `#splash`, which
   is `inset:0 z-index:9999` for 400ms past opacity 0 and made a FLOOR flaky. (2026-12-27b, 12-25b, 12-25, 12-21b)
-- Price the top idea's DOSE and RE-DRIVE its headline claim; if defending the copy needs a paragraph
-  about a control that does something else, that control IS the item — then price the FIGURE under
-  it, because a definite voice or a committing control promotes its filed errors (33%, P2→P1, math untouched). (2026-12-18, 12-16b, 12-20b, 12-21)
+- Price the top idea's DOSE and RE-DRIVE its headline, which a NEIGHBOUR'S build goes stale on, and
+  carry every re-score into the HEADER a picker reads (§97 moved BONUS, so "STARTS is first below the
+  fold" was false and its 7.5 misdirected the pick); then price the FIGURE under it. (2026-12-28, 12-18, 12-21)

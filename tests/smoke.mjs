@@ -20781,9 +20781,17 @@ const run = async () => {
         isOvertime: false, start: '19:00', icsUid: 'feed-102@nursegrid' },
       { id: 9802, shiftType: 'base', hours: 8, bonusType: 'none', customBonus: 0, isOvertime: false },
     ];
-    const open102 = async (w, h, rows) => {
+    /* Row K needs the undo line DEEP in the column, and that is a measurement rather than a
+       preference: with two rows the line sits ~219px into the content, which is inside the upper
+       half of a 475px port, so `scrollIntoView({block:'center'})` would have to scroll UP from
+       scrollTop 0 and clamps to a no-op -- break 12 passed a build this row exists to refuse,
+       twice, until the fixture was deepened (the 12-25b rule). Eight rows put it past the port. */
+    const MANY102 = () => Array.from({ length: 8 }, (_, i) => (
+      { id: 9810 + i, shiftType: i % 2 ? 'base' : 'night', hours: i % 2 ? 8 : 12,
+        bonusType: 'none', customBonus: 0, isOvertime: false }));
+    const open102 = async (w, h, rows, reduced) => {
       const cx = await browser.newContext({ ...devices['iPhone 13'], viewport: { width: w, height: h },
-        timezoneId: 'America/New_York' });
+        timezoneId: 'America/New_York', ...(reduced ? { reducedMotion: 'reduce' } : {}) });
       const pg = await cx.newPage();
       if (STEP_TIMEOUT) { pg.setDefaultTimeout(STEP_TIMEOUT); pg.setDefaultNavigationTimeout(30000); }
       pg.on('pageerror', (e) => err102.push(e.message));
@@ -20844,6 +20852,30 @@ const run = async () => {
           return { style: c.outlineStyle, width: c.outlineWidth }; })() : null,
         focusVisible: !!(ae && ae.matches && (() => { try { return ae.matches(':focus-visible'); } catch (_) { return false; } })()),
         visible,
+        /* Whole-inside-the-port, which is a different and stricter question than `visible`: the
+           blind eval of the first build found the row coming back 20px off the top edge with
+           `visible` still true. */
+        whole: (() => {
+          if (!ae || !sp || !ae.getBoundingClientRect) return null;
+          const c = getComputedStyle(sp), p = sp.getBoundingClientRect(), r = ae.getBoundingClientRect();
+          const t = p.top + (parseFloat(c.paddingTop) || 0), b = p.bottom - (parseFloat(c.paddingBottom) || 0);
+          return { in: r.top >= t - 0.5 && r.bottom <= b + 0.5,
+            above: +(t - r.top).toFixed(1), below: +(r.bottom - b).toFixed(1) };
+        })(),
+        /* The beat, read off RESOLVED style against the sibling row rather than off a class name:
+           what this build owes her is a row that LOOKS different from its neighbour for a moment. */
+        mark: (() => {
+          if (!ae || !ae.classList || !ae.classList.contains('row-item')) return null;
+          const sib = rows.find((r) => r !== ae);
+          const a = getComputedStyle(ae), b = sib ? getComputedStyle(sib) : null;
+          return { shadow: a.boxShadow, bg: a.backgroundColor,
+            differs: !!b && (a.boxShadow !== b.boxShadow || a.backgroundColor !== b.backgroundColor),
+            sibShadow: b ? b.boxShadow : null,
+            /* Row N: the beat may change how the row LOOKS and never how big it is. */
+            h: +ae.getBoundingClientRect().height.toFixed(1),
+            sibH: sib ? +sib.getBoundingClientRect().height.toFixed(1) : null,
+            fs: a.fontSize, sibFs: b ? b.fontSize : null };
+        })(),
         rows: rows.length,
         rowIds: rows.map((r) => r.getAttribute('data-shift-id')),
         pills: document.querySelectorAll('.undo-row .undo-link').length,
@@ -21088,6 +21120,161 @@ const run = async () => {
       ok('102 undo-focus: CONTROL — no second voice; the row IS the confirmation',
         !!st && st.status.length === 0 && st.isRow,
         st ? `[role=status] ${JSON.stringify(st.status)}, focus on row=${st.isRow}` : 'no read');
+      await cx.close();
+    }
+
+    /* ---- J..M: the two halves the BLIND EVAL bought, and both are states or properties the rows
+       above could not see. J/K are the CLIPPED case: the pill holds the removed row's slot, so
+       scrolling the sheet until the PILL sits at the top edge of the port -- which she can still
+       tap -- brought the row back **20px hidden** on the first build, 56% visible at 390 and 75%
+       at 320, with focus pointing at something she could not see. L/M are the BEAT: the eval
+       measured the focused row as byte-identical in resolved style to the row beside it
+       (`outline: none`, `:focus-visible` false on a tap), so on a day of three identical rows
+       nothing said WHICH one came back. ---- */
+    for (const [w, h] of [[390, 664], [320, 568]]) {
+      /* J -- clip the pill against the port's top edge, then tap it for real. */
+      {
+        const { cx, pg, ok: up } = await open102(w, h, ROWS102());
+        const gone = up && await remove102(pg, 1);
+        /* Scroll so the undo line's own top sits ABOVE the port's content top -- derived from the
+           two boxes, never a pinned scrollTop, because the line's height is the row's (§95). */
+        const set = gone && await pg.evaluate(() => {
+          const port = document.querySelector('.sheet.sheet-col > .sheet-scroll');
+          const line = port && port.querySelector('.undo-row');
+          if (!port || !line) return null;
+          const c = getComputedStyle(port);
+          const top = port.getBoundingClientRect().top + (parseFloat(c.paddingTop) || 0);
+          port.scrollTop = Math.max(0, port.scrollTop + (line.getBoundingClientRect().top - top) + 20);
+          return port.scrollTop;
+        });
+        const box = set !== null && set !== false && await pg.evaluate(() => {
+          const p = document.querySelector('.undo-row .undo-link');
+          if (!p) return null;
+          const r = p.getBoundingClientRect();
+          return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };
+        });
+        if (box) { await pg.mouse.click(box.x, box.y); await pg.waitForTimeout(320); }
+        const st = box ? await focusState(pg) : null;
+        ok(`102 undo-focus [${w}]: a pill clipped at the port's edge still brings the row back WHOLE`,
+          !!st && st.isRow && st.shiftId === '9801' && !!st.whole && st.whole.in === true,
+          st ? `scrollTop ${set} → ${st.scrollTop}, hidden above ${st.whole ? st.whole.above : '?'}px / `
+            + `below ${st.whole ? st.whole.below : '?'}px` : 'never reached that state');
+        await cx.close();
+      }
+      /* K -- CONTROL: and when the row is already whole, the view does NOT move. The tempting
+         repair for J is an unconditional `scrollIntoView`, which moves the view under her in the
+         ordinary case -- the thing §72b declined an auto-scroll for and §96 took pains to bound. */
+      {
+        const { cx, pg, ok: up } = await open102(w, h, MANY102());
+        /* The LAST row, so the line lands below the port's own height. */
+        const gone = up && await pg.evaluate(() => {
+          const sh = document.querySelector('.sheet.sheet-col');
+          const r = [...sh.querySelectorAll('.sheet-scroll .row-item')].filter((x) => !x.closest('.sheet-h'));
+          const b = r[r.length - 1] && r[r.length - 1].querySelector('.danger-link');
+          if (!b) return false; b.click(); return true;
+        });
+        if (gone) await pg.waitForTimeout(260);
+        /* Parked just INSIDE the port's top edge, not left at scrollTop 0, and that state
+           is a finding about this row rather than about the app: at scrollTop 0 the row sits at
+           the top, so centring it would mean scrolling UP, which clamps to 0 -- break 12, the
+           unconditional `scrollIntoView({block:'center'})` this row exists to refuse, failed ZERO
+           rows against the first version (the 12-25b rule, in a row of mine). Parked at the port's
+           BOTTOM edge rather than its middle, for the same reason the other way round: a line
+           parked mid-port is already centred, so centring it is a no-op by construction and the
+           row would be vacuous again. Derived from the two boxes, never a pinned scrollTop. */
+        const before = gone ? await pg.evaluate(() => {
+          const port = document.querySelector('.sheet.sheet-col > .sheet-scroll');
+          const line = port && port.querySelector('.undo-row');
+          if (!port || !line) return null;
+          const c = getComputedStyle(port);
+          const top = port.getBoundingClientRect().top + (parseFloat(c.paddingTop) || 0);
+          port.scrollTop = Math.max(0, port.scrollTop + (line.getBoundingClientRect().top - top) - 10);
+          return port.scrollTop;
+        }) : null;
+        const armed = gone && await pg.evaluate(() => {
+          const p = document.querySelector('.undo-row .undo-link');
+          if (!p) return false; p.focus(); return document.activeElement === p;
+        });
+        if (armed) { await pg.keyboard.press('Enter'); await pg.waitForTimeout(320); }
+        const st = armed ? await focusState(pg) : null;
+        ok(`102 undo-focus [${w}]: CONTROL — a row that is already whole moves the view not at all`,
+          !!st && st.isRow && st.shiftId === '9817' && st.scrollTop === before
+          && !!st.whole && st.whole.in === true,
+          st ? `scrollTop ${before} → ${st.scrollTop}, id=${st.shiftId}, `
+            + `hidden above ${st.whole ? st.whole.above : '?'}px` : 'no read');
+        await cx.close();
+      }
+      /* L -- the beat. Read against the SIBLING row's resolved style, because "it looks different"
+         is the claim and a class name is not it. */
+      {
+        const { cx, pg, ok: up } = await open102(w, h, ROWS102());
+        const gone = up && await remove102(pg, 1);
+        const box = gone && await pg.evaluate(() => {
+          const p = document.querySelector('.undo-row .undo-link');
+          if (!p) return null;
+          const r = p.getBoundingClientRect();
+          return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };
+        });
+        if (box) { await pg.mouse.click(box.x, box.y); await pg.waitForTimeout(120); }
+        const during = box ? await focusState(pg) : null;
+        ok(`102 undo-focus [${w}]: the row she got back LOOKS different from the one beside it`,
+          !!during && during.isRow && !!during.mark && during.mark.differs === true,
+          during ? `shadow "${during.mark ? during.mark.shadow : '?'}" vs sibling `
+            + `"${during.mark ? during.mark.sibShadow : '?'}"` : 'never reached that state');
+        /* M -- CONTROL: and only for a beat. A permanent mark reads as "selected", which is a
+           state this sheet does not have, and it would still be on the row at the next save. */
+        if (box) await pg.waitForTimeout(1400);
+        const after = box ? await focusState(pg) : null;
+        ok(`102 undo-focus [${w}]: CONTROL — the mark is a BEAT, not a selection that stays`,
+          !!after && !!after.mark && after.mark.differs === false,
+          after ? `after the beat: shadow "${after.mark ? after.mark.shadow : '?'}"` : 'no read');
+        /* N -- and the beat costs NO LAYOUT, which this band could not see until it had to: the
+           mark shipped as `.row-item.back` for one measurement, and `.back` is already the
+           sheet's close button (`width:36px;height:36px;font-size:18px`), so every marked row
+           took that rule's height and shrank 45px -> 36px while row L stayed GREEN -- its two
+           properties genuinely differed from the sibling's. Five reds in §95's column-height
+           CONTROL are what caught it, on the FULL run. Read while the mark is ON, against the
+           sibling row, and against the column before the removal. */
+        ok(`102 undo-focus [${w}]: the beat changes how the row LOOKS, never how big it is`,
+          !!during && !!during.mark && during.mark.h === during.mark.sibH
+          && during.mark.fs === during.mark.sibFs,
+          during ? `marked ${during.mark ? during.mark.h : '?'}px/${during.mark ? during.mark.fs : '?'} `
+            + `vs sibling ${during.mark ? during.mark.sibH : '?'}px/${during.mark ? during.mark.sibFs : '?'}`
+            : 'no read');
+        await cx.close();
+      }
+    }
+
+    /* ---- O: the REDUCED-MOTION branch, where the beat is a held tint rather than a fade -- and
+       the only state in which the class removal is what ends it. Break 14 (the mark never removed)
+       failed ZERO rows against row M, because `animation-fill-mode` is `none`, so an animation
+       that has finished reverts the row to its base style whether or not the class is still there:
+       M's outcome was forced by the animation, not by the timeout (the 12-10b rule, by the
+       zero-rows door). Under `prefers-reduced-motion: reduce` there is no animation to finish, so
+       the mark persists until the class goes -- which is also the only thing in this suite that
+       drives that branch at all. ---- */
+    {
+      const { cx, pg, ok: up } = await open102(390, 664, ROWS102(), true);
+      const gone = up && await remove102(pg, 1);
+      const box = gone && await pg.evaluate(() => {
+        const p = document.querySelector('.undo-row .undo-link');
+        if (!p) return null;
+        const r = p.getBoundingClientRect();
+        return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };
+      });
+      if (box) { await pg.mouse.click(box.x, box.y); await pg.waitForTimeout(120); }
+      const during = box ? await focusState(pg) : null;
+      ok('102 undo-focus: under reduced motion the beat is a HELD tint, not a fade',
+        !!during && !!during.mark && during.mark.differs === true
+        && during.mark.h === during.mark.sibH,
+        during ? `shadow "${during.mark ? during.mark.shadow : '?'}", `
+          + `${during.mark ? during.mark.h : '?'}px vs ${during.mark ? during.mark.sibH : '?'}px`
+          : 'never reached that state');
+      if (box) await pg.waitForTimeout(1400);
+      const after = box ? await focusState(pg) : null;
+      ok('102 undo-focus: CONTROL — and it still ENDS, which only the class removal can do here',
+        !!after && !!after.mark && after.mark.differs === false,
+        after ? `after the beat: shadow "${after.mark ? after.mark.shadow : '?'}"` : 'no read');
       await cx.close();
     }
 

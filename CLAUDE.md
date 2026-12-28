@@ -214,7 +214,7 @@ never looks at `rule.days`, and the Breakdown's label is the hard-coded string `
 they are dead data, not because the suite is blind**, so the mutations are on the literals the
 engine really reads (all four caught) and anyone who "fixes" the 8/80 threshold in the obvious
 place changes nothing. Five deliberate breaks, measured in both directions |
-| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1980 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
+| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1992 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
 §80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93, §94, §95, §96, §97, §98, §99, §100, §101 and §102 (read "1,959" until §102 gave the way
 back somewhere to LAND 2026-12-28 — §90-§95 built the undo pill and §99 made it survive a save, and
 every one of them left the control REMOVING ITSELF on success: the row comes back in the pill's
@@ -244,8 +244,8 @@ no expression moved, the extracted core **byte-identical**, and there is deliber
 pinning the figure**, because focusing an element cannot re-price a card and such a row would be
 forced by construction (the 12-13 rule, applied as §96 applied it to a scroll). **ZERO height
 cost**, by construction rather than by measurement: an outline is painted outside the box.
-Twenty-one assertions across two widths and four driven states, **ten measured breaks**, every
-substantive row covered, five of them CONTROLS and one a FLOOR.
+**Thirty-three assertions** across two widths and seven driven states, **fifteen measured
+breaks**, every substantive row covered, thirteen of them CONTROLS and one a FLOOR.
 **TWO of the rows were findings about my own ASSERTIONS rather than about the app.** (a) The two
 ring rows first read `matches(':focus-visible')`, which is the **browser's** heuristic and which
 no edit in this app can move — a row forced by construction, the 12-13 rule arriving inside my
@@ -267,7 +267,62 @@ sets a value the effect has already seen, React bails out of the re-render and f
 active BODY`). **The FLOOR and the persisted-blob row are claimed by NO break on purpose**:
 nothing here touches the restore, so they are anti-vacuity for the absence rows and a guard on her
 data against this band, not claims about tonight's change (§87 break 5's door). The revert reds
-**eleven** rows, every one of them naming `BODY`; read "1,958" until §101 told YEAR view what it is showing
+**eleven** rows, every one of them naming `BODY`; **The blind eval scored it 4 against a predicted 6 and FAILED the bet, and it was right about the
+half this band could not see.** Its verdict on the sentence was that clause 2 (*"didn't have to
+find my place again"*) is true and **was already true last night** -- the undo line holds the
+removed row's slot, so `scrollTop` is identical across the undo on BOTH builds (0, 150, 260, 401
+at 390 and 471 at 320, measured on each) -- while clause 1 (*"put me straight on the shift that
+came back"*) was **false as anything a sighted person can perceive**: it diffed the rendered DOM
+between the builds and found the whole delta to be `tabindex="-1"` plus the focus call, with the
+focused row's resolved style **identical to the row beside it** (`outline: none`, `box-shadow:
+none`, `background rgb(255,255,255)`, `:focus-visible` false after a tap). Its sentence is the one
+worth keeping: *"on a day with three rows reading `7:00 AM · Day (regular) ×8h` I still cannot tell
+which one came back, which is the whole point of 'straight on the shift'."* Both halves shipped the
+same night. **The BEAT** (rows L and M): the restored row is marked for 1.1s in background and
+box-shadow only -- zero layout, and under `prefers-reduced-motion` the tint is HELD rather than
+faded, because a fade is the nicety and the signal is not -- read off RESOLVED style against the
+sibling row rather than off a class name, and required to be GONE after the beat, because a
+permanent mark reads as a selection this sheet does not have (break 13 removes the mark and reds L
+at `shadow "none" vs sibling "none"`; break 14 never removes it and reds M **alone**). **The CLIP**
+(rows J and K): the eval also drove the state every row above was blind to -- the sheet scrolled so
+the PILL sits clipped at the port's top edge, which she can still tap -- and measured the row
+coming back **20px hidden**, 56% visible at 390 and 75% at 320, with focus pointing at something
+she could not see and `scrollTop` unchanged. The view is nudged by the MINIMUM now, derived from
+the two boxes and only when the row is clipped (`scrollTop 117 → 97` at both widths, 0px hidden),
+with break 11 reding J at `20px hidden` and break 12 -- the unconditional
+`scrollIntoView({block:'center'})`, the tempting repair -- reding CONTROL K **alone** by moving the
+view **191px at 390 and 138px at 320** under her in the ordinary case.
+**Row K was VACUOUS twice before it could see that break, and both fixes were to its STATE rather
+than to the row** (the 12-25b rule, twice in one band): at `scrollTop 0` the row sits in the upper
+half of the port, so centring it means scrolling UP and clamps to a no-op -- break 12 passed a
+build K exists to refuse. Parking the line mid-port is a no-op by construction for the opposite
+reason, and with two rows on the day the line is only ~219px into the content, which is still the
+upper half. It drives an EIGHT-row day with the LAST row removed and the line parked just inside
+the port's top edge at `scrollTop 465` now, where centring is a real 191px move.
+**`preventScroll` is DEFENCE IN DEPTH and this file over-claimed it TWICE** (the 12-10b rule by the
+zero-rows door, in the same band): break 10 failed ZERO rows before the nudge existed, which the
+first comment correctly recorded, and it fails ZERO rows AFTER it too -- the nudge has already made
+the row whole, so the browser has nothing to scroll -- while the comment had been rewritten to say
+it "is load-bearing now". What it buys is that the distance the view moves is OURS and derived
+rather than the browser's own policy; it is claimed by no row, and the comment says so.
+**And the class collided with one the app already had, which only the FULL run could say.** The
+mark shipped as `.row-item.back` for one measurement, and `.back` is the sheet's CLOSE button
+(`width:36px;height:36px;font-size:18px`), so every marked row took that rule's height and shrank
+**45px -> 36px** for the 1.1s beat. Section 102's own rows stayed **green**: row L compares the
+marked row's background and box-shadow to its SIBLING, and those genuinely differed. What caught it
+was **five reds in section 95's column-height CONTROL** -- a row written three nights earlier about
+a scroll column, red at `scrollH=1294 (was 1303)` at 390 and `1344 (was 1422)` at 320/wrapped --
+and the deploy tip passing the same section 63/0 is what proved it mine rather than a flake. Row N
+is that claim moved into this band (the marked row's height and font-size must equal its
+sibling's), and break 15 restores the collision and reds **seven** rows: section 95's five plus row
+N's two, at `marked 36px/18px vs sibling 45px/16px`.
+**Row M was forced by the animation rather than by the code it names**, which break 14 said by
+failing ZERO rows: `animation-fill-mode` is `none`, so a finished animation reverts the row to its
+base style whether or not the class is still on it. Rather than record that as defence in depth,
+the band now drives `prefers-reduced-motion: reduce`, where there is no animation to finish and the
+class removal is the only thing that can end the mark -- row O, which is also the only thing in
+this suite that exercises that branch at all, and break 14 reds its CONTROL alone.
+read "1,958" until §101 told YEAR view what it is showing
 2026-12-27b — the one calendar surface the loop had never touched, and the one that paints nothing it
 explains. Measured at both widths before anything was written, on a year holding three example shifts in
 one month, six examples beside two of her own in another and two of hers alone in a third:
@@ -2950,7 +3005,7 @@ measured breaks, and case 30 runs the regex it replaced and requires it to come 
 "simplify this back to a grep" fails there rather than silently dropping eight event names),
 `node tests/core.test.mjs` (207, the extracted core, no browser — 24 of those are a mutation
 band that re-runs the suite against a one-line break of the core and requires it to be caught, so
-since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1980,
+since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1992,
 iPhone 13 — §58 is its own roll-call: 101 declared sections, and a section that never ran or
 asserted nothing fails the suite; since 2026-12-01 it also holds the **condition guard**, so an
 assertion whose condition is not a boolean — above all an un-awaited Promise, which is truthy and

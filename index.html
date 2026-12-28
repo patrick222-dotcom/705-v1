@@ -680,6 +680,24 @@
      outside the box. */
   .row-item:focus{outline:none}
   .row-item:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
+  /* And the row she got back is MARKED for a beat, because the focus ring above is the keyboard's
+     answer and a finger gets no ring at all -- the blind eval of the first build measured that
+     exactly: `outline: none`, `:focus-visible` false, every other resolved property identical to
+     the row beside it, so on a day holding three `7:00 AM · Day (regular) ×8h` rows she still
+     could not tell WHICH one came back. Background and box-shadow only, so it costs no layout.
+     Under reduced motion the tint is held rather than faded: a fade is the nicety, the signal is
+     not. */
+  @keyframes rowBack{0%{background:var(--sage-soft);box-shadow:0 0 0 2px var(--sage)}
+    100%{background:#fff;box-shadow:0 0 0 2px rgba(122,143,122,0)}}
+  /* `rowback`, NOT `back`: this shipped as `.row-item.back` for one measurement and `.back` is
+     already the sheet's CLOSE button (`width:36px;height:36px;font-size:18px`), so every marked
+     row took that rule's HEIGHT and shrank 45px -> 36px. Nothing in section 102's own rows could
+     see it -- they compare the marked row's background and box-shadow to its SIBLING, and those
+     genuinely differed -- and the full run is what said so, as five reds in section 95's
+     column-height CONTROL. Row N is that claim moved into this band. */
+  .row-item.rowback{animation:rowBack 1.1s ease-out}
+  @media (prefers-reduced-motion: reduce){
+    .row-item.rowback{animation:none;background:var(--sage-soft);box-shadow:0 0 0 2px var(--sage)}}
   /* The saved row whose values are loaded into the controls below. Colour alone would not carry
      it, so the row also says "Editing below" in words. */
   .row-item.editing{border-color:var(--sage);box-shadow:0 0 0 2px rgba(122,143,122,.22)}
@@ -8034,25 +8052,47 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
      `tabIndex={-1}` adds NO tab stop, which is section 79 row J's rule -- a focus order that
      disagrees with paint order is the hazard, not a programmatic target -- so Tab still goes
      Close -> the chips -> `Edit`, and `Edit` is simply where the NEXT Tab from here lands.
-     `preventScroll` is DEFENCE IN DEPTH and not what holds the view still, which is a finding
-     about this comment's own first draft rather than about the app: dropping it fails ZERO
-     assertions (smoke §102 break 10, the 12-10b rule by the zero-rows door). What terminates it is
-     the undo line holding the removed row's whole slot (sections 90, 95) -- the row comes back
-     exactly where the pill she just tapped was, so it is already on screen and `focus()` has
-     nothing to scroll to. It stays, because it is load-bearing the day anything stops holding that
-     slot, and it is claimed by no row.
+     The CLIPPED case is the blind eval's, and it is the state every row above was blind to: with
+     the sheet scrolled so the PILL sits clipped at the top edge of the port -- which she can still
+     tap -- the first build brought the row back **20px hidden** (56% visible at 390, 75% at 320)
+     and pointed focus at something she could not see, `scrollTop` identical before and after. So
+     the view is nudged by the MINIMUM when the row is clipped and not at all when it is whole;
+     the unconditional `scrollIntoView` is the tempting repair and it moves the view 191px (390)
+     and 138px (320) under her in the ordinary case, which is smoke §102 break 12 against row K.
+     `preventScroll` is DEFENCE IN DEPTH, and that was measured TWICE rather than argued: dropping
+     it failed ZERO assertions before the nudge existed (the row was already whole, sections 90 and
+     95) and fails ZERO after it (the nudge has already made it whole), so this comment's claim
+     that it had become load-bearing was wrong and is corrected here rather than quietly dropped.
+     What it buys is that the distance the view moves is OURS and derived, never the browser's own
+     policy; it is claimed by no row (break 10, the 12-10b rule by the zero-rows door, twice).
      Display only (Invariant 3): a `focus()` call and one attribute, no expression moved, nothing
      recomputed -- and there is deliberately NO row pinning the figure, because focusing an element
      cannot re-price a card and such a row would be forced by construction (the 12-13 rule, applied
      rather than re-learned, as section 96 applied it to a scroll). */
   useEffect(()=>{
     if(!restored) return;
+    let t = null;
     try{
       const port = document.querySelector('.sheet.sheet-col > .sheet-scroll');
       const row = port && port.querySelector('.row-item[data-shift-id="'+restored.id+'"]');
       if(!row) return;
+      /* Only when it is CLIPPED, and only by the minimum -- derived from the two boxes at the
+         moment it runs, never a constant (the 12-24b rule). The pill holds the row's slot, so in
+         the ordinary case the row is already whole inside the port and this is a no-op, which is
+         what keeps section 96's and section 72b's ruling intact: the view does not move under her
+         unless leaving it still would point focus at something she cannot see. */
+      const cs = getComputedStyle(port);
+      const pr = port.getBoundingClientRect();
+      const top = pr.top + (parseFloat(cs.paddingTop)||0);
+      const bot = pr.bottom - (parseFloat(cs.paddingBottom)||0);
+      const rr = row.getBoundingClientRect();
+      const d = rr.top < top ? rr.top - top : (rr.bottom > bot ? rr.bottom - bot : 0);
+      if(d) port.scrollTop = Math.max(0, port.scrollTop + d);
       row.focus({preventScroll:true});
+      row.classList.add('rowback');
+      t = setTimeout(()=>{ try{ row.classList.remove('rowback'); }catch(_){} }, 1150);
     }catch(_){}
+    return ()=>{ if(t) clearTimeout(t); };
   },[restored]);
   /* Back to the pristine draft `draftIsPristine` describes -- shared with `remove` above, which
      needs the same reset for a different reason. */
