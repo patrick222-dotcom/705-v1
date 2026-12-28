@@ -672,6 +672,14 @@
   .preview-more .k{font-weight:600;font-size:12px;color:var(--money-ink);line-height:1.45}
   .preview .v{font-weight:700;font-size:14px;color:var(--money-ink);margin-top:2px}
   .row-item{display:flex;align-items:center;justify-content:space-between;padding:13px 14px;background:#fff;border:1px solid var(--line);border-radius:13px;margin-bottom:9px}
+  /* A restored row is focused programmatically (section 102), so the ring is declared here rather
+     than left to the UA: a keyboard or switch user needs to SEE which row came back, and a finger
+     must not leave an outline behind it. `:focus-visible` is the browser's own answer to that
+     split -- a programmatic focus inherits it from the gesture that caused it, so an Enter on the
+     pill shows the ring and a tap does not -- and it costs no layout, because an outline is drawn
+     outside the box. */
+  .row-item:focus{outline:none}
+  .row-item:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
   /* The saved row whose values are loaded into the controls below. Colour alone would not carry
      it, so the row also says "Editing below" in words. */
   .row-item.editing{border-color:var(--sage);box-shadow:0 0 0 2px rgba(122,143,122,.22)}
@@ -7547,6 +7555,10 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
      gone, so the feed keeps tracking it. Nothing here is persisted; `remove` has only ever
      filtered this sheet's own `list`. */
   const [undone,setUndone] = useState([]);
+  /* The row a restore just put back, so the effect below can land focus on it once React has
+     committed it. A fresh object every time, never the bare id: remove -> undo -> remove -> undo
+     on one row would otherwise set the same value twice and the effect would not fire again. */
+  const [restored,setRestored] = useState(null);
   /* Rows a PREVIOUS save of this day removed and she has not taken back -- the same `{shift,at,slot}`
      entries, handed down from `App` because this component is remounted per day (`key={sheetDate}`,
      section 72b) and could not hold them itself. They render as the same `.undo-row` the in-sheet
@@ -7572,6 +7584,7 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
     setList(prev=>{ const n=[...prev];
       back.forEach(sh=>{ const e=byId.get(sh.id); n.splice(Math.min(e?e.at:n.length, n.length), 0, sh); });
       return n; });
+    setRestored({id:back[0].id});
   };
   /* DERIVED, never a second flag. `removedAny` used to be set true and never cleared, so a
      removal she took back still read as a removal: the primary button stayed `Save changes` and
@@ -7692,6 +7705,7 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
     if(!entry) return;
     setUndone(prev=>prev.filter(u=>u.shift.id!==id));
     setList(prev=>{ const n=[...prev]; n.splice(Math.min(entry.at, n.length), 0, entry.shift); return n; });
+    setRestored({id:entry.shift.id});
     track('shift_remove_undone', null, userId);
   };
   const editing = editingId==null ? null : (list.find(s=>s.id===editingId) || null);
@@ -7718,7 +7732,7 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
                  border and the primary button all change at once -- and only unsaved keystrokes
                  are at stake, where the editing case silently rewrites a SAVED row. */
               <div className={'row-item'+(s.id===editingId ? ' editing' : '')+(editingId==null ? ' tappable' : '')} key={s.id}
-                data-shift-id={s.id}
+                data-shift-id={s.id} tabIndex={-1}
                 onClick={editingId==null ? ()=>startEdit(s,'row') : undefined}>
                 <span style={{display:'flex',alignItems:'center',gap:9,flexWrap:'wrap'}}>
                   <i style={{width:9,height:9,borderRadius:'50%',background:differentials[s.shiftType]?.color||'#9A9082',display:'inline-block'}}></i>
@@ -8001,6 +8015,45 @@ function AddShiftSheet({dateKey,days,keyOf,differentials,existing,existingEvents
       port.scrollTop = Math.max(0, port.scrollTop + delta);
     }catch(_){}
   },[editingId]);   // eslint-disable-line react-hooks/exhaustive-deps
+  /* THE WAY BACK LANDS HER SOMEWHERE (section 102). The pill is REMOVED from the DOM by its own
+     success -- the row comes back in its place -- so until now a keyboard or switch user pressed
+     Enter on `Undo` and `document.activeElement` was `BODY`, at the top of a 1,303px scroll column
+     (1,353 at 320). Measured at both widths before anything was written, with one removal and with
+     two, and the two-removal case is the sharper one: a second pill was still on screen to receive
+     focus and focus went to BODY anyway. The restore was also announced NOWHERE -- `[role=status]`
+     came back EMPTY after a one-removal restore -- so nothing on the page said the shift was back.
+     The target is the ROW and that is the whole decision. The obvious candidate is the restored
+     row's own `Edit` (section 72b made the row a target, so there is a real control at that spot),
+     and it is wrong twice: it does not exist while another row is being corrected, because section
+     96's gate takes `Edit` off EVERY row for the duration, and its accessible name is a verb --
+     "Edit Night x12h shift" reads as an offer, where what she needs is confirmation of what came
+     back. The row's own text IS that confirmation, and it is the sentence the pill's own label
+     quotes, so focusing the row makes the restore audible with no second voice to disagree with
+     the first (section 81's rule, which is why no `role="status"` was added here: an announcement
+     AND a focus move is the double-speak that item warned about).
+     `tabIndex={-1}` adds NO tab stop, which is section 79 row J's rule -- a focus order that
+     disagrees with paint order is the hazard, not a programmatic target -- so Tab still goes
+     Close -> the chips -> `Edit`, and `Edit` is simply where the NEXT Tab from here lands.
+     `preventScroll` is DEFENCE IN DEPTH and not what holds the view still, which is a finding
+     about this comment's own first draft rather than about the app: dropping it fails ZERO
+     assertions (smoke §102 break 10, the 12-10b rule by the zero-rows door). What terminates it is
+     the undo line holding the removed row's whole slot (sections 90, 95) -- the row comes back
+     exactly where the pill she just tapped was, so it is already on screen and `focus()` has
+     nothing to scroll to. It stays, because it is load-bearing the day anything stops holding that
+     slot, and it is claimed by no row.
+     Display only (Invariant 3): a `focus()` call and one attribute, no expression moved, nothing
+     recomputed -- and there is deliberately NO row pinning the figure, because focusing an element
+     cannot re-price a card and such a row would be forced by construction (the 12-13 rule, applied
+     rather than re-learned, as section 96 applied it to a scroll). */
+  useEffect(()=>{
+    if(!restored) return;
+    try{
+      const port = document.querySelector('.sheet.sheet-col > .sheet-scroll');
+      const row = port && port.querySelector('.row-item[data-shift-id="'+restored.id+'"]');
+      if(!row) return;
+      row.focus({preventScroll:true});
+    }catch(_){}
+  },[restored]);
   /* Back to the pristine draft `draftIsPristine` describes -- shared with `remove` above, which
      needs the same reset for a different reason. */
   const resetDraft = ()=>{
