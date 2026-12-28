@@ -117,9 +117,9 @@ the goals, the schedule, or the first five minutes. Gate-hardening, test-only an
 - A row tests the change only if nothing ELSE already forces its outcome — ask what does, because
   no break will say: the fold was forced by the banner's position, an absent clause by an absent
   banner, equal cells by `aspect-ratio`. (2026-12-13b, 2026-12-13, 2026-12-12)
-- A FLOOR that fires says what your change cost a neighbour: raise it, never re-base it — but a row
-  pinning a CONSTANT or an exact STRING never pinned the property it names, so re-AIM that one to the
-  claim, which can come out stronger (`row === 40`; `Shift removed.$`, the only 3 reds in 1,915). (2026-12-17b, 12-14, 12-24b, 12-26b)
+- A FLOOR that fires says what your change cost a neighbour — raise it, never re-base it — and re-AIM a
+  row pinning a CONSTANT or exact STRING at its claim. But a red FLOOR protects NOTHING above it: an
+  absent subject must red each row itself: `null` clears a cap, two absences are EQUAL, a deref ABORTS. (2026-12-17b, 12-14, 12-24b, 12-26b, 12-28b)
 - A sample is only as good as the REGION, the STATE **and the MOMENT** it comes from: sweep the
   SUBJECT's box, take a region's MODE, drive the ASK's own row count — and wait for `#splash`, which
   is `inset:0 z-index:9999` for 400ms past opacity 0 and made a FLOOR flaky. (2026-12-27b, 12-25b, 12-25, 12-21b)

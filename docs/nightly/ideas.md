@@ -10,6 +10,19 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Open
 
+- [ ] **The pay-period pager is a 22x24px target, and it is the only route to the next check** —
+  veteran-charge-val · `.period button[aria-label="Next pay period"]` measures **22.1 × 24 px** at
+  390 and **19.2 × 24 px** at 320, against the 44px floor §87 row D and §89 row E hold for every
+  other control in this app · V3/C5/E2 = 7.5 · added 2026-12-28b (canary run, measured
+  incidentally and not by any canary's own assertion). It is not a failure — the taps landed, so
+  `nadia-import-six-weeks` clause 3 passed through it in 2 taps — but it is the control an
+  impatient nurse with low-medium tech comfort uses to look at next month's check, and it is the
+  smallest target on the first screen. E2 rather than E1 because the pager sits in a tight row
+  beside the period label: growing the box has to be priced at 320 before it is dosed, and the
+  obvious `padding` dose is hit area (§87's measured lesson) while the obvious `width` dose may
+  wrap the label. Note before building: §87 and §89 both refuse buying a target by shrinking a
+  neighbour, so measure what the extra pixels cost the label first.
+
 - [ ] **§97's reorder moved the `Charge` chip off the opening screen, at BOTH widths** —
   veteran-charge-val · measured by the 2026-12-26 canary run, incidentally and not by any canary's
   own assertion: on the Add-a-shift sheet the `Charge` chip sits at **y517-561 against a scrollport
@@ -365,7 +378,7 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 ## Shipped / dropped (newest first, max 30 lines)
 - [x] _(2026-12-28b SHIPPED as §103: **FICA is spelled out where it is printed** -- bet: "I finally
   know what FICA stands for, and it still tells me what it covers first." Ask `nia-why-less`
-  (candidate), new-grad-nia, predicted **7**, scored **PENDING**. The acronym's expansion appeared
+  (candidate), new-grad-nia, predicted **7**, scored **7**. The acronym's expansion appeared
   NOWHERE in the app; the gloss now ends `(Federal Insurance Contributions Act)`. The POSITION was
   measured, not chosen: five phrasings driven at both widths in both renders, and trailing in a
   parenthetical is the only one that costs zero on the embedded card at 390 and zero in the modal

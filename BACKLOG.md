@@ -7967,6 +7967,28 @@ positioning (sync, paycheck) are failing her in them.
 
 ## Needs a dedicated session (NOT for the nightly loop)
 
+- [ ] **Every explanatory sub-line in `Your paycheck math` is under AA, and the suite structurally
+  cannot see it** (P2 · a11y · `harness:drivable`, filed 2026-12-28b by §103's blind eval and
+  **verified here off real screenshot pixels, not relayed**). The sheet carries
+  `backdrop-filter: blur(20px) saturate(1.5)`, which `getComputedStyle` does not expose, so
+  compositing `backgroundColor` up the ancestor chain reports **5.11:1** while the mode of a
+  gloss's own last-line clip reads **4.05:1 at 390 and 3.67:1 at 320**. All four of that sheet's
+  sub-lines measure 3.67-4.08:1 at `--muted-2` / 11px; the embedded "Where it goes" card is fine
+  (opaque `rgb(255,254,254)` ground, 5.11:1 exact). **PRE-EXISTING and FAMILY-WIDE, not a
+  regression** — these lines have been `--muted-2` since the gloss shipped, and the same shape was
+  already recorded on the neighbouring `--muted` dialog line by §86, which filed it for exactly this
+  reason: it belongs to a pass that owns every dialog, not to whichever nightly happens to lengthen
+  one sentence. Why it needs a session rather than a nightly: **`--muted` does not close it**
+  (4.07:1 at 320, measured), so the fix is a new token or a ground change across every
+  `backdrop-filter` surface in the app, and the verdict cannot be asserted in the suite — §92
+  measured a screenshot-mode read at 72% locally and **35%** on the runner over a glyph-dominated
+  clip, so a contrast assertion there is a coin flip on the renderer (the 12-14b rule). What the
+  suite holds in the meantime is §103 row J: both renders take the SAME declared ink, so the glass
+  can never be degraded on its own and both move together when this lands. Two smaller acronym/gloss
+  gaps ride with it, both measured the same night: `SPAN.lab "FICA withholding"` in Settings → TAXES
+  is a bare acronym with no expansion within four ancestors, and the `Pre-tax ·` / `Post-tax ·` rows
+  carry **no sub-line at all** on the one screen that exists to explain deductions.
+
 - [ ] **The breakdown's three deduction rows do not always add up to the gap they explain**
   (P2 · wage-core · `harness:drivable`, filed 2026-12-28 by the canary run, measured across
   **seven** seeds). Each row in `Your paycheck math` is independently rounded to whole dollars, so
@@ -7980,6 +8002,13 @@ positioning (sync, paycheck) are failing her in them.
   so it is Invariant 3 and needs the `wage-core` protocol's equality check against the deployed
   build. **NOT a regression** — the rows have rounded independently since the breakdown shipped;
   the 2026-12-28 nightly's diff is `.row-item`-scoped CSS plus a focus call and cannot reach it.
+  **Re-measured independently 2026-12-28b by §103's blind eval, which puts a RATE on it**: a sweep of
+  80 seeds (20 base rates × {12h, 8h, 2×12h, 3×12h}) found **28 of 80 (35%) off by exactly ±$1**,
+  at both widths and on both surfaces — e.g. $48×12h lists `[69,44,14]` = 127 against a displayed gap
+  of **128**, and $75×3×12h lists `[324,207,68]` = 599 against **598**. It persists with the fuller
+  row set (200+150+165+121+34+25 = 695 against a gap of 696). So this is not a rare seed: it is a
+  third of the time, on the one screen the app provides to answer *“why is my take-home so much less
+  than my gross?”*, and the eval's own stated wish was a line saying the components are rounded.
 
 - [ ] **Nothing in the app splits base pay from the differential in DOLLARS**
   (P2 · wage-core · filed 2026-12-28 by the canary run, where it flipped `priya-pickup-worth` from
