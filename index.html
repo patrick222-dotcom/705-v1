@@ -7249,7 +7249,21 @@ function Breakdown({calc,embedded,federalTaxRate,stateTaxRate,sampleNote,sampleO
      reader most likely to trust the figure. Naming the rate is what makes a gap against her
      real stub diagnosable rather than merely wrong, the same argument the overtime note below
      makes for naming its threshold. A label, never a figure: the filter and the bar scale still
-     read index 1. */
+     read index 1.
+
+     FICA's gloss carries the EXPANSION since 2026-12-28, and its position is a measurement
+     rather than a preference. §§64 shipped this gloss to answer "what is this line?" and left
+     the four letters undefined -- "Federal Insurance Contributions Act" appeared NOWHERE in the
+     app -- which is `nia-why-less`'s own acceptance line ("no unexplained acronym"). It goes
+     LAST, not first: what answers her question is "Social Security + Medicare", and a nurse who
+     reads one line of a gloss reads the first (the overtime note's own ordering rule, three
+     blocks down). It is also the cheapest of the five phrasings measured -- at 390 the embedded
+     card is byte-identical and at 320 the modal is, where leading with the Act's name or giving
+     it a sentence of its own costs a line in all four states. Never move it above the plain
+     words to tidy the grammar: the parenthetical's referent is the row's own label, two words
+     up. Pinned by `tests/smoke.mjs` §103, which also holds the ordering, the one-row scope and
+     the height budget -- a budget and not a pixel, because where a 93-character string breaks is
+     a coin flip on font metrics (the 12-14b lesson). */
   const pctOf = n => { const v=Number(n); return isFinite(v) && v>0 ? String(Math.round(v*100)/100) : null; };
   const fedPct = pctOf(federalTaxRate), stPct = pctOf(stateTaxRate);
   /* A rate of 0 makes the figure 0, which the filter below drops, so an absent gloss is never a
@@ -7260,7 +7274,7 @@ function Breakdown({calc,embedded,federalTaxRate,stateTaxRate,sampleNote,sampleO
     ['Pre-tax · retirement', calc.pre],
     ['Pre-tax · health, dental, vision', calc.health||0],
     ['Federal income tax', calc.fed, fedPct && `a flat ${fedPct}% estimate from Settings — your real withholding will differ`],
-    ['FICA', calc.fica, 'Social Security + Medicare — required, same for everyone'],
+    ['FICA', calc.fica, 'Social Security + Medicare — required, same for everyone (Federal Insurance Contributions Act)'],
     ['State tax', calc.st, stPct && `a flat ${stPct}% estimate from Settings — your real withholding will differ`],
     ['Post-tax · union dues', calc.post],
     ['Other withholdings', calc.cw],
