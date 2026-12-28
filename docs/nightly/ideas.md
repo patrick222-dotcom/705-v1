@@ -74,6 +74,16 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   holds the 2026-10-15 phantom-hours report, so that edit reaches the guard rather than the route.
   The route is §82's footer budget, which §82 row E caps at 245px at 320 against the 222px it
   already uses.
+  **2026-12-28: the ROUTE was priced against that cap and does not fit, so this was passed over
+  rather than attempted.** It is the OLDEST item at the pool's top score, so it was priced before
+  anything else was built. A control in the footer costs ~52px (a 44px target plus its margin),
+  and the footer measures **154px at 320 on a weekday and 222.3px on a Sunday** — so a Sunday at
+  320 lands at **274px against §82 row E's 245px cap**, and going green would mean re-basing a
+  FLOOR, which is the one thing the 12-17b rule forbids. The other honest dose is the BUTTON
+  (a populated day whose primary action banks the configured draft), and `commitDraft`'s sibling
+  clause is the 2026-10-15 phantom-hours fix, so that is hard line 4's territory and not display
+  only. Both remaining doses are therefore out of nightly reach; the headline stands and the
+  figures are unchanged.
 
 - [ ] **`--muted` is under AA on every dialog in the app** — new-grad-nia · the sheet renders at
   about rgb(217,217,214) (`rgba(246,245,241,.88)` over the scrim), where `--muted:#6B665C` measures
@@ -89,8 +99,9 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 - [ ] **On a small phone the footer is now 39% of the screen** — veteran-charge-val · at 320x568
   the Saturday footer is **222px** of a 568px screen (was 165px), leaving a **300px** window for
   1,238px of sheet — **4.1 screens** of swiping — and at the opening scroll only `Close` and the
-  six SHIFT TYPE chips are fully drawn · V3/C5/E2 = 7.5 · added 2026-12-16, **re-measured
-  2026-12-17b**, when §82 moved the primary button in and made this worse on purpose. The trade
+  six SHIFT TYPE chips are fully drawn · **V2/C5/E3 = 3.3** (was V3/C5/E2 = 7.5; re-scored
+  2026-12-27b, carried up here 2026-12-28 so the score a picker reads is the current one) ·
+  added 2026-12-16, **re-measured 2026-12-17b**, when §82 moved the primary button in and made this worse on purpose. The trade
   was taken deliberately and is recorded in §82: those pixels were buying nothing and now they
   buy the one control she needs on every shift, which is why this is not filed as a regression.
   §80's half already shipped (one live box, not two, and answering it is one tap). What is left
@@ -166,7 +177,8 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   per-diem-priya · the column sheet (§79) made the fold mean pixels she can actually read (611 →
   532 at 390, 523 → 426 at 320), and STARTS' field at rel 600 crosses it; it was never readable
   before either — it sat 11px into a window whose last 65px the card painted over — so this is an
-  honest accounting of a pre-existing gap, not a regression §79 introduced · V3/C5/E2 = 7.5 ·
+  honest accounting of a pre-existing gap, not a regression §79 introduced · **V3/C5/E3 = 5**
+  (was V3/C5/E2 = 7.5; re-scored 2026-12-28 on the stale-headline measurement below) ·
   added 2026-12-16, **cut back 2026-12-17b**: its third option SHIPPED (§82). The footer took the
   primary button in, which retires "she scrolls 847px to save" outright — measured, the button was
   never on screen at the opening scroll at any width (rel 1224 of a 357-426px port at 320, rel 1174
@@ -185,6 +197,20 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   clause-K mirror, so a filled start can change WHICH type the footer offers and therefore which
   figure the offer prints — hard line 2. A nightly-safe fragment may exist (offer the start as a
   tappable suggestion rather than writing it), but that is a new control, not this item.
+  **2026-12-28: the HEADLINE is STALE, and the score drops on that measurement rather than to move
+  a pick.** It was the pool's top mechanical score (7.5), so it was priced first and its own
+  sentence re-driven at both widths in ADD mode on a weekday, reading every control in the port:
+  STARTS' field sits at rel **586 at 390** and **618.5 at 320**, and it is **not** the first
+  control below the readable window. §97 put HOURS above SHIFT TYPE, which pushed BONUS down, so
+  at 390 the first control below the window is **`Charge` at 25% drawn** (rel 450,
+  `elementFromPoint` at its centre returning `sheet`), with `Preceptor`, `On-call` and `Custom
+  (per shift)` behind it at 0%; at 320 it is `Holiday`/`Bonus incentive` at **93%**, followed by
+  the whole OVERTIME and BONUS blocks at 0%. So the accurate statement of this headline is the
+  §97 Charge-chip item above, which already carries it with figures and is measured as impossible
+  at nightly size. What remains that is this item's OWN is the field's position alone, with both
+  of its doses measured-and-refused (ordering — §75, eval 5; height — §78, eval 3) and the third
+  parked on hard lines 2 and 4. **V stays 3, E goes 2 → 3**: the dose is a sheet restructure or a
+  new control, neither of them nightly. V3/C5/E3 = 5.
 
 - [ ] **The weekend hint is silent when the honest correction would LOWER the number** —
   per-diem-priya · `weekendSuggestion` refuses a counterpart that pays less (§68 clause K, on
@@ -239,6 +265,23 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   `DIV.sheet-scroll` at 320), leaving an actionable stadium of **2,092px² of the 2,508px² box
   (83.4%)** — still over the 1,936px² a 44x44 target is worth, so it is a nit and not a floor
   breach.
+  **2026-12-28 SHIPPED as §102.** Re-driven at both widths before anything was written, and the
+  headline reproduced exactly: focus the pill, press Enter, `document.activeElement` is **BODY**,
+  in a **1,303px** column at 390 and **1,353px** at 320. The two-removal case is the sharper one
+  and this item predicted it backwards — a second pill really is still on screen to receive focus,
+  and focus went to BODY anyway, so "the OTHER pill is still there" is not a case that behaves
+  differently; it is the same defect with a tempting wrong answer beside it (break 5 is that
+  one-line answer and reds row D alone). The dose is the ROW, not its `Edit`: §96's gate takes
+  `Edit` off every row while one is being corrected, so that candidate is absent in a real state,
+  and its name is a verb where she needs confirmation. `role="status"` was considered and REFUSED
+  on this item's own note — focus IS the announcement, and a sentence on top of it is the
+  double-speak §81 warned about (row H is that CONTROL; break 8 adds the sentence and reds it
+  alone). The restore was also announced NOWHERE before tonight, which this item did not record:
+  `[role=status]` came back EMPTY after a one-removal restore. The sibling corner-radius nit is
+  NOT closed and stays filed here.
+  **bet**: "I hit Undo and it put me straight on the shift that came back — I didn't have to find
+  my place again in a page that long." Ask `none`. Predicted eval **6**, because a pointer user
+  sees nothing change: the whole payoff is for keyboard, switch control and VoiceOver.
 
 - [ ] **The paycheck figure admits a COUNT, and the money is far more lopsided than the count
   suggests** — new-grad-nia · "4 of these 6 shifts are examples" sounds like two thirds; clearing

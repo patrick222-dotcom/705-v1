@@ -214,8 +214,60 @@ never looks at `rule.days`, and the Breakdown's label is the hard-coded string `
 they are dead data, not because the suite is blind**, so the mutations are on the literals the
 engine really reads (all four caught) and anyone who "fixes" the 8/80 threshold in the obvious
 place changes nothing. Five deliberate breaks, measured in both directions |
-| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1959 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
-§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93, §94, §95, §96, §97, §98, §99, §100 and §101 (read "1,958" until §101 told YEAR view what it is showing
+| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1980 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
+§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93, §94, §95, §96, §97, §98, §99, §100, §101 and §102 (read "1,959" until §102 gave the way
+back somewhere to LAND 2026-12-28 — §90-§95 built the undo pill and §99 made it survive a save, and
+every one of them left the control REMOVING ITSELF on success: the row comes back in the pill's
+slot, so the thing she just activated is gone. Measured at both widths before anything was
+written, on a day holding one synced `7:00 PM · Night ×12h` beside a hand-typed row — focus the
+pill (it takes focus, UA ring and all), press Enter, and `document.activeElement` is **BODY**, at
+the top of a **1,303px** scroll column at 390 and **1,353px** at 320 — and the restore was
+announced NOWHERE, `[role=status]` coming back **EMPTY** after a one-removal restore, so nothing
+on the page said the shift was back. **The two-removal case is the sharper one and the filed item
+had it backwards**: a second pill really is still on screen to receive focus, and focus went to
+BODY anyway, so that is not a case that behaves differently — it is the same defect with a
+tempting wrong answer beside it, and break 5 is that one-line answer (focus the surviving pill),
+which reds row D **alone**. **The target is the ROW and that is the whole decision.** The obvious
+candidate is the restored row's own `Edit` — §72b made the row a target, so there is a real
+control at that spot — and it is wrong twice: §96's gate takes `Edit` off **every** row while one
+is being corrected, so it is absent in a real state, and its accessible name is a verb where what
+she needs is confirmation of what came back. The row's own text IS that confirmation and is the
+sentence the pill's own label quotes, so focusing the row makes the restore audible **with no
+second voice to disagree with the first** — `role="status"` was considered and refused for exactly
+that reason (§81's lesson), which row H holds as a CONTROL and break 8 reds alone by adding the
+sentence. `tabIndex={-1}` adds **no tab stop** (§79 row J's rule: the hazard is a focus order that
+disagrees with paint order, not a programmatic target), so Tab still runs Close → `Edit` →
+`Remove` → the chips, and break 3 (`tabIndex={0}`, the obvious way to make a div focusable) reds
+row E's two halves at `DIV.row-item → BUTTON.edit-link` — a stop in front of every row's own
+controls. Display only (Invariant 3): a `focus()` call, one attribute and two CSS declarations,
+no expression moved, the extracted core **byte-identical**, and there is deliberately **no row
+pinning the figure**, because focusing an element cannot re-price a card and such a row would be
+forced by construction (the 12-13 rule, applied as §96 applied it to a scroll). **ZERO height
+cost**, by construction rather than by measurement: an outline is painted outside the box.
+Twenty-one assertions across two widths and four driven states, **ten measured breaks**, every
+substantive row covered, five of them CONTROLS and one a FLOOR.
+**TWO of the rows were findings about my own ASSERTIONS rather than about the app.** (a) The two
+ring rows first read `matches(':focus-visible')`, which is the **browser's** heuristic and which
+no edit in this app can move — a row forced by construction, the 12-13 rule arriving inside my
+own band. They read the RESOLVED outline now, which is what this build actually decides, and that
+re-aim is what breaks 6 and 7 earn: deleting the `:focus-visible` rule reds the keyboard-ring
+CONTROL **alone** while `:focus-visible` still reads **true**, and putting the ring on plain
+`:focus` reds the tap CONTROL **alone** at `outline solid 2px` behind her finger — neither of them
+visible to the heuristic reading. (b) The on-screen row passed **vacuously on BODY** under break
+1, because BODY has a rect too; it requires focus to be on the row first now.
+**One break failed ZERO rows and it is a finding about the fix's own comment** (the 12-10b rule by
+the zero-rows door): dropping `preventScroll` changes nothing, because the undo line holds the
+removed row's whole slot (§90, §95), so the row is already on screen and `focus()` has nothing to
+scroll to. That call is defence in depth, load-bearing the day anything stops holding the slot,
+and claimed by no row; the comment read *"load-bearing rather than defensive"* and was corrected.
+**Row I exists because the plausible simplification is invisible to every other row**: the trigger
+is a fresh object each time rather than the bare id, so with an id the SECOND undo of the same row
+sets a value the effect has already seen, React bails out of the re-render and focus is BODY again
+— silently, on the second mistake of a sitting (break 9 reds it alone at `pass 1 id=9801 → pass 2
+active BODY`). **The FLOOR and the persisted-blob row are claimed by NO break on purpose**:
+nothing here touches the restore, so they are anti-vacuity for the absence rows and a guard on her
+data against this band, not claims about tonight's change (§87 break 5's door). The revert reds
+**eleven** rows, every one of them naming `BODY`; read "1,958" until §101 told YEAR view what it is showing
 2026-12-27b — the one calendar surface the loop had never touched, and the one that paints nothing it
 explains. Measured at both widths before anything was written, on a year holding three example shifts in
 one month, six examples beside two of her own in another and two of hers alone in a third:
@@ -2898,8 +2950,8 @@ measured breaks, and case 30 runs the regex it replaced and requires it to come 
 "simplify this back to a grep" fails there rather than silently dropping eight event names),
 `node tests/core.test.mjs` (207, the extracted core, no browser — 24 of those are a mutation
 band that re-runs the suite against a one-line break of the core and requires it to be caught, so
-since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1959,
-iPhone 13 — §58 is its own roll-call: 100 declared sections, and a section that never ran or
+since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1980,
+iPhone 13 — §58 is its own roll-call: 101 declared sections, and a section that never ran or
 asserted nothing fails the suite; since 2026-12-01 it also holds the **condition guard**, so an
 assertion whose condition is not a boolean — above all an un-awaited Promise, which is truthy and
 therefore permanently green — is recorded as a FAILURE rather than a pass). `tests/equality.mjs` is the wage-core check against

@@ -160,6 +160,7 @@ const SECTIONS = [
   [99, 'a removal she confirmed still has a way back'],
   [100, 'the acknowledgement steps off the day it sends her to'],
   [101, 'year view says what it is showing'],
+  [102, 'the way back lands her somewhere'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -20725,6 +20726,375 @@ const run = async () => {
     ok('101 year-examples: no page errors across section 101', real101.length === 0, real101[0] || '');
   }
 
+  /* ======================= 102: the way back LANDS her somewhere =========================
+   *
+   * Sections 90-95 built the undo pill and section 99 made it survive a save, and every one of
+   * them left the control REMOVING ITSELF on success -- the row comes back in the pill's slot, so
+   * the thing she just activated is gone. Measured at both widths before anything was written, on
+   * a day holding one synced `7:00 PM · Night x12h` beside a hand-typed row: focus the pill (it
+   * takes focus, UA ring and all), press Enter, and `document.activeElement` is **BODY**, at the
+   * top of a **1,303px** scroll column at 390 and **1,353px** at 320. The two-removal case is the
+   * sharper one -- a second pill was still on screen to receive focus and focus went to BODY
+   * anyway -- and the restore was announced NOWHERE: `[role=status]` came back EMPTY after a
+   * one-removal restore, so for a screen-reader user nothing on the page said the shift was back.
+   *
+   * The dose is WHERE FOCUS LANDS and never a second announcement, because the row's own text is
+   * already the confirmation and an announcement on top of a focus move is the double-speak
+   * section 81's eval warned about (row H is that CONTROL). The target is the ROW rather than its
+   * `Edit`: section 96's gate takes `Edit` off every row while one is being corrected, so that
+   * candidate does not exist in one real state, and its accessible name is a verb that reads as an
+   * offer where she needs confirmation.
+   *
+   * Two halves are driven here because they are two code paths: `undoRemove` (this session's own
+   * removal) and `undoCarried` (section 99's, which survives a save and restores through `App`).
+   * Row C is the second one, and break 2 is what makes it a claim. */
+  if (want(102)) {
+    const err102 = [];
+    /* The day is read off the RENDERED grid, never pinned (the 2026-12-20 lesson), in the
+       browser's own zone (section 68's trap arriving in a fixture). */
+    const day102 = async () => {
+      const cx = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York' });
+      const pg = await cx.newPage();
+      await pg.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+        [STORAGE_KEY, SEEDED_STATE]);
+      await pg.goto(url, { waitUntil: 'domcontentloaded' });
+      const up = await pg.waitForSelector('.cell[data-date]', { timeout: 20000 })
+        .then(() => true).catch(() => false);
+      const d = up ? await pg.evaluate(() => {
+        for (const c of document.querySelectorAll('.cell[data-date]')) {
+          const dd = c.getAttribute('data-date');
+          const dow = new Date(Date.UTC(+dd.slice(0, 4), +dd.slice(5, 7) - 1, +dd.slice(8, 10))).getUTCDay();
+          if (+dd.slice(8, 10) < 3) continue;
+          if (dow > 0 && dow < 6) return dd;
+        }
+        return null;
+      }) : null;
+      await cx.close();
+      return d;
+    };
+    const DAY102 = await day102();
+    /* A synced row beside a hand-typed one -- section 96's fixture, and the shape the ask is
+       reported from. The synced one is removed in every state, because its uid is the half she
+       cannot see going (section 66). */
+    const ROWS102 = () => [
+      { id: 9801, shiftType: 'night', hours: 12, bonusType: 'none', customBonus: 0,
+        isOvertime: false, start: '19:00', icsUid: 'feed-102@nursegrid' },
+      { id: 9802, shiftType: 'base', hours: 8, bonusType: 'none', customBonus: 0, isOvertime: false },
+    ];
+    const open102 = async (w, h, rows) => {
+      const cx = await browser.newContext({ ...devices['iPhone 13'], viewport: { width: w, height: h },
+        timezoneId: 'America/New_York' });
+      const pg = await cx.newPage();
+      if (STEP_TIMEOUT) { pg.setDefaultTimeout(STEP_TIMEOUT); pg.setDefaultNavigationTimeout(30000); }
+      pg.on('pageerror', (e) => err102.push(e.message));
+      await pg.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+        [STORAGE_KEY, { ...SEEDED_STATE, baseRate: 62, shifts: { [DAY102]: rows } }]);
+      await pg.goto(url, { waitUntil: 'domcontentloaded' });
+      const up = await pg.waitForSelector('.avatar', { timeout: 20000 }).then(() => true).catch(() => false);
+      if (!up) return { cx, pg, ok: false };
+      const hit = await pg.evaluate((d) => { const c = document.querySelector(`.cell[data-date="${d}"]`);
+        if (!c) return false; c.click(); return true; }, DAY102);
+      if (!hit) return { cx, pg, ok: false };
+      /* Swallowed through a boolean so a break that removes a control fails its own row instead of
+         aborting the run on a 30s locator timeout (sections 50, 51, 86, 96). */
+      const seen = await pg.waitForSelector('.sheet.sheet-col .preview', { timeout: 8000 })
+        .then(() => true).catch(() => false);
+      /* `.sheet` animates up from translateY(40px) over .26s (sections 68, 75, 80, 95, 96). */
+      if (seen) await pg.waitForTimeout(350);
+      return { cx, pg, ok: seen };
+    };
+    /* Removes the FIRST remaining row n times. */
+    const remove102 = async (pg, n) => {
+      for (let i = 0; i < n; i++) {
+        const did = await pg.evaluate(() => {
+          const sh = document.querySelector('.sheet.sheet-col');
+          const r = [...sh.querySelectorAll('.sheet-scroll .row-item')].filter((x) => !x.closest('.sheet-h'));
+          const b = r[0] && r[0].querySelector('.danger-link');
+          if (!b) return false; b.click(); return true;
+        });
+        if (!did) return false;
+        await pg.waitForTimeout(260);
+      }
+      return true;
+    };
+    /* What the page says about focus, read as the RESTORED ROW'S OWN IDENTITY rather than as a
+       tag name: `DIV.row-item` is true of the sheet's date header too (section 81's finding), and
+       "focus is on a row" is a weaker claim than "focus is on the row that came back". */
+    const focusState = (pg) => pg.evaluate(() => {
+      const ae = document.activeElement;
+      const sh = document.querySelector('.sheet.sheet-col');
+      const sp = sh && sh.querySelector('.sheet-scroll');
+      const rows = sh ? [...sh.querySelectorAll('.sheet-scroll .row-item')].filter((x) => !x.closest('.sheet-h')) : [];
+      let visible = null;
+      if (ae && sp && ae.getBoundingClientRect) {
+        const r = ae.getBoundingClientRect(), p = sp.getBoundingClientRect();
+        visible = r.height > 0 && r.bottom > p.top && r.top < p.bottom;
+      }
+      return {
+        tag: ae ? ae.tagName : 'null',
+        cls: ae && typeof ae.className === 'string' ? ae.className.split(' ')[0] : '',
+        shiftId: ae && ae.getAttribute ? ae.getAttribute('data-shift-id') : null,
+        isRow: !!(ae && ae.classList && ae.classList.contains('row-item') && !ae.closest('.sheet-h')),
+        danger: !!(ae && ae.classList && ae.classList.contains('danger-link')),
+        /* The RESOLVED outline, not `matches(':focus-visible')`. Whether that pseudo-class matches
+           is the browser's own heuristic and no edit in this app can move it, so a row asserting
+           it would be forced by construction (the 12-13 rule). What this build decides is what is
+           PAINTED when it matches, which is exactly what these two CONTROLS buy. */
+        outline: ae ? (() => { const c = getComputedStyle(ae);
+          return { style: c.outlineStyle, width: c.outlineWidth }; })() : null,
+        focusVisible: !!(ae && ae.matches && (() => { try { return ae.matches(':focus-visible'); } catch (_) { return false; } })()),
+        visible,
+        rows: rows.length,
+        rowIds: rows.map((r) => r.getAttribute('data-shift-id')),
+        pills: document.querySelectorAll('.undo-row .undo-link').length,
+        scrollTop: sp ? sp.scrollTop : null,
+        status: [...document.querySelectorAll('[role=status]')].map((s) => s.innerText.replace(/\s+/g, ' ').trim()),
+      };
+    });
+
+    for (const [w, h] of [[390, 664], [320, 568]]) {
+      /* ---- A: the headline, by KEYBOARD. Enter on the pill used to leave focus on BODY. ---- */
+      {
+        const { cx, pg, ok: up } = await open102(w, h, ROWS102());
+        const gone = up && await remove102(pg, 1);
+        const armed = gone && await pg.evaluate(() => {
+          const p = document.querySelector('.undo-row .undo-link');
+          if (!p) return false; p.focus(); return document.activeElement === p;
+        });
+        if (armed) { await pg.keyboard.press('Enter'); await pg.waitForTimeout(300); }
+        const st = armed ? await focusState(pg) : null;
+        ok(`102 undo-focus [${w}]: Enter on the pill lands focus on the ROW that came back`,
+          !!st && st.isRow && st.shiftId === '9801' && st.rows === 2,
+          st ? `active ${st.tag}.${st.cls} data-shift-id=${st.shiftId}, ${st.rows} rows, pills ${st.pills}`
+            : `never reached that state (up=${up}, removed=${gone}, pill focused=${armed})`);
+        /* The whole point is that she has somewhere to CARRY ON from, so the thing focus landed on
+           has to be on screen -- `preventScroll` is only safe because the undo line holds the
+           removed row's slot (sections 90, 95), and this is what says so rather than the comment. */
+        ok(`102 undo-focus [${w}]: and that row is ON SCREEN, so nothing scrolled away under her`,
+          /* `isRow` is anti-vacuity and was added on a measurement: BODY has a rect too, so the
+             first draft of this row stayed GREEN under break 1 while reporting focus on BODY. */
+          !!st && st.isRow && st.visible === true && st.scrollTop === 0,
+          st ? `focus on row=${st.isRow} visible=${st.visible} scrollTop=${st.scrollTop}` : 'no read');
+        /* CONTROL -- a keyboard activation must SHOW the ring, or a sighted keyboard user is left
+           guessing which row came back. */
+        ok(`102 undo-focus [${w}]: CONTROL — a keyboard restore PAINTS the focus ring`,
+          !!st && !!st.outline && st.outline.style !== 'none' && parseFloat(st.outline.width) >= 2,
+          st ? `outline ${st.outline ? st.outline.style + ' ' + st.outline.width : 'none'} `
+            + `(:focus-visible=${st.focusVisible})` : 'no read');
+        await cx.close();
+      }
+      /* ---- B: the same, by a REAL TAP. A fix that only works for a keyboard leaves switch
+         control and VoiceOver's own activation exactly where they were. ---- */
+      {
+        const { cx, pg, ok: up } = await open102(w, h, ROWS102());
+        const gone = up && await remove102(pg, 1);
+        const box = gone && await pg.evaluate(() => {
+          const p = document.querySelector('.undo-row .undo-link');
+          if (!p) return null;
+          const r = p.getBoundingClientRect();
+          return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };
+        });
+        if (box) { await pg.mouse.click(box.x, box.y); await pg.waitForTimeout(300); }
+        const st = box ? await focusState(pg) : null;
+        ok(`102 undo-focus [${w}]: a real tap on the pill lands focus on the restored row too`,
+          !!st && st.isRow && st.shiftId === '9801' && st.rows === 2,
+          st ? `active ${st.tag}.${st.cls} id=${st.shiftId}, ${st.rows} rows` : 'never reached that state');
+        /* CONTROL -- and it must NOT draw a ring behind her finger. The browser's own
+           `:focus-visible` heuristic is what splits these two rows; a build that styles plain
+           `:focus` instead passes A and fails this. */
+        ok(`102 undo-focus [${w}]: CONTROL — a TAP paints no ring behind her finger`,
+          !!st && !!st.outline && st.outline.style === 'none',
+          st ? `outline ${st.outline ? st.outline.style + ' ' + st.outline.width : 'none'} `
+            + `(:focus-visible=${st.focusVisible})` : 'no read');
+        await cx.close();
+      }
+      /* ---- C: section 99's CARRIED pill -- a removal she already SAVED, offered again when she
+         reopens the day. A different function (`undoCarried`, restoring through `App`), so a fix
+         wired into one path only passes A and B and fails here. ---- */
+      {
+        const { cx, pg, ok: up } = await open102(w, h, ROWS102());
+        const gone = up && await remove102(pg, 1);
+        /* Save, which banks the removal and records the way back, then reopen the same day. */
+        const saved = gone && await pg.evaluate(() => {
+          const b = document.querySelector('.sheet.sheet-col .sheet-foot .btn-primary');
+          if (!b) return false; b.click(); return true;
+        });
+        if (saved) await pg.waitForTimeout(700);
+        const re = saved && await pg.evaluate((d) => { const c = document.querySelector(`.cell[data-date="${d}"]`);
+          if (!c) return false; c.click(); return true; }, DAY102);
+        const back = re && await pg.waitForSelector('.sheet.sheet-col .undo-row .undo-link', { timeout: 8000 })
+          .then(() => true).catch(() => false);
+        if (back) await pg.waitForTimeout(350);
+        const armed = back && await pg.evaluate(() => {
+          const p = document.querySelector('.undo-row .undo-link');
+          if (!p) return false; p.focus(); return document.activeElement === p;
+        });
+        if (armed) { await pg.keyboard.press('Enter'); await pg.waitForTimeout(400); }
+        const st = armed ? await focusState(pg) : null;
+        ok(`102 undo-focus [${w}]: the CARRIED pill lands focus on the row it brought back`,
+          !!st && st.isRow && st.shiftId === '9801' && st.rows === 2,
+          st ? `active ${st.tag}.${st.cls} id=${st.shiftId}, rows ${st.rowIds.join(',')}`
+            : `never reached that state (saved=${saved}, reopened=${re}, pill=${back})`);
+        await cx.close();
+      }
+    }
+    /* ---- D: TWO removals at 390. The surviving pill is the tempting target -- it is a real
+       control, it is still on screen, and focusing it is one line -- and it is the wrong one: it
+       offers a DIFFERENT shift back, so she would be told about a row she did not just restore.
+       N=1 cannot see this, which is why it is driven here. ---- */
+    {
+      const { cx, pg, ok: up } = await open102(390, 664, ROWS102());
+      const gone = up && await remove102(pg, 2);
+      const armed = gone && await pg.evaluate(() => {
+        const p = document.querySelector('.undo-row .undo-link');
+        if (!p) return false; p.focus(); return document.activeElement === p;
+      });
+      if (armed) { await pg.keyboard.press('Enter'); await pg.waitForTimeout(300); }
+      const st = armed ? await focusState(pg) : null;
+      ok('102 undo-focus: with two pills, focus goes to the restored ROW and not the other pill',
+        !!st && st.isRow && st.shiftId === '9801' && st.pills === 1 && st.rows === 1,
+        st ? `active ${st.tag}.${st.cls} id=${st.shiftId}, ${st.pills} pill(s) left, ${st.rows} row(s)`
+          : 'never reached that state');
+      /* CONTROL -- never the destructive control. A restore that lands her one Enter from deleting
+         the row again is section 89's seam arriving through focus instead of through geometry. */
+      ok('102 undo-focus: CONTROL — focus is never left on Remove',
+        !!st && st.danger === false, st ? `danger=${st.danger}` : 'no read');
+      await cx.close();
+    }
+    /* ---- E: the row is a programmatic target and NOT a tab stop. `tabIndex={0}` is the obvious
+       way to make a div focusable and it puts a stop in front of every row's own controls, which
+       is the focus-order-vs-paint-order hazard section 79 row J is about. ---- */
+    {
+      const { cx, pg, ok: up } = await open102(390, 664, ROWS102());
+      const st = up ? await pg.evaluate(() => {
+        const sh = document.querySelector('.sheet.sheet-col');
+        const rows = [...sh.querySelectorAll('.sheet-scroll .row-item')].filter((x) => !x.closest('.sheet-h'));
+        return { n: rows.length, tabs: rows.map((r) => r.tabIndex) };
+      }) : null;
+      ok('102 undo-focus: CONTROL — the rows take focus programmatically, never as tab stops',
+        !!st && st.n === 2 && st.tabs.every((t) => t === -1),
+        st ? `${st.n} rows, tabIndex ${JSON.stringify(st.tabs)}` : 'no read');
+      /* And the tab order really does still run Close -> the chips, never into a row. Four presses
+         is enough to clear the header and reach the HOURS controls section 97 put first. */
+      let seq = [];
+      if (up) {
+        await pg.evaluate(() => { const b = document.querySelector('.sheet.sheet-col .sheet-h .back');
+          if (b) b.focus(); });
+        for (let i = 0; i < 5; i++) {
+          await pg.keyboard.press('Tab');
+          seq.push(await pg.evaluate(() => {
+            const ae = document.activeElement;
+            return ae ? (ae.tagName + (ae.className && typeof ae.className === 'string'
+              ? '.' + ae.className.split(' ')[0] : '')) : 'null';
+          }));
+        }
+      }
+      ok('102 undo-focus: CONTROL — tabbing from Close never stops on a row',
+        seq.length === 5 && !seq.some((x) => x === 'DIV.row-item'), seq.join(' → ') || 'no read');
+      await cx.close();
+    }
+    /* ---- F: the FLOOR. Every absence row above is vacuous on a build whose undo simply does not
+       work, so this asks whether the pill is there, takes focus and really puts the row back --
+       including the half she cannot see, the feed uid coming out of `icsIgnored` (section 66).
+       Claimed by no break of this band, because nothing here touches the restore: it is
+       anti-vacuity, not a claim about tonight's change (section 87 break 5's door). ---- */
+    {
+      const { cx, pg, ok: up } = await open102(390, 664, ROWS102());
+      const gone = up && await remove102(pg, 1);
+      const mid = gone ? await pg.evaluate(() => ({
+        pills: document.querySelectorAll('.undo-row .undo-link').length,
+        rows: [...document.querySelectorAll('.sheet.sheet-col .sheet-scroll .row-item')]
+          .filter((x) => !x.closest('.sheet-h')).length,
+      })) : null;
+      const armed = gone && await pg.evaluate(() => {
+        const p = document.querySelector('.undo-row .undo-link');
+        if (!p) return false; p.focus(); return document.activeElement === p;
+      });
+      if (armed) { await pg.keyboard.press('Enter'); await pg.waitForTimeout(300); }
+      const st = armed ? await focusState(pg) : null;
+      ok('102 undo-focus: FLOOR — the pill exists, takes focus, and really puts the row back',
+        !!mid && mid.pills === 1 && mid.rows === 1 && !!st && st.rows === 2
+        && st.rowIds.join(',') === '9801,9802' && st.pills === 0,
+        st ? `after removal ${mid.rows} row(s)/${mid.pills} pill(s) → after undo ${st.rowIds.join(',')}`
+          : `no read (removed=${gone}, pill focused=${armed})`);
+      await cx.close();
+    }
+    /* ---- G: the uid she cannot see is the half that matters (sections 90 row F, 66), read off
+       the PERSISTED blob past the 500ms save debounce. Like the FLOOR, this is claimed by NO break
+       of this band and that is deliberate: nothing here touches the restore, so its outcome is
+       forced by code tonight does not change -- it is a guard on her data against this band, not a
+       claim about it (section 87 break 5's door). ---- */
+    {
+      const { cx, pg, ok: up } = await open102(390, 664, ROWS102());
+      const gone = up && await remove102(pg, 1);
+      const armed = gone && await pg.evaluate(() => {
+        const p = document.querySelector('.undo-row .undo-link');
+        if (!p) return false; p.focus(); return document.activeElement === p;
+      });
+      if (armed) { await pg.keyboard.press('Enter'); await pg.waitForTimeout(300); }
+      const saved = armed && await pg.evaluate(() => {
+        const b = document.querySelector('.sheet.sheet-col .sheet-foot .btn-primary');
+        if (!b) return false; b.click(); return true;
+      });
+      if (saved) await pg.waitForTimeout(800);
+      const blob = saved ? await pg.evaluate(([k, d]) => {
+        const s = JSON.parse(localStorage.getItem(k) || '{}');
+        return { ids: ((s.shifts || {})[d] || []).map((x) => x.id), ign: Object.keys(s.icsIgnored || {}) };
+      }, [STORAGE_KEY, DAY102]) : null;
+      ok('102 undo-focus: a restore she confirms keeps the shift AND its feed uid',
+        !!blob && blob.ids.join(',') === '9801,9802' && blob.ign.length === 0,
+        blob ? `ids ${blob.ids.join(',')} · icsIgnored ${JSON.stringify(blob.ign)}` : 'no read');
+      await cx.close();
+    }
+    /* ---- I: the SAME row removed, undone, removed and undone again. The trigger is a fresh
+       object every time rather than the bare id, and this is the only state that can tell the two
+       apart: with an id, the second undo sets the value the effect already saw, React bails out of
+       the re-render and focus stays wherever the pill left it -- which is BODY again, silently,
+       on the second mistake of a sitting. ---- */
+    {
+      const { cx, pg, ok: up } = await open102(390, 664, ROWS102());
+      let st = null, first = null;
+      for (let pass = 0; pass < 2 && (pass === 0 ? up : !!first); pass++) {
+        const gone = await remove102(pg, 1);
+        const armed = gone && await pg.evaluate(() => {
+          const p = document.querySelector('.undo-row .undo-link');
+          if (!p) return false; p.focus(); return document.activeElement === p;
+        });
+        if (!armed) break;
+        await pg.keyboard.press('Enter');
+        await pg.waitForTimeout(320);
+        st = await focusState(pg);
+        if (pass === 0) first = st;
+      }
+      ok('102 undo-focus: the SECOND undo of the same row lands focus too, not just the first',
+        !!first && first.shiftId === '9801' && !!st && st.isRow && st.shiftId === '9801' && st.rows === 2,
+        st ? `pass 1 id=${first ? first.shiftId : '?'} → pass 2 active ${st.tag}.${st.cls} id=${st.shiftId}`
+          : 'never reached that state');
+      await cx.close();
+    }
+    /* ---- H: CONTROL -- the restore is NOT announced a second time. Focus is the announcement
+       here; a `role="status"` sentence on top of it is the double-speak section 81's eval named,
+       and it is exactly what the obvious "tell her it came back" edit adds. With one removal the
+       live region must come back EMPTY. ---- */
+    {
+      const { cx, pg, ok: up } = await open102(390, 664, ROWS102());
+      const gone = up && await remove102(pg, 1);
+      const armed = gone && await pg.evaluate(() => {
+        const p = document.querySelector('.undo-row .undo-link');
+        if (!p) return false; p.focus(); return document.activeElement === p;
+      });
+      if (armed) { await pg.keyboard.press('Enter'); await pg.waitForTimeout(350); }
+      const st = armed ? await focusState(pg) : null;
+      ok('102 undo-focus: CONTROL — no second voice; the row IS the confirmation',
+        !!st && st.status.length === 0 && st.isRow,
+        st ? `[role=status] ${JSON.stringify(st.status)}, focus on row=${st.isRow}` : 'no read');
+      await cx.close();
+    }
+
+    const real102 = err102.filter((e) => !isExpectedNetwork(e));
+    ok('102 undo-focus: no page errors across section 102', real102.length === 0, real102[0] || '');
+  }
+
 
 
 
@@ -20851,8 +21221,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 100 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 100,
+    ok('roll-call: a full run means all 101 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 101,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58
