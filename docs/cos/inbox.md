@@ -7,6 +7,23 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-28 · nightly · **The pool's top score was a STALE HEADLINE, and the blind eval overturned
+  the build's own premise — both are process findings worth more than tonight's feature.** The
+  start-time item (7.5) claims STARTS is *"the first control below the readable window"*; re-driven,
+  it sits at rel 586/618.5 and the first control below the window is **`Charge` at 25% drawn**,
+  because §97's reorder moved BONUS down two nights ago and nothing re-read the sentence. Re-scored
+  to 5, and both stale headers in the pool were carried up to their current scores, since a picker
+  reads headers. Shipped instead: **an undo now lands her somewhere** — focus went to `BODY` in a
+  1,303px column, and the restore was announced nowhere. **The eval scored it 4 against a predicted
+  6 and FAILED the bet**, measuring the focus move as invisible to a sighted user and the half of
+  the sentence that was true as already true the night before; both halves were fixed the same night
+  (a 1.1s mark on the restored row, and a minimum nudge when the pill is clipped — the row had been
+  coming back 20px hidden). **Nothing for Pat to decide**: display only, extracted core
+  byte-identical, smoke 1992/0. Filed rather than fixed: the breakdown's three deduction rows do not
+  always sum to the gap they explain (off by $1 on one of seven seeds, independent whole-dollar
+  rounding) and nothing splits base pay from the differential in dollars — both Invariant 3, both in
+  `BACKLOG.md`; the FICA acronym is never expanded, which IS nightly-safe and is now the pool's top
+  score at 10. → park: no decision needed.
 - 2026-12-27b · nightly · **The three top-scored pool items are one complaint, and tonight closed
   its LAST named dimension with figures — so the night's build came from the next tier and the
   closure is the other output.** Both 7.5 items end on *"what is left is the chip grid's own height

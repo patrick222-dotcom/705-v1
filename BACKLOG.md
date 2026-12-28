@@ -7967,6 +7967,32 @@ positioning (sync, paycheck) are failing her in them.
 
 ## Needs a dedicated session (NOT for the nightly loop)
 
+- [ ] **The breakdown's three deduction rows do not always add up to the gap they explain**
+  (P2 · wage-core · `harness:drivable`, filed 2026-12-28 by the canary run, measured across
+  **seven** seeds). Each row in `Your paycheck math` is independently rounded to whole dollars, so
+  on one of the seven the three printed rows summed to **$382** against a displayed gap of **$383**
+  (gross $1,728 − take-home $1,345): `–$207 + –$132 + –$43`, where the underlying cents are
+  correct (12% / 7.65% / 2.5% of $1,728 = 207.36 + 132.19 + 43.20 = **382.75**). The other six
+  reconcile exactly, which is what makes this nastier than a constant error: a nurse who checks the
+  arithmetic once in seven sittings finds it wrong, and `nia-why-less` is literally the ask *"why is
+  my take-home so much less than my gross?"*. The dose is a rounding policy across the rows (round
+  the LAST row to the residual, or print cents), and either one changes a displayed dollar figure,
+  so it is Invariant 3 and needs the `wage-core` protocol's equality check against the deployed
+  build. **NOT a regression** — the rows have rounded independently since the breakdown shipped;
+  the 2026-12-28 nightly's diff is `.row-item`-scoped CSS plus a focus call and cannot reach it.
+
+- [ ] **Nothing in the app splits base pay from the differential in DOLLARS**
+  (P2 · wage-core · filed 2026-12-28 by the canary run, where it flipped `priya-pickup-worth` from
+  pass to fail on a stricter reading). On a Saturday at a $62 base with `Weekend night` lit, every
+  `$` string in the whole day sheet is `$10.00 $11.50 $16.50 $15.00 $3 $2 $5 $61.08 $942 $733` — so
+  base **$744** (62×12) and differential **$198** (16.50×12) appear **nowhere**, and the full
+  breakdown has only Gross / Federal / FICA / State / Take-home. What exists is §70's per-chip
+  **rate** label and the ≈$61.08/hr take-home rate; earlier canary runs counted that label as the
+  split, this one demanded dollars, and the honest reading is that the dollar split has never
+  existed. It is `shiftGross` decomposed and printed, i.e. two new displayed dollar figures, so it
+  is Invariant 3. Note it is the same session as the §101/§76 "how much of this is the app's guess"
+  family: all of them are one question — *which part of this number is which?*
+
 - [ ] **The Add-a-shift card says "adds" and is off by a third once the week passes 40 hours**
   (P2 · wage-core · `harness:drivable`, filed 2026-12-20b by §88's blind eval, which measured it
   rather than inferring it). Seeded Mon/Tue/Wed at 12h each (36h), opened the following Saturday and
