@@ -214,8 +214,54 @@ never looks at `rule.days`, and the Breakdown's label is the hard-coded string `
 they are dead data, not because the suite is blind**, so the mutations are on the literals the
 engine really reads (all four caught) and anyone who "fixes" the 8/80 threshold in the obvious
 place changes nothing. Five deliberate breaks, measured in both directions |
-| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **1992 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
-§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93, §94, §95, §96, §97, §98, §99, §100, §101 and §102 (read "1,959" until §102 gave the way
+| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **2021 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
+§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93, §94, §95, §96, §97, §98, §99, §100, §101, §102 and §103 (read "1,992" until §103 SPELLED THE ACRONYM OUT
+2026-12-28b — `Your paycheck math` is one tap from the first screen and names three deductions in plain
+words, and the only acronym in it was the one that was never expanded. Measured at both widths before
+anything was written, on a paycheck holding one 12h shift at $48: the row read `FICA Social Security +
+Medicare — required, same for everyone –$44` in **both** renders, byte-identical, and
+`grep -c "Federal Insurance Contributions Act" index.html` was **0**. So §64's gloss — which shipped to
+answer *"what is this line?"* — did three quarters of its job and left the four letters undefined,
+which is `nia-why-less`'s second acceptance line in as many words (*"no unexplained acronym (FICA
+spelled out)"*), the canary that flipped on 12-28 and the only one of its three lines the app failed.
+**The POSITION is a measurement rather than a preference, and row B is the only row that holds it.**
+Five phrasings were driven at both widths in both renders before picking: trailing in a parenthetical
+costs **zero** on the embedded card at 390 and **zero** in the modal at 320 (rowH 59/59 and 59/59,
+byte-identical to the build before), where **leading** with the Act's name — which is the tidier
+grammar, since the parenthetical's referent is the row's own bold label two words up — costs a line in
+three of the four states, and giving it a sentence of its own costs a line in all four. The tie is
+broken by WHAT SHE CAME FOR: *"Social Security + Medicare"* answers *"why is my take-home less"*, the
+expansion answers *"what do the letters mean"*, and a nurse who reads one line of a gloss reads the
+first (§83 row D's own ordering rule, applied one block up). Break 2 is the leading variant and reds
+row B **alone**. Display only (Invariant 3): one string literal in `Breakdown`, `calc.fica` untouched,
+not one expression moved, the extracted core **byte-identical** — and row D pins the gloss as carrying
+no `$` **and no `%`**, because the tempting next sentence is *"about 7.65% of your gross"* and that is
+a displayed figure (break 6 appends it and reds D). Row E is what keeps the expansion in the GLOSS
+rather than the bold label: three earlier sections find this row by `/^FICA/`, and a 41-character bold
+label wraps beside a right-aligned figure (break 5 puts it in the label **as well as** the gloss and
+reds E alone). Twenty-nine assertions across two widths and both renders, **ten measured breaks**,
+every substantive row covered, three of them CONTROLS — C (exactly one row carries the expansion, and
+it is FICA, §64's control D re-asked), D and E. The budget is a **BUDGET and never a pixel**, because
+where a 93-character string breaks is a coin flip on font metrics (the 12-14b lesson, which cost §101
+row L and §80's tap guard a red row on a correct build): row G is derived from the longest OTHER gloss
+rendering beside it on the same card, at most one line taller, and row I is the user-facing half — the
+Take-home line still on screen without scrolling. **Row I is a 320 claim and is named as one**: at 390
+that line sits 181px clear of the fold, so no realistic dose can red it there and it rides as a floor;
+break 8 reds it at 320 **alone**.
+**THREE of the rows were findings about my own assertions rather than about the app, and all three
+came from ONE break.** Break 10 zeroes the figure, which `.filter(r => r[1] > 0.005)` drops, so the row
+is gone — and row B **dereferenced** the absent gloss and took the whole run down with a `TypeError`,
+which is an ABORTED RUN and not a failed assertion (§§50, 51, and the harness skill's first rule).
+Worse, two rows passed **VACUOUSLY** on that build: row G's budget read a `null` height, which coerces
+to 0 and clears any cap, and row H's identity compared two absent glosses and found them equal — while
+the two FLOORs were red the whole time and said nothing about either. All three require a real string
+or a real number now, so break 10 reds **twenty** rows and the run completes.
+**And one break failed ZERO rows, which is a finding about its own FIXTURE**: break 3's first version
+put the expansion on `['Pre-tax · retirement', calc.pre]`, whose figure is 0 on this seed, so the
+filter dropped the row and the patch applied at a node nothing rendered — the 12-10b rule arriving
+through the fixture door rather than through a masking sibling. Re-aimed at the Federal row, it reds C
+and the modal's scope row at both widths, naming `2: Federal income tax || FICA`.
+read "1,959" until §102 gave the way
 back somewhere to LAND 2026-12-28 — §90-§95 built the undo pill and §99 made it survive a save, and
 every one of them left the control REMOVING ITSELF on success: the row comes back in the pill's
 slot, so the thing she just activated is gone. Measured at both widths before anything was

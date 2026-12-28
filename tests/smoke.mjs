@@ -161,6 +161,7 @@ const SECTIONS = [
   [100, 'the acknowledgement steps off the day it sends her to'],
   [101, 'year view says what it is showing'],
   [102, 'the way back lands her somewhere'],
+  [103, 'FICA is spelled out where it is printed'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -21282,6 +21283,229 @@ const run = async () => {
     ok('102 undo-focus: no page errors across section 102', real102.length === 0, real102[0] || '');
   }
 
+  /* ======================= 103: FICA is spelled out where it is PRINTED ===================
+   *
+   * `Your paycheck math` is one tap from the first screen and names three deductions in plain
+   * words, and the only acronym in it was the one that was never expanded: §64's gloss reads
+   * "Social Security + Medicare — required, same for everyone", which says what FICA COVERS and
+   * leaves the four letters undefined. Measured at both widths before anything was written, on a
+   * paycheck holding one 12h shift at $48: the row read `FICA Social Security + Medicare —
+   * required, same for everyone –$44` in BOTH renders, byte-identical, and
+   * `grep -c "Federal Insurance Contributions Act" index.html` was **0**. So this is §64's own
+   * gloss doing three quarters of its job, and the quarter it left out is `nia-why-less`'s second
+   * acceptance line in as many words ("no unexplained acronym (FICA spelled out)") — the canary
+   * that flipped on 2026-12-28 and the only one of its three lines the app failed.
+   *
+   * **The POSITION is a measurement, not a preference, and row B is what holds it.** Five
+   * phrasings were driven at both widths in both renders before picking. Trailing in a
+   * parenthetical costs **zero** on the embedded card at 390 and **zero** in the modal at 320
+   * (rowH 59/59 and 59/59, byte-identical to the build before), where leading with the Act's name
+   * — which is the tidier grammar, since the parenthetical's referent is the row's own bold label
+   * two words up — costs a line in three of the four states, and giving it a sentence of its own
+   * costs a line in all four. The tie is broken by WHAT SHE CAME FOR: "Social Security +
+   * Medicare" is the answer to "why is my take-home less", the expansion answers "what do the
+   * letters mean", and a nurse who reads one line of a gloss reads the first (the overtime note's
+   * own ordering rule, §83 row D, applied one block up). Break 2 is the leading variant and reds
+   * row B alone.
+   *
+   * Display only (Invariant 3): one string literal in `Breakdown`, `calc.fica` untouched, not one
+   * expression moved, the extracted core **byte-identical** — and row D pins the gloss as carrying
+   * no `$` and no `%`, so the wage-core-creep direction fails in this band and nowhere else
+   * (break 5 appends the figure's share of gross and reds it alone).
+   *
+   * The budget is a BUDGET and never a pixel: where a 93-character string breaks is a coin flip
+   * on font metrics (the 12-14b lesson, which cost §101 row L and §80's tap guard a red row on a
+   * correct build), so row G is derived from the OTHER glosses rendering beside it on the same
+   * card — at most one line taller than the longest of them — and row I is the user-facing half,
+   * that the Take-home line is still on screen without scrolling. Row I is a **320 claim** and is
+   * named as one: at 390 the Take-home line sits 181px clear of the fold, so no realistic dose can
+   * red it there and it rides as a floor; break 8 reds it at 320 alone.
+   *
+   * **Three of these rows were findings about my own assertions rather than about the app, and
+   * all three came from ONE break.** Break 10 zeroes the figure, which `.filter(r => r[1] > 0.005)`
+   * drops, so the row is gone — and row B *dereferenced* the absent gloss and took the whole run
+   * down with a TypeError, which is an ABORTED RUN and not a failed assertion (§§50, 51, and the
+   * harness skill's first rule). Worse, two rows passed **vacuously** on that build: row G's budget
+   * read a `null` height, which coerces to 0 and clears any cap, and row H's identity compared two
+   * absent glosses and found them equal. The FLOORs were red the whole time and said nothing about
+   * either. All three require a real string or a real number now, so break 10 reds twelve rows per
+   * width and the run completes. */
+  if (want(103)) {
+    const err103 = [];
+    /* Anchored to TODAY in the BROWSER's timezone, never Node's (§83's own fixture lesson, and
+       §68's trap behind it): the app renders the pay period that CONTAINS today, so a pinned
+       fortnight is a test with an expiry date on it, and for five hours every night a UTC runner's
+       "today" is already tomorrow in a New York page. */
+    const NY103 = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+    const d103 = (n) => { const [y, m, dd] = NY103.split('-').map(Number);
+      const t = new Date(Date.UTC(y, m - 1, dd + n));
+      return `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, '0')}-${String(t.getUTCDate()).padStart(2, '0')}`; };
+    /* FICA is left at its DEFAULT rather than seeded, because it is the row under test and a
+       zeroed one is filtered out of the Breakdown entirely — §64's own fixture reason. A single
+       12h shift keeps the paycheck under 40 hours, so no overtime note mounts to move the
+       geometry rows below. */
+    const seed103 = { ...SEEDED_STATE, baseRate: 48, payPeriodStart: d103(-6),
+      differentials: { base: { name: 'Day', amount: 0, type: 'dollar', active: true } },
+      shifts: { [d103(-1)]: [{ id: 1, shiftType: 'base', hours: 12, bonusType: 'none', customBonus: 0, isOvertime: false }] } };
+
+    const EXPANSION = 'Federal Insurance Contributions Act';
+
+    for (const [w, h, tag] of [[390, 844, '390'], [320, 568, '320']]) {
+      const cx = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York',
+        viewport: { width: w, height: h }, screen: { width: w, height: h } });
+      const pg = await cx.newPage();
+      if (STEP_TIMEOUT) { pg.setDefaultTimeout(STEP_TIMEOUT); pg.setDefaultNavigationTimeout(30000); }
+      pg.on('pageerror', (e) => err103.push(e.message));
+      await pg.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+        [STORAGE_KEY, seed103]);
+      await pg.goto(url, { waitUntil: 'domcontentloaded' });
+      /* Swallowed through a boolean so a break that removes the row FAILS its row instead of
+         aborting the run on a 30s locator timeout (§§50, 51, 80, 81, 82). */
+      const booted = await pg.waitForSelector('.hero', { timeout: 20000 }).then(() => true).catch(() => false);
+      if (booted) await pg.waitForTimeout(400);
+      ok(`103 fica [${tag}]: the app boots on a paycheck that has a FICA line to gloss`, booted === true);
+
+      const read103 = (which) => pg.evaluate((args) => {
+        const [sel, EXP] = args;
+        const root = sel === 'modal'
+          ? document.querySelector('.modal[aria-label="Your paycheck math"]')
+          : [...document.querySelectorAll('.card')].find((c) => /Where it goes/.test(c.innerText || ''));
+        if (!root) return null;
+        const rows = [...root.querySelectorAll('.bd-row')];
+        const fica = rows.find((r) => /^FICA\b/.test((r.innerText || '').trim()));
+        const nm = fica ? fica.querySelector('.nm') : null;
+        const sub = nm ? nm.querySelector('span') : null;
+        const hOf = (el) => Math.round(el.getBoundingClientRect().height * 10) / 10;
+        /* The bold label's own text node, which is what `rowFor(/^FICA/)` in §§64, 76 and 83
+           matches on. Putting the expansion in the LABEL instead of the gloss is the other
+           obvious implementation; it wraps a 41-character bold string beside a right-aligned
+           figure, and this is the read that refuses it. */
+        const label = nm ? [...nm.childNodes].filter((n) => n.nodeType === 3)
+          .map((n) => n.textContent).join('').trim() : null;
+        /* Derived budget: the longest OTHER gloss rendering on this same card, same font and
+           same column, so the comparison bends with whatever metrics the renderer has. */
+        const others = rows.map((r) => r.querySelector('.nm span')).filter((s) => s && s !== sub);
+        /* Alpha-composited, because `.bd-row` sits on translucent card stock and taking the
+           channels raw OVERSTATES the ratio — the direction that would let the 12-14b defect
+           through (§83's method, reused rather than restated). */
+        const rgba = (s) => { const p = (String(s).match(/[\d.]+/g) || []).map(Number);
+          return p.length >= 3 ? { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 } : null; };
+        const lum = ({ r, g, b }) => { const f = (v) => { const s = v / 255;
+          return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+          return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+        let ratio = null;
+        if (sub) {
+          const stack = [];
+          for (let el = sub; el; el = el.parentElement) {
+            const c = rgba(getComputedStyle(el).backgroundColor);
+            if (c && c.a > 0) { stack.push(c); if (c.a >= 1) break; }
+          }
+          let bg = { r: 255, g: 255, b: 255 };
+          for (let i = stack.length - 1; i >= 0; i--) { const c = stack[i];
+            bg = { r: c.r * c.a + bg.r * (1 - c.a), g: c.g * c.a + bg.g * (1 - c.a), b: c.b * c.a + bg.b * (1 - c.a) }; }
+          const fg = rgba(getComputedStyle(sub).color);
+          if (fg) { const l1 = lum(fg), l2 = lum(bg);
+            ratio = Math.round(((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)) * 100) / 100; }
+        }
+        const th = root.querySelector('.takehome');
+        const thr = th ? th.getBoundingClientRect() : null;
+        return {
+          hasFica: !!fica,
+          money: fica ? ((fica.innerText || '').match(/\$[\d,]+/) || [null])[0] : null,
+          label,
+          gloss: sub ? (sub.innerText || '').replace(/\s+/g, ' ').trim() : null,
+          glossH: sub ? hOf(sub) : null,
+          otherMaxH: others.length ? Math.max(...others.map(hOf)) : 0,
+          otherCount: others.length,
+          lineH: sub ? (parseFloat(getComputedStyle(sub).lineHeight) || 13) : null,
+          /* Row C's scope: every row on THIS card whose text carries the expansion, named by its
+             own first line so a failure says which rows took it. */
+          expandedRows: rows.filter((r) => (r.innerText || '').includes(EXP))
+            .map((r) => (r.innerText || '').trim().split('\n')[0]),
+          ratio,
+          takeHome: thr ? { bottom: Math.round(thr.bottom), vh: window.innerHeight,
+            onScreen: thr.bottom <= window.innerHeight && thr.top >= 0 } : null,
+        };
+      }, [which, EXPANSION]);
+
+      /* ---- the embedded "Where it goes" card: the one that is mounted without a tap --------- */
+      const emb = booted ? await read103('embedded') : null;
+      ok(`103 fica [${tag}]: FLOOR — the embedded card still renders a FICA row carrying its figure`,
+        !!emb && emb.hasFica === true && /^\$\d/.test(emb.money || ''),
+        emb ? `fica=${emb.hasFica} money=${emb.money}` : 'no read');
+      ok(`103 fica [${tag}]: A — the gloss spells the acronym out`,
+        !!emb && (emb.gloss || '').includes(EXPANSION), emb ? String(emb.gloss) : 'no read');
+      /* B — the ORDER, which is the whole placement decision and the only row the leading variant
+         reds. Index comparison rather than a `^` anchor, so rewording either clause is free and
+         only their order is pinned (the 12-24b re-aim rule). */
+      ok(`103 fica [${tag}]: B — and the plain words she came for are still FIRST`,
+        !!emb && typeof emb.gloss === 'string'
+        && emb.gloss.indexOf('Social Security + Medicare') >= 0
+        && emb.gloss.indexOf('Social Security + Medicare') < emb.gloss.indexOf(EXPANSION),
+        emb ? `plain@${(emb.gloss || '').indexOf('Social Security + Medicare')} expansion@${(emb.gloss || '').indexOf(EXPANSION)}` : 'no read');
+      /* C — CONTROL on the scope. A blanket note over every deduction row is noise, and it would
+         also make row A pass for the wrong reason (§64's control D, re-asked about the
+         expansion rather than about the gloss). */
+      ok(`103 fica [${tag}]: C — CONTROL: exactly one row carries the expansion, and it is FICA`,
+        !!emb && emb.expandedRows.length === 1 && /^FICA\b/.test(emb.expandedRows[0]),
+        emb ? `${emb.expandedRows.length}: ${emb.expandedRows.join(' || ')}` : 'no read');
+      /* D — CONTROL on Invariant 3. The expansion is a label beside a figure the math already
+         computed; it may never start quoting one. A `%` is refused as well as a `$`, because the
+         tempting next sentence is "about 7.65% of gross" and that is a displayed figure. */
+      ok(`103 fica [${tag}]: D — CONTROL: the gloss carries no dollar figure and no percentage`,
+        !!emb && !/\$/.test(emb.gloss || '') && !/%/.test(emb.gloss || ''),
+        emb ? String(emb.gloss) : 'no read');
+      /* E — the expansion is in the GLOSS, not in the bold label. Three earlier sections find this
+         row by `/^FICA/`, and a 41-character bold label also wraps beside a right-aligned figure. */
+      ok(`103 fica [${tag}]: E — the row's own label is still exactly "FICA"`,
+        !!emb && emb.label === 'FICA', emb ? JSON.stringify(emb.label) : 'no read');
+      /* F — legible where it actually renders. */
+      ok(`103 fica [${tag}]: F — legible on the stock it is drawn on (AA 4.5:1, alpha composited)`,
+        !!emb && typeof emb.ratio === 'number' && emb.ratio >= 4.5,
+        emb ? `${emb.ratio}:1` : 'no read');
+      /* G — the BUDGET, derived from the glosses beside it rather than from a pixel. The floor on
+         `otherCount` is what stops it passing vacuously on a card that renders no other gloss. */
+      ok(`103 fica [${tag}]: G — BUDGET: at most one line taller than the longest gloss beside it`,
+        !!emb && typeof emb.glossH === 'number' && emb.glossH > 0
+        && emb.otherCount >= 2 && emb.glossH <= emb.otherMaxH + emb.lineH + 1,
+        emb ? `fica ${emb.glossH}px vs longest other ${emb.otherMaxH}px + line ${emb.lineH}px (${emb.otherCount} others)` : 'no read');
+
+      /* ---- and the modal, which is the surface the ask's own canary reads ------------------- */
+      const opened = booted
+        ? await pg.getByRole('button', { name: /See the full breakdown/i }).first()
+            .click({ timeout: 5000 }).then(() => true).catch(() => false)
+        : false;
+      ok(`103 fica [${tag}]: the second render is reachable, so the rows below are a claim`,
+        opened === true);
+      const mod = opened
+        ? await pg.waitForSelector('.modal[aria-label="Your paycheck math"]', { timeout: 8000 })
+            .then(() => read103('modal')).catch(() => null)
+        : null;
+      ok(`103 fica [${tag}]: FLOOR — the modal renders its own FICA row with its figure`,
+        !!mod && mod.hasFica === true && /^\$\d/.test(mod.money || ''),
+        mod ? `fica=${mod.hasFica} money=${mod.money}` : 'no read');
+      /* H — ONE SOURCE, TWO RENDERS. Both Breakdowns are the same component reading the same
+         literal, so the strings must be BYTE-IDENTICAL: two glosses that can disagree about what
+         the letters mean is the shape §76 shipped `periodSampleNote` to avoid. */
+      ok(`103 fica [${tag}]: H — both renders carry the SAME gloss, byte for byte`,
+        !!emb && !!mod && typeof mod.gloss === 'string' && mod.gloss !== ''
+        && mod.gloss === emb.gloss,
+        mod ? `${JSON.stringify(mod.gloss)} vs ${JSON.stringify(emb && emb.gloss)}` : 'no read');
+      ok(`103 fica [${tag}]: and the modal's copy is scoped to its FICA row too`,
+        !!mod && mod.expandedRows.length === 1 && /^FICA\b/.test(mod.expandedRows[0]),
+        mod ? `${mod.expandedRows.length}: ${mod.expandedRows.join(' || ')}` : 'no read');
+      /* I — the user-facing half of the budget: the bottom line of this sheet is what she opened
+         it for, and an extra line of gloss may not push it off the screen. */
+      ok(`103 fica [${tag}]: I — Take-home is still on screen in the modal without scrolling`,
+        !!mod && !!mod.takeHome && mod.takeHome.onScreen === true,
+        mod && mod.takeHome ? `bottom ${mod.takeHome.bottom} of vh ${mod.takeHome.vh}` : 'no read');
+      await cx.close();
+    }
+
+    const real103 = err103.filter((e) => !isExpectedNetwork(e));
+    ok('103 fica: no page errors across section 103', real103.length === 0, real103[0] || '');
+  }
+
 
 
 
@@ -21408,8 +21632,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 101 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 101,
+    ok('roll-call: a full run means all 102 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 102,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58

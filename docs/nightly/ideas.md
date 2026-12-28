@@ -14,7 +14,8 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   veteran-charge-val · measured by the 2026-12-26 canary run, incidentally and not by any canary's
   own assertion: on the Add-a-shift sheet the `Charge` chip sits at **y517-561 against a scrollport
   ending at y528**, so `elementFromPoint` at its centre returns `sheet sheet-col` and a tap there
-  does nothing until she scrolls · V3/C5/E2 = 7.5 · added 2026-12-26. `val-log-fast` still PASSES
+  does nothing until she scrolls · **V3/C5/E3 = 5** (header carried up 2026-12-28b from the 12-27b
+  re-score in the body, which a picker reading headers could not see) · added 2026-12-26. `val-log-fast` still PASSES
   (3 taps, with one scroll between them — a scroll is not a tap), so this is friction rather than a
   failure, and it is the OTHER SIDE of §97's measured trade: HOURS went above SHIFT TYPE, which
   pushed BONUS down. §69 put BONUS where it is on a measurement and §69 row E refuses a reorder that
@@ -361,22 +362,16 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   sheet, not the page) or a sentence that does not promise a tap it cannot place. Do not reach for
   a control in the toast: `.toast` is `pointer-events:none` and §89 rows Q and R are what hold that.
 
-- [ ] **`FICA` is printed to her and never expanded** — new-grad-nia · `Your paycheck math` is one
-  tap from the first screen and names three deductions in plain words, and the only acronym in it
-  is the one that is never spelled out: its gloss reads *"Social Security + Medicare — required,
-  same for everyone"*, which says what it COVERS and leaves the four letters undefined, and
-  "Federal Insurance Contributions Act" appears nowhere in the app · V2/C5/E1 = 10 · added
-  2026-12-28 (canary run, `nia-why-less`, measured: the modal's only acronym). This is §64's own
-  gloss doing three quarters of its job — that session shipped the gloss to answer *"what is this
-  line?"* and the expansion is the quarter it left out, which for a first-year nurse reading her
-  first stub is the word she would google. Nightly-safe by construction: it is a label beside a
-  figure `calc.fica` already computes, no arithmetic, and §64's two CONTROLS (the gloss lands on
-  FICA and nowhere else; the bar scale and the `.filter` read index 1) are what a build here must
-  not disturb. Note before building: §64 pinned this copy off the rendered DOM precisely because
-  the 2026-08-20 glosses were deleted by a later rewrite with nothing to notice, so the expansion
-  needs its own assertion in the same band rather than riding §64's.
-
 ## Shipped / dropped (newest first, max 30 lines)
+- [x] _(2026-12-28b SHIPPED as §103: **FICA is spelled out where it is printed** -- bet: "I finally
+  know what FICA stands for, and it still tells me what it covers first." Ask `nia-why-less`
+  (candidate), new-grad-nia, predicted **7**, scored **PENDING**. The acronym's expansion appeared
+  NOWHERE in the app; the gloss now ends `(Federal Insurance Contributions Act)`. The POSITION was
+  measured, not chosen: five phrasings driven at both widths in both renders, and trailing in a
+  parenthetical is the only one that costs zero on the embedded card at 390 and zero in the modal
+  at 320, while keeping the plain words she came for first. Ten breaks; three of my own rows were
+  findings -- row B *dereferenced* an absent gloss and ABORTED the run, and rows G and H passed
+  VACUOUSLY on that build (a `null` height clears any cap; two absent glosses are equal).)_
 - [x] _(2026-12-28 SHIPPED as §102: **the way back lands her somewhere** -- bet: "I hit Undo and it
   put me straight on the shift that came back." Ask `none`, per-diem-priya, predicted **6**, scored
   **4**. Measured first: Enter on the pill left `document.activeElement` on **BODY** in a 1,303px
