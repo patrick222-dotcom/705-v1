@@ -21423,6 +21423,7 @@ const run = async () => {
           expandedRows: rows.filter((r) => (r.innerText || '').includes(EXP))
             .map((r) => (r.innerText || '').trim().split('\n')[0]),
           ratio,
+          ink: sub ? getComputedStyle(sub).color : null,
           takeHome: thr ? { bottom: Math.round(thr.bottom), vh: window.innerHeight,
             onScreen: thr.bottom <= window.innerHeight && thr.top >= 0 } : null,
         };
@@ -21459,10 +21460,25 @@ const run = async () => {
          row by `/^FICA/`, and a 41-character bold label also wraps beside a right-aligned figure. */
       ok(`103 fica [${tag}]: E — the row's own label is still exactly "FICA"`,
         !!emb && emb.label === 'FICA', emb ? JSON.stringify(emb.label) : 'no read');
-      /* F — legible where it actually renders. */
-      ok(`103 fica [${tag}]: F — legible on the stock it is drawn on (AA 4.5:1, alpha composited)`,
+      /* F — legible on the CARD, and the surface is NAMED rather than implied, which is a
+         correction this row's own blind eval forced. Its first title was "legible where it
+         actually renders" and it read the embedded card ALONE, while computing the modal's figure
+         and asserting nothing about it. Worse, the method cannot grade the modal at all: that
+         sheet carries `backdrop-filter: blur(20px) saturate(1.5)`, which `getComputedStyle` does
+         not expose, so compositing `backgroundColor` up the ancestor chain reports **5.11:1**
+         there while real screenshot pixels read **4.05:1 at 390 and 3.67:1 at 320** — verified
+         here off the mode of the gloss's own last-line clip, not relayed (§86 recorded the same
+         optimism about this method and is where the caveat comes from). The card's ground IS
+         opaque (`rgb(255,254,254)` by the same measurement), so this row is exact where it runs.
+         The modal's figure is deliberately NOT asserted: §92 measured a screenshot-mode read
+         coming back 72% locally and 35% on the runner over a glyph-dominated clip, and a verdict
+         that is a coin flip on the renderer is not a guard (the 12-14b rule). Under-AA sub-lines
+         on the glass are PRE-EXISTING and FAMILY-WIDE — all four of that sheet's glosses measure
+         3.67-4.08:1, which `BACKLOG.md` carries, and which §86's own ruling says belongs to a pass
+         that owns every dialog rather than to a silent restyle here. */
+      ok(`103 fica [${tag}]: F — legible on the CARD, whose ground is opaque (AA 4.5:1, alpha composited)`,
         !!emb && typeof emb.ratio === 'number' && emb.ratio >= 4.5,
-        emb ? `${emb.ratio}:1` : 'no read');
+        emb ? `card ${emb.ratio}:1` : 'no read');
       /* G — the BUDGET, derived from the glosses beside it rather than from a pixel. The floor on
          `otherCount` is what stops it passing vacuously on a card that renders no other gloss. */
       ok(`103 fica [${tag}]: G — BUDGET: at most one line taller than the longest gloss beside it`,
@@ -21494,6 +21510,13 @@ const run = async () => {
       ok(`103 fica [${tag}]: and the modal's copy is scoped to its FICA row too`,
         !!mod && mod.expandedRows.length === 1 && /^FICA\b/.test(mod.expandedRows[0]),
         mod ? `${mod.expandedRows.length}: ${mod.expandedRows.join(' || ')}` : 'no read');
+      /* J — ONE ink, so the surface this method cannot grade can never be degraded on its own.
+         Row F is exact on the card and blind on the glass; this is what carries the glass. Both
+         glosses must resolve to the SAME declared colour, so the modal's real ratio is a fixed
+         offset from the card's and the day the family-wide fix lands both move together. */
+      ok(`103 fica [${tag}]: J — both renders take the SAME declared ink, so neither can drift`,
+        !!emb && !!mod && typeof mod.ink === 'string' && mod.ink !== '' && mod.ink === emb.ink,
+        mod ? `${mod.ink} vs ${emb && emb.ink}` : 'no read');
       /* I — the user-facing half of the budget: the bottom line of this sheet is what she opened
          it for, and an extra line of gloss may not push it off the screen. */
       ok(`103 fica [${tag}]: I — Take-home is still on screen in the modal without scrolling`,

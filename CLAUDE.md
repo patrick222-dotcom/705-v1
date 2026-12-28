@@ -214,7 +214,7 @@ never looks at `rule.days`, and the Breakdown's label is the hard-coded string `
 they are dead data, not because the suite is blind**, so the mutations are on the literals the
 engine really reads (all four caught) and anyone who "fixes" the 8/80 threshold in the obvious
 place changes nothing. Five deliberate breaks, measured in both directions |
-| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **2021 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
+| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **2023 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
 §80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93, §94, §95, §96, §97, §98, §99, §100, §101, §102 and §103 (read "1,992" until §103 SPELLED THE ACRONYM OUT
 2026-12-28b — `Your paycheck math` is one tap from the first screen and names three deductions in plain
 words, and the only acronym in it was the one that was never expanded. Measured at both widths before
@@ -223,7 +223,9 @@ Medicare — required, same for everyone –$44` in **both** renders, byte-ident
 `grep -c "Federal Insurance Contributions Act" index.html` was **0**. So §64's gloss — which shipped to
 answer *"what is this line?"* — did three quarters of its job and left the four letters undefined,
 which is `nia-why-less`'s second acceptance line in as many words (*"no unexplained acronym (FICA
-spelled out)"*), the canary that flipped on 12-28 and the only one of its three lines the app failed.
+spelled out)"*), the canary that flipped on 12-28 and the only one of its three lines the app failed
+— **and the one the blind eval then measured back to PASS**, with the three printed rows summing exactly
+to the gap on Nia's own setups.
 **The POSITION is a measurement rather than a preference, and row B is the only row that holds it.**
 Five phrasings were driven at both widths in both renders before picking: trailing in a parenthetical
 costs **zero** on the embedded card at 390 and **zero** in the modal at 320 (rowH 59/59 and 59/59,
@@ -239,7 +241,7 @@ no `$` **and no `%`**, because the tempting next sentence is *"about 7.65% of yo
 a displayed figure (break 6 appends it and reds D). Row E is what keeps the expansion in the GLOSS
 rather than the bold label: three earlier sections find this row by `/^FICA/`, and a 41-character bold
 label wraps beside a right-aligned figure (break 5 puts it in the label **as well as** the gloss and
-reds E alone). Twenty-nine assertions across two widths and both renders, **ten measured breaks**,
+reds E alone). Thirty-three assertions across two widths and both renders, **eleven measured breaks**,
 every substantive row covered, three of them CONTROLS — C (exactly one row carries the expansion, and
 it is FICA, §64's control D re-asked), D and E. The budget is a **BUDGET and never a pixel**, because
 where a 93-character string breaks is a coin flip on font metrics (the 12-14b lesson, which cost §101
@@ -248,7 +250,24 @@ rendering beside it on the same card, at most one line taller, and row I is the 
 Take-home line still on screen without scrolling. **Row I is a 320 claim and is named as one**: at 390
 that line sits 181px clear of the fold, so no realistic dose can red it there and it rides as a floor;
 break 8 reds it at 320 **alone**.
-**THREE of the rows were findings about my own assertions rather than about the app, and all three
+**A FOURTH row was a finding the blind eval bought, and it is the sharpest of them: row F was grading
+the WRONG SURFACE.** It was titled *"legible where it actually renders"* and read the embedded card
+**alone**, computing the modal's figure and asserting nothing about it — and the method cannot grade that
+sheet at all, because it carries `backdrop-filter: blur(20px) saturate(1.5)`, which `getComputedStyle`
+does not expose. Compositing `backgroundColor` up the ancestor chain reports **5.11:1** there, while the
+mode of the gloss's own last-line clip in a real screenshot reads **4.05:1 at 390 and 3.67:1 at 320** —
+verified here rather than relayed, and the card's ground IS opaque (`rgb(255,254,254)` by the same read),
+so the row is exact where it runs and was blind where it did not. The row NAMES its surface now. The
+modal's figure is deliberately **not** asserted: §92 measured a screenshot-mode read coming back 72%
+locally and **35%** on the runner over a glyph-dominated clip, and a verdict that is a coin flip on the
+renderer is not a guard. What carries the glass instead is **row J**, which pins both renders to the SAME
+declared ink, so the surface this method cannot grade can never be degraded on its own and the day the
+family-wide fix lands both move together (break 11 makes the ink conditional on `embedded` and reds J
+**alone**). The under-AA sub-lines themselves are **PRE-EXISTING and FAMILY-WIDE** — all four of that
+sheet's glosses measure 3.67-4.08:1 — and are FILED rather than silently restyled, which is §86's own
+recorded ruling about the neighbouring `--muted` dialog line: it belongs to a pass that owns every
+dialog, not to an acronym expansion. `--muted` would not close it either (4.07:1 at 320, measured).
+**THREE further rows were findings about my own assertions rather than about the app, and all three
 came from ONE break.** Break 10 zeroes the figure, which `.filter(r => r[1] > 0.005)` drops, so the row
 is gone — and row B **dereferenced** the absent gloss and took the whole run down with a `TypeError`,
 which is an ABORTED RUN and not a failed assertion (§§50, 51, and the harness skill's first rule).
