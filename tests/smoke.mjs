@@ -162,6 +162,7 @@ const SECTIONS = [
   [101, 'year view says what it is showing'],
   [102, 'the way back lands her somewhere'],
   [103, 'FICA is spelled out where it is printed'],
+  [104, 'the pager takes the tap her thumb lands on'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -21529,6 +21530,197 @@ const run = async () => {
     ok('103 fica: no page errors across section 103', real103.length === 0, real103[0] || '');
   }
 
+  /* ==================== 104: the pager takes the tap her thumb lands on ======================
+   *
+   * `.period` is the only route to the next paycheck, and the arrows that drive it are the
+   * smallest targets on the first screen. `width:24px` is a flex BASIS in a tight row, so they
+   * are USED at 22.13px (390) and 19.16px (320); the real target has always been the
+   * `::after` band, and at `inset:-10px` that band measured 42.13x44 and 39.16x44 — under the
+   * 44px floor §87 row D and §89 row E hold for every other control in this app, at BOTH widths,
+   * on the x axis. The idea this came from reported "22.1 x 24" off `getBoundingClientRect`,
+   * which misses the band entirely; the gap is real and it is smaller and narrower than that.
+   *
+   * 22px is ONE figure doing two jobs here, and that is deliberate: it is the radius the 44px
+   * floor asks for (row A), and it is also the offset that is OUTSIDE the old band at both
+   * widths (21.06 / 19.58) and INSIDE the new one at both (25.06 / 23.58), so the near-miss
+   * gesture in row B is red on the revert at both widths rather than at one. */
+  if (want(104)) {
+    const err104 = [];
+
+    const read104 = (pg) => pg.evaluate(() => {
+      const grp = document.querySelector('.period');
+      const btns = grp ? [...grp.querySelectorAll('button')] : [];
+      const span = grp ? grp.querySelector('.num') : null;
+      /* A null read fails every row below rather than letting an absence satisfy the ones
+         phrased as an absence — §87 break 5's door. */
+      if (!grp || btns.length !== 2 || !span) return null;
+      const px = (n) => Math.round(n * 100) / 100;
+      const g = grp.getBoundingClientRect();
+      const s = span.getBoundingClientRect();
+      const id = (el) => !el ? 'null'
+        : el.tagName + (typeof el.className === 'string' && el.className ? '.' + el.className.split(' ')[0] : '');
+      /* The label's line count, derived from the RENDERER's own single-line height rather than
+         compared against a pixel constant — where a 21-character date breaks is a coin flip on
+         font metrics (the 12-14b lesson), but "did it take another line" is not. */
+      const probe = span.cloneNode(true);
+      probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;left:-9999px';
+      grp.appendChild(probe);
+      const oneLine = probe.getBoundingClientRect().height;
+      probe.remove();
+
+      const out = {
+        group: { x: px(g.x), y: px(g.y), w: px(g.width), h: px(g.height) },
+        label: { text: span.textContent, w: px(s.width), h: px(s.height),
+          lines: oneLine > 0 ? Math.round(s.height / oneLine) : null },
+        docH: document.documentElement.scrollHeight,
+        btns: [],
+      };
+      for (const b of btns) {
+        const q = b.getBoundingClientRect();
+        const cx = q.x + q.width / 2, cy = q.y + q.height / 2;
+        const owns = (dx, dy) => { const el = document.elementFromPoint(cx + dx, cy + dy);
+          return el === b || b.contains(el); };
+        /* ROW A, read off what the browser HITS and not off the declaration: the nine points of
+           the 44px ring. The corners are in it because the band is a rectangle, so they hold the
+           claim on both axes at once. */
+        const ring = [];
+        for (const dx of [-22, 0, 22]) for (const dy of [-22, 0, 22]) ring.push([dx, dy, owns(dx, dy)]);
+        /* The band's own box, for the figure in the message. */
+        const ins = Math.abs(parseFloat(getComputedStyle(b, '::after').top) || 0);
+        const band = { w: px(q.width + 2 * ins), h: px(q.height + 2 * ins),
+          top: px(cy - (q.height / 2 + ins)), bottom: px(cy + (q.height / 2 + ins)) };
+        /* ROW E's sweep, and its REGION is derived from the band rather than fixed: a constant
+           radius is only as good as the band it was written beside, and a ±35px grid cannot see
+           a band that has grown or MOVED (break 8 grows it to 144px tall and a fixed grid called
+           that clean — my own row, caught by its own break). The band's own box plus 5px, so the
+           sweep always contains what it is asking about. */
+        const reachX = Math.ceil(band.w / 2) + 5, reachY = Math.ceil(band.h / 2) + 5;
+        const hits = {};
+        for (let dx = -reachX; dx <= reachX; dx += 5) for (let dy = -reachY; dy <= reachY; dy += 5) {
+          const el = document.elementFromPoint(cx + dx, cy + dy);
+          const key = el === b ? 'SELF'
+            : (el && el !== b && btns.includes(el)) ? 'OTHER-ARROW'
+            : (el && (el.tagName === 'BUTTON' || el.tagName === 'A' || el.getAttribute('role') === 'button'))
+              ? 'CONTROL:' + ((el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 18))
+              : id(el);
+          hits[key] = (hits[key] || 0) + 1;
+        }
+        out.btns.push({ label: b.getAttribute('aria-label'), visible: q.width > 0 && q.height > 0,
+          rect: { w: px(q.width), h: px(q.height) }, inset: ins, band, ring, hits,
+          centreOwn: owns(0, 0), cx: px(cx), cy: px(cy) });
+      }
+      return out;
+    });
+
+    for (const [w, h, tag] of [[390, 844, '390'], [320, 568, '320']]) {
+      const cx104 = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York',
+        viewport: { width: w, height: h }, screen: { width: w, height: h } });
+      const pg = await cx104.newPage();
+      if (STEP_TIMEOUT) { pg.setDefaultTimeout(STEP_TIMEOUT); pg.setDefaultNavigationTimeout(30000); }
+      pg.on('pageerror', (e) => err104.push(e.message));
+      await pg.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+        [STORAGE_KEY, SEEDED_STATE]);
+      await pg.goto(url, { waitUntil: 'domcontentloaded' });
+      const booted = await pg.waitForSelector('.period', { timeout: 20000 }).then(() => true).catch(() => false);
+      /* #splash is `inset:0; z-index:9999` and is removed 400ms AFTER its opacity reaches 0, and
+         this pager is on screen the instant the app renders — a hit test taken inside that window
+         measures the splash and not the app (the 12-27b lesson, which cost a FLOOR row its
+         reliability). Wait for it to detach rather than sleeping past it. */
+      if (booted) await pg.waitForFunction(() => !document.getElementById('splash'), { timeout: 15000 }).catch(() => {});
+      if (booted) await pg.waitForTimeout(150);
+      ok(`104 pager [${tag}]: the app boots with the pay-period pager on the first screen`, booted === true);
+
+      const m = await read104(pg);
+
+      /* F — the FLOOR. Every row below asks what the band does; this one asks whether there is a
+         pager at all, drawn, labelled, and taking its own centre. Without it a page with no pager
+         satisfies the seam row by sweeping nothing. */
+      ok(`104 pager [${tag}]: F — FLOOR: both arrows are drawn, labelled and take their own centre`,
+        !!m && m.btns.length === 2
+        && m.btns.every((b) => b.visible === true && b.centreOwn === true)
+        && m.btns[0].label === 'Previous pay period' && m.btns[1].label === 'Next pay period',
+        m ? m.btns.map((b) => `${b.label} ${b.rect.w}x${b.rect.h} centre=${b.centreOwn}`).join(' | ') : 'no read');
+
+      /* A — THE HEADLINE. Every point within 22px of each arrow's centre belongs to that arrow,
+         which is the 44px floor stated as a hit test. */
+      const ringBad = !m ? null : m.btns.map((b) => ({ label: b.label,
+        miss: b.ring.filter((r) => !r[2]).map((r) => `${r[0]},${r[1]}`) }));
+      ok(`104 pager [${tag}]: A — every point within 22px of an arrow's centre is that arrow (the 44px floor)`,
+        !!m && ringBad.every((b) => b.miss.length === 0),
+        m ? m.btns.map((b) => `${b.label} band ${b.band.w}x${b.band.h}`).join(' | ')
+          + '  misses: ' + JSON.stringify(ringBad.filter((b) => b.miss.length)) : 'no read');
+
+      /* D — CONTROL: what the reach may not cost. `flex:0 0 auto` is the obvious repair and it
+         restores the declared 24px by taking the date a THIRD line at 320; the band is bought
+         from a positioned pseudo-element instead, so the pill is untouched. A line count, not a
+         pixel, so it survives whatever metrics the renderer has. */
+      ok(`104 pager [${tag}]: D — CONTROL: the date label still fits two lines, so the pill did not pay for this`,
+        !!m && m.label.lines !== null && m.label.lines <= 2,
+        m ? `"${m.label.text}" ${m.label.lines} line(s), label h${m.label.h}, pill ${m.group.w}x${m.group.h}, docH ${m.docH}` : 'no read');
+
+      /* G — what makes -14px DERIVED rather than tuned: the band fills the pager's own pill and
+         stops there, so there is no inset at which it reaches a neighbour by growing. */
+      ok(`104 pager [${tag}]: G — the band stays inside the pager's own pill`,
+        !!m && m.btns.every((b) => b.band.top >= m.group.y - 0.5
+          && b.band.bottom <= m.group.y + m.group.h + 0.5),
+        m ? m.btns.map((b) => `band ${b.band.top}..${b.band.bottom}`).join(' | ')
+          + ` vs pill ${m.group.y}..${Math.round((m.group.y + m.group.h) * 100) / 100}` : 'no read');
+
+      /* E — CONTROL: the band steals nothing. Every point it reaches that is not this arrow is
+         inert — the pill, the date, a container — and the two arrows' bands never meet, so
+         neither can take a tap meant for the other (§89, from the other end). */
+      const stolen = !m ? null : m.btns.map((b) => ({ label: b.label,
+        bad: Object.keys(b.hits).filter((k) => k === 'OTHER-ARROW' || k.startsWith('CONTROL:')) }));
+      ok(`104 pager [${tag}]: E — CONTROL: the band reaches no other control, and the two arrows never overlap`,
+        !!m && stolen.every((b) => b.bad.length === 0),
+        m ? m.btns.map((b) => `${b.label} ${JSON.stringify(b.hits)}`).join(' | ') : 'no read');
+
+      /* C — CONTROL: the arrow still does its own job, in its own direction. "The band is bigger"
+         is otherwise cheap to satisfy by breaking the control it belongs to. */
+      const labelNow = () => pg.textContent('.period .num');
+      /* A real mouse click at the arrow's own centre, never `page.click`, for two reasons that
+         are the same reason: a finger lands at a point and whatever is painted there receives it
+         (§86's ruling), and Playwright's actionability check turns a covered control into a 30s
+         ABORT rather than a FAIL — which is what break 6 does, where the Next arrow's band
+         swallows the Previous arrow whole and this row has to say so (§§50, 51). */
+      const start = await labelNow();
+      const prevB = m ? m.btns[0] : null, nextB = m ? m.btns[1] : null;
+      if (nextB) await pg.mouse.click(nextB.cx, nextB.cy);
+      await pg.waitForTimeout(200);
+      const fwd = await labelNow();
+      if (prevB) await pg.mouse.click(prevB.cx, prevB.cy);
+      await pg.waitForTimeout(200);
+      const backAgain = await labelNow();
+      ok(`104 pager [${tag}]: C — CONTROL: a tap on each arrow's own centre still moves the period, and back`,
+        !!start && fwd !== start && backAgain === start,
+        `"${start}" -> "${fwd}" -> "${backAgain}"`);
+
+      /* B — THE BET. A real mouse click 22px INWARD from each arrow's centre, which on the build
+         this replaces was the pill or the date and did nothing at either width. Inward rather
+         than outward so the point is inside the pager at both widths and the row is about the
+         band, not about the page beyond it. */
+      let nearMiss = null;
+      if (m) {
+        const before = await labelNow();
+        await pg.mouse.click(prevB.cx + 22, prevB.cy);
+        await pg.waitForTimeout(200);
+        const afterPrev = await labelNow();
+        await pg.mouse.click(nextB.cx - 22, nextB.cy);
+        await pg.waitForTimeout(200);
+        const afterNext = await labelNow();
+        nearMiss = { before, afterPrev, afterNext };
+      }
+      ok(`104 pager [${tag}]: B — a tap 22px off the arrow's centre moves the period, and lands back`,
+        !!nearMiss && nearMiss.afterPrev !== nearMiss.before && nearMiss.afterNext === nearMiss.before,
+        nearMiss ? `"${nearMiss.before}" -22-> "${nearMiss.afterPrev}" -22-> "${nearMiss.afterNext}"` : 'no read');
+
+      await cx104.close();
+    }
+
+    const real104 = err104.filter((e) => !isExpectedNetwork(e));
+    ok('104 pager: no page errors across section 104', real104.length === 0, real104[0] || '');
+  }
+
 
 
 
@@ -21655,8 +21847,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 102 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 102,
+    ok('roll-call: a full run means all 103 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 103,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58

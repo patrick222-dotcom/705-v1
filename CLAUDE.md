@@ -214,8 +214,67 @@ never looks at `rule.days`, and the Breakdown's label is the hard-coded string `
 they are dead data, not because the suite is blind**, so the mutations are on the literals the
 engine really reads (all four caught) and anyone who "fixes" the 8/80 threshold in the obvious
 place changes nothing. Five deliberate breaks, measured in both directions |
-| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **2023 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
-§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93, §94, §95, §96, §97, §98, §99, §100, §101, §102 and §103 (read "1,992" until §103 SPELLED THE ACRONYM OUT
+| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **2040 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
+§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93, §94, §95, §96, §97, §98, §99, §100, §101, §102, §103 and §104 (read "2,023" until §104 GAVE THE PAGER
+THE REACH ITS OWN STYLESHEET ALREADY INTENDED 2026-12-29 — `.period` is the only route to the next
+paycheck and its two arrows are the smallest targets on the first screen, and the idea this came from
+reported them as **22.1 x 24 px** against the 44px floor §87 row D and §89 row E hold for every other
+control in this app. **That headline was partly an artefact of its own instrument, which re-driving it
+before building is what found** (the 12-28 rule, applied rather than re-learned):
+`.period button::after{content:'';position:absolute;inset:-10px}` has been there all along, so
+`getBoundingClientRect` was reading the border box and missing the target entirely. Measured at both
+widths before anything was written, by `elementFromPoint` rather than by a declaration: the real band
+is **42.13 x 44 at 390**, which MEETS the floor, and **39.16 x 44 at 320**, which does not — so the gap
+is real, **320-only**, and on the **x axis only**: 4.84px, not 22. The cause is that `width:24px` is a
+flex BASIS in a tight row, so the arrows are USED at 22.13px and 19.16px.
+**The dose is the expander's one number, -10px → -14px, and 14 is DERIVED rather than tuned**: it is
+exactly the gap from the button's border box to the pager pill's own edge, so it is the largest band
+that cannot reach anything outside the pager — row G pins that, and break 8 (`-60px`, the unbounded
+"make it bigger") reds it **and row E** by reaching `CONTROL:Account menu`, the avatar CLAUDE.md says
+must never be unreachable at any width, plus `Sign in`, `Send feedback`, `Share BadgeBudget`, and at
+320 the other arrow (`OTHER-ARROW:125`). After: **50.13 x 52 at 390 and 47.16 x 52 at 320**, over the
+floor by 6.13 and 3.16px rather than by §94's measured 0.9px squeak.
+**ZERO layout cost, measured and not claimed**: the pill (205.7x52 / 165.89x52), the date label (2
+lines, h34) and `docH` are byte-identical to the build before, because an absolutely-positioned
+pseudo-element reflows nothing. **The plausible repair is not**: `flex:0 0 auto` restores the declared
+24px, takes the date a THIRD line at 320 (pill **52 → 69px**, label h34 → 51, measured), buys only
+44x44 — and does not make the GLYPH any bigger either way, because the arrow is an 18px character in a
+box of either size, which is why no zero-cost dose can make this visible to a sighted user and why the
+prediction was 6 rather than 8. Break 2 is that repair applied on top and reds row D **alone** at 320.
+Display only (Invariant 3): one CSS number, no expression moved, the extracted core **byte-identical**,
+and nothing in this band reads or prints a figure.
+**22px is ONE figure doing two jobs, deliberately**: it is the radius the 44px floor asks for (row A,
+nine points per arrow), and it is also the offset that is OUTSIDE the old band at both widths (21.06 /
+19.58) and INSIDE the new one at both (25.06 / 23.58), so row B's near-miss gesture — a real
+`mouse.click` 22px INWARD from each arrow's centre, which on the shipped build landed on the pill or
+the date and did nothing — is red on the revert at BOTH widths rather than at one.
+Seventeen assertions across two widths, **eight measured breaks**, every row covered, three of them
+CONTROLS (C — each arrow still moves the period in its own direction, because "the band is bigger" is
+cheap to satisfy by breaking the control it belongs to; D; E) and one a FLOOR.
+**TWO of the rows were findings about my own assertions rather than about the app.** (a) Row C used
+`page.click`, and break 6 (`position:static`, the "this `relative` looks unused" tidy) makes the Next
+arrow's band swallow the Previous arrow **whole** — `{"OTHER-ARROW":225}`, every swept point — so
+Playwright's actionability check turned the row into a **30s ABORT instead of a FAIL**, which is §§50
+and 51's lesson arriving in a row written three nights after it was last cited. It is a real
+`mouse.click` at the measured centre now, the faithful gesture (§86's ruling), and break 6 reds **ten**
+rows and completes, its message naming the defect plainly: the Previous arrow moves the period FORWARD
+(`Jan 26 → Feb 9 → Feb 23`). (b) Row E's sweep was a fixed ±35px grid, which **structurally cannot see
+a band that has grown or moved** — break 8's 144px-tall band passed it, and the row reported a clean
+sweep about a build reaching four other controls. The region is derived from the band's own box now
+(+5px), which is this repo's own "a sample is only as good as the REGION it comes from" rule met in one
+of my own rows for the second time in three nights.
+**A third break earns its place by making a FIGURE lie**: break 5 (`pointer-events:none` on the band,
+the §82 drawn-and-inert shape) leaves row A's reported band reading a correct **50.13x52** while all
+eight non-centre points miss — so the arithmetic figure alone would have cleared a target that takes no
+tap, and what refuses it is that rows A and B are hit tests and a real gesture rather than reads of the
+stylesheet. Break 4 (`content:none`, the "this empty content looks redundant" tidy) is the same shape
+from the other end. **The full-run roll-call also caught a figure that had drifted before tonight**:
+its label read *"all 102 sections"* over a row enforcing 103, the same drift §77 caught on 12-15 and
+§79 on 12-16; both say 104 now.
+**What this does NOT fix is stated rather than left for the eval**: the arrow GLYPH is unchanged, so
+nothing about this is visible until a tap that used to miss lands. A visibly bigger arrow is a
+font-size change and therefore a layout cost on a row whose label already wraps to two lines at 320,
+which is `docs/nightly/ideas.md`'s business and not a declaration's; read "1,992" until §103 SPELLED THE ACRONYM OUT
 2026-12-28b — `Your paycheck math` is one tap from the first screen and names three deductions in plain
 words, and the only acronym in it was the one that was never expanded. Measured at both widths before
 anything was written, on a paycheck holding one 12h shift at $48: the row read `FICA Social Security +
@@ -3070,8 +3129,8 @@ measured breaks, and case 30 runs the regex it replaced and requires it to come 
 "simplify this back to a grep" fails there rather than silently dropping eight event names),
 `node tests/core.test.mjs` (207, the extracted core, no browser — 24 of those are a mutation
 band that re-runs the suite against a one-line break of the core and requires it to be caught, so
-since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 1992,
-iPhone 13 — §58 is its own roll-call: 101 declared sections, and a section that never ran or
+since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 2040,
+iPhone 13 — §58 is its own roll-call: 103 declared sections, and a section that never ran or
 asserted nothing fails the suite; since 2026-12-01 it also holds the **condition guard**, so an
 assertion whose condition is not a boolean — above all an un-awaited Promise, which is truthy and
 therefore permanently green — is recorded as a FAILURE rather than a pass). `tests/equality.mjs` is the wage-core check against

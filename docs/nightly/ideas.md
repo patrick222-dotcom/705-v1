@@ -10,18 +10,19 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Open
 
-- [ ] **The pay-period pager is a 22x24px target, and it is the only route to the next check** —
-  veteran-charge-val · `.period button[aria-label="Next pay period"]` measures **22.1 × 24 px** at
-  390 and **19.2 × 24 px** at 320, against the 44px floor §87 row D and §89 row E hold for every
-  other control in this app · V3/C5/E2 = 7.5 · added 2026-12-28b (canary run, measured
-  incidentally and not by any canary's own assertion). It is not a failure — the taps landed, so
-  `nadia-import-six-weeks` clause 3 passed through it in 2 taps — but it is the control an
-  impatient nurse with low-medium tech comfort uses to look at next month's check, and it is the
-  smallest target on the first screen. E2 rather than E1 because the pager sits in a tight row
-  beside the period label: growing the box has to be priced at 320 before it is dosed, and the
-  obvious `padding` dose is hit area (§87's measured lesson) while the obvious `width` dose may
-  wrap the label. Note before building: §87 and §89 both refuse buying a target by shrinking a
-  neighbour, so measure what the extra pixels cost the label first.
+- [ ] **`See the full breakdown ›` misses 44% of realistic taps, and it is the control she taps
+  RIGHT AFTER reading the check** — veteran-charge-val · measured by §104's own blind eval on both
+  builds: the link is **144 x 16 px** with `::after` **inset 0**, i.e. no hit expansion at all, and
+  25 real `mouse.click` gestures at σ=8 around its centre registered **14/25 at BOTH widths — 11
+  landed on `.hero` and nothing happened**. `Share ›` is 42 x 16 with the same inset 0 ·
+  **V4/C5/E2 = 10** · added 2026-12-29 (blind eval of §104, its stated WISHED). This is §104's own
+  defect one control down, on the next step of the one flow Val has: read the check, then ask why.
+  E2 and not E1 because the pager's band had an inert pill to grow into and this one sits in the
+  HERO beside other controls, so what the band may reach has to be swept before it is dosed (§89),
+  and because the honest dose may be the box rather than a pseudo-element — a 16px line of text
+  with 144px of width is under the floor on the axis that is hardest to fix. Note before building:
+  §104 row G's bound (the band may not leave its own container) has to be re-derived here, because
+  the hero has no equivalent of the pager's pill.
 
 - [ ] **§97's reorder moved the `Charge` chip off the opening screen, at BOTH widths** —
   veteran-charge-val · measured by the 2026-12-26 canary run, incidentally and not by any canary's
@@ -376,6 +377,21 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   a control in the toast: `.toast` is `pointer-events:none` and §89 rows Q and R are what hold that.
 
 ## Shipped / dropped (newest first, max 30 lines)
+- [x] _(2026-12-29 SHIPPED as §104: **the pager takes the tap her thumb lands on** — bet: "I tapped
+  the little next-period arrow where my thumb actually landed and it went, instead of nothing
+  happening and me aiming again." Ask `none`, veteran-charge-val, predicted **6**, scored **7** —
+  BEATING the prediction. The pool headline (`22.1 x 24`) was partly an artefact of its own
+  instrument: `.period button::after{inset:-10px}` was already there, so that figure was the border
+  box, and the real band measured **42.13x44 at 390 (meets the floor) and 39.16x44 at 320**, making
+  the gap 320-only and x-axis-only. Dose: that expander's one number, -10px → -14px, DERIVED as the
+  gap to the pill's own edge, giving **50.13x52 / 47.16x52 at zero layout cost**. The eval verified
+  it against the previous build's bytes and measured the tail the figures only implied: an identical
+  40-tap awkward-reach sequence went **33/40 → 38/40 at 390 and 32/40 → 37/40 at 320**, hand-picked
+  offsets **7/15 → 15/15** and **7/15 → 12/15** — a 1-in-5 miss rate down to about 1-in-14. Verdict
+  "partly", and the deduction is the one predicted: the two builds are pixel-identical, so only a
+  finger can feel it. Eight breaks; two were findings about my own assertions (a row that ABORTED
+  instead of failing, and a fixed ±35px sweep that could not see a band that had moved). Its WISHED
+  is now the pool's top item at 10. Full record in CLAUDE.md §104.)_
 - [x] _(2026-12-28b SHIPPED as §103: **FICA is spelled out where it is printed** -- bet: "I finally
   know what FICA stands for, and it still tells me what it covers first." Ask `nia-why-less`
   (candidate), new-grad-nia, predicted **7**, scored **7**. The acronym's expansion appeared
@@ -385,18 +401,7 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   at 320, while keeping the plain words she came for first. Ten breaks; three of my own rows were
   findings -- row B *dereferenced* an absent gloss and ABORTED the run, and rows G and H passed
   VACUOUSLY on that build (a `null` height clears any cap; two absent glosses are equal).)_
-- [x] _(2026-12-28 SHIPPED as §102: **the way back lands her somewhere** -- bet: "I hit Undo and it
-  put me straight on the shift that came back." Ask `none`, per-diem-priya, predicted **6**, scored
-  **4**. Measured first: Enter on the pill left `document.activeElement` on **BODY** in a 1,303px
-  column (1,353 at 320), with the restore announced nowhere. Focus lands on the restored ROW now --
-  not its `Edit`, which §96's gate removes mid-correction, and never `Remove` -- with
-  `tabIndex={-1}` adding no tab stop. **The eval failed the bet and was right**: the focus move was
-  invisible, the row's resolved style identical to its neighbour, and the half of the sentence that
-  was true was already true last night. Fixed the same night: a 1.1s mark on the restored row, and
-  a minimum nudge when the pill is clipped at the port's edge (the row had been coming back 20px
-  hidden). Fifteen breaks; the mark's class collided with the sheet's own `.back` and shrank every
-  marked row 45px -> 36px, caught by **§95's** column CONTROL on the full run and now by row N.
-  Canaries 3/6, two flips on stricter readings of standing gaps -- both filed, neither tonight's)_
+- [x] _(2026-12-28 SHIPPED as §102: the way back lands her somewhere — focus went to BODY; a marked row and a minimum nudge shipped the same night. Scored 4 vs 7. Full record in CLAUDE.md §102.)_
 - [x] _(2026-12-27b SHIPPED as §101: year view names the examples on its month rows and each
   view says whether its figures are gross or take-home — scored 6 vs 7, the eval overturning the
   build's own second half. Full record in CLAUDE.md §101.)_

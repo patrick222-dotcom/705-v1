@@ -120,7 +120,17 @@
   .greet .name{font-family:'Bricolage Grotesque';font-weight:700;font-size:22px}
   .period{display:flex;align-items:center;gap:10px;background:var(--glass);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);border:1px solid var(--glass-line);box-shadow:inset 0 1px 0 var(--glass-hi);border-radius:14px;padding:8px 12px;font-weight:600;font-size:13.5px}
   .period button{position:relative;width:24px;height:24px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:var(--ink);font-size:18px;line-height:1}
-  .period button::after{content:'';position:absolute;inset:-10px}
+  /* The pager's reach. `width:24px` is a FLEX BASIS here and the row is tight, so the arrows are
+     used at 22.13px (390) and 19.16px (320) — this pseudo-element is the whole hit target, and at
+     -10px it measured 42.13x44 and 39.16x44, under the 44px floor §87 row D and §89 row E hold for
+     every other control in this app, on the only route to the next paycheck. 14 is DERIVED and not
+     tuned: it is exactly the gap from the button's border box to the pill's own edge, so it is the
+     largest band that cannot reach anything outside the pager (smoke §104 rows E and G), and it
+     buys 50.13x52 and 47.16x52 at ZERO layout cost — the group, the label and docH are
+     byte-identical, which `flex:0 0 auto` is not: that restores the declared 24px and wraps the
+     date to a THIRD line at 320 (pill 52 -> 69px, measured), buys only 44x44, and does not make the
+     GLYPH any bigger, because the arrow is an 18px character in a box of either size. */
+  .period button::after{content:'';position:absolute;inset:-14px}
   .period button:hover{background:rgba(255,255,255,.6)}
 
   .dash{display:grid;grid-template-columns:1fr;gap:16px}

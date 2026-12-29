@@ -7,6 +7,21 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-29 · nightly · **The pool's top score was partly an artefact of its own instrument, which
+  re-driving it before building is what found.** The pager item (7.5) reported the pay-period arrows
+  as `22.1 x 24 px` against the 44px floor, read off `getBoundingClientRect` — but
+  `.period button::after{inset:-10px}` has always been there, so that figure is the border box and
+  not the target. Measured by `elementFromPoint` at both widths: the real band is **42.13x44 at 390**,
+  which MEETS the floor, and **39.16x44 at 320**, which does not — the gap is real, **320-only** and
+  on the **x axis only**, 4.84px rather than 22. Shipped: that expander's one number, `-10px → -14px`,
+  giving **50.13x52 / 47.16x52** at **zero layout cost** (pill, date label and docH byte-identical).
+  14 is derived — exactly the gap to the pager pill's own edge, so it is the largest band that cannot
+  reach anything outside the pager; at `-60px` it reaches the **avatar**, which CLAUDE.md says must
+  never be unreachable. **Nothing for Pat to decide**: display only, one CSS value, extracted core
+  byte-identical, smoke 2023 → 2040/0. Stated rather than hidden: the arrow GLYPH is unchanged, so
+  this is invisible until a tap that used to miss lands — a visibly bigger arrow is a font-size
+  change on a row whose label already wraps at 320, and stays in `ideas.md`. → needs outcome
+
 - 2026-12-28 · nightly · **The pool's top score was a STALE HEADLINE, and the blind eval overturned
   the build's own premise — both are process findings worth more than tonight's feature.** The
   start-time item (7.5) claims STARTS is *"the first control below the readable window"*; re-driven,
