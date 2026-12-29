@@ -24,6 +24,16 @@ _site/
 # node_modules, which is exactly what must never reach the repo (Invariant 2).
 .eval-scratch/
 .measure-scratch/
+# the canary lane's copy, and any scratch directory a subagent is told to work in. Both patterns
+# exist because of a measured accident on 2026-12-29: the nightly's retro commit ran `git add -A`
+# while the blind-eval and canary subagents were still writing, and swept 39 of their files onto
+# the deploy branch — among them a `.canary-scratch/index.html`, which is a copy of the app with
+# its SRI pins STRIPPED and its CDN urls pointed at node_modules. CI stayed green and the site was
+# never affected, because the publish set is exactly five files and the gate asserts it; the
+# hazard is a second, unpinned index.html sitting in the tree for a later session to edit or glob.
+# A directory an agent is pointed at must be ignored BEFORE it is pointed at.
+.canary-scratch/
+scratchpad-*/
 
 # test output
 test-results/
