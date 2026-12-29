@@ -22,6 +22,20 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   obvious `padding` dose is hit area (§87's measured lesson) while the obvious `width` dose may
   wrap the label. Note before building: §87 and §89 both refuse buying a target by shrinking a
   neighbour, so measure what the extra pixels cost the label first.
+  **Re-driven 2026-12-29 before building, and the headline was PARTLY an artefact of its own
+  instrument** (the 12-28 rule, applied): `.period button::after{content:'';position:absolute;
+  inset:-10px}` has always been there, so `22.1 x 24` is the border box and not the target. The
+  real band is **42.13 x 44 at 390** — which MEETS the floor — and **39.16 x 44 at 320**, so the
+  gap is real, 320-only, and on the **x axis only**: 4.84px, not 22. Re-scored **V3/C4/E1 = 12**,
+  because the dose collapsed to one number once the expander was found (C4, since half the
+  premise was already satisfied). **Bet:** *"I tapped the little next-period arrow where my thumb
+  actually landed and it went, instead of nothing happening and me aiming again."* Ask `none` —
+  the pager is the only route to acceptance line 3 of `nadia-import-six-weeks` ("three check
+  estimates"), but that ask's other three lines are the NurseGrid import and a wage-core night
+  threshold tonight cannot move, so naming it would grade three lines this change cannot reach.
+  Predicted **6**: the bet is checkable by a near-miss tap, and a sighted drive sees NOTHING
+  change, which is the shape that scored 4 on 12-28 — the glyph cannot be made bigger without
+  layout cost, because the arrow is an 18px character in a box of either size.
 
 - [ ] **§97's reorder moved the `Charge` chip off the opening screen, at BOTH widths** —
   veteran-charge-val · measured by the 2026-12-26 canary run, incidentally and not by any canary's
