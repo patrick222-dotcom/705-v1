@@ -94,8 +94,6 @@ the goals, the schedule, or the first five minutes. Gate-hardening, test-only an
 - The blind eval is eyes, not a score: fix what it reports before the run ends. A caveat or overlay
   needs FOUR questions — in the viewport, takes the tap, not painted over, and **can she read it**:
   `--muted-2` is the cream cards' grey, 2.70:1 on the dark hero. (2026-12-09, 12-14, 12-14b)
-- Re-run EVERY break after every change, not just the new ones: a sibling guard silently took one
-  break from 2 red to 0 red, and a seeded row looked like coverage at 41/0. (2026-12-09b)
 - A narrowed run hides what the change broke elsewhere, and a break that fails ZERO rows is a
   FINDING: an unapplied patch, a sibling clause masking it, an assertion it cannot move — or the
   clause you NAMED holds nothing, so the COMMENT is wrong (`x > x`). (2026-12-10b, 2026-12-12b, 2026-12-18b)

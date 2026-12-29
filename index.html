@@ -162,7 +162,30 @@
   .hero-stats .v{font-family:'Bricolage Grotesque';font-weight:800;font-size:20px;line-height:1;color:#fff;font-variant-numeric:tabular-nums}
   .hero-stats .k{font-size:12px;font-weight:600;color:#9A9DAB;min-width:34px}
   .hero-links{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:14px}
-  .hero-links .more{margin-top:0;white-space:nowrap}
+  /* The two hero links are the only `.linklike` buttons left in the app with no tap geometry of
+     their own, and `See the full breakdown ›` is the control she taps RIGHT AFTER reading the
+     check -- the next step of the one flow this card exists for. Measured 2026-12-29 before
+     anything was written: no `::after` at all (`content:none`), `padding:0px`, `min-height:auto`,
+     so the hit band WAS the 16px text box at both widths -- 144.3x16 for the breakdown link and
+     41.52x16 for `Share ›`, which is under the 44px floor §87 row D and §89 row E hold on BOTH
+     axes. A deterministic 15-tap grid around the breakdown link's own centre registered 1/15 at
+     390 AND at 320: every offset with any vertical drift at all missed, because ±8px is already
+     off a 16px box (`0,-10` lands at y417 against a box starting at 419). The dose is this app's
+     OWN pattern for exactly this -- `.edit-link` and `.danger-link` carry `padding:14px 8px;
+     margin:-14px -8px;min-height:44px`, and four other `.linklike` sites already carry it inline;
+     these two never got it. 14 is DERIVED and not tuned: it is exactly the gap from the links to
+     `.chips`' bottom edge, so the band is flush with the chips and overlaps nothing (band top
+     341.8 at 390 and 405 at 320, which ARE `.chips`' bottom at those widths), while below it stays
+     inside the hero's own padding with 25px to spare before `.whatif`. After: 162x44 and 58x44 at
+     both widths, 14/15 on the same grid. **The margin is what makes it free and the padding is
+     what makes the band** -- §87's lesson in both directions at once: drop the padding and Share is
+     still 42px wide while both labels SHIFT 8px outward (the negative margin stops being
+     cancelled); drop the margin and the row goes 16 -> 44px, the hero +28px and docH 1921 -> 1949
+     / 1955 -> 1983. With both, the row box, the hero's height, `.whatif`'s top and docH are
+     BYTE-IDENTICAL to the build before, measured at both widths. `min-height:44px` is defence in
+     depth and is claimed by no row: 14 + 16 + 14 is already exactly 44 today, so it is
+     load-bearing only the day a font renders this line under 16px. Pinned by smoke §105. */
+  .hero-links .more{margin:-14px -8px;white-space:nowrap;padding:14px 8px;min-height:44px}
   /* Below 360pt the figure and the stats column don't reliably share a row (it depends on the
      font's width), so the stats become one fixed row under the figure instead of wrapping by chance. */
   @media (max-width:359px){
@@ -720,8 +743,10 @@
   /* Same 44px tap geometry as its neighbour: `.linklike` has no padding at all, which on a phone
      is a ~16px target sitting next to a destructive one. */
   .edit-link{color:var(--sage);font-weight:600;font-size:12.5px;padding:14px 8px;margin:-14px -8px;min-height:44px;display:inline-flex;align-items:center}
-  /* The day-sheet row is the only place in the app where TWO of these bleeding controls sit next
-     to each other, and `Edit` and `Remove` were overlapping by 6px because each `-8px` horizontal
+  /* The day-sheet row WAS the only place in the app where TWO of these bleeding controls sit next
+     to each other -- until 2026-12-29b, when §105 gave `.hero-links .more` the same geometry; the
+     seam there is 34.12px at 320 and 104.09px at 390 and smoke §105 row C sweeps it, so the rule
+     below is now the general one rather than a note about one row -- and `Edit` and `Remove` were overlapping by 6px because each `-8px` horizontal
      margin pulls its 44px hit box into an 11px flex gap (10 + 8 + 8 - ... = 6px of overlap, which
      is width-INDEPENDENT -- measured identical at 320 and 390). `Remove` is later in document
      order, so it WON that band: measured 2026-12-21, only 1 of the 11 pixels between the two
