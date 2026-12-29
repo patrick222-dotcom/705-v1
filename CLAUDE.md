@@ -214,8 +214,69 @@ never looks at `rule.days`, and the Breakdown's label is the hard-coded string `
 they are dead data, not because the suite is blind**, so the mutations are on the literals the
 engine really reads (all four caught) and anyone who "fixes" the 8/80 threshold in the obvious
 place changes nothing. Five deliberate breaks, measured in both directions |
-| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **2040 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
-§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93, §94, §95, §96, §97, §98, §99, §100, §101, §102, §103 and §104 (read "2,023" until §104 GAVE THE PAGER
+| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **2059 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
+§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93, §94, §95, §96, §97, §98, §99, §100, §101, §102, §103, §104 and §105 (read "2,040" until §105 GAVE THE TWO HERO LINKS THE TAP
+TARGET EVERY OTHER `.linklike` IN THIS APP ALREADY HAS 2026-12-29b — `See the full breakdown ›` is the
+control she taps RIGHT AFTER reading the check, the next step of the one flow the hero exists for, and
+this morning's §104 eval filed it as its own stated WISHED. **Re-driving the pool's headline off the
+same instrument the fix would be judged by both understated it and misread it** (the 12-29 rule,
+applied the day it was written): the pool said `144 x 16 px` with `::after` **inset 0**, and there is
+**no `::after` at all** — `content:none`, `padding:0px`, `min-height:auto` — so the band IS the text
+box, 144.3x16 for the breakdown link and **41.52x16 for `Share ›`**, which is under the 44px floor §87
+row D and §89 row E hold on **both** axes and which the pool never named. A deterministic 15-tap grid
+around the breakdown link's own centre registered **1/15 at 390 AND at 320**: only the dead-centre tap,
+because ±8px of drift is already off a 16px box (`0,-10` lands at y417 against a box starting at 419).
+**The dose is this app's OWN pattern rather than an invention**: `.edit-link` and `.danger-link` carry
+`padding:14px 8px;margin:-14px -8px;min-height:44px` for exactly this, four other `.linklike` sites
+carry it inline, and these two are the last that never got it — `.edit-link`'s own comment names the
+defect in as many words (*"`.linklike` has no padding at all, which on a phone is a ~16px target"*).
+**14 is ONE figure doing two jobs** (§104's framing): it is the padding a 16px line needs to reach 44
+(14 + 16 + 14), and it is exactly the gap from this row to `.chips`' bottom edge at both widths, so the
+band is **FLUSH** with the chips and overlaps nothing — §104 row G's bound re-derived for a row with no
+pill to sit inside — while below it stays inside the hero's own padding with **25px to spare** before
+`.whatif`. Row B's gesture is that same 14px, outside the old band at both widths (half-height 7.5) and
+inside the new one at both (21.5), so the revert is red at both widths rather than at one. After:
+**162x44 and 58x44**, and **14/15** on the same grid.
+**ZERO layout cost, measured and not claimed**: the row box, `.chips`' bottom, the hero's height,
+`.whatif`'s top and `docH` are **byte-identical** to the build before at both widths (row 306x16 /
+236x16, docH 1921 / 1955), because the negative margin cancels the padding exactly. **The two
+half-doses are each wrong in their own direction, which is §87's padding-is-hit-area lesson arriving
+from both ends at once**: break 2 drops the padding and `Share ›` is still **42px wide** while both
+labels SHIFT 8px outward (content 34..356 in a row 42..348); break 3 drops the margin and the row goes
+**16 → 44px**, the hero +28 and docH **1921 → 1949 / 1955 → 1983**. Display only (Invariant 3): one CSS
+declaration, no expression moved, the extracted core **byte-identical**, and there is deliberately **no
+row** pinning a figure, because a tap target cannot re-price a card and such a row would be forced by
+construction (§104's own ruling, applied rather than re-learned).
+**Nineteen assertions across two widths, ten measured breaks**, every substantive row covered, five of
+them CONTROLS (C, D, E, F, H) and one a FLOOR (G). **This change makes the hero the SECOND place in the
+app where two bleeding controls sit side by side** — §89's comment said the day-sheet row was the only
+one, and that comment is corrected in `index.html` rather than left to go stale — so row C sweeps the
+seam rather than checking for overlap: break 5 (`-28px`, the plausible "make it wider") leaves the two
+bands **1.09px apart at 320** with **7.15px of the breakdown link's own box answering as `Share ›`**,
+which is later in document order and therefore wins that band (§89's rule re-met in a new place).
+Break 4 (`-30px`, the unbounded "make it bigger") reds E by putting the band's top at **325.8/389
+against chips ending at 341.8/405**, and break 10 (`-110px`) reds D with `CONTROL:Open` at 390 and the
+`+ Log a shift` FAB at 320 — D states PROXIMITY rather than swallowing on purpose, because `.whatif`
+paints over anything that reaches it, so a band that has grown past the hero is CLAMPED by the sweep
+and looks innocent.
+**ROW C WAS A FINDING ABOUT MY OWN ASSERTION TWICE OVER, and both halves matter.** It first read the
+**CONTENT** box, which a wider dose does not move at all, so break 5 would have passed it; and it
+compared exactly, so the sweep's whole-pixel steps from a fractional centre made it fail by **0.15px on
+the REVERT** — a build that is correct for that clause — which is the 12-14b lesson arriving in one of
+my own rows. It reads the BORDER box with a 1px tolerance now, and that tolerance is the instrument's
+granularity, not the app's slack. **And break 7 failed ZERO rows, which is a finding about the fix's
+own comment** (the 12-10b rule, by the zero-rows door): `min-height:44px` changes nothing today,
+because 14 + 16 + 14 is already exactly 44 — it is defence in depth against a font that renders this
+line under 16px, it is claimed by no row, and the comment says so rather than implying the floor is
+declared. **One property is deliberately NOT claimed and is named rather than left for the eval**: the
+dose is scoped to `.hero-links .more` and no row holds that scoping, because below 920px `.topnav` is
+`display:none` and every other `.linklike` reachable on a phone already carries its own geometry
+inline, so a mobile row structurally cannot see the over-reach.
+**The full-run roll-call's figure was one BEHIND its own record, in the DOC rather than in the suite**:
+§104's entry says *"both say 104 now"* while the file read `all 103 sections` over a row enforcing
+`SECTIONS.length === 103`, which was self-consistent and correct for 103 sections — so the drift this
+time was the sentence, not the guard. Both say 104 now and this one is the sentence that is true;
+read "2,023" until §104 GAVE THE PAGER
 THE REACH ITS OWN STYLESHEET ALREADY INTENDED 2026-12-29 — `.period` is the only route to the next
 paycheck and its two arrows are the smallest targets on the first screen, and the idea this came from
 reported them as **22.1 x 24 px** against the 44px floor §87 row D and §89 row E hold for every other
@@ -3129,8 +3190,8 @@ measured breaks, and case 30 runs the regex it replaced and requires it to come 
 "simplify this back to a grep" fails there rather than silently dropping eight event names),
 `node tests/core.test.mjs` (207, the extracted core, no browser — 24 of those are a mutation
 band that re-runs the suite against a one-line break of the core and requires it to be caught, so
-since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 2040,
-iPhone 13 — §58 is its own roll-call: 103 declared sections, and a section that never ran or
+since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 2059,
+iPhone 13 — §58 is its own roll-call: 104 declared sections, and a section that never ran or
 asserted nothing fails the suite; since 2026-12-01 it also holds the **condition guard**, so an
 assertion whose condition is not a boolean — above all an un-awaited Promise, which is truthy and
 therefore permanently green — is recorded as a FAILURE rather than a pass). `tests/equality.mjs` is the wage-core check against

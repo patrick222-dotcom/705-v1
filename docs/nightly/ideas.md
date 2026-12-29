@@ -23,6 +23,12 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   with 144px of width is under the floor on the axis that is hardest to fix. Note before building:
   §104 row G's bound (the band may not leave its own container) has to be re-derived here, because
   the hero has no equivalent of the pager's pill.
+  **bet** (2026-12-29b, picked): "I tapped 'See the full breakdown' where my thumb actually landed —
+  a bit above the words — and it opened, instead of nothing happening and me having to aim at a line
+  of text." Ask `none`. Predicted eval **7**. Higher than §104's 6 despite the same invisible-to-the-eye
+  deduction, because the effect size is an order larger: a deterministic 15-tap grid goes **1/15 → 14/15**
+  at both widths where §104's 40-tap sequence went 33/40 → 38/40, and the headline figure was
+  understated — there is no `::after` at all, and `Share ›` is **41.52x16**, under the floor on BOTH axes.
 
 - [ ] **§97's reorder moved the `Charge` chip off the opening screen, at BOTH widths** —
   veteran-charge-val · measured by the 2026-12-26 canary run, incidentally and not by any canary's

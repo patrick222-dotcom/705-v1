@@ -163,6 +163,7 @@ const SECTIONS = [
   [102, 'the way back lands her somewhere'],
   [103, 'FICA is spelled out where it is printed'],
   [104, 'the pager takes the tap her thumb lands on'],
+  [105, 'the two hero links take the tap her thumb lands on'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -1841,10 +1842,22 @@ const run = async () => {
        inherited the whole .hero card rule -- a 59px dark pill apiece, ~120px of dead first screen. */
     const heroCount = await page.evaluate(() => document.querySelectorAll('.hero').length);
     ok('council: exactly one .hero card renders on the dashboard', heroCount === 1, `${heroCount} .hero`);
-    const links = await page.evaluate(() => [...document.querySelectorAll('.hero .more')].map((b) => ({
-      h: Math.round(b.getBoundingClientRect().height), bg: getComputedStyle(b).backgroundColor })));
+    /* What mobile-ux-00 cost was ~120px of dead first screen, so the claim is that these take a
+       LINE of layout and not a card's worth of it. The border-box height read that until
+       2026-12-29b, when §105 gave them a 44px tap target out of a negative margin and the proxy
+       went false on a correct build. The MARGIN box is what a card would have occupied, and the
+       other two clauses are what a card IS — `.hero`'s own background and its 22px radius — so
+       this is stricter than the constant it replaces and still reds on the 59px dark pill. */
+    const links = await page.evaluate(() => [...document.querySelectorAll('.hero .more')].map((b) => {
+      const q = b.getBoundingClientRect(), cs = getComputedStyle(b);
+      return { h: Math.round(q.height),
+        outerH: Math.round(q.height + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom)),
+        radius: Math.round(parseFloat(cs.borderTopLeftRadius) || 0),
+        bg: cs.backgroundColor };
+    }));
     ok('council: hero footer links are inline links, not cards',
-      links.length === 2 && links.every((l) => l.h < 40 && /rgba\(0, 0, 0, 0\)|transparent/.test(l.bg)), JSON.stringify(links));
+      links.length === 2 && links.every((l) => l.outerH < 40 && l.radius < 22
+        && /rgba\(0, 0, 0, 0\)|transparent/.test(l.bg)), JSON.stringify(links));
 
     /* mobile-ux-09 (#31): ShareSheet was the one sheet left out of the body-scroll lock effect. */
     await page.locator('button[aria-label="Share BadgeBudget"]').click();
@@ -4291,7 +4304,24 @@ const run = async () => {
         const rr = (sel) => { const b = r(sel); return b && { left: Math.round(b.left), right: Math.round(b.right), top: Math.round(b.top), bottom: Math.round(b.bottom), height: Math.round(b.height) }; };
         const txt = (el) => el.textContent.replace(/\s+/g, ' ').trim();
         const hero = document.querySelector('.hero');
-        const links = [...document.querySelectorAll('.hero .hero-links .more')].map((b) => b.getBoundingClientRect());
+        /* The CONTENT box, not the border box: since 2026-12-29b these links carry §105's tap
+           geometry (`padding:14px 8px;margin:-14px -8px`), so the border box is 44px tall BY
+           DESIGN and a height read of it says nothing about whether the text wrapped. */
+        const links = [...document.querySelectorAll('.hero .hero-links .more')].map((b) => {
+          const q = b.getBoundingClientRect(), cs = getComputedStyle(b);
+          return { top: q.top, left: q.left, right: q.right, height: q.height,
+            contentH: q.height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) };
+        });
+        /* one line, measured by the RENDERER rather than compared with a pixel constant — CI's
+           fallback face is not ours (the 12-14b lesson, which is what the 26px below was) */
+        const oneLineProbe = (() => {
+          const row = document.querySelector('.hero .hero-links');
+          if (!row) return 0;
+          const d = document.createElement('div');
+          d.textContent = 'Share ›';
+          d.style.cssText = 'position:absolute;visibility:hidden;left:-9999px;font-weight:600;font-size:12.5px';
+          row.appendChild(d); const h = d.getBoundingClientRect().height; d.remove(); return h;
+        })();
         /* The tap target is the box PLUS its ::after outset (a negative inset grows it). Read the
            pseudo-element rather than assuming the slop, so a change to either half is visible. */
         const hitOf = (el) => {
@@ -4349,7 +4379,9 @@ const run = async () => {
           net: txt(document.querySelector('.hero .num')),
           num: rr('.hero .num'), main: rr('.hero .hero-main'), side: rr('.hero .hero-stats'),
           overflow: hero.scrollWidth - hero.clientWidth,
-          links: links.map((b) => ({ top: Math.round(b.top), left: b.left, right: b.right, h: Math.round(b.height) })),
+          links: links.map((b) => ({ top: Math.round(b.top), left: b.left, right: b.right,
+            h: Math.round(b.height), contentH: Math.round(b.contentH) })),
+          oneLine: Math.round(oneLineProbe),
           vw: de.clientWidth,
           pageOverflow: de.scrollWidth - de.clientWidth,
           barOverflow: (() => { const t = document.querySelector('.topbar'); return t.scrollWidth - t.clientWidth; })(),
@@ -4386,9 +4418,16 @@ const run = async () => {
       ok(`hero stats ${tag}: nothing overflows the card`, m.overflow <= 0, String(m.overflow));
       ok(`hero stats ${tag}: breakdown and share sit on one row without touching`,
         m.links.length === 2 && m.links[0].top === m.links[1].top && m.links[0].right < m.links[1].left, JSON.stringify(m.links));
-      /* the chevron used to wrap under the label at 320pt — one line of 12.5px text is ~17px tall */
+      /* The chevron used to wrap under the label at 320pt. This read the BORDER box against a
+         26px constant until 2026-12-29b, when §105 gave these links a 44px tap target and the
+         proxy went false on a correct build — the constant was never the claim, the text's own
+         line count was. It is the CONTENT box against the renderer's own single-line height now,
+         which is stricter as well as right: it still reds on a wrapped chevron (two lines) and it
+         survives a font CI renders differently from this container. */
       ok(`hero stats ${tag}: neither link wraps onto a second line`,
-        m.links.every((l) => l.h < 26), JSON.stringify(m.links.map((l) => l.h)));
+        m.oneLine > 0 && m.links.every((l) => l.contentH <= m.oneLine + 1),
+        `content ${JSON.stringify(m.links.map((l) => l.contentH))} vs one line ${m.oneLine}`
+        + ` (border box ${JSON.stringify(m.links.map((l) => l.h))})`);
       /* ---- the top bar's own row at this width (added 2026-10-11) ---- */
       ok(`top bar ${tag}: the planner does not scroll sideways`, m.pageOverflow <= 0,
         `vw=${m.vw} docOverflow=${m.pageOverflow} barOverflow=${m.barOverflow}`);
@@ -21721,6 +21760,239 @@ const run = async () => {
     ok('104 pager: no page errors across section 104', real104.length === 0, real104[0] || '');
   }
 
+  /* ============ 105: the two hero links take the tap her thumb lands on ======================
+   *
+   * `See the full breakdown ›` is the control she taps RIGHT AFTER reading the check — the next
+   * step of the one flow the hero exists for — and `Share ›` sits beside it. They are the last
+   * two `.linklike` buttons in the app with no tap geometry of their own: measured 2026-12-29
+   * before anything was written, no `::after` at all (`content:none`), `padding:0px`,
+   * `min-height:auto`, so the hit band WAS the text box — 144.3x16 and 41.52x16 at BOTH widths,
+   * with `Share ›` under the 44px floor §87 row D and §89 row E hold on BOTH axes. A deterministic
+   * 15-tap grid around the breakdown link's own centre registered **1/15 at 390 AND at 320**:
+   * only the dead-centre tap, because ±8px of drift is already off a 16px box.
+   *
+   * 14 is ONE figure doing two jobs, and that is deliberate. It is the padding a 16px line needs
+   * to reach 44px (14 + 16 + 14), and it is also exactly the gap from this row to `.chips`' own
+   * bottom edge at both widths — so the band is FLUSH with the chips and overlaps nothing, which
+   * is §104 row G's bound re-derived for a row that has no pill to sit inside. Row B's gesture
+   * uses that same 14px: outside the old band at both widths (half-height 7.5) and inside the new
+   * one at both (21.5), so the revert is red at both widths rather than at one.
+   *
+   * Two rows exist because the plausible half-doses are each wrong in their own direction, which
+   * is §87's padding-is-hit-area lesson arriving from both ends at once: the PADDING is what
+   * makes the band (drop it and `Share ›` is still 42px wide) and the MARGIN is what makes it free
+   * (drop it and the row goes 16 -> 44px and docH 1921 -> 1949). */
+  if (want(105)) {
+    const err105 = [];
+    const px2 = (n) => Math.round(n * 100) / 100;
+
+    const read105 = (pg) => pg.evaluate(() => {
+      const row = document.querySelector('.hero-links');
+      const links = row ? [...row.querySelectorAll('.more')] : [];
+      const chips = document.querySelector('.hero .chips');
+      const hero = document.querySelector('.hero');
+      const wi = document.querySelector('.whatif');
+      /* A null read fails every row below rather than letting an absence satisfy the ones phrased
+         as an absence — §87 break 5's door, and §103 row B's dereference, which took a whole run
+         down instead of failing one assertion. */
+      if (!row || links.length !== 2 || !chips || !hero || !wi) return null;
+      const px = (n) => Math.round(n * 100) / 100;
+      const id = (el) => !el ? 'null'
+        : el.tagName + (typeof el.className === 'string' && el.className ? '.' + el.className.split(' ')[0] : '');
+      const r = row.getBoundingClientRect();
+      /* The row's own single-line height, derived from the RENDERER rather than compared with a
+         pixel constant — where a 12.5px line lands is a coin flip on font metrics (the 12-14b
+         lesson), but "did this row take another line" is not (§104's probe, same shape). */
+      const probe = document.createElement('div');
+      probe.textContent = 'Share ›';
+      probe.style.cssText = 'position:absolute;visibility:hidden;left:-9999px;font-weight:600;font-size:12.5px';
+      row.appendChild(probe);
+      const oneLine = probe.getBoundingClientRect().height;
+      probe.remove();
+
+      const out = {
+        vw: innerWidth, docH: document.documentElement.scrollHeight,
+        row: { x: px(r.x), y: px(r.y), w: px(r.width), h: px(r.height) },
+        oneLine: px(oneLine),
+        chipsBottom: px(chips.getBoundingClientRect().bottom),
+        whatifTop: px(wi.getBoundingClientRect().top),
+        heroBottom: px(hero.getBoundingClientRect().bottom),
+        links: [],
+      };
+      for (const b of links) {
+        const q = b.getBoundingClientRect();
+        const cs = getComputedStyle(b);
+        const cx = q.x + q.width / 2, cy = q.y + q.height / 2;
+        const owns = (dx, dy) => { const el = document.elementFromPoint(cx + dx, cy + dy); return el === b || b.contains(el); };
+        /* The band is READ with elementFromPoint, never computed from the box: §104 measured a
+           control whose real target was a pseudo-element the box could not see, and §82 break 2
+           measured one that was drawn, labelled and INERT — an arithmetic figure clears both. */
+        const reach = (dx, dy) => { let n = 0; for (let i = 1; i <= 110; i++) { if (owns(dx * i, dy * i)) n = i; else break; } return n; };
+        const up = reach(0, -1), dn = reach(0, 1), lf = reach(-1, 0), rt = reach(1, 0);
+        const band = { w: lf + rt + 1, h: up + dn + 1,
+          top: px(cy - up), bottom: px(cy + dn), left: px(cx - lf), right: px(cx + rt) };
+        /* The CONTENT box, which is what `space-between` places and therefore what a reader sees:
+           the half-dose that drops the padding keeps the band and SHIFTS both labels 8px outward,
+           and nothing that reads the border box can see it. */
+        const content = { left: px(q.x + parseFloat(cs.paddingLeft)), right: px(q.right - parseFloat(cs.paddingRight)) };
+        /* The region is derived from the band's OWN box (+5px), never a fixed grid: §104 row E's
+           ±35px sweep structurally could not see a band that had grown, and reported a clean sweep
+           about a build reaching four other controls. */
+        const reachX = Math.ceil(band.w / 2) + 5, reachY = Math.ceil(band.h / 2) + 5;
+        const hits = {};
+        for (let dx = -reachX; dx <= reachX; dx += 4) for (let dy = -reachY; dy <= reachY; dy += 4) {
+          const el = document.elementFromPoint(cx + dx, cy + dy);
+          const key = (el === b || b.contains(el)) ? 'SELF'
+            : (el && links.includes(el)) ? 'OTHER-LINK'
+            : (el && (el.tagName === 'BUTTON' || el.tagName === 'A' || el.getAttribute('role') === 'button'))
+              ? 'CONTROL:' + ((el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 18))
+              : id(el);
+          hits[key] = (hits[key] || 0) + 1;
+        }
+        out.links.push({ text: b.textContent.trim(),
+          visible: q.width > 0 && q.height > 0, centreOwn: owns(0, 0),
+          rect: { w: px(q.width), h: px(q.height), left: px(q.x), right: px(q.right) },
+          marginBoxH: px(q.height + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom)),
+          band, content, hits, cx: px(cx), cy: px(cy),
+          /* the 14px gesture, read as ownership before it is driven as a tap */
+          own14: [owns(0, -14), owns(0, 14)] });
+      }
+      return out;
+    });
+
+    for (const [w, h, tag] of [[390, 844, '390'], [320, 568, '320']]) {
+      const cx105 = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York',
+        viewport: { width: w, height: h }, screen: { width: w, height: h } });
+      const pg = await cx105.newPage();
+      if (STEP_TIMEOUT) { pg.setDefaultTimeout(STEP_TIMEOUT); pg.setDefaultNavigationTimeout(30000); }
+      pg.on('pageerror', (e) => err105.push(e.message));
+      await pg.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+        [STORAGE_KEY, { setupComplete: true, baseRate: 62,
+          shifts: { '2026-12-30': [{ id: 9001, shiftType: 'night', hours: 12, start: '19:00' }] } }]);
+      await pg.goto(url, { waitUntil: 'domcontentloaded' });
+      const booted = await pg.waitForSelector('.hero-links .more', { timeout: 20000 }).then(() => true).catch(() => false);
+      /* #splash is `inset:0; z-index:9999` for 400ms past opacity 0 and the hero is on screen the
+         instant the app renders, so a hit test inside that window measures the splash (the 12-27b
+         lesson, applied rather than re-learned). */
+      if (booted) await pg.waitForFunction(() => !document.getElementById('splash'), { timeout: 15000 }).catch(() => {});
+      if (booted) await pg.waitForTimeout(150);
+      ok(`105 hero-links [${tag}]: the app boots with both hero links on the first screen`, booted === true);
+
+      const m = await read105(pg);
+      const bd = m && m.links[0], sh = m && m.links[1];
+
+      /* G — the FLOOR. Every row below asks what the band does; this one asks whether there are
+         two drawn links taking their own centres at all. Without it, `display:none` sweeps every
+         band row clean vacuously (§87 break 5, measured) and an inert one passes the arithmetic. */
+      ok(`105 hero-links [${tag}]: G — FLOOR: both links are drawn, named and take their own centre`,
+        !!m && m.links.length === 2
+        && m.links.every((l) => l.visible === true && l.centreOwn === true)
+        && /full breakdown/i.test(bd.text) && /^Share/i.test(sh.text),
+        m ? m.links.map((l) => `"${l.text}" ${l.rect.w}x${l.rect.h} centre=${l.centreOwn}`).join(' | ') : 'no read');
+
+      /* A — THE HEADLINE, stated as a hit test and not as a declaration: each link's band is at
+         least 44 x 44, swept outward from its own centre. */
+      ok(`105 hero-links [${tag}]: A — each link's hit band clears 44x44 (the tap-target floor)`,
+        !!m && m.links.every((l) => l.band.w >= 44 && l.band.h >= 44),
+        m ? m.links.map((l) => `"${l.text}" band ${l.band.w}x${l.band.h}`).join(' | ') : 'no read');
+
+      /* F — ZERO layout cost, and it is the half the band rows cannot see. Two clauses, each
+         failed by a different half-dose: the row still occupies ONE line (drop the margin and it
+         is 44px), and each label's CONTENT box still sits flush with the row it is placed in
+         (drop the padding and both labels slide 8px outward). */
+      ok(`105 hero-links [${tag}]: F — CONTROL: the band grew and the row did not`,
+        !!m && m.oneLine > 0 && m.row.h <= m.oneLine + 1
+        && m.links.every((l) => l.marginBoxH <= m.oneLine + 1)
+        && bd.content.left === m.row.x && sh.content.right === px2(m.row.x + m.row.w),
+        m ? `row ${m.row.w}x${m.row.h} (one line ${m.oneLine}) · margin-box ${m.links.map((l) => l.marginBoxH).join('/')}`
+          + ` · content ${bd.content.left}..${sh.content.right} in row ${m.row.x}..${px2(m.row.x + m.row.w)}` : 'no read');
+
+      /* E — the BOUND, derived from the two boxes rather than from the dose's own number: the band
+         may not climb past `.chips`' bottom edge, and may not reach `.whatif`. This is what refuses
+         the unbounded "just make it bigger" — a -30px inset puts the band's top at 389 against
+         chips ending at 405 and swallows them. */
+      ok(`105 hero-links [${tag}]: E — CONTROL: the band stays between the chips and the Pattern lab card`,
+        !!m && m.links.every((l) => l.band.top >= m.chipsBottom - 0.5 && l.band.bottom <= m.whatifTop),
+        m ? m.links.map((l) => `${l.band.top}..${l.band.bottom}`).join(' | ')
+          + ` chips end ${m.chipsBottom}, whatif at ${m.whatifTop}` : 'no read');
+
+      /* C — the SEAM. This change makes the hero the second place in the app where two bleeding
+         controls sit side by side (§89's comment says the day-sheet row is the only one), so the
+         band is swept rather than checked for overlap: each link must own its WHOLE box, and
+         neither band may reach the other's. `Share ›` is later in document order, so a wider dose
+         gives it the seam and a tap on the right end of `See the full breakdown ›` opens the share
+         sheet instead — measured at 320, where -28px leaves the two bands 1.09px apart and 7px of
+         the breakdown link's own box answering as Share.
+         The clause reads the BORDER box with a 1px tolerance, and both halves of that are a
+         finding about this row rather than about the app: it first read the CONTENT box, which a
+         wider dose does not move at all, so break 5 would have passed it; and the sweep steps in
+         whole pixels from a fractional centre, so the exact comparison failed by 0.15px on the
+         REVERT — a correct build for this clause — which is the 12-14b lesson arriving in one of
+         my own rows. The 1px is the instrument's granularity, not the app's slack. */
+      ok(`105 hero-links [${tag}]: C — CONTROL: each link owns its whole box, and the bands never meet`,
+        !!m && m.links.every((l) => l.band.left <= l.rect.left + 1 && l.band.right >= l.rect.right - 1)
+        && sh.band.left > bd.band.right
+        && !Object.keys(bd.hits).some((k) => k === 'OTHER-LINK')
+        && !Object.keys(sh.hits).some((k) => k === 'OTHER-LINK'),
+        m ? `seam ${px2(sh.band.left - bd.band.right)} · box ${m.links.map((l) => `${l.rect.left}..${l.rect.right}`).join('/')}`
+          + ` band ${m.links.map((l) => `${l.band.left}..${l.band.right}`).join('/')}`
+          + ` · ${JSON.stringify(bd.hits)} | ${JSON.stringify(sh.hits)}` : 'no read');
+
+      /* D — CONTROL: no other control is anywhere in either band's own region. "The band is
+         bigger" is cheap to satisfy by swallowing a neighbour, and this states the PROXIMITY
+         rather than the swallowing on purpose, which is §104 row E's shape: `.whatif` paints over
+         anything that reaches it, so a band that has grown past the hero is CLAMPED by the sweep
+         and looks innocent — at -110px the band still stops at the Pattern lab's own top edge
+         while `Open` (390) and the `+ Log a shift` FAB (320) sit inside the region around it. */
+      const foreign = !m ? null : m.links.flatMap((l) => Object.keys(l.hits).filter((k) => k.startsWith('CONTROL:')));
+      ok(`105 hero-links [${tag}]: D — CONTROL: no other control is in either band's region`,
+        !!m && foreign.length === 0,
+        m ? JSON.stringify(foreign) : 'no read');
+
+      /* B — THE GESTURE, and the only row a real finger would notice. 14px above and below each
+         centre: outside the 16px box this replaces at both widths, inside the 44px band at both.
+         A real `mouse.click`, never `element.click()`, which walks straight through
+         `pointer-events:none` (§101 break 9, measured). */
+      const modalOpen = () => pg.evaluate(() => !!document.querySelector('.modal[aria-label="Your paycheck math"]'));
+      const closeModal = async () => {
+        await pg.evaluate(() => { const x = document.querySelector('.modal[aria-label="Your paycheck math"] button.back'); if (x) x.click(); });
+        await pg.waitForTimeout(140);
+      };
+      const taps = [];
+      if (m) {
+        for (const dy of [-14, 14]) {
+          await pg.mouse.click(bd.cx, bd.cy + dy);
+          await pg.waitForTimeout(120);
+          const open = await modalOpen();
+          taps.push(`dy${dy}=${open ? 'OPEN' : 'miss'}`);
+          if (open) await closeModal();
+        }
+      }
+      ok(`105 hero-links [${tag}]: B — a tap 14px off the breakdown link's centre opens the breakdown`,
+        !!m && taps.length === 2 && taps.every((t) => t.endsWith('OPEN'))
+        && bd.own14[0] === true && bd.own14[1] === true,
+        m ? `${taps.join(' ')} · owns14 ${JSON.stringify(bd.own14)}` : 'no read');
+
+      /* H — CONTROL: `Share ›` still opens the share sheet from its own centre. A 44px band is
+         cheap to buy by breaking the control it belongs to, and this is the link whose box was
+         under the floor on both axes, so it is the one worth driving. */
+      let shareOpened = false;
+      if (m) {
+        await pg.mouse.click(sh.cx, sh.cy);
+        await pg.waitForTimeout(200);
+        shareOpened = await pg.evaluate(() => !!document.querySelector('.sheet, .modal'));
+      }
+      ok(`105 hero-links [${tag}]: H — CONTROL: Share still opens from its own centre`,
+        shareOpened === true, `opened=${shareOpened}`);
+
+      await cx105.close();
+    }
+
+    const real105 = err105.filter((e) => !isExpectedNetwork(e));
+    ok('105 hero-links: no page errors across section 105', real105.length === 0, real105[0] || '');
+  }
+
+
 
 
 
@@ -21847,8 +22119,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 103 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 103,
+    ok('roll-call: a full run means all 104 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 104,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58
