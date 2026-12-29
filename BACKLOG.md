@@ -337,6 +337,23 @@ and the push P0 it pointed at was fixed the same day.
   grid-only — it has to cover the year list at both ends of its scroll, and `tests/smoke.mjs` §101
   row L is the first row in this suite that hit-tests a year row at all (it passes, because the
   row's CENTRE is still the row's).
+  **A SEVENTH pass, 2026-12-29b (blind eval of §105), brings back the WRONG-DAY WRITE on a victim
+  that is a primary control rather than a cell, and it is the worst-shaped instance so far.** At
+  **320** the Pattern lab's `Open` button has box `x222.7 y504.5 w62.3 h34` against the FAB's
+  `x165.6 y497 w138.4 h49`, so it is **entirely** inside the FAB: `elementFromPoint` at `Open`'s own
+  centre and at ±8px all return `+ Log a shift`, and a real `mouse.click(254, 522)` opens
+  **`Add a shift — Tue, Dec 29`**. So this is not "a control that silently does nothing" (the fifth
+  pass's weakening) and not "a cell opens the wrong day" (the second and third) — it is a labelled,
+  fully-drawn primary control that **fires a different feature's primary action**, which is the one
+  outcome where she has no cue at all that she missed: the thing she tapped was not a day, so a
+  sheet headed with a date is not even the right KIND of answer. At **390** `Open` and `Month` are
+  clear and the `Year` toggle's centre resolves to the FAB (`Year` `x197 y615.8 w151 h34` vs FAB
+  `x235.6 y593`), which is the third pass re-confirmed. **Byte-identical on `HEAD~1`** — the eval
+  built the previous commit in a worktree and measured it there, so this is pre-existing and is not
+  §105's doing. What it adds to the fix's scope: the sweep must cover the dashboard's own cards at
+  320, not only the calendar and the view toggles, and the `Open` button is now the cheapest single
+  row to start from — it needs no seed, it is always in the same place, and its covered state
+  writes a shift.
 
 ### P3 (found 2026-12-10 by the blind eval of #250 — both PRE-EXISTING, neither caused by that build)
 - [ ] **The custom-bonus field starts at `0`, so typing 36 reads "036"** (P3 ·

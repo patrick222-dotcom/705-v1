@@ -272,6 +272,32 @@ declared. **One property is deliberately NOT claimed and is named rather than le
 dose is scoped to `.hero-links .more` and no row holds that scoping, because below 920px `.topnav` is
 `display:none` and every other `.linklike` reachable on a phone already carries its own geometry
 inline, so a mobile row structurally cannot see the over-reach.
+**The blind eval scored it 7 against a predicted 7 — an exact prediction — with both clauses PASS at
+both widths, and it measured the tail the figures only implied.** It built `HEAD~1` in a worktree and
+read the same absolute pixel on both, which is what makes this like-for-like rather than a layout
+shift: the glyph box sits at the IDENTICAL y on both builds (355.8 at 390, 419 at 320), the vertical
+tolerance about its centre went **−8…+6px (15px) → −22…+20px (43px)**, and its own 15-offset thumb
+grid went **4/15 at both widths → 15/15 at both**. The bet's own pixel, 14px above the centre,
+returned **`DIV.hero`** on the previous build — a node with no handler, so it genuinely did nothing,
+no scroll and no feedback — and opens the breakdown on this one; every previous-build miss returned
+that same node. It re-verified the zero cost independently on its own seed (docH, hero height and
+`.whatif`'s top byte-identical), confirmed a swipe starting on the band still scrolls and opens no
+modal, and confirmed `Share ›` still opens from its own centre with no overlap. The 7 and not more is
+the deduction the prediction named: nothing here is perceptible until a tap that used to miss lands.
+**Both of its findings are PRE-EXISTING and were FILED rather than fixed**, which is this file's own
+rule and not a dodge — it found **no new defect attributable to this build** and no page errors.
+(a) At **320** the Pattern lab's `Open` button is **entirely inside** the `+ Log a shift` FAB
+(`Open` `x222.7 y504.5 w62.3 h34` against FAB `x165.6 y497 w138.4 h49`), so `elementFromPoint` at its
+own centre and at ±8px all return the FAB and a real `mouse.click(254,522)` opens
+**`Add a shift — Tue, Dec 29`** — a labelled, fully-drawn primary control firing a DIFFERENT feature's
+primary action, which is the worst-shaped instance of the FAB P1 yet and its **seventh** confirmation
+(`BACKLOG.md`); byte-identical on `HEAD~1`. (b) `See the full breakdown ›`'s own ink is **4.48:1**
+(`#8E92A0` on the hero's rendered ground `rgb(34,48,31)`, off real screenshot pixels), 0.02 under the
+AA floor — the method validated rather than asserted, because the same read returns the hero figure at
+exactly **7.23:1**, the figure §76 row A3 already records. So the control she taps right after reading
+the check is now the easiest thing on that card to hit and still the faintest to read; that pairing is
+`docs/nightly/ideas.md`'s business, where it is one hex value in-family (the hero's own `#9A9DAB` is
+5.15:1 on the same ground).
 **The full-run roll-call's figure was one BEHIND its own record, in the DOC rather than in the suite**:
 §104's entry says *"both say 104 now"* while the file read `all 103 sections` over a row enforcing
 `SECTIONS.length === 103`, which was self-consistent and correct for 103 sections — so the drift this

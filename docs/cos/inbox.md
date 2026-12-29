@@ -7,6 +7,20 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-29b · nightly · **Two canary acceptance lines have been graded PASS on something weaker
+  than they say, and only Pat can change them** (the loop may not edit `docs/personas/`).
+  (a) `priya-pickup-worth` line 2, *"splits base pay from differential"*, has passed five
+  consecutive runs on the Add-shift sheet's **rate menu** (`Night +$10.00/hr`, `Weekend night
+  +$16.50/hr`), not on the shift's own figure: for a 12h weekend-night pickup at $62 base the sheet
+  prints `$942` and `$733`, and `$744` (base), `$198` (differential) and `$62/hr` appear **nowhere**
+  in it — she has to know her base rate and multiply. (b) `nia-why-less` line 3, *"the deductions
+  add up to the gap"*, is **false in 33.6% of cases** by $1 (1,846 of 5,501 gross values modelled on
+  the default tax setup; 2 of 5 seen in the browser), because `fmt` rounds each printed line
+  independently. Both are long-standing and both are **wage core** to fix in the app (a dollar split
+  is `shiftGross` by component; the $1 is `roundCents` across three lines), so the honest options are
+  to sharpen the acceptance strings or to accept the lines as aspirational and let the canary keep
+  reporting the gap. Needs Pat: he owns the exam.
+
 - 2026-12-29 · nightly · **The pool's top score was partly an artefact of its own instrument, which
   re-driving it before building is what found.** The pager item (7.5) reported the pay-period arrows
   as `22.1 x 24 px` against the 44px floor, read off `getBoundingClientRect` — but
