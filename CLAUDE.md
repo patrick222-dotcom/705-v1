@@ -214,8 +214,59 @@ never looks at `rule.days`, and the Breakdown's label is the hard-coded string `
 they are dead data, not because the suite is blind**, so the mutations are on the literals the
 engine really reads (all four caught) and anyone who "fixes" the 8/80 threshold in the obvious
 place changes nothing. Five deliberate breaks, measured in both directions |
-| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **2074 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
-§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93, §94, §95, §96, §97, §98, §99, §100, §101, §102, §103, §104, §105 and §106 (read "2,059" until §106 MADE THE PAYCHECK CARD'S TWO
+| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **2090 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
+§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93, §94, §95, §96, §97, §98, §99, §100, §101, §102, §103, §104, §105, §106 and §107 (read "2,074" until §107 MADE THE CALENDAR'S WEEKDAY KEY AND ITS ESTIMATES LINE READABLE
+2026-12-30b — §106 closed a **0.02** miss on the hero's two controls, and its own blind eval named what that night had
+not even looked at: `.disclaimer` at **2.47:1**, *"the worst real sentence in the app"*, in no pool item at all. So this run
+did the thing the rule it wrote that night says to do and **measured the FAMILY before spending the night** — every
+text-bearing leaf on the first screen at both widths, 1,195 of them — and the family was bigger than the item.
+**`#A8A498` is an ORPHAN HEX at exactly two declaration sites**, no var and no comment defending it, and both land on the
+calendar: `.disclaimer` (2.47:1, one instance) and **`.dow div` (2.49:1, 112 instances)**, the `S M T W T F S` key across the
+top of the grid. So the headline is the one the pool missed: the faintest real string in this app was not a sentence, it was
+the **COLUMN KEY of the surface she taps to log a shift** — and that row is `aria-hidden="true"`, so unlike every other
+string this loop has graded for contrast it has **no second channel at all**. A screen reader never meets it (the cells carry
+their own labels); if a sighted nurse cannot read it she counts columns to find Saturday.
+**The dose is DERIVED and REMOVES a one-off rather than adding a token** (§106's rule, met the same way): `var(--muted)`
+(`#6B665C`) is this app's own body ink, already on `.yrow .yd` one view over and on the breakdown's own rows, so after the
+change `#A8A498` appears **nowhere in `index.html`** but the two comments recording it. Measured on each site's own rendered
+ground at both widths: the key **2.49 → 5.71:1** and the sentence **2.47 → 5.65:1**.
+**ZERO layout cost, measured and not claimed**: docH (2078/2010), the calendar's own `scrollHeight` (6687/5857) and every box
+are **byte-identical** to the build before. There is deliberately **no geometry row** — a colour cannot reflow a box, so such
+a row would be forced by construction (the 12-13 rule, §106's own ruling applied rather than re-learned) — and for the same
+reason **no row in the wage-core-creep direction**, because this band changes one declaration value at two sites and prints no
+string at all. Display only (Invariant 3): the extracted core is **byte-identical**.
+**THREE render sites, and TWO of them this method cannot grade.** `.disclaimer` also renders inside the breakdown modal
+(*"Estimates for planning. Always verify against your real paystub."*) and inside the feedback sheet (*"Please don't include
+passwords or sensitive personal info."*), and both of those are **GLASS**, where a computed composite reads about 0.7 of a
+ratio optimistic and a screenshot mode came back 72% locally against **35%** on CI (§103 row F, §92). So this band grades the
+OPAQUE one and carries the other two with **row F**, which pins all three renders to the **same declared ink** — §103 row J's
+shape, so a surface that cannot be graded can never be degraded on its own, and the day the glass family is fixed all three
+move together. Break 5 makes the ink conditional on the calendar site and reds F **alone**, the glass copy left behind at
+2.49:1.
+**Row A2 is the METHOD asserted rather than assumed, and break 10 is what earns it**: frosting the sticky month head to match
+the top bar — a plausible design change, not a sabotage — reds **A2 alone while row A still reports 5.71:1**, so the figure
+survives and the guarantee behind it does not. It is calibrated in the same row against a figure this suite already records
+independently, §76 row A3's **7.23:1** for the hero number.
+**ROW D WAS A FINDING ABOUT MY OWN READ, at one width only.** Its first draft reported **`0/112 drawn` at 320** about a key
+that renders perfectly: `.dow` is a STICKY header inside the calendar's own scroll container, the card opens ~850px down, and
+`document.elementFromPoint` answers only for coordinates inside the **WINDOW** — so on a 568px screen every one of the 112
+keys sat in the scrollport and outside the viewport. The faithful state is the one where she is looking at the grid, so the
+card is scrolled into view before anything is read (14/112 drawn at 390, 7/112 at 320). That is the 12-27b/12-25b rule
+arriving in a row of mine for the second time in four nights.
+**Fifteen assertions across two widths plus one cross-surface row, TEN measured breaks**, every row covered and **five of
+them reding exactly one row** (2 → B, 4 → C, 5 → F, 8 → D, 10 → A2). Two are worth keeping beyond this band. **Break 4 is
+what earns CONTROL C**: darkening the `--muted` TOKEN itself leaves B green — the ink really is `--muted` — while C fires at
+`key max 17.73:1 vs day number 16.98:1`, so B structurally cannot tell a global token change from a correct build, and C is
+the row that refuses a key as dark as the data it labels. **Break 9 is the vacuity door**: the sentence rendered as an empty
+string reports a perfectly healthy **5.65:1 about `""`**, which only the word-character clause refuses (the 12-28b rule).
+Break 6 — the key drawn, readable and INERT — reds D, A, A2, B and C together, which is that same rule met properly: each
+absence row reds **itself** rather than leaning on the floor.
+**What this does NOT fix is stated rather than left for the eval, and the reasoning is the part to argue with.** The same
+sweep found two FAINTER families on this card and both were deliberately FILED with their figures: `.cell .plus`, the `+`
+affordance in every empty day cell, at **1.50:1** across **487 instances**, and the three legend glyphs at **2.25 / 3.04 /
+4.48:1**. Neither is a string that carries information — the `+` sits in a cell whose own day number (16.98:1) and aria-label
+say everything, and the glyphs are colour-coded **by shift type**, so their ink IS the coding — and darkening 487 glyphs
+changes the whole grid's texture, which is a design change and not a legibility one; read "2,059" until §106 MADE THE PAYCHECK CARD'S TWO
 CONTROLS READABLE 2026-12-30 — §105 gave `See the full breakdown ›` and `Share ›` a 44px target, and its own blind eval
 measured the other half of the same pairing: that link had become the easiest thing on the card to HIT and was still the
 faintest to READ. Measured at both widths before anything was written, off real screenshot pixels: `#8E92A0` on the hero's
@@ -3273,8 +3324,8 @@ measured breaks, and case 30 runs the regex it replaced and requires it to come 
 "simplify this back to a grep" fails there rather than silently dropping eight event names),
 `node tests/core.test.mjs` (207, the extracted core, no browser — 24 of those are a mutation
 band that re-runs the suite against a one-line break of the core and requires it to be caught, so
-since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 2059,
-iPhone 13 — §58 is its own roll-call: 104 declared sections, and a section that never ran or
+since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 2090,
+iPhone 13 — §58 is its own roll-call: 106 declared sections, and a section that never ran or
 asserted nothing fails the suite; since 2026-12-01 it also holds the **condition guard**, so an
 assertion whose condition is not a boolean — above all an un-awaited Promise, which is truthy and
 therefore permanently green — is recorded as a FAILURE rather than a pass). `tests/equality.mjs` is the wage-core check against

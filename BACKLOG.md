@@ -354,6 +354,19 @@ and the push P0 it pointed at was fixed the same day.
   320, not only the calendar and the view toggles, and the `Open` button is now the cheapest single
   row to start from — it needs no seed, it is always in the same place, and its covered state
   writes a shift.
+  **An EIGHTH pass, 2026-12-30b (blind eval of §107), re-measures the `.disclaimer` victim and notes
+  that §107 made it conspicuous without touching it.** At the scroll that centres the calendar, at
+  **390** the FAB (`x235.6 y773 w138.4 h49`) overlaps `.disclaimer` (`x37 y766.2 w316 h17.3`) by
+  **1226 px²**, and **4 of 11** points swept along the line's centre return `BUTTON.fab`.
+  **Byte-identical on `HEAD~1`** — the eval built the previous commit in a worktree and measured it
+  there, so the geometry is pre-existing and is not §107's doing. What changed is how it READS: that
+  line carried a 2.47:1 ink before and 5.65:1 now, so where it used to be a pale smudge disappearing
+  under a button it is now a visibly truncated dark sentence — *"Day amounts are estimated take-ho"*.
+  That is this item's own pattern arriving from a new direction and worth stating plainly: a
+  legibility fix anywhere on this page makes every FAB occlusion on it more obvious, not less, so the
+  cost of leaving this open goes UP each time the loop ships one. It adds no new victim class — the
+  sweep already has to cover the calendar card — but it is the cheapest one to demonstrate to Pat,
+  because the covered text is a sentence a reader can see is cut off.
 
 ### P3 (found 2026-12-10 by the blind eval of #250 — both PRE-EXISTING, neither caused by that build)
 - [ ] **The custom-bonus field starts at `0`, so typing 36 reads "036"** (P3 ·

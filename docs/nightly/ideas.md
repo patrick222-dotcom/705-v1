@@ -30,25 +30,38 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   the only other affordance these links have and it never fires on a phone, so the resting state is
   the only state touch has.
 
-- [ ] **The sentence that says the calendar's dollars are GUESSES is the least legible text in the
-  app** — veteran-charge-val · `.disclaimer` is `#A8A498` on `rgb(255,254,254)` and measures
-  **2.47:1** against the 4.5:1 AA floor, 11.5px/400, identical at both widths — found by §106's own
-  blind eval off real screenshot pixels and **verified here independently rather than relayed**
-  (2.47 on that ground, 2.49 on pure white) · **V3/C5/E1 = 15** · added 2026-12-30.
-  **This item is the §106 night's own verdict on itself, and that is why it leads.** §106 spent a
-  night closing a **0.02** miss on the hero's controls while this sentence sat **2.03** under the
-  floor two cards down and was **in no pool item at all** — the only mention of `.disclaimer`
-  anywhere in the repo is in `BACKLOG.md` as a FAB occlusion victim. It carries *"Day amounts are
-  estimated take-home."* (the line that tells her every dollar figure on the calendar is the app's
-  guess — the same claim §73, §74, §76, §83 and §101 each shipped a surface for) and
-  *"Estimates for planning. Always verify against your real paystub."*
-  The dose is one declaration and no new token: `--muted` (`#6B665C`) renders at **5.67:1** on that
-  ground, and it is already the body ink two cards away on the breakdown's own rows. Two notes
-  before building: `.disclaimer` renders in more than one place, so read every site off the DOM
-  before claiming a ground (this one is a light card, where a computed composite is exact — §106
-  row A2's property); and at 11.5px it is also the smallest text in the app, so check whether the
-  honest dose is the ink alone or the ink and a size, and price the second before claiming it is
-  free.
+- [ ] **The calendar's two NON-TEXT families are fainter still, and both were deliberately left** —
+  veteran-charge-val · measured by §107's own family sweep (every text-bearing leaf on the first
+  screen, both widths, 1,195 of them): `.cell .plus` — the `+` affordance in every empty day cell —
+  is `#cfccc2` and renders at **1.50:1**, the faintest thing in the whole app, across **487
+  instances**, and the three legend glyphs measure **2.25:1 (★), 3.04:1 (✦) and 4.48:1 (☀)** ·
+  **V3/C5/E2 = 7.5** (was V2/C5/E2 = 5; re-scored 2026-12-30b on the blind eval's argument below) ·
+  added 2026-12-30b.
+  **§107 filed these rather than sweeping them in, and the reasoning is what to argue with, not the
+  figures.** Neither family is a string that carries information: the `+` sits inside a cell whose
+  own day number (`--ink`, 16.98:1) and aria-label already say everything, and the glyphs are
+  colour-coded **by shift type**, so their ink IS the coding and a uniform darkening would delete
+  the distinction it exists to carry. WCAG 1.4.3 exempts incidental and decorative text, so the
+  honest reading is that these are a different class from a column key and a sentence.
+  Two notes before taking it. (a) Darkening 487 glyphs changes the whole grid's **texture**, which
+  is a design change and not a legibility one — price what the grid looks like with a 4.5:1 `+` in
+  every empty cell before claiming it is one declaration. (b) The glyphs' real dose is probably
+  **not** ink at all: a shape or a weight carries shift type without touching the hue, and §73's
+  three honest fade states are the precedent for changing a glyph's treatment rather than its
+  colour. If the answer is "leave both", say so in the pool with that reasoning so the next run
+  disagrees with an argument instead of re-measuring 1.50:1 for a third time.
+  **2026-12-30b: §107's own blind eval DID disagree, and its argument is better than mine — this is
+  now its stated WISHED and the score goes up.** The glyph in a day cell is not decoration: it is
+  **the only sighted channel that says what kind of shift a day holds**, since the cell otherwise
+  shows a date and a dollar figure and nothing about the type. Measured independently by that eval
+  on a seeded December, in the CELL rather than the legend: `★` Holiday **2.27:1 at 9.5px**
+  ("effectively invisible"), `✦` Bonus **3.05:1**, `☀` Weekend day **4.53:1**, `☾` Night fine at
+  6.66–10.34:1. For a **weekend-rotation charge nurse** — the one persona this app was built for —
+  the mark that says *this Saturday is a weekend-day shift* sits at 4.53:1 and 9.5px. So "their ink
+  IS the coding" is true and is not a reason to leave them at 2.27:1: hue can carry the type while
+  luminance carries the legibility, which is a two-variable dose and the reason this is E2 and not
+  E1. Re-scored **V3/C5/E2 = 7.5** on that reading. The `+` half of this item keeps its original
+  reasoning and its 1.50:1.
 
 - [ ] **§97's reorder moved the `Charge` chip off the opening screen, at BOTH widths** —
   veteran-charge-val · measured by the 2026-12-26 canary run, incidentally and not by any canary's
@@ -144,6 +157,15 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   §106 proved the composite is exact there (fully opaque, no `backdrop-filter` in the chain, modes
   byte-identical to the declared values) — it is the glass sheets that need real pixels. The
   in-family candidate is the same `#9A9DAB` §106 used, which is 5.15:1 on that ground.
+  **2026-12-30b: §107 moved two of this family's members and did NOT finish them, which is the
+  sharpest evidence yet that the sheet's own alpha is what has to change.** Its blind eval read the
+  two glass `.disclaimer` renders off real screenshot pixels, before and after: the breakdown
+  modal's *"Estimates for planning. Always verify against your real paystub."* went **1.82 →
+  4.16:1** and the feedback sheet's *"Please don't include passwords or sensitive personal info."*
+  went **1.93 → 4.42:1** — so the darkest body ink this app owns (`--muted`, which clears AA
+  comfortably at 5.65:1 on an opaque card) still lands UNDER the floor on glass. An ink alone
+  cannot close this family; the dose is the sheet's background alpha or an opaque strip behind the
+  text, and that is a change every one of the ~30 geometry rows across §67–§106 sits on top of.
 
 - [ ] **The start-time field is the first control below the readable window** —
   per-diem-priya · the column sheet (§79) made the fold mean pixels she can actually read (611 →
@@ -334,26 +356,24 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   a control in the toast: `.toast` is `pointer-events:none` and §89 rows Q and R are what hold that.
 
 ## Shipped / dropped (newest first, max 30 lines)
+- [x] _(2026-12-30b SHIPPED as §107: **the calendar's weekday key and its estimates line are
+  readable** — ask `none`, veteran-charge-val, predicted **6**, scored **6** — an exact prediction; clause 1 PASS at both widths, clause 2 FAIL.
+  **bet**: "I can actually read the S M T W T F S across the top of the calendar now, instead of
+  counting columns to work out which one is Saturday." Predicted eval **6**, and the reason for a 6
+  rather than an 8 is stated up front: the change is genuinely PERCEPTIBLE, unlike §105's and
+  §106's (2.49 → 5.71:1 is a 2.3x jump on 112 boxes, where §106's was 0.02 of a ratio on two), but
+  nothing new becomes POSSIBLE — she could already count columns — so it cannot honestly reach the
+  "did it cleanly" band on a task basis. 7 is the realistic upside if the eval weighs the
+  `aria-hidden` argument (this key has no second channel, so for a sighted nurse legibility is the
+  only one it has).
+  **The item this closes named the sentence; the family sweep it demanded found the real
+  headline.** `#A8A498` was an orphan hex at exactly two declaration sites and the OTHER one was
+  `.dow div` — the weekday key, 112 instances at 2.49:1, aria-hidden, on the surface she taps to
+  log a shift — which no pool item had ever mentioned. One value change closed both, removed the
+  one-off (the hex is now nowhere in `index.html` but its two comments) and cost **zero layout**,
+  byte-identical at both widths. Filed rather than swept in: the two non-text families above.)_
 - [x] _(2026-12-30 DROPPED, weakest in a full pool: **the footer is 39% of a 320 screen** (3.3) — six doses priced and closed with figures (12-22b, 12-26b, 12-27b), §97 served its actual victim, and what is left is a sheet restructure on a trigger measured down to "320 + a weekend day + 3+ shifts on one day". A dedicated session by the 12-14 rule; dropped from the pool, not from the problem.)_
-- [x] _(2026-12-30 SHIPPED as §106: **the paycheck card's two controls are readable** — ask
-  `none`, veteran-charge-val, predicted **5**, scored **6** — beating the prediction, bet PASS on all three clauses at both widths.
-  **bet**: "On that dark card I could finally read 'See the full breakdown' — it used to be dimmer
-  than the labels around it, and it's the thing I tap right after the number." Predicted eval
-  **5**, and the reason for a 5 rather than a 7 is stated up front: 4.48 → 5.15:1 is 0.67 of a
-  ratio on 12.5px text, which a sighted user does not perceive in isolation, so the payoff is real
-  and small. §102 predicted 6 and scored 4 for a change a sighted user could not see at all; §105
-  scored 7 for an imperceptible one, but there the eval could measure a thumb grid going 4/15 →
-  15/15, and there is no equivalent number here. The pool headline reproduced
-  EXACTLY off real screenshot pixels (4.48:1, ink and ground byte-identical to the declared
-  values), and re-driving it found the finding the 0.02 was hiding: walking every text-bearing leaf
-  in `.hero` put the two things she can TAP at **4.48:1** against a faintest LABEL of **5.15:1**,
-  the figure at 7.23 and the chips at 7.81 — the only two controls on the card were **the faintest
-  text on it**. Dose: `#9A9DAB`, the app's one ink for quiet text on a `--hero` ground, already at
-  five label sites, so it REMOVES a one-off rather than adding a token. Two of the seven breaks
-  disproved comments of my own — dimming the labels reds B as well as C, and lightening `--hero` is
-  **backwards** (2.88:1, because the ink is light on dark) — and the FLOOR was measured from both
-  sides, with A/A2/B/C/E all green on a card that paints no links at all. Full record in CLAUDE.md
-  §106.)_
+- [x] _(2026-12-30 SHIPPED as §106: the paycheck card's two controls are readable — scored 6 vs 5. Full record in CLAUDE.md §106.)_
 - [x] _(2026-12-29b SHIPPED as §105: the two hero links take the tap her thumb lands on — scored 7 vs 7. Full record in CLAUDE.md §105.)_
 - [x] _(2026-12-29 SHIPPED as §104: the pager takes the tap her thumb lands on — scored 7 vs 6. Full record in CLAUDE.md §104.)_
 - [x] _(2026-12-28b SHIPPED as §103: FICA is spelled out where it is printed — scored 7 vs 7. Full record in CLAUDE.md §103.)_
