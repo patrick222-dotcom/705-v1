@@ -30,6 +30,26 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   the only other affordance these links have and it never fires on a phone, so the resting state is
   the only state touch has.
 
+- [ ] **The sentence that says the calendar's dollars are GUESSES is the least legible text in the
+  app** — veteran-charge-val · `.disclaimer` is `#A8A498` on `rgb(255,254,254)` and measures
+  **2.47:1** against the 4.5:1 AA floor, 11.5px/400, identical at both widths — found by §106's own
+  blind eval off real screenshot pixels and **verified here independently rather than relayed**
+  (2.47 on that ground, 2.49 on pure white) · **V3/C5/E1 = 15** · added 2026-12-30.
+  **This item is the §106 night's own verdict on itself, and that is why it leads.** §106 spent a
+  night closing a **0.02** miss on the hero's controls while this sentence sat **2.03** under the
+  floor two cards down and was **in no pool item at all** — the only mention of `.disclaimer`
+  anywhere in the repo is in `BACKLOG.md` as a FAB occlusion victim. It carries *"Day amounts are
+  estimated take-home."* (the line that tells her every dollar figure on the calendar is the app's
+  guess — the same claim §73, §74, §76, §83 and §101 each shipped a surface for) and
+  *"Estimates for planning. Always verify against your real paystub."*
+  The dose is one declaration and no new token: `--muted` (`#6B665C`) renders at **5.67:1** on that
+  ground, and it is already the body ink two cards away on the breakdown's own rows. Two notes
+  before building: `.disclaimer` renders in more than one place, so read every site off the DOM
+  before claiming a ground (this one is a light card, where a computed composite is exact — §106
+  row A2's property); and at 11.5px it is also the smallest text in the app, so check whether the
+  honest dose is the ink alone or the ink and a size, and price the second before claiming it is
+  free.
+
 - [ ] **§97's reorder moved the `Charge` chip off the opening screen, at BOTH widths** —
   veteran-charge-val · measured by the 2026-12-26 canary run, incidentally and not by any canary's
   own assertion: on the Add-a-shift sheet the `Charge` chip sits at **y517-561 against a scrollport
@@ -124,83 +144,6 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   §106 proved the composite is exact there (fully opaque, no `backdrop-filter` in the chain, modes
   byte-identical to the declared values) — it is the glass sheets that need real pixels. The
   in-family candidate is the same `#9A9DAB` §106 used, which is 5.15:1 on that ground.
-
-- [ ] **On a small phone the footer is now 39% of the screen** — veteran-charge-val · at 320x568
-  the Saturday footer is **222px** of a 568px screen (was 165px), leaving a **300px** window for
-  1,238px of sheet — **4.1 screens** of swiping — and at the opening scroll only `Close` and the
-  six SHIFT TYPE chips are fully drawn · **V2/C5/E3 = 3.3** (was V3/C5/E2 = 7.5; re-scored
-  2026-12-27b, carried up here 2026-12-28 so the score a picker reads is the current one) ·
-  added 2026-12-16, **re-measured 2026-12-17b**, when §82 moved the primary button in and made this worse on purpose. The trade
-  was taken deliberately and is recorded in §82: those pixels were buying nothing and now they
-  buy the one control she needs on every shift, which is why this is not filed as a regression.
-  §80's half already shipped (one live box, not two, and answering it is one tap). What is left
-  is pure height, and it is now **two** blocks of it — the offer and the figure — above a button
-  that has to stay. The cheap version is collapsing the offer and the figure into one line once
-  she has answered (`.wk-done` is 60px at 320 holding one sentence); the expensive one is an
-  IntersectionObserver. Price the cheap one first, and note §82 row E caps this footer at 245px
-  at 320, so anything added here now fails a row rather than quietly growing.
-  **2026-12-22b: the DOSE was priced and it cannot reach the victim, so this was passed over
-  rather than attempted.** Re-driven at both widths before picking: at 320x568 the four HOURS
-  chips sit at rel 416-461 against a port ending at **414** on a weekday and **346** on a Saturday
-  — `drawnPct` **0** at both, `elementFromPoint` returning `sheet sheet-col` — so the gap to close
-  is **92px** on a weekday and **161px** on a Saturday, against a whole footer of 154/222px that is
-  otherwise the figure and the button. The item's own cheap version (collapse the offer and the
-  figure once she has answered) is worth **60px** at most, and it is also the edit §80 measured as
-  a hazard: retiring the strip drops the footer and slides `Add shift` onto the pixel her finger
-  just left, which is why `.wk-done` holds the slot. At 390 the chips are **100% drawn on a
-  weekday and 89% on a Saturday** and take their own tap, so this is **320-only**. What the map
-  says instead: of the 415px above HOURS, the SHIFT TYPE grid is **181px** (148 at 390 — the chip
-  names wrap) and the OVERTIME block between them is **84px**, so the reachable dimensions are the
-  chip grid's own height or OVERTIME's position, not the footer. Four doses have now been priced on
-  this one complaint (§75 reorder eval 5, §78 shrink eval 3, §79 un-overlap eval 8, and this one
-  declined), so by the 12-14 rule name the dimension before the next attempt.
-  **2026-12-25b: the VICTIM is served and the item stays open for its headline.** §97 took the one
-  dimension this note named and never priced -- not OVERTIME's 84px, which was measured and refused
-  as a dose (it closes both 390 states and leaves 320 at 0% in three), but HOURS **above** SHIFT
-  TYPE, worth 272px at 390 and 304.5px at 320. All four HOURS chips are now 100% drawn and take
-  their own tap in all seven driven states, at both widths, in both modes, on a weekday and on a
-  Sunday. So *"the four HOURS chips sit at 416-461 against a port ending at 414"* is closed, and the
-  **footer's own height is not**: it is still 154px on a weekday and 222.3px on a Sunday at 320, 27%
-  and 39% of the screen, and what pays for HOURS now is SHIFT TYPE's last chip row rather than the
-  footer. The remaining dimensions are unchanged (the chip grid's own 220.5px at 320, or the
-  footer), and the 12-14 rule still applies: five doses, so name the dimension before a sixth.
-  **2026-12-27b: the chip grid, the one dimension left on this list, was measured and cannot pay**
-  -- no slack at all at 390 (every chip already at the 44px floor) and 32.6px of name-wrap at 320
-  against the 128px needed; figures in the Charge-chip item above. With that, the footer item's
-  own remaining trigger is the narrow one §97's eval established -- **320 + a weekend day + 3 or
-  more shifts on that day**, i.e. 36 hours logged on one date -- so **V goes 3 → 2 and E goes
-  2 → 3** (the dose is an IntersectionObserver or a sheet restructure, both measured, neither
-  nightly). V2/C5/E3 = 3.3. This is bookkeeping off a measurement, not a re-score to move a pick:
-  the headline sentence is still true and still worth fixing, in a session that may restructure
-  the sheet.
-  **bet** (2026-12-25b, picked): "I tapped Edit on the Sunday shift and the hours chips were right
-  there — I didn't have to go hunting for them." Ask `val-fix-mistake`. Predicted eval **7**.
-  **The trigger for what is left is now EXACT, measured by §97's own eval and re-driven here**: at
-  390 there is no ceiling within four shifts on the day; at 320 on a weekday it holds to three; at
-  **320 on a weekend day it holds to TWO** (slack 132.3px at one row, **36.3px** at two, and at
-  three the HOURS chip is 0% drawn with `wk-hint` at its centre). So this item is now "320 + a
-  weekend day + 3 or more shifts", which is 36 hours logged on one day and uncommon — price that
-  before dosing the footer a fifth time.
-  **2026-12-17b, the blind eval of §82 named the victim and it is not BONUS, it is HOURS** —
-  *"the moment I wanted 8h instead of the 12h default, the HOURS chips were completely undrawn at
-  open"*, which for a per-diem is the most likely edit there is. Verified here rather than relayed,
-  because the eval's own figures were off in both directions: at **320x568 the four HOURS chips are
-  0% drawn** at the opening scroll with `elementFromPoint` returning `sheet sheet-col`, **138px of
-  scroll away on a Saturday and 70px on a weekday** (not the 416px the eval reported, which looks
-  like a document-coordinate read); at **390x664** they are **89% drawn on a Saturday and 100% on a
-  weekday**, centre on the glass, each taking its own tap (`hit=hc`) — so "half-cut behind the
-  footer at 390" overstates an 11% clip. **It is pre-existing at 320 and was worsened by 57px**:
-  before §82 the same chips sat 81px (Sat) and 13px (Tue) from the glass and were already undrawn,
-  so this is the third night that the 320 height budget has been the binding constraint and the
-  first where the victim is the control §75's whole reorder existed to lift. Three doses have now
-  been tried on this complaint (§75 reorder eval 5, §78 shrink eval 3, §79 un-overlap eval 8), so
-  by the 12-14 rule the remaining dimension is **height**, not order — which is this item.
-  One further eval finding, DECLINED with its reason rather than filed: *"tapping the $673 figure
-  does nothing at all (it's inert — the hit test falls straight through to the sheet)"*. That is
-  #246 on purpose and §79 rows D and E are what hold it — a card that takes a hit is a card that
-  can swallow one, and at 320 it was measured turning a 12-hour shift into an 8-hour one. The real
-  ask underneath it is detail about the number, which §78 moved into a sibling in flow; the rate
-  half of it is now in `BACKLOG.md` under *Needs a dedicated session*, because it is wage core.
 
 - [ ] **The start-time field is the first control below the readable window** —
   per-diem-priya · the column sheet (§79) made the fold mean pixels she can actually read (611 →
@@ -391,8 +334,9 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   a control in the toast: `.toast` is `pointer-events:none` and §89 rows Q and R are what hold that.
 
 ## Shipped / dropped (newest first, max 30 lines)
+- [x] _(2026-12-30 DROPPED, weakest in a full pool: **the footer is 39% of a 320 screen** (3.3) — six doses priced and closed with figures (12-22b, 12-26b, 12-27b), §97 served its actual victim, and what is left is a sheet restructure on a trigger measured down to "320 + a weekend day + 3+ shifts on one day". A dedicated session by the 12-14 rule; dropped from the pool, not from the problem.)_
 - [x] _(2026-12-30 SHIPPED as §106: **the paycheck card's two controls are readable** — ask
-  `none`, veteran-charge-val, predicted **5**, scored **SCORE**.
+  `none`, veteran-charge-val, predicted **5**, scored **6** — beating the prediction, bet PASS on all three clauses at both widths.
   **bet**: "On that dark card I could finally read 'See the full breakdown' — it used to be dimmer
   than the labels around it, and it's the thing I tap right after the number." Predicted eval
   **5**, and the reason for a 5 rather than a 7 is stated up front: 4.48 → 5.15:1 is 0.67 of a
