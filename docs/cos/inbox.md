@@ -7,6 +7,17 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-30 · nightly · **A sibling band's fixture had silently stopped running 27 of its 51
+  assertions, and only the FULL run could say so.** §99's day picker computed two Tue-Thu days from
+  today and `break`ed at the month boundary, so on the last days of any month it resolved fewer than
+  two and the band short-circuited to its own guard row — measured today (`["2026-12-31"]`) and
+  confirmed byte-identical on the deploy tip, so it was the fixture and no build. Its five siblings
+  (§§94–97, 102) all read `.cell[data-date]` off the rendered grid; §99 was the only one that did
+  not. Fixed in this run's PR and negative-tested from both sides. **No decision needed** — it is
+  logged because it is the second fixture-expiry class in ten days (the 12-20 one was a pinned date,
+  this one a computed date) and a third would argue for a sweep of every date-dependent fixture in
+  the suite rather than one more point fix. → outcome pending
+
 - 2026-12-29b · nightly · **Two canary acceptance lines have been graded PASS on something weaker
   than they say, and only Pat can change them** (the loop may not edit `docs/personas/`).
   (a) `priya-pickup-worth` line 2, *"splits base pay from differential"*, has passed five
