@@ -164,6 +164,7 @@ const SECTIONS = [
   [103, 'FICA is spelled out where it is printed'],
   [104, 'the pager takes the tap her thumb lands on'],
   [105, 'the two hero links take the tap her thumb lands on'],
+  [106, 'the paycheck card’s two controls are readable'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -19719,25 +19720,34 @@ const run = async () => {
        UTC and the context is New York, so for five hours a night Node's date is already tomorrow in
        the page -- the 2026-12-20 lesson, applied rather than re-learned. Two ordinary weekdays, so
        §81's weekend offer can never move the footer any row here reads. */
+    /* Two Tue-Thu days, read off the RENDERED grid rather than computed from today — which is what
+       §§94, 95, 96, 97 and 102 all already do, and §99 was the one band that did not. It walked
+       FORWARD from today and `break`ed at the month boundary, so on the last days of any month
+       fewer than two candidates remained and the whole band went red on a CORRECT build: measured
+       2026-12-30, `["2026-12-31"]`, byte-identical on the deploy tip. That is the 2026-12-20
+       fixture-expiry lesson arriving through its own door — a fixture that ASKS the grid cannot
+       disagree with it about which days exist, where one that computes dates has to get the month
+       boundary, the zone and the grid's own extent right, and this one got the first wrong. The
+       weekday window is unchanged (Tue-Thu, so §85's weekend `pays more` tag can never wrap a row
+       — the 12-26 lesson), and the day-of-month floor keeps the pair clear of the grid's leading
+       out-of-month cells. */
     const DAYS99 = await (async () => {
       const cx = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York' });
       const pg = await cx.newPage();
+      await pg.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+        [STORAGE_KEY, SEEDED_STATE]);
       await pg.goto(url, { waitUntil: 'domcontentloaded' });
-      const out = await pg.evaluate(() => {
-        const f = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York',
-          year: 'numeric', month: '2-digit', day: '2-digit' });
-        const t = f.format(new Date()).split('-').map(Number);
-        const base = Date.UTC(t[0], t[1] - 1, t[2]);
+      const up = await pg.waitForSelector('.cell[data-date]', { timeout: 20000 }).then(() => true).catch(() => false);
+      const out = up ? await pg.evaluate(() => {
         const got = [];
-        for (let i = 1; i < 25 && got.length < 2; i++) {
-          const d = new Date(base + i * 86400000);
-          if (d.getUTCMonth() !== t[1] - 1) break;
-          if (d.getUTCDay() >= 2 && d.getUTCDay() <= 4) {
-            got.push(`${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`);
-          }
+        for (const c of document.querySelectorAll('.cell[data-date]')) {
+          const dd = c.getAttribute('data-date');
+          const dow = new Date(Date.UTC(+dd.slice(0, 4), +dd.slice(5, 7) - 1, +dd.slice(8, 10))).getUTCDay();
+          if (+dd.slice(8, 10) < 3) continue;
+          if (dow >= 2 && dow <= 4 && got.length < 2) got.push(dd);
         }
         return got;
-      });
+      }) : [];
       await cx.close();
       return out;
     })();
@@ -19819,7 +19829,8 @@ const run = async () => {
       .map((b) => (b.innerText || b.getAttribute('aria-label') || '').trim()));
 
     if (DAYS99.length < 2) {
-      ok('99 undo-after-save: the grid offers the two weekdays this band needs', false, JSON.stringify(DAYS99));
+      ok('99 undo-after-save: the grid offers the two weekdays this band needs', false,
+        `${JSON.stringify(DAYS99)} — read off the rendered grid, not computed`);
     } else {
     const KEY99 = DAYS99[0], OTHER99 = DAYS99[1];
 
@@ -21992,6 +22003,216 @@ const run = async () => {
     ok('105 hero-links: no page errors across section 105', real105.length === 0, real105[0] || '');
   }
 
+  /* ---- 106. the paycheck card's two CONTROLS are readable -------------------------------------
+     §105 gave `See the full breakdown ›` and `Share ›` a 44px tap target and its own blind eval
+     then measured the other half of the same pairing: that link is now the easiest thing on this
+     card to HIT and was still the faintest to READ. Measured at both widths before anything was
+     written, off real screenshot pixels: `#8E92A0` on the hero's rendered ground `rgb(34,48,31)`
+     is **4.48:1** against the 4.5:1 AA floor.
+
+     **The 0.02 is not the finding, and re-driving the headline is what found the one that is.**
+     Walking every text-bearing leaf in `.hero` puts the two things she can TAP at 4.48:1 while the
+     faintest LABEL on the same card is 5.15:1, the figure is 7.23:1 and the chips are 7.81:1 — so
+     the only two controls on the paycheck card were the faintest text on it. That is a hierarchy
+     inversion rather than a standards miss, and it is what makes one hex value worth a night.
+
+     The dose is DERIVED and never tuned: `#9A9DAB` is this app's ink for the primary quiet LABEL
+     on a `--hero` ground, already at five sites across its three dark cards, and `#8E92A0` was
+     the only value in that family on a CONTROL. Row B is what holds that — a value that merely
+     clears AA is a new token and reds it alone. Checked rather than assumed: two further inks sit
+     on dark grounds, both SUB-lines, and `#7E8290` measures 3.63:1 — under AA, pre-existing, a
+     label and on another card, so it is filed rather than swept in here.
+
+     **The method is asserted, not assumed (row A2).** §103 row F graded the wrong surface because
+     `backdrop-filter` is invisible to `getComputedStyle`, and §92's clip-mode read came back 72%
+     locally and 35% on CI, so a screenshot verdict is a coin flip on the renderer and is not a
+     guard. What makes a computed composite EXACT here is a structural property, so that is what
+     this band asserts: `.hero`'s own background is fully opaque and nothing in its ancestor chain
+     carries a `backdrop-filter`. The pixel read is tonight's diagnostics and lives in the comment
+     above the rule, where the modes came back byte-identical to the declared values. The
+     arithmetic is calibrated in the same row against a figure this suite already records
+     independently — §76 row A3's 7.23:1 for the hero number.
+
+     There is deliberately **no geometry row**: a colour cannot reflow a box, so such a row would
+     be forced by construction (the 12-13 rule, applied rather than re-learned), and §105's eight
+     rows already hold the 44px band. For the same reason there is no row in the wage-core-creep
+     direction — this band changes one CSS value and prints no string at all, so there is nothing
+     here that could grow a `$`. Invariant 3: the extracted core is byte-identical. */
+  if (want(106)) {
+    const err106 = [];
+
+    /* One read, both widths. Ink and ground are resolved from the colours that actually render,
+       with ALPHA composited up the ancestor chain — the first draft of this walk returned the
+       chip's own `rgba(255,255,255,.08)` as its ground and reported **1.38:1** about text that
+       really sits at ~9.4:1, which is §103's own alpha lesson arriving in a probe of mine. */
+    const read106 = (pg) => pg.evaluate(() => {
+      const hero = document.querySelector('.hero');
+      if (!hero) return null;
+      const parse = (c) => { const p = (String(c).match(/[\d.]+/g) || []).map(Number); return p.length >= 3 ? p : null; };
+      const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+      const lum = (p) => 0.2126 * lin(p[0]) + 0.7152 * lin(p[1]) + 0.0722 * lin(p[2]);
+      const over = (fg, a, bg) => [0, 1, 2].map((i) => fg[i] * a + bg[i] * (1 - a));
+      /* Every background from the element up to the first OPAQUE one, composited back to front.
+         A chain that never reaches one falls back to white, which is what the page itself does. */
+      const groundOf = (el) => {
+        const layers = []; let n = el, hitOpaque = false;
+        while (n) {
+          const p = parse(getComputedStyle(n).backgroundColor);
+          if (p) { const a = p.length >= 4 ? p[3] : 1;
+            if (a > 0) { layers.push([[p[0], p[1], p[2]], a]); if (a >= 1) { hitOpaque = true; break; } } }
+          n = n.parentElement;
+        }
+        if (!hitOpaque) layers.push([[255, 255, 255], 1]);
+        let out = layers[layers.length - 1][0];
+        for (let i = layers.length - 2; i >= 0; i--) out = over(layers[i][0], layers[i][1], out);
+        return out.map((v) => Math.round(v));
+      };
+      const ratio = (el) => {
+        const cs = getComputedStyle(el);
+        const ip = parse(cs.color); if (!ip) return null;
+        const bg = groundOf(el);
+        const ink = (ip.length >= 4 && ip[3] < 1) ? over([ip[0], ip[1], ip[2]], ip[3], bg) : [ip[0], ip[1], ip[2]];
+        const a = lum(ink), b = lum(bg);
+        return { r: Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100,
+          ink: `rgb(${ink.map((v) => Math.round(v)).join(', ')})`, bg: `rgb(${bg.join(', ')})` };
+      };
+      /* A leaf is an element that renders text ITSELF — a direct non-empty text node — not one
+         whose textContent is merely the concatenation of its children's. Without that the walk
+         reports the inherited white of four wrappers and the comparison below means nothing. */
+      const leaves = [...hero.querySelectorAll('*')].filter((el) =>
+        [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()));
+      const isCtl = (el) => el.tagName === 'BUTTON' || el.tagName === 'A' || el.getAttribute('role') === 'button';
+      const rows = leaves.map((el) => {
+        const m = ratio(el);
+        const q = el.getBoundingClientRect();
+        const cx = q.x + q.width / 2, cy = q.y + q.height / 2;
+        const at = (q.width > 0 && q.height > 0) ? document.elementFromPoint(cx, cy) : null;
+        return { kind: isCtl(el) ? 'CONTROL' : 'label', cls: String(el.className || ''),
+          text: (el.textContent || '').trim().slice(0, 26), fs: getComputedStyle(el).fontSize,
+          drawn: q.width > 0 && q.height > 0, centreOwn: at === el || el.contains(at),
+          r: m && m.r, ink: m && m.ink, bg: m && m.bg };
+      }).filter((x) => x.r !== null && x.r !== undefined);
+      const lbl = hero.querySelector('.lbl'), num = hero.querySelector('.num');
+      return {
+        vw: innerWidth,
+        rows,
+        controls: rows.filter((x) => x.kind === 'CONTROL'),
+        labels: rows.filter((x) => x.kind === 'label'),
+        lblInk: lbl ? getComputedStyle(lbl).color : null,
+        linkInks: [...hero.querySelectorAll('.hero-links .more')].map((b) => getComputedStyle(b).color),
+        figure: num ? ratio(num) : null,
+        /* The two properties that make the composite above EXACT on this card, rather than
+           optimistic the way it is on the glass sheet. */
+        heroBgAlpha: (() => { const p = parse(getComputedStyle(hero).backgroundColor); return p ? (p.length >= 4 ? p[3] : 1) : null; })(),
+        heroBg: getComputedStyle(hero).backgroundColor,
+        backdropChain: (() => { const out = []; let n = hero;
+          while (n) { const b = getComputedStyle(n).backdropFilter;
+            if (b && b !== 'none') out.push(`${n.className || n.tagName}:${b}`); n = n.parentElement; } return out; })(),
+      };
+    });
+
+    for (const [w, h, tag] of [[390, 844, '390'], [320, 568, '320']]) {
+      const cx106 = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York',
+        viewport: { width: w, height: h }, screen: { width: w, height: h } });
+      const pg = await cx106.newPage();
+      if (STEP_TIMEOUT) { pg.setDefaultTimeout(STEP_TIMEOUT); pg.setDefaultNavigationTimeout(30000); }
+      pg.on('pageerror', (e) => err106.push(e.message));
+      await pg.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+        [STORAGE_KEY, { setupComplete: true, baseRate: 62 }]);
+      await pg.goto(url, { waitUntil: 'domcontentloaded' });
+      const booted = await pg.waitForSelector('.hero-links .more', { timeout: 20000 }).then(() => true).catch(() => false);
+      /* #splash is `inset:0; z-index:9999` for 400ms past opacity 0 and the hero renders the
+         instant the app does (the 12-27b lesson). It carries its own dark background, so a read
+         taken inside that window would composite the splash and not the card. */
+      if (booted) await pg.waitForFunction(() => !document.getElementById('splash'), { timeout: 15000 }).catch(() => {});
+      if (booted) await pg.waitForTimeout(150);
+      ok(`106 hero-ink [${tag}]: the app boots with the paycheck card on the first screen`, booted === true);
+
+      const m = await read106(pg);
+      const ctl = m ? m.controls : [];
+      const lab = m ? m.labels : [];
+      const fmt106 = (xs) => xs.map((x) => `${x.cls || x.text}=${x.r}`).join(' ');
+
+      /* D — THE FLOOR, and it is what every row below rests on. Each of those rows is a
+         comparison, and a walk that resolves nothing satisfies all of them: `[].every()` is
+         `true` (§97's own trap) and `Math.min()` of an empty list is `Infinity`. So this asserts
+         the walk found BOTH controls and a real set of labels to compare them with. It is not
+         enough on its own, which is the 12-28b lesson — a red floor protects nothing above it —
+         so every row below re-states the count it needs.
+         It asks whether they are **drawn and take their own centre**, not merely whether they
+         resolve: `getComputedStyle` keeps answering for a `display:none` element, so a
+         presence-only floor would have let every row here report a readable control on a card
+         that paints none — §87 break 5's door, found in this band's own first draft. **Measured
+         from both sides, and this is the whole argument for the row**: break 6 hides the links
+         (`drawn [false,false]`) and break 7 makes them drawn, labelled and INERT (§82 break 2's
+         shape, `centre [false,false]`), and under BOTH of them rows A, A2, B, C and E stay
+         green — each one truthfully reporting a 5.15:1 control nobody can see or press. It
+         overlaps §105 row G deliberately: an absent subject has to red each band's own rows,
+         not a neighbour's (the 12-28b rule). */
+      ok(`106 hero-ink [${tag}]: D — FLOOR: both controls are DRAWN and take their own centre`,
+        !!m && ctl.length === 2 && lab.length >= 4 && ctl.every((x) => typeof x.r === 'number')
+        && ctl.every((x) => x.drawn === true && x.centreOwn === true)
+        && lab.every((x) => x.drawn === true),
+        m ? `${ctl.length} controls / ${lab.length} labels · drawn ${JSON.stringify(ctl.map((x) => x.drawn))}`
+          + ` centre ${JSON.stringify(ctl.map((x) => x.centreOwn))} · ${fmt106(ctl)} | ${fmt106(lab)}` : 'no read');
+
+      /* A — THE HEADLINE. Every control on this card clears the 4.5:1 AA floor. */
+      ok(`106 hero-ink [${tag}]: A — both controls on the paycheck card clear the 4.5:1 AA floor`,
+        !!m && ctl.length === 2 && ctl.every((x) => x.r >= 4.5),
+        m ? `${fmt106(ctl)} (ink ${ctl.map((x) => x.ink).join('/')} on ${ctl[0] && ctl[0].bg})` : 'no read');
+
+      /* A2 — and the METHOD is exact here, asserted rather than assumed. Two structural
+         properties plus one calibration against a figure this suite already records elsewhere. */
+      ok(`106 hero-ink [${tag}]: A2 — the card is opaque with no backdrop-filter, so the composite is exact`,
+        !!m && m.heroBgAlpha === 1 && m.backdropChain.length === 0
+        && !!m.figure && Math.abs(m.figure.r - 7.23) < 0.02,
+        m ? `bg ${m.heroBg} alpha ${m.heroBgAlpha} · backdrop ${JSON.stringify(m.backdropChain)} · figure ${m.figure && m.figure.r}:1 (§76 row A3 records 7.23)` : 'no read');
+
+      /* B — DERIVED, not tuned. The controls take the card's OWN secondary ink, byte for byte:
+         `#9A9DAB` is already at five label sites across the three `--hero` cards, and the value
+         this replaces was the family's only sixth. A tuned ink that merely clears the floor
+         (`#A8ACBA`, 6.14:1) passes A, A2 and C and reds this row alone. */
+      ok(`106 hero-ink [${tag}]: B — the controls take the card's own secondary ink, byte for byte`,
+        !!m && m.linkInks.length === 2 && !!m.lblInk && m.linkInks.every((c) => c === m.lblInk),
+        m ? `links ${JSON.stringify(m.linkInks)} vs .lbl ${JSON.stringify(m.lblInk)}` : 'no read');
+
+      /* C — THE HIERARCHY, which is the claim the 0.02 was hiding: nothing she can TAP on this
+         card is fainter than the faintest thing she can only READ. The second clause is this
+         row's vacuity guard and is the whole reason it is one row and not two — the inversion is
+         otherwise cheap to end by DIMMING the labels, which passes the comparison while making
+         the card worse. **Break 4 is that edit and it reds B as well as this row, which was a
+         finding about my own prediction**: B pins the controls' ink to `.lbl`'s, so dimming
+         `.lbl` breaks the identity from the other end, and B therefore holds not just "derived,
+         not tuned" but "derived from a label that is itself readable". This row is what NAMES
+         the inversion (`faintest control 5.15 vs faintest label 4.48`); B is what catches it
+         first. */
+      const minCtl = ctl.length ? Math.min(...ctl.map((x) => x.r)) : null;
+      const minLab = lab.length ? Math.min(...lab.map((x) => x.r)) : null;
+      ok(`106 hero-ink [${tag}]: C — no control on the card is fainter than its faintest label`,
+        !!m && ctl.length === 2 && lab.length >= 4 && minCtl !== null && minLab !== null
+        && minCtl >= minLab && minLab >= 4.5,
+        m ? `faintest control ${minCtl}:1 vs faintest label ${minLab}:1 · ${fmt106(lab)}` : 'no read');
+
+      /* E — CONTROL: the contrast was bought with the INK and not with the GROUND. The ground is
+         the brand colour the owner picked on 2026-10-03 and it is shared by all three money
+         cards (`.hero`, `.takehome`, `.pl-money`), so a fix applied there is three cards wide.
+         **Break 5 also disproved the reason this row shipped with**: that comment said
+         lightening `--hero` "clears AA too", and it does the opposite — the ink here is LIGHT on
+         a DARK ground, so raising the ground's luminance closes the gap from the wrong side and
+         every ratio on the card gets worse. Measured at `#3A4F34`: the controls go 4.48 → 2.88
+         and the faintest label 5.15 → 3.32, so that edit reds A, A2, B, C and this row. The row
+         stays because the ground is still the wrong lever — it is now the wrong lever in the
+         opposite direction from the one I assumed. */
+      ok(`106 hero-ink [${tag}]: E — CONTROL: the ground is still the owner's #22301F`,
+        !!m && m.heroBg === 'rgb(34, 48, 31)', m ? `hero ground ${m.heroBg}` : 'no read');
+
+      await cx106.close();
+    }
+
+    const real106 = err106.filter((e) => !isExpectedNetwork(e));
+    ok('106 hero-ink: no page errors across section 106', real106.length === 0, real106[0] || '');
+  }
+
 
 
 
@@ -22119,8 +22340,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 104 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 104,
+    ok('roll-call: a full run means all 105 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 105,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58

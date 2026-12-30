@@ -10,23 +10,25 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Open
 
-- [ ] **The control she taps right after reading the check is the faintest thing on the card** —
-  veteran-charge-val · measured by §105's own blind eval off real screenshot pixels at both widths:
-  `See the full breakdown ›` is `#8E92A0` on the hero's rendered ground `rgb(34,48,31)` =
-  **4.48:1**, against the 4.5:1 AA floor — and the method is validated rather than asserted, because
-  the same read returns the hero figure at **exactly 7.23:1**, the figure §76 row A3 already records
-  for it · **V2/C5/E1 = 10** · added 2026-12-29b. **Read the body before taking this on the score**:
-  the gap is **0.02**, which nobody perceives, so the 10 is E=1 doing the work and not a large V.
-  What makes it worth a night anyway is the pairing §105 created — that link is now the easiest
-  thing on the card to HIT and still the hardest to READ — and that the fix is in-family and already
-  measured: the hero's own secondary ink `#9A9DAB` (`.lbl`, and `.ex-note` since §76) renders at
-  **5.15:1** on the same ground, so this is one hex value and an extension of §76 row A3 rather than
-  a new token. Two notes before building: it is **two** links (`Share ›` carries the same `.hero
-  .more` colour), and any measurement here must composite the hero's real ground off screenshot
-  pixels — the CSS-declared value flatters every ratio taken from it, and a full ancestor composite
-  still misses `backdrop-filter` by ~0.7 of a ratio (the 12-14b and 12-19b lessons). This is a
-  DIFFERENT item from the `--muted` one below, which is every dialog in the app and E3; this one is
-  the dark hero and E1.
+- [ ] **On the paycheck card a control and a label are typographically identical** —
+  veteran-charge-val · §106 gave `See the full breakdown ›` and `Share ›` the card's own secondary
+  ink, which closed the AA gap and left them **the same 12.5px, the same weight 600 and now the
+  same colour as `Projected take-home`** — so after two nights of work on these two links the only
+  thing on the card that says "this is a control and that is a label" is the `›` · V3/C5/E1 = 15 ·
+  added 2026-12-30 (measured by §106 and stated in its own comment rather than left for the eval).
+  **Read the body before taking this on the score, exactly as its predecessor asked**: E=1 is doing
+  most of the work again, and the honest V is that this is the *visible* half of the pairing §105
+  and §106 each fixed one side of (the target, then the ink) — a nurse perceives an affordance
+  where she does not perceive 0.67 of a contrast ratio. The dose is DERIVED and already in the app:
+  `text-decoration:underline` is this app's own pattern for a quiet text control — `.sheet
+  button.opt` and `.sync-banner button.opt` both carry it, and the boot watchdog's *Copy error log*
+  button is **`#9A9DAB` + underline on a dark ground**, which is byte-for-byte the combination this
+  would ship. Three notes before building: an underline costs **zero layout** (it paints inside the
+  box, so §105's 44px band and the hero's height are untouched — verify, do not assume); there is a
+  council row asserting these are *"inline links, not cards"*, and an underline is MORE inline-link,
+  so check that row rather than trusting this sentence; and `.hero .more:hover{color:#cfd2db}` is
+  the only other affordance these links have and it never fires on a phone, so the resting state is
+  the only state touch has.
 
 - [ ] **§97's reorder moved the `Charge` chip off the opening screen, at BOTH widths** —
   veteran-charge-val · measured by the 2026-12-26 canary run, incidentally and not by any canary's
@@ -114,6 +116,14 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   before building: the CSS-declared cream flatters every ratio taken off it, so any measurement
   here must composite the sheet's own alpha — and ideally sample real pixels, since even a full
   ancestor composite misses `backdrop-filter` and reads ~0.7 of a ratio optimistic.
+  **2026-12-30: the DARK cards have their own instance of this and it rides here rather than as a
+  thirteenth item**, measured while §106 was pricing the hero's controls: `#7E8290` is the sub-line
+  ink on a `--hero` ground (`.takehome .s` — *"estimated take-home"* under the figure in "Where it
+  goes" — and the onboarding sample card's own caption) and it renders at **3.63:1**, further under
+  AA than either token above. Note for whoever takes this: the dark cards are the EASY half, because
+  §106 proved the composite is exact there (fully opaque, no `backdrop-filter` in the chain, modes
+  byte-identical to the declared values) — it is the glass sheets that need real pixels. The
+  in-family candidate is the same `#9A9DAB` §106 used, which is 5.15:1 on that ground.
 
 - [ ] **On a small phone the footer is now 39% of the screen** — veteran-charge-val · at 320x568
   the Saturday footer is **222px** of a 568px screen (was 165px), leaving a **300px** window for
@@ -381,16 +391,26 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   a control in the toast: `.toast` is `pointer-events:none` and §89 rows Q and R are what hold that.
 
 ## Shipped / dropped (newest first, max 30 lines)
-- [x] _(2026-12-29b SHIPPED as §105: **the two hero links take the tap her thumb lands on** — ask
-  `none`, veteran-charge-val, predicted **7**, scored **7**, an exact prediction with both clauses
-  PASS at both widths. The pool headline was wrong in one direction and understated in another:
-  there is **no `::after` at all**, and `Share ›` is **41.52x16**, under the floor on BOTH axes,
-  which the item never named. Dose: this app's own `.edit-link` geometry, 14 DERIVED as both the
-  padding a 16px line needs to reach 44 and the exact gap to `.chips`' bottom. **162x44 and 58x44 at
-  zero layout cost**; the eval's own thumb grid went **4/15 → 15/15** at both widths and the vertical
-  tolerance −8…+6px → −22…+20px, every previous-build miss returning a handler-less `DIV.hero`. The
-  7 and not more is the predicted deduction: nothing is perceptible until a tap that used to miss
-  lands. Full record in CLAUDE.md §105.)_
+- [x] _(2026-12-30 SHIPPED as §106: **the paycheck card's two controls are readable** — ask
+  `none`, veteran-charge-val, predicted **5**, scored **SCORE**.
+  **bet**: "On that dark card I could finally read 'See the full breakdown' — it used to be dimmer
+  than the labels around it, and it's the thing I tap right after the number." Predicted eval
+  **5**, and the reason for a 5 rather than a 7 is stated up front: 4.48 → 5.15:1 is 0.67 of a
+  ratio on 12.5px text, which a sighted user does not perceive in isolation, so the payoff is real
+  and small. §102 predicted 6 and scored 4 for a change a sighted user could not see at all; §105
+  scored 7 for an imperceptible one, but there the eval could measure a thumb grid going 4/15 →
+  15/15, and there is no equivalent number here. The pool headline reproduced
+  EXACTLY off real screenshot pixels (4.48:1, ink and ground byte-identical to the declared
+  values), and re-driving it found the finding the 0.02 was hiding: walking every text-bearing leaf
+  in `.hero` put the two things she can TAP at **4.48:1** against a faintest LABEL of **5.15:1**,
+  the figure at 7.23 and the chips at 7.81 — the only two controls on the card were **the faintest
+  text on it**. Dose: `#9A9DAB`, the app's one ink for quiet text on a `--hero` ground, already at
+  five label sites, so it REMOVES a one-off rather than adding a token. Two of the seven breaks
+  disproved comments of my own — dimming the labels reds B as well as C, and lightening `--hero` is
+  **backwards** (2.88:1, because the ink is light on dark) — and the FLOOR was measured from both
+  sides, with A/A2/B/C/E all green on a card that paints no links at all. Full record in CLAUDE.md
+  §106.)_
+- [x] _(2026-12-29b SHIPPED as §105: the two hero links take the tap her thumb lands on — scored 7 vs 7. Full record in CLAUDE.md §105.)_
 - [x] _(2026-12-29 SHIPPED as §104: the pager takes the tap her thumb lands on — scored 7 vs 6. Full record in CLAUDE.md §104.)_
 - [x] _(2026-12-28b SHIPPED as §103: FICA is spelled out where it is printed — scored 7 vs 7. Full record in CLAUDE.md §103.)_
 - [x] _(2026-12-28 SHIPPED as §102: the way back lands her somewhere — scored 4 vs 7. Full record in CLAUDE.md §102.)_
