@@ -22466,7 +22466,11 @@ const run = async () => {
        glass, so no ratio is asserted for them on purpose — a verdict that is a coin flip on the
        renderer is not a guard (§92: 72% locally, 35% on CI). What IS asserted is that every
        rendered `.disclaimer` carries the SAME declared ink, so the glass copies can never be
-       degraded on their own and the day that family is fixed all three move together. Break 4
+       degraded on their own and the day that family is fixed all three move together. **Those two are
+       STILL UNDER AA after this change and that is stated rather than implied**: §107's own blind
+       eval read them off real screenshot pixels at 1.82 -> 4.16:1 and 1.93 -> 4.42:1, so the ink
+       helped them a great deal and did not finish them, because what is under them is the sheet's
+       own alpha and not this hex. Break 4
        makes the ink conditional on the calendar site and reds F alone. */
     {
       const cxF = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York',

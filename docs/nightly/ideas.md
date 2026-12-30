@@ -35,7 +35,8 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   screen, both widths, 1,195 of them): `.cell .plus` — the `+` affordance in every empty day cell —
   is `#cfccc2` and renders at **1.50:1**, the faintest thing in the whole app, across **487
   instances**, and the three legend glyphs measure **2.25:1 (★), 3.04:1 (✦) and 4.48:1 (☀)** ·
-  V2/C5/E2 = 5 · added 2026-12-30b.
+  **V3/C5/E2 = 7.5** (was V2/C5/E2 = 5; re-scored 2026-12-30b on the blind eval's argument below) ·
+  added 2026-12-30b.
   **§107 filed these rather than sweeping them in, and the reasoning is what to argue with, not the
   figures.** Neither family is a string that carries information: the `+` sits inside a cell whose
   own day number (`--ink`, 16.98:1) and aria-label already say everything, and the glyphs are
@@ -49,6 +50,18 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   three honest fade states are the precedent for changing a glyph's treatment rather than its
   colour. If the answer is "leave both", say so in the pool with that reasoning so the next run
   disagrees with an argument instead of re-measuring 1.50:1 for a third time.
+  **2026-12-30b: §107's own blind eval DID disagree, and its argument is better than mine — this is
+  now its stated WISHED and the score goes up.** The glyph in a day cell is not decoration: it is
+  **the only sighted channel that says what kind of shift a day holds**, since the cell otherwise
+  shows a date and a dollar figure and nothing about the type. Measured independently by that eval
+  on a seeded December, in the CELL rather than the legend: `★` Holiday **2.27:1 at 9.5px**
+  ("effectively invisible"), `✦` Bonus **3.05:1**, `☀` Weekend day **4.53:1**, `☾` Night fine at
+  6.66–10.34:1. For a **weekend-rotation charge nurse** — the one persona this app was built for —
+  the mark that says *this Saturday is a weekend-day shift* sits at 4.53:1 and 9.5px. So "their ink
+  IS the coding" is true and is not a reason to leave them at 2.27:1: hue can carry the type while
+  luminance carries the legibility, which is a two-variable dose and the reason this is E2 and not
+  E1. Re-scored **V3/C5/E2 = 7.5** on that reading. The `+` half of this item keeps its original
+  reasoning and its 1.50:1.
 
 - [ ] **§97's reorder moved the `Charge` chip off the opening screen, at BOTH widths** —
   veteran-charge-val · measured by the 2026-12-26 canary run, incidentally and not by any canary's
@@ -144,6 +157,15 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   §106 proved the composite is exact there (fully opaque, no `backdrop-filter` in the chain, modes
   byte-identical to the declared values) — it is the glass sheets that need real pixels. The
   in-family candidate is the same `#9A9DAB` §106 used, which is 5.15:1 on that ground.
+  **2026-12-30b: §107 moved two of this family's members and did NOT finish them, which is the
+  sharpest evidence yet that the sheet's own alpha is what has to change.** Its blind eval read the
+  two glass `.disclaimer` renders off real screenshot pixels, before and after: the breakdown
+  modal's *"Estimates for planning. Always verify against your real paystub."* went **1.82 →
+  4.16:1** and the feedback sheet's *"Please don't include passwords or sensitive personal info."*
+  went **1.93 → 4.42:1** — so the darkest body ink this app owns (`--muted`, which clears AA
+  comfortably at 5.65:1 on an opaque card) still lands UNDER the floor on glass. An ink alone
+  cannot close this family; the dose is the sheet's background alpha or an opaque strip behind the
+  text, and that is a change every one of the ~30 geometry rows across §67–§106 sits on top of.
 
 - [ ] **The start-time field is the first control below the readable window** —
   per-diem-priya · the column sheet (§79) made the fold mean pixels she can actually read (611 →
@@ -335,7 +357,7 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Shipped / dropped (newest first, max 30 lines)
 - [x] _(2026-12-30b SHIPPED as §107: **the calendar's weekday key and its estimates line are
-  readable** — ask `none`, veteran-charge-val, predicted **6**, scored **SCORE**.
+  readable** — ask `none`, veteran-charge-val, predicted **6**, scored **6** — an exact prediction; clause 1 PASS at both widths, clause 2 FAIL.
   **bet**: "I can actually read the S M T W T F S across the top of the calendar now, instead of
   counting columns to work out which one is Saturday." Predicted eval **6**, and the reason for a 6
   rather than an 8 is stated up front: the change is genuinely PERCEPTIBLE, unlike §105's and

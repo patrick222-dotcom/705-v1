@@ -337,9 +337,17 @@
      in the app (2026-12-30b, §107). It is `var(--muted)` at both sites now, this app's own body
      ink, already the label ink on `.yrow .yd` and on the breakdown's own rows, so this REMOVES a
      one-off rather than adding a token: #A8A498 appears nowhere in this file but these comments.
-     5.71:1 and 5.65:1 after, measured on each site's own rendered ground at both widths, exact
-     because both grounds are fully opaque with an empty `backdrop-filter` chain (§106 row A2's
-     property). The .dow row is `aria-hidden`, so for a sighted nurse its legibility is the ONLY
+     The weekday key is 5.71:1 after and the CALENDAR's own disclaimer 5.65:1, measured at both
+     widths on the ground each actually renders against, exact because those two grounds are fully
+     opaque with an empty `backdrop-filter` chain (§106 row A2's property).
+     **Those two figures do NOT cover the other two `.disclaimer` sites, and this comment said they
+     did until §107's own blind eval measured them** (2026-12-30b): the breakdown modal's
+     *"Estimates for planning"* and the feedback sheet's *"Please don't include passwords"* render
+     on GLASS, where a computed composite is invalid, and off real screenshot pixels they go
+     **1.82 -> 4.16:1** and **1.93 -> 4.42:1** -- a large improvement and **still under the 4.5:1
+     floor**. That residue belongs to the glass family in `docs/nightly/ideas.md`, which owns every
+     sheet and dialog in the app, not to this hex; what §107 row F guarantees is only that all
+     three sites move TOGETHER, so the day that family is fixed these two go with it. The .dow row is `aria-hidden`, so for a sighted nurse its legibility is the ONLY
      channel it has -- the cells carry their own aria-labels, a screen reader never meets it. */
   .dow div{text-align:center;font-weight:700;font-size:11px;color:var(--muted)}
   .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;min-width:320px}
