@@ -124,3 +124,6 @@ the goals, the schedule, or the first five minutes. Gate-hardening, test-only an
 - Price the top idea's DOSE and RE-DRIVE its headline off the SAME instrument the fix will be judged
   by: it goes stale on a neighbour's build (§97 moved BONUS) and false on the wrong read — `22.1x24`
   was a border box over a control whose target is a `::after`, already half fixed. (2026-12-28, 12-29, 12-18)
+- When an item's V is 2, the instance is almost never the FAMILY's worst: measure the family before
+  spending the night, or the eval does it for you — a 0.02 miss shipped while 2.47:1 sat unfiled.
+  (2026-12-30, 2026-12-28b)

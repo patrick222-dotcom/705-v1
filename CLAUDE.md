@@ -214,8 +214,65 @@ never looks at `rule.days`, and the Breakdown's label is the hard-coded string `
 they are dead data, not because the suite is blind**, so the mutations are on the literals the
 engine really reads (all four caught) and anyone who "fixes" the 8/80 threshold in the obvious
 place changes nothing. Five deliberate breaks, measured in both directions |
-| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **2059 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
-§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93, §94, §95, §96, §97, §98, §99, §100, §101, §102, §103, §104 and §105 (read "2,040" until §105 GAVE THE TWO HERO LINKS THE TAP
+| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **2074 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
+§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93, §94, §95, §96, §97, §98, §99, §100, §101, §102, §103, §104, §105 and §106 (read "2,059" until §106 MADE THE PAYCHECK CARD'S TWO
+CONTROLS READABLE 2026-12-30 — §105 gave `See the full breakdown ›` and `Share ›` a 44px target, and its own blind eval
+measured the other half of the same pairing: that link had become the easiest thing on the card to HIT and was still the
+faintest to READ. Measured at both widths before anything was written, off real screenshot pixels: `#8E92A0` on the hero's
+own rendered ground `rgb(34,48,31)` is **4.48:1** against the 4.5:1 AA floor — and the clip's modes came back
+**byte-identical to the declared values** (ink `142,146,160` over ground `34,48,31`), because this card is fully opaque
+with **no `backdrop-filter` anywhere in its ancestor chain**, which is the property that makes a computed composite exact
+here and is exactly what §103 row F had to refuse on the glass sheet.
+**THE 0.02 IS NOT THE FINDING, and re-driving the headline is the only reason the one that is got found** (the 12-29
+rule, applied the night after it was written). Walking every text-bearing leaf in `.hero` at both widths: the two things
+she can **TAP** sat at **4.48:1** while the faintest thing she can only **READ** was **5.15:1**, the figure 7.23:1 and the
+chips 7.81:1 — so the only two controls on the paycheck card were **the faintest text on it**. That is a hierarchy
+inversion rather than a standards miss, and it is what makes one hex value worth a night.
+**The dose is DERIVED and never tuned**: `#9A9DAB` is this app's ink for the primary quiet LABEL on a `--hero` ground,
+already at five sites across its three dark cards (`.hero .lbl`, `.hero .ex-note`, `.hero-stats .k`, `.takehome .k`,
+`.pl-money .k`), and `#8E92A0` was the only value in that family on a **CONTROL** — so this REMOVES a one-off rather than
+adding a token, and after the change that hex appears nowhere in the file but the comments recording it. Stated precisely
+because it was checked rather than assumed: two further inks sit on dark grounds, both of them SUB-lines, and `#7E8290`
+(`.takehome .s`, plus the onboarding sample's caption) measures **3.63:1** — further under AA than either token the
+`--muted` pool item names, pre-existing, a label rather than a control and on another card, so it is FILED there rather
+than swept into a band about the hero's controls.
+At **5.15:1** the controls clear AA and stop being quieter than the labels beside them. Row B holds that as an identity
+(byte-for-byte equal to `.lbl`'s resolved ink), and break 2 — `#A8ACBA`, which clears AA at 6.14:1 and is a seventh token
+— reds **B alone**.
+**The METHOD is asserted rather than assumed (row A2)**, which is §103 row F's lesson applied rather than relayed: a
+screenshot verdict is a coin flip on the renderer (§92 measured one at 72% locally and **35%** on CI), so what this band
+asserts is the *structural* property that makes a computed composite exact — the card's own background fully opaque and
+an empty `backdrop-filter` chain — calibrated in the same row against a figure this suite already records independently,
+§76 row A3's **7.23:1** for the hero number. The pixel read is tonight's diagnostics and lives in the comment above the
+rule.
+**TWO of the seven breaks disproved comments of my own, and both are recorded in the code rather than papered over.**
+(a) Break 4 ends the inversion by **dimming the labels** — the vacuity door row C exists for — and it reds **B as well**,
+which I had not predicted: B pins the controls' ink to `.lbl`'s, so dimming `.lbl` breaks the identity from the other
+end, and B therefore holds *"derived from a label that is itself readable"* and not merely *"derived"*. C is what NAMES
+the inversion (`faintest control 5.15 vs faintest label 4.48`); B is what catches it first. (b) Row E shipped with the
+reason that lightening `--hero` "clears AA too", and break 5 measured the **opposite**: this ink is LIGHT on a DARK
+ground, so raising the ground's luminance closes the gap from the wrong side and every ratio on the card gets **worse** —
+at `#3A4F34` the controls read **2.88:1** and the faintest label **3.32:1**, reding A, A2, B, C and E together. The row
+stays, because the ground is still the wrong lever and is shared by all three money cards and is the brand colour Pat
+picked on 2026-10-03; it is now the wrong lever in the opposite direction from the one I assumed.
+**The FLOOR (row D) is measured from both sides and that is the whole argument for it**: `getComputedStyle` keeps
+answering for a `display:none` element, so this band's own first draft had a presence-only floor that would have let
+every row report a readable control on a card that paints none. It asks whether both controls are **drawn and take their
+own centre** now, and under break 6 (the links hidden, `drawn [false,false]`) and break 7 (drawn, labelled and **INERT** —
+§82 break 2's shape, `centre [false,false]`) rows A, A2, B, C and E **all stay green**, each truthfully reporting a
+5.15:1 control nobody can see or press. It overlaps §105 row G deliberately: an absent subject has to red each band's own
+rows, not a neighbour's (the 12-28b rule).
+**Fifteen assertions across two widths, seven measured breaks**, every row covered, three of them CONTROLS (B, E and the
+second clause of C) and one a FLOOR. There is deliberately **no geometry row**: a colour cannot reflow a box, so such a
+row would be forced by construction (the 12-13 rule), and §105's eight rows already hold the 44px band — measured anyway
+and byte-identical. For the same reason there is **no row in the wage-core-creep direction**: this band changes one CSS
+value and prints no string at all, so there is nothing here that could grow a `$`. Display only (Invariant 3): the
+extracted core is **byte-identical**. **What this does NOT fix is stated rather than left for the eval**: after the
+change the two controls are *typographically identical* to the card's labels — same 12.5px, same weight 600, same ink,
+no underline — so the only thing distinguishing a control from a label on this card is the `›`, where the app's own
+pattern for a quiet control (`.sheet button.opt`, `.sync-banner button.opt`, and the boot watchdog's own `#9A9DAB`
+underlined button on a dark ground) is an underline. That is a separate finding with its own measurement and belongs in
+`docs/nightly/ideas.md`, not in a colour change; read "2,040" until §105 GAVE THE TWO HERO LINKS THE TAP
 TARGET EVERY OTHER `.linklike` IN THIS APP ALREADY HAS 2026-12-29b — `See the full breakdown ›` is the
 control she taps RIGHT AFTER reading the check, the next step of the one flow the hero exists for, and
 this morning's §104 eval filed it as its own stated WISHED. **Re-driving the pool's headline off the
@@ -3226,6 +3283,17 @@ copies point `SUPABASE_URL` at `.invalid` so the harness can never write to prod
 **gated since 2026-11-27**, derived from the writes rather than grepped for; before that, seven edits
 that put the suite back on production left the gate green, including the neutraliser neutered to the
 identity function and the neutral host repointed at the real project.
+**A fixture that COMPUTES its dates is one too, and the month boundary is where it expires**
+(2026-12-30). §99's day picker walked forward from today for two Tue-Thu days and `break`ed the
+moment the walk left the current month, so on the last days of any month fewer than two candidates
+remained, the band short-circuited to its own guard row, and **27 of its 51 assertions silently
+stopped running** — measured 2026-12-30 (`["2026-12-31"]`) and confirmed byte-identical on the
+deploy tip before anything was changed, so it was the fixture and no build. Its five siblings
+(§§94, 95, 96, 97, 102) all read `.cell[data-date]` off the RENDERED grid, and §99 was the only
+band that did not: a fixture that ASKS the grid cannot disagree with it about which days exist,
+where one that computes has to get the month boundary, the zone and the grid's own extent right.
+It asks now, and the guard row was negative-tested from the other side (an impossible weekday
+window still reds it, naming `[]`) so the band cannot go quiet again.
 **A fixture pinned to a calendar date is a test with an expiry date on it** (2026-12-20). §83
 seeded `payPeriodStart: '2026-12-06'` with its shifts on 12-07..12-12 and the app renders the pay
 period that **contains today**, so that fortnight was the visible paycheck from 12-06 to 12-19 and

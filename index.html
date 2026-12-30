@@ -153,7 +153,41 @@
   .hero .ex-note{font-size:12px;line-height:1.45;color:#9A9DAB;margin:-6px 0 12px}
   .hero .chips{display:flex;flex-wrap:wrap;gap:8px}
   .hero .chip{background:rgba(255,255,255,.08);color:#D9DBE4;padding:7px 12px;border-radius:var(--r-pill);font-weight:600;font-size:12.5px}
-  .hero .more{margin-top:14px;font-weight:600;font-size:12.5px;color:#8E92A0;display:inline-flex;align-items:center;gap:4px}
+  /* The two hero links are the only CONTROLS this app paints on a dark ground, and until
+     2026-12-30 they were the only text on this card that did not clear the 4.5:1 AA floor.
+     Measured at both widths before anything was written, off real screenshot pixels and not
+     relayed: `#8E92A0` on the hero's own rendered ground `rgb(34,48,31)` is **4.48:1**, 0.02
+     under the floor -- and the clip's modes came back BYTE-IDENTICAL to the declared values
+     (ink 142,146,160 over ground 34,48,31), because this card is fully opaque with no
+     `backdrop-filter` anywhere in its ancestor chain, which is the property that makes a
+     computed composite exact here and is exactly what §103 row F had to refuse on the glass
+     sheet. **The 0.02 is not the finding.** Walking every text-bearing leaf in `.hero` at both
+     widths puts the two things she can TAP at 4.48:1 against a faintest LABEL of 5.15:1, the
+     figure at 7.23:1 and the chips at 7.81:1 (alpha composited) -- so the only two controls on
+     the paycheck card were the faintest text on it, which is a hierarchy inversion rather than a
+     standards miss, and
+     §105 had just made that link the easiest thing on the card to hit. The dose is DERIVED and
+     never tuned: `#9A9DAB` is this app's ink for the primary quiet LABEL on a `--hero` ground,
+     already at five sites across its three dark cards (`.hero .lbl`, `.hero .ex-note`,
+     `.hero-stats .k`, `.takehome .k`, `.pl-money .k`), and `#8E92A0` was the only value in that
+     family on a CONTROL -- after this change it appears nowhere in the file but these comments.
+     Stated precisely, because it was checked rather than assumed: two further inks sit on dark
+     grounds, both of them SUB-lines, and `#7E8290` (`.takehome .s` and the onboarding sample's
+     own caption) measures **3.63:1** -- under AA, pre-existing, a label rather than a control, on
+     a different card, and therefore FILED in `docs/nightly/ideas.md` rather than swept into a
+     band about the hero's controls. At
+     **5.15:1** the controls clear AA and stop being quieter than the labels beside them. A
+     value that merely clears AA (`#A8ACBA`, 6.14:1) would be a seventh token and reds §106
+     row B alone. Lightening `--hero` is the other obvious repair and it is **backwards**, which
+     §106 break 5 measured rather than argued: this ink is LIGHT on a DARK ground, so raising the
+     ground's luminance makes every ratio on the card WORSE -- at `#3A4F34` the controls read
+     2.88:1 and the faintest label 3.32:1 -- and it would move the ground under all three money
+     cards and the brand colour Pat picked on 2026-10-03. Row E holds it.
+     ZERO layout cost by construction -- a colour cannot reflow a box -- so there is
+     deliberately no geometry row here (the 12-13 rule), and §105's 44px band is untouched.
+     `:hover` stays as it was: it never fires on a phone, so the resting state is the only
+     state this card has on touch. Pinned by smoke §106. */
+  .hero .more{margin-top:14px;font-weight:600;font-size:12.5px;color:#9A9DAB;display:inline-flex;align-items:center;gap:4px}
   .hero .more:hover{color:#cfd2db}
 
   .hero-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;column-gap:12px}
