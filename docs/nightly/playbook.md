@@ -124,6 +124,6 @@ the goals, the schedule, or the first five minutes. Gate-hardening, test-only an
 - Price the top idea's DOSE and RE-DRIVE its headline off the SAME instrument the fix will be judged
   by: it goes stale on a neighbour's build (§97 moved BONUS) and false on the wrong read — `22.1x24`
   was a border box over a control whose target is a `::after`, already half fixed. (2026-12-28, 12-29, 12-18)
-- Measure the FAMILY before spending the night, and its unit is the DECLARATION, not the class: the
-  orphan hex the pool named for one sentence was also a 112-instance `aria-hidden` column key, which
-  has no second channel — one value fixed both. (2026-12-30, 12-30b, 12-28b)
+- Measure the FAMILY first (unit: the DECLARATION) and grade the dose against the LOUDEST shape on
+  the surface, not the neighbour: the orphan hex was also a 112-instance `aria-hidden` key, and a
+  correct underline lost to three inert pills. (2026-12-30, 12-30b, 12-31)

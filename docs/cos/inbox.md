@@ -7,6 +7,16 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-31 · nightly · **The loudest "press me" shapes on the paycheck card are inert, and
+  tonight's blind eval is what named it.** §108 gave the card's two real controls an underline (an
+  exact 7/7), and the eval then measured the other half: `Gross`, `Taxes & deductions –$191` and
+  `Keep 78%` are filled 999px pills — this app's own button shape (`.btn-primary`, `.chip-sel`) —
+  and a real click at each centre does nothing, 0 of 3, byte-identical on `HEAD~1`. **No decision
+  needed** — it is filed in `ideas.md` at 7.5 and the loop can take it. It is logged here because
+  the cheap dose (wire `Taxes & deductions` to the breakdown it itemises) turns three `<span>`s into
+  controls on the FIRST SCREEN, which is a surface Pat has made calls about before, and the other
+  dose is a visual restyle of that screen. → outcome pending
+
 - 2026-12-30 · nightly · **A sibling band's fixture had silently stopped running 27 of its 51
   assertions, and only the FULL run could say so.** §99's day picker computed two Tue-Thu days from
   today and `break`ed at the month boundary, so on the last days of any month it resolved fewer than

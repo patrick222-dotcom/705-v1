@@ -214,8 +214,54 @@ never looks at `rule.days`, and the Breakdown's label is the hard-coded string `
 they are dead data, not because the suite is blind**, so the mutations are on the literals the
 engine really reads (all four caught) and anyone who "fixes" the 8/80 threshold in the obvious
 place changes nothing. Five deliberate breaks, measured in both directions |
-| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **2090 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
-§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93, §94, §95, §96, §97, §98, §99, §100, §101, §102, §103, §104, §105, §106 and §107 (read "2,074" until §107 MADE THE CALENDAR'S WEEKDAY KEY AND ITS ESTIMATES LINE READABLE
+| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **2106 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
+§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93, §94, §95, §96, §97, §98, §99, §100, §101, §102, §103, §104, §105, §106, §107 and §108 (read "2,090" until §108 MADE THE PAYCHECK CARD'S TWO CONTROLS LOOK LIKE CONTROLS
+2026-12-31 — §105 gave `See the full breakdown ›` and `Share ›` a 44px target and §106 gave them the card's own secondary ink,
+and §106's own fix is what removed the last difference: measured at both widths before anything was written, on a day holding
+one 12h night shift at a $62 base, both links resolved **`12.5px / 600 / rgb(154,157,171) / text-decoration none`**, which is
+byte-identical to `.hero .lbl` — the quiet label two lines up — so after two nights on these two links the only thing on the
+card saying *this is a control and that is a label* was the trailing `›`.
+**THE FAMILY WAS MEASURED BEFORE THE DOSE** (§107's own rule, applied the night after it was written): every control on the
+first screen was walked at both widths and the ones with no background and no border kept. Every other word-shaped bare text
+control in this app distinguishes itself by **HUE** — `.edit-link`/`.link` sage, `.danger-link` red, both `button.opt` indigo
+— or by an **UNDERLINE**, or by being one half of a segmented control (`Month`/`Year` in `.viewseg`, where the lit sibling is
+filled). These two are the ONLY ones whose ink is the same token as the label beside them, so unlike §107's 112-instance
+column key the family here really is one declaration — stated as the measurement it is rather than as a hope.
+**The dose is DERIVED and already in the app**: `.sheet button.opt` and `.sync-banner button.opt` both carry plain
+`text-decoration:underline`, and the boot watchdog's own *Copy error log* button is `#9A9DAB` + underline on a dark ground,
+which is byte-for-byte the combination that shipped. Plain, with no `text-underline-offset`, because that is what the two
+`.opt` rules take; neither string carries a descender today, which is a fact about the copy rather than a property relied on.
+**ZERO layout cost, measured and not claimed**: both link boxes, the row box, `.chips`' bottom, `.hero`'s height, `.whatif`'s
+top and docH (**1921** at 390, **1955** at 320) are byte-identical to the build before at both widths, and the blind eval
+re-verified that independently on its own seed. The plausible wrong implementation is **not** free — `border-bottom:1px`
+grows the border box 44 → 45px and the row 16 → 17 (break 3). Display only (Invariant 3): one CSS declaration, no expression
+moved, the extracted core **byte-identical**, and there is deliberately **no row in the wage-core-creep direction**, because
+this band changes one value and prints no string at all (§106's own ruling, applied rather than re-learned).
+**Sixteen assertions across two widths plus a stylesheet row, SIX measured breaks**, every row covered and four of them reding
+exactly one row (2 → B, 4 → C, 5 → G, 6 → the FLOOR with E). **Break 6 is the vacuity door and the whole argument for the
+FLOOR and row E**: the links drawn, underlined, labelled and **INERT** (§82 break 2's shape, one `pointer-events:none`) leaves
+A, A2, B, C and D all green, each truthfully reporting a beautifully decorated control nobody can press.
+**TWO of the rows were findings about my own assertions rather than about the app.** (a) **A2's bar was a CONSTANT**, which is
+the 12-24b rule arriving inside one of my own rows: a rule spans the CONTENT box inside a clip of the BORDER box and §105 put
+8px of horizontal padding on both links, so the painted fraction is `content / border` by construction — 144.3/160.3 = **0.900**
+for the breakdown link and **41.52/57.52 = 0.722** for `Share ›` — and a single 0.80 bar therefore passed the long control and
+**failed the short one on a correct build, at both widths**. Each element is measured against its own expected fraction now,
+which is strictly stronger than a threshold. (b) **A2 cannot tell a text decoration from a hairline**: break 3 paints a 1px
+`border-bottom` across the whole 44px band and A2 stays **green**, because a border inks its row at 1.0 and clears any bar
+derived from a content box — so A names the mechanism, A2 that a rule is painted, and D that it cost no box, and none of the
+three is redundant. A2's label clause also bites at **390 only** (`.hero .lbl` fills its box there and 131 of 236px at 320), so
+row C is what holds that property at both widths; both comments are corrected in the file rather than papered over.
+**The blind eval scored it 7 against a predicted 7 — an exact prediction — and it confirmed the painted half off a pixel diff
+against `HEAD~1` at both widths**: a **1.0px** rule in two runs of exactly the two TEXT widths (144.3 and 41.7, not the
+160.3/57.52 padded bands), at 5.15:1, with the entire diff being those three device rows and nothing else; both controls still
+open what they name (4/4) and §105's band reads 9/9. **Its finding overturns the bet's first clause at the level of the CARD
+rather than of its text, and it is PRE-EXISTING**: among the card's eleven text leaves the two underlined ones are the two
+tappable ones with no false positives, but the card also carries three filled 999px pills — `Gross`, `Taxes & deductions`,
+`Keep 78%`, `background rgba(255,255,255,.08)` — which in this app's own visual language **are** buttons (`.btn-primary`, the
+shift-type `.chip-sel` row), and a real click at each centre does **nothing**, 0 of 3, byte-identical on `HEAD~1`. So the
+loudest *press me* shapes on this card are inert and they outrank a 1px underline. Filed in `docs/nightly/ideas.md` at 7.5
+with the eval's own cheaper dose — tap `Taxes & deductions –$191` → the breakdown that itemises it — rather than patched at
+the end of a run; read "2,074" until §107 MADE THE CALENDAR'S WEEKDAY KEY AND ITS ESTIMATES LINE READABLE
 2026-12-30b — §106 closed a **0.02** miss on the hero's two controls, and its own blind eval named what that night had
 not even looked at: `.disclaimer` at **2.47:1**, *"the worst real sentence in the app"*, in no pool item at all. So this run
 did the thing the rule it wrote that night says to do and **measured the FAMILY before spending the night** — every
@@ -3324,8 +3370,8 @@ measured breaks, and case 30 runs the regex it replaced and requires it to come 
 "simplify this back to a grep" fails there rather than silently dropping eight event names),
 `node tests/core.test.mjs` (207, the extracted core, no browser — 24 of those are a mutation
 band that re-runs the suite against a one-line break of the core and requires it to be caught, so
-since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 2090,
-iPhone 13 — §58 is its own roll-call: 106 declared sections, and a section that never ran or
+since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 2106,
+iPhone 13 — §58 is its own roll-call: 107 declared sections, and a section that never ran or
 asserted nothing fails the suite; since 2026-12-01 it also holds the **condition guard**, so an
 assertion whose condition is not a boolean — above all an un-awaited Promise, which is truthy and
 therefore permanently green — is recorded as a FAILURE rather than a pass). `tests/equality.mjs` is the wage-core check against
