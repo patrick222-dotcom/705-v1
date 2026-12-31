@@ -10,31 +10,23 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Open
 
-- [ ] **On the paycheck card a control and a label are typographically identical** —
-  veteran-charge-val · §106 gave `See the full breakdown ›` and `Share ›` the card's own secondary
-  ink, which closed the AA gap and left them **the same 12.5px, the same weight 600 and now the
-  same colour as `Projected take-home`** — so after two nights of work on these two links the only
-  thing on the card that says "this is a control and that is a label" is the `›` · V3/C5/E1 = 15 ·
-  added 2026-12-30 (measured by §106 and stated in its own comment rather than left for the eval).
-  **Read the body before taking this on the score, exactly as its predecessor asked**: E=1 is doing
-  most of the work again, and the honest V is that this is the *visible* half of the pairing §105
-  and §106 each fixed one side of (the target, then the ink) — a nurse perceives an affordance
-  where she does not perceive 0.67 of a contrast ratio. The dose is DERIVED and already in the app:
-  `text-decoration:underline` is this app's own pattern for a quiet text control — `.sheet
-  button.opt` and `.sync-banner button.opt` both carry it, and the boot watchdog's *Copy error log*
-  button is **`#9A9DAB` + underline on a dark ground**, which is byte-for-byte the combination this
-  **BET (2026-12-31, §108):** *"I can tell at a glance which line on that card I can tap — the
-  breakdown link reads as a link now, not as another label."* Ask: `none` (`val-check-glance` is
-  about the figure; this is about the two controls beside it). Predicted eval: **7** — the last two
-  nights on this card were colour work and scored 6 each, and this one is the first dose a sighted
-  nurse can actually perceive at rest, which is the whole argument for it; the deduction is that it
-  changes nothing she could not already do.
-  Three notes before building: an underline costs **zero layout** (it paints inside the
-  box, so §105's 44px band and the hero's height are untouched — verify, do not assume); there is a
-  council row asserting these are *"inline links, not cards"*, and an underline is MORE inline-link,
-  so check that row rather than trusting this sentence; and `.hero .more:hover{color:#cfd2db}` is
-  the only other affordance these links have and it never fires on a phone, so the resting state is
-  the only state touch has.
+- [ ] **The three pills on the paycheck card are the loudest "press me" shapes on it and all three
+  are inert** — veteran-charge-val · §108's blind eval, having confirmed the two underlined controls
+  are the two tappable text lines with no false positives, then named what stops that being true of
+  the CARD: `Gross $864`, `Taxes & deductions –$191` and `Keep 78%` are `background
+  rgba(255,255,255,.08)` + `border-radius:999px`, which in this app's own visual language IS a
+  button (`.btn-primary`, the shift-type `.chip-sel` row), and a real `page.mouse.click` at each
+  centre does **nothing** — 0 of 3, no dialog, no toast · V3/C5/E2 = 7.5 · added 2026-12-31
+  (measured by the eval and verified byte-identical on `HEAD~1`, so PRE-EXISTING and filed rather
+  than fixed at the end of a run). **The eval's own wish names the cheaper of the two doses**: tap
+  `Taxes & deductions –$191` → the breakdown, which is literally the card that itemises that figure,
+  so the chip would do the thing it is already about. Read before taking this on the score: the
+  chips are `<span>`, so this is markup and not a declaration — a `<button>` with an accessible name,
+  and the §105/§106/§108 pairing re-asked (a 30px pill already clears the 44px floor on neither
+  axis — measured `78.9x30`), which is why E=2 and not 1. The OTHER dose is to stop them wearing
+  button shapes, and that is a visual design change to the first screen rather than a nightly's
+  declaration. Either way the trade is stated up front: three inert pills outranking a 1px underline
+  is the one thing on this card that still lies about what she can tap.
 
 - [ ] **The calendar's two NON-TEXT families are fainter still, and both were deliberately left** —
   veteran-charge-val · measured by §107's own family sweep (every text-bearing leaf on the first
@@ -362,22 +354,17 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   a control in the toast: `.toast` is `pointer-events:none` and §89 rows Q and R are what hold that.
 
 ## Shipped / dropped (newest first, max 30 lines)
-- [x] _(2026-12-30b SHIPPED as §107: **the calendar's weekday key and its estimates line are
-  readable** — ask `none`, veteran-charge-val, predicted **6**, scored **6** — an exact prediction; clause 1 PASS at both widths, clause 2 FAIL.
-  **bet**: "I can actually read the S M T W T F S across the top of the calendar now, instead of
-  counting columns to work out which one is Saturday." Predicted eval **6**, and the reason for a 6
-  rather than an 8 is stated up front: the change is genuinely PERCEPTIBLE, unlike §105's and
-  §106's (2.49 → 5.71:1 is a 2.3x jump on 112 boxes, where §106's was 0.02 of a ratio on two), but
-  nothing new becomes POSSIBLE — she could already count columns — so it cannot honestly reach the
-  "did it cleanly" band on a task basis. 7 is the realistic upside if the eval weighs the
-  `aria-hidden` argument (this key has no second channel, so for a sighted nurse legibility is the
-  only one it has).
-  **The item this closes named the sentence; the family sweep it demanded found the real
-  headline.** `#A8A498` was an orphan hex at exactly two declaration sites and the OTHER one was
-  `.dow div` — the weekday key, 112 instances at 2.49:1, aria-hidden, on the surface she taps to
-  log a shift — which no pool item had ever mentioned. One value change closed both, removed the
-  one-off (the hex is now nowhere in `index.html` but its two comments) and cost **zero layout**,
-  byte-identical at both widths. Filed rather than swept in: the two non-text families above.)_
+- [x] _(2026-12-31 SHIPPED as §108: **the paycheck card's two controls look like controls** — ask
+  `none`, veteran-charge-val, predicted **7**, scored **7** — an exact prediction. **bet**: "I can
+  tell at a glance which line on that card I can tap — the breakdown link reads as a link now, not
+  as another label." Clause 2 PASS, measured off a pixel diff against `HEAD~1` at both widths: a
+  **1.0px** rule in two runs of exactly the two TEXT widths (144.3 and 41.7, not the 160.3/57.52
+  padded bands), so it sits under the words and not across the tap band, at 5.15:1, with the whole
+  diff being those three device rows. Clause 1 PASS among the card's eleven text leaves — the two
+  underlined ones are the two tappable ones, no false positives — and FAIL of the card, which is the
+  finding now at the head of this pool. Zero layout cost confirmed independently on the eval's own
+  seed (docH 1921/1955 byte-identical), the 44px band 9/9, both controls open what they name 4/4.)_
+- [x] _(2026-12-30b SHIPPED as §107: the calendar's weekday key and its estimates line are readable — scored 6 vs 6, an exact prediction; clause 1 PASS at both widths, clause 2 FAIL. The item named the sentence and the family sweep it demanded found the headline: `#A8A498` was an orphan hex at two declaration sites and the other was `.dow div`, 112 aria-hidden instances at 2.49:1. Full record in CLAUDE.md §107.)_
 - [x] _(2026-12-30 DROPPED, weakest in a full pool: **the footer is 39% of a 320 screen** (3.3) — six doses priced and closed with figures (12-22b, 12-26b, 12-27b), §97 served its actual victim, and what is left is a sheet restructure on a trigger measured down to "320 + a weekend day + 3+ shifts on one day". A dedicated session by the 12-14 rule; dropped from the pool, not from the problem.)_
 - [x] _(2026-12-30 SHIPPED as §106: the paycheck card's two controls are readable — scored 6 vs 5. Full record in CLAUDE.md §106.)_
 - [x] _(2026-12-29b SHIPPED as §105: the two hero links take the tap her thumb lands on — scored 7 vs 7. Full record in CLAUDE.md §105.)_
