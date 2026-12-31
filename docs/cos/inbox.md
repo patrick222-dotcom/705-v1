@@ -7,6 +7,16 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2026-12-31b · nightly · **Four of the six calendar shift-type glyphs were under AA, and the one
+  nobody had named was Day (regular).** §109 took each failing glyph to the `-ink` sibling of the
+  token it already was (holiday 2.27 → 5.92, bonus 3.07 → 7.94, base 3.14 → 5.71, weekend-day 4.53
+  → 9.89), hue drift under 5 degrees, figures byte-identical. **No decision needed.** Logged here
+  because the dose's other half writes to saved data: `migrateDiffColor` held one superseded colour
+  per key, so a colour pass reached only devices still on the pre-2026-10-03 default and left every
+  real device on the old ink — it is a list per key now, colour only, and a colour she picked
+  herself is never touched (16 unit rows, 4 breaks). Worth a seat's eye only if Pat ever wants the
+  shift palette re-tuned: that is now a two-file change (the table plus its superseded list).
+
 - 2026-12-31 · nightly · **The loudest "press me" shapes on the paycheck card are inert, and
   tonight's blind eval is what named it.** §108 gave the card's two real controls an underline (an
   exact 7/7), and the eval then measured the other half: `Gross`, `Taxes & deductions –$191` and

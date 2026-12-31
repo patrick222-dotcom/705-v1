@@ -61,6 +61,31 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   E1. Re-scored **V3/C5/E2 = 7.5** on that reading. The `+` half of this item keeps its original
   reasoning and its 1.50:1.
 
+  **2026-12-31b: the GLYPH half SHIPPED as §109, and the family was bigger than either read of it.**
+  Re-measured before anything was written, keyed on each cell's own DATE rather than on the glyph
+  character — which is what both earlier reads got wrong, because ☀ serves base AND weekend-day and
+  ☾ serves night AND weekend-eve, so a read keyed on the character reports four types as two. A
+  glyph is drawn for **six** shift types and **four** were under AA: holiday 2.27, bonus-incentive
+  3.07, **base 3.14 — Day (regular), named by nobody and the commonest mark on the grid** — and
+  weekend-day 4.53 in the cell but **4.48 in the legend**, whose card is a hair off-white. The dose
+  removes a MISUSE rather than adding a token: `--clay`, `--wheat` and `--money` are FILL tokens and
+  each already has an `-ink` sibling declared beside it for text on cream (`.cell .amt` has read
+  `--money-ink` all along, two nodes from the glyph), so each failing glyph takes its token's ink and
+  `base`'s orphan hex takes `--muted` (§107's own dose). Hue drift 5.0 / 0.0 / 1.1 / 0.1 degrees,
+  which is what "hue carries the type, luminance carries the legibility" means as a measurement.
+  **One row failed a correct build and took a decision with it**: `weekend-day` first took
+  `--clay-press` because "inside each shared-glyph pair the day type stays lighter than the night
+  type", and that names the DAY/NIGHT pairs, which do not share a character at all — luminance
+  separates nothing inside the real pairs (base vs weekend-day measure 1.07 against each other at
+  `--clay-press` and 1.73 at `--clay-ink`), so all four are uniformly the `-ink` sibling now.
+  **bet**: "I can see at a glance which days are which kind of shift now — the holiday star and the
+  plain-day sun used to be ghosts on that grid." Ask `none`. Predicted eval **6**.
+  **The `+` half of this item is NOT closed and keeps its reasoning**, re-measured on its own real
+  ground at **1.54:1 across 481 instances**: it is a different declaration with a different argument
+  (it says *nothing here*, where a glyph says *what*), its cell already carries a 16.98:1 day number
+  and an aria-label reading ", no shifts", and darkening 481 marks changes the grid's whole texture,
+  which is a design change and not a legibility one.
+
 - [ ] **§97's reorder moved the `Charge` chip off the opening screen, at BOTH widths** —
   veteran-charge-val · measured by the 2026-12-26 canary run, incidentally and not by any canary's
   own assertion: on the Add-a-shift sheet the `Charge` chip sits at **y517-561 against a scrollport

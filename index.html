@@ -1378,27 +1378,77 @@ const animateScrollTop = (el, target, duration=380) => {
 };
 
 /* @core:begin differentials */
+/* A differential's `color` is PRESENTATION ONLY -- nothing in the wage math reads it (Invariant 3)
+   -- and it is used two different ways: as a solid dot's FILL (Settings, the day sheet, the
+   pattern lab, the import stepper, the chips) and as the INK of the 9.5px shift-type GLYPH on a
+   calendar cell plus its 10.5px copy in the legend. A dot is a non-text graphic at WCAG 1.4.11's
+   3:1; a glyph is TEXT at 4.5:1, and the glyph is the ONLY sighted channel that says what kind of
+   shift a day holds (the cell otherwise shows a date and a dollar figure).
+   Measured 2026-12-31 on each site's own rendered ground, both widths: FOUR of the six
+   glyph-bearing types were under AA -- holiday 2.27:1, base 3.14:1, bonus-incentive 3.07:1,
+   weekend-day 4.53:1 in the cell but 4.48:1 in the legend, whose card is a hair off-white.
+   The dose is DERIVED, never tuned: `--clay`, `--wheat` and `--money` are FILL tokens, and each
+   already has an `-ink` sibling declared beside it for exactly this -- `.cell .amt` has used
+   `--money-ink` all along -- so each failing glyph takes the ink of the token it already was, and
+   `base`'s orphan hex takes `--muted`, this app's body ink (sections 107's dose). Hue is therefore
+   preserved: hue drift from the value each replaces is 5.0 / 0.0 / 1.1 / 0.1 degrees, which is what
+   "hue carries the type, luminance carries the legibility" means as a MEASUREMENT rather than as a
+   sentence -- and it is what refuses the obvious wrong dose, a dark neutral on all six, which
+   clears AA and deletes the coding. The two pairs that share a character (base/weekend-day both ☀,
+   night/weekend-eve both ☾) are separated by hue and never by luminance: base vs weekend-day
+   measure 1.07 against each other before and 1.73 after, so hue is not decoration here, it is the
+   whole channel.
+   `weekend-day` first took `--clay-press` (#9C4A34) on a reason that MEASUREMENT then refuted, and
+   the refutation is recorded here rather than quietly dropped. That reason was "inside both glyph
+   pairs the day type is lighter than the night type, and `--clay-ink` inverts it" -- and it names
+   the wrong pairs: base/night and weekend-day/weekend-eve are the DAY/NIGHT pairs and they do NOT
+   share a character (one sun, one moon), so the glyph already separates them and their relative
+   luminance carries nothing. The pairs that DO share a character are base/weekend-day (both ☀) and
+   night/weekend-eve (both ☾), and there `--clay-ink` is the BETTER of the two: base vs weekend-day
+   measure 1.07 against each other at `--clay-press` and 1.73 at `--clay-ink`. Hue drift from the
+   value replaced is 0.0 degrees either way, so nothing about the coding preferred press.
+   So all four take their token's `-ink` sibling, which is also the one `.whatif .t`/`.whatif .s`
+   already use as clay TEXT on cream, where `--clay-press` is a pressed-button FILL.
+   `night` (10.34), `weekend-eve` (6.66) and `weekday-eve` already clear AA and are untouched.
+   `overtime` keeps `#11A86B`: `active` excludes it from the shift-type chips (`k!=='overtime'`),
+   so no shift can carry it and it never renders as text -- only as a Settings swatch, where 3:1
+   is the floor and it passes. */
 const DIFF_DEFAULTS = {
-  'base':         { name:'Day (regular)',   amount:0,    type:'dollar',     active:true,  color:'#9A9082' },
+  'base':         { name:'Day (regular)',   amount:0,    type:'dollar',     active:true,  color:'#6B665C' },
   'night':        { name:'Night',           amount:10,   type:'dollar',     active:true,  color:'#34452A' },
   'weekday-eve':  { name:'Weekday evening',  amount:3,    type:'dollar',     active:false, color:'#6E665A' },
-  'weekend-day':  { name:'Weekend day',      amount:11.5, type:'dollar',     active:true,  color:'#B65D45' },
+  'weekend-day':  { name:'Weekend day',      amount:11.5, type:'dollar',     active:true,  color:'#6B3324' },
   'weekend-eve':  { name:'Weekend night',    amount:16.5, type:'dollar',     active:true,  color:'#8C4A38' },
-  'holiday':      { name:'Holiday',          amount:1.5,  type:'multiplier', active:true,  color:'#D9A33C' },
+  'holiday':      { name:'Holiday',          amount:1.5,  type:'multiplier', active:true,  color:'#8A5A05' },
   'overtime':     { name:'Overtime (1.5×)',  amount:1.5,  type:'multiplier', active:true,  color:'#11A86B' },
-  'bonus-incentive':{ name:'Bonus incentive',amount:15,   type:'dollar',     active:true,  color:'#11A86B' },
+  'bonus-incentive':{ name:'Bonus incentive',amount:15,   type:'dollar',     active:true,  color:'#0B5D3C' },
 };
 const CUSTOM_DIFF_COLOR = '#5F6C45';
 /* Shift colors are user-editable and persisted, so changing DIFF_DEFAULTS alone only reaches new
-   users. A saved color moves to the new default ONLY while it still equals the pre-2026-10-03
-   default for that key — anything she picked herself is left alone. Color only: never touches
-   amount/type/active, so no dollar figure can move. */
-const PREV_DIFF_COLORS = { 'base':'#8A93A6', 'night':'#5B4FE9', 'weekday-eve':'#8A93A6',
-  'weekend-day':'#FF6B5C', 'weekend-eve':'#9B5BE9', 'holiday':'#F5A524' };
+   users. A saved color moves to the new default ONLY while it still equals a SUPERSEDED default
+   for that key — anything she picked herself is left alone. Color only: never touches
+   amount/type/active, so no dollar figure can move.
+   A LIST per key since 2026-12-31, and that is the whole of the change: it held one hex, so the
+   2026-12-31 legibility pass would have reached only a device still on the PRE-2026-10-03 color
+   and left every device carrying the 10-03 default — which is every real one — on the old ink
+   forever. Each pass APPENDS the default it supersedes rather than replacing it, so a device that
+   skipped a pass still lands on today's value. The current default is deliberately NOT in its own
+   list: migrating a value to itself is a no-op, and a list that contains the live default stops
+   being a record of what was replaced. */
+const PREV_DIFF_COLORS = {
+  'base':           ['#8A93A6','#9A9082'],
+  'night':          ['#5B4FE9'],
+  'weekday-eve':    ['#8A93A6'],
+  'weekend-day':    ['#FF6B5C','#B65D45'],
+  'weekend-eve':    ['#9B5BE9'],
+  'holiday':        ['#F5A524','#D9A33C'],
+  'bonus-incentive':['#11A86B'],
+};
 function migrateDiffColor(k, v){
   if(!v || typeof v.color!=='string') return v;
   const c = v.color.toUpperCase();
-  const next = PREV_DIFF_COLORS[k] ? (c===PREV_DIFF_COLORS[k] ? DIFF_DEFAULTS[k].color : null)
+  const prev = PREV_DIFF_COLORS[k];
+  const next = prev ? (prev.indexOf(c)>=0 && DIFF_DEFAULTS[k] ? DIFF_DEFAULTS[k].color : null)
              : (k.indexOf('custom-')===0 && c==='#5B4FE9' ? CUSTOM_DIFF_COLOR : null);
   return next ? {...v, color:next} : v;
 }

@@ -120,6 +120,68 @@ ok('keep: never negative', C.keepRatioOf({ ...taxes, federalTaxRate: 120 }) === 
   ok('sanitize: drops a non-date shift key', !(d.shifts && 'bad' in d.shifts));
 }
 
+/* ---- migrateDiffColor: a shift color she never picked follows the default ----------------
+   2026-12-31. The glyph legibility pass moved four of DIFF_DEFAULTS' colors, and `color` is
+   PERSISTED and user-editable, so the table alone reaches new users only -- every existing device
+   keeps the hex in its own blob. This is the mechanism that carries them, and it is the one thing
+   in that pass that WRITES to her data, so it is unit-tested here rather than left to the DOM.
+   Two properties and they pull against each other: a value she never chose has to move, and a
+   value she DID choose must never be touched. The list-per-key is what makes the first true for
+   a device that skipped a pass; `indexOf` over that list is what keeps the second. */
+{
+  const mig = (k, color) => C.migrateDiffColor(k, { name: 'x', amount: 7, type: 'dollar', active: true, color });
+  /* The four this pass moved: the 2026-10-03 default is superseded, so it follows. */
+  for (const [k, was] of [['base', '#9A9082'], ['weekend-day', '#B65D45'],
+                          ['holiday', '#D9A33C'], ['bonus-incentive', '#11A86B']]) {
+    ok(`diff-color: a saved ${k} still on its superseded default follows to ${C.DIFF_DEFAULTS[k].color}`,
+      mig(k, was).color === C.DIFF_DEFAULTS[k].color, `${was} -> ${mig(k, was).color}`);
+  }
+  /* The PRE-2026-10-03 hex is still in each list, so a device that skipped that pass lands on
+     today's value in one step rather than on the 10-03 one. This is the clause a list buys and a
+     single hex cannot: replace the list with only the newest entry and these four go red. */
+  for (const [k, ancient] of [['base', '#8A93A6'], ['weekend-day', '#FF6B5C'],
+                              ['holiday', '#F5A524'], ['night', '#5B4FE9']]) {
+    ok(`diff-color: a device that skipped 2026-10-03 lands on today's ${k}, not on the 10-03 one`,
+      mig(k, ancient).color === C.DIFF_DEFAULTS[k].color, `${ancient} -> ${mig(k, ancient).color}`);
+  }
+  /* CONTROL, and the reason the list may not hold the live default: a color she PICKED is hers. */
+  ok('diff-color: CONTROL — a color she picked herself is left exactly as she set it',
+    mig('holiday', '#123456').color === '#123456' && mig('base', '#FF00FF').color === '#FF00FF');
+  /* CONTROL: the types that already cleared AA were not moved, so their saved value is a no-op. */
+  ok('diff-color: CONTROL — night and weekend-eve kept their ink, so a saved copy is untouched',
+    mig('night', '#34452A').color === '#34452A' && mig('weekend-eve', '#8C4A38').color === '#8C4A38');
+  /* CONTROL, and this is hard line 4: nothing but `color` may move. */
+  {
+    const before = { name: 'Holiday', amount: 1.5, type: 'multiplier', active: false, color: '#D9A33C', odd: 9 };
+    const after = C.migrateDiffColor('holiday', before);
+    ok('diff-color: CONTROL — amount, type, active and any unknown field survive the migration',
+      after.amount === 1.5 && after.type === 'multiplier' && after.active === false && after.odd === 9
+      && before.color === '#D9A33C',
+      JSON.stringify(after));
+  }
+  /* Case-insensitive, because Settings writes `<input type=color>`'s lowercase value back. */
+  ok('diff-color: a lowercase saved hex still matches its superseded default',
+    mig('holiday', '#d9a33c').color === C.DIFF_DEFAULTS.holiday.color);
+  /* A key with no list and no `custom-` prefix is left alone, and `overtime` is deliberately one
+     of them: it is excluded from the shift-type chips, so it never renders as text. */
+  ok('diff-color: CONTROL — overtime has no superseded list, so its saved color is untouched',
+    mig('overtime', '#11A86B').color === '#11A86B' && C.DIFF_DEFAULTS.overtime.color === '#11A86B');
+  /* The custom-* branch is unchanged by the list rewrite; it keyed on one hex and still does. */
+  ok('diff-color: a custom differential still on the old indigo follows to CUSTOM_DIFF_COLOR',
+    C.migrateDiffColor('custom-1', { color: '#5B4FE9' }).color === C.CUSTOM_DIFF_COLOR);
+  ok('diff-color: a row with no color string is returned unchanged',
+    C.migrateDiffColor('holiday', { amount: 1 }).color === undefined
+    && C.migrateDiffColor('holiday', null) === null);
+  /* THE INVARIANT THE LISTS MUST KEEP: no key may list its own live default. A list that grows to
+     contain it stops being a record of what was replaced, and the control above (a hand-picked
+     color is hers) silently weakens for any nurse who picked today's value on purpose. */
+  ok('diff-color: no key lists its own live default as superseded',
+    Object.entries(C.PREV_DIFF_COLORS).every(([k, list]) => Array.isArray(list)
+      && list.length > 0
+      && !(C.DIFF_DEFAULTS[k] && list.map((x) => x.toUpperCase()).includes(C.DIFF_DEFAULTS[k].color.toUpperCase()))),
+    JSON.stringify(C.PREV_DIFF_COLORS));
+}
+
 /* ---- onboarding v2: personas are starting values, and Healthcare IS today's defaults ------
    The literals below are the app's defaults as of 2026-10-10 (App's useState initializers and
    resetToDefaults, before they were pointed at the preset). Written out by hand on purpose: a
@@ -129,14 +191,14 @@ const TODAY_DEFAULTS = {
   ficaType: 'standard', ficaPct: 7.65, workPeriod: '40', otMethod: 'regular-rate',
   mealBreakMins: 30, mealBreakMode: 'included',
   differentials: {
-    'base':           { name: 'Day (regular)',   amount: 0,    type: 'dollar',     active: true,  color: '#9A9082' },
+    'base':           { name: 'Day (regular)',   amount: 0,    type: 'dollar',     active: true,  color: '#6B665C' },
     'night':          { name: 'Night',           amount: 10,   type: 'dollar',     active: true,  color: '#34452A' },
     'weekday-eve':    { name: 'Weekday evening', amount: 3,    type: 'dollar',     active: false, color: '#6E665A' },
-    'weekend-day':    { name: 'Weekend day',     amount: 11.5, type: 'dollar',     active: true,  color: '#B65D45' },
+    'weekend-day':    { name: 'Weekend day',     amount: 11.5, type: 'dollar',     active: true,  color: '#6B3324' },
     'weekend-eve':    { name: 'Weekend night',   amount: 16.5, type: 'dollar',     active: true,  color: '#8C4A38' },
-    'holiday':        { name: 'Holiday',         amount: 1.5,  type: 'multiplier', active: true,  color: '#D9A33C' },
+    'holiday':        { name: 'Holiday',         amount: 1.5,  type: 'multiplier', active: true,  color: '#8A5A05' },
     'overtime':       { name: 'Overtime (1.5×)', amount: 1.5,  type: 'multiplier', active: true,  color: '#11A86B' },
-    'bonus-incentive':{ name: 'Bonus incentive', amount: 15,   type: 'dollar',     active: true,  color: '#11A86B' },
+    'bonus-incentive':{ name: 'Bonus incentive', amount: 15,   type: 'dollar',     active: true,  color: '#0B5D3C' },
   },
 };
 {
