@@ -166,6 +166,7 @@ const SECTIONS = [
   [105, 'the two hero links take the tap her thumb lands on'],
   [106, 'the paycheck card’s two controls are readable'],
   [107, "the calendar's weekday key and its estimates line are readable"],
+  [108, "the paycheck card's two controls look like controls"],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -22513,6 +22514,281 @@ const run = async () => {
     ok('107 cal-ink: no page errors across section 107', real107.length === 0, real107[0] || '');
   }
 
+  if (want(108)) {
+    /* ===== 108. The paycheck card's two controls LOOK like controls ==========================
+     *
+     * §105 gave `See the full breakdown ›` and `Share ›` a 44px tap target and §106 gave them the
+     * card's own secondary ink, and between them they left this: measured at both widths before
+     * anything was written, on a day holding one 12h night shift at a $62 base, both links resolved
+     * `12.5px / 600 / rgb(154,157,171) / text-decoration none` — BYTE-IDENTICAL to `.hero .lbl`,
+     * the card's own quiet label two lines up. So after two nights of work on these two links the
+     * only thing on the card saying "this is a control and that is a label" was the trailing `›`,
+     * and §106's own fix is what removed the last difference by giving the controls the label's ink.
+     *
+     * THE FAMILY WAS MEASURED BEFORE THE DOSE (the 12-30b rule, applied the night after it was
+     * written), by walking every control on the first screen at both widths and keeping the ones
+     * with no background and no border: every other word-shaped bare text control in this app
+     * distinguishes itself by HUE — `.edit-link`/`.link` sage, `.danger-link` red, both
+     * `button.opt` rules indigo — or by an UNDERLINE, or by being one half of a segmented control
+     * (`Month`/`Year` in `.viewseg`, where the lit sibling is filled). These two are the ONLY ones
+     * whose ink is the same token as the label beside them, so unlike §107's 112-instance column
+     * key the family here really is one declaration — which is stated as the measurement it is,
+     * not as a hope.
+     *
+     * The dose is DERIVED and already in the app: `.sheet button.opt` and `.sync-banner button.opt`
+     * both carry plain `text-decoration:underline`, and the boot watchdog's "Copy error log" button
+     * is `#9A9DAB` + underline on a dark ground, byte-for-byte what ships here. Row G holds that
+     * derivation as a claim rather than a comment.
+     *
+     * ZERO layout cost, measured and not claimed: both link boxes, the row box, `.chips`' bottom,
+     * `.hero`'s height, `.whatif`'s top and docH (1921 at 390, 1955 at 320) are byte-identical to
+     * the build before at both widths. Row D states that as RELATIONSHIPS rather than as pinned
+     * pixels, because where a line breaks is a coin flip on font metrics (the 12-14b rule) — and
+     * the plausible wrong implementation is not free: `border-bottom:1px` grows the border box
+     * 44 → 45px and paints a rule across the whole 44px band rather than under the words (break 3).
+     *
+     * Display only (Invariant 3): one CSS declaration, no expression moved, the extracted core
+     * byte-identical, and there is deliberately **no row in the wage-core-creep direction** —
+     * this band changes one declaration value and prints no string at all, so nothing here could
+     * grow a `$` (§106's own ruling, applied rather than re-learned). For the same reason there is
+     * no geometry row of the kind §105 holds: a text decoration cannot reflow a box, so such a row
+     * would be forced by construction (the 12-13 rule) — row D asserts the 44px band survives,
+     * which is a different and falsifiable claim.
+     *
+     * Thirteen assertions across two widths plus one stylesheet row, SIX measured breaks, every
+     * row covered and four of them reding exactly one row (2 → B, 4 → C, 5 → G, and 6 → the
+     * FLOOR with E). Three are CONTROLS (B, C, E) and one is a FLOOR (F). **Break 6 is the vacuity
+     * door and the whole argument for F and E**: the links drawn, underlined, labelled and INERT
+     * (§82 break 2's shape, one `pointer-events:none`) leaves A, A2, B, C and D all green, each
+     * truthfully reporting a beautifully decorated control nobody can press. */
+    const err108 = [];
+
+    /* The painted read. A text decoration is the ONE thing that inks a text row across essentially
+       the whole width of the glyph run, so the property is geometric rather than a colour verdict —
+       which is why this is asserted where §103 row F had to refuse a screenshot ratio (§92: 72%
+       locally, 35% on CI). Measured on the build this replaces: the link's glyph rows top out at
+       0.547 of the clip's width and the label's at 0.656, while the underline is a 3-row run at
+       **0.896**, identical at both widths.
+       THE BAR IS DERIVED FROM EACH BOX AND WAS A CONSTANT FIRST, which is a finding about this row
+       rather than about the app: a rule spans the CONTENT box inside a clip of the BORDER box, and
+       §105 put 8px of horizontal padding on both links, so the fraction is `content / border` by
+       construction — 144.3/160.3 = 0.900 for `See the full breakdown ›` and **41.52/57.52 = 0.722**
+       for `Share ›`. A single 0.80 bar therefore passed the long control and failed the short one on
+       a correct build, at both widths, which is the 12-24b rule (derive the dose, never tune it)
+       arriving inside one of my own assertions. Each element is now measured against its own
+       expected fraction, which is strictly STRONGER than a threshold: it says the rule spans the
+       whole text rather than merely most of the clip.
+       WHAT THIS ROW CANNOT SEE is stated rather than left for the eval: break 3 paints a 1px
+       `border-bottom` across the whole 44px band instead of a text decoration, and A2 stays GREEN,
+       because a border inks its row at a fraction of 1.0 and clears any bar derived from a content
+       box. So A2 asserts that a rule is PAINTED and A asserts WHICH mechanism paints it, and D
+       asserts that it cost no box — three rows for three different wrong implementations, which is
+       why none of them is dropped as redundant. */
+    const paint = async (pg, sel, nth) => {
+      const loc = pg.locator(sel).nth(nth);
+      if (await loc.count() === 0) return null;
+      const geo = await loc.evaluate((e) => { const cs = getComputedStyle(e), r = e.getBoundingClientRect();
+        const inner = r.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        return { expected: r.width > 0 ? +(inner / r.width).toFixed(3) : 0 }; });
+      const b64 = (await loc.screenshot()).toString('base64');
+      const out = await pg.evaluate(async ([d64, bar]) => {
+        const img = new Image(); img.src = 'data:image/png;base64,' + d64;
+        await img.decode();
+        const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+        const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+        const px = g.getImageData(0, 0, c.width, c.height).data;
+        const tally = new Map();
+        for (let i = 0; i < px.length; i += 4) { const k = `${px[i]},${px[i + 1]},${px[i + 2]}`; tally.set(k, (tally.get(k) || 0) + 1); }
+        const ground = [...tally.entries()].sort((a, b) => b[1] - a[1])[0][0].split(',').map(Number);
+        const frac = [];
+        for (let y = 0; y < c.height; y++) {
+          let inked = 0;
+          for (let x = 0; x < c.width; x++) {
+            const i = (y * c.width + x) * 4;
+            if (Math.abs(px[i] - ground[0]) + Math.abs(px[i + 1] - ground[1]) + Math.abs(px[i + 2] - ground[2]) > 40) inked++;
+          }
+          frac.push(inked / c.width);
+        }
+        /* The longest run of CONSECUTIVE rows at or above the bar. One glyph row can reach 0.66 on
+           a long string; three in a row at its own expected width is a rule under the words and
+           nothing else. */
+        let best = 0, cur = 0;
+        for (const f of frac) { if (f >= bar) { cur++; best = Math.max(best, cur); } else cur = 0; }
+        return { w: c.width, h: c.height, max: +Math.max(...frac).toFixed(3), run: best };
+      }, [b64, geo.expected * 0.92]);
+      return { ...out, expected: geo.expected, bar: +(geo.expected * 0.92).toFixed(3) };
+    };
+
+    const read108 = (pg) => pg.evaluate(() => {
+      const m = (e) => { if (!e) return null; const cs = getComputedStyle(e); const r = e.getBoundingClientRect();
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        const hit = (cx >= 0 && cy >= 0 && cx <= innerWidth && cy <= innerHeight) ? document.elementFromPoint(cx, cy) : null;
+        return { text: (e.innerText || '').trim(), deco: cs.textDecorationLine, decoColor: cs.textDecorationColor,
+          color: cs.color, fs: cs.fontSize, fw: cs.fontWeight,
+          box: [+r.x.toFixed(2), +r.y.toFixed(2), +r.width.toFixed(2), +r.height.toFixed(2)],
+          drawn: r.width > 0 && r.height > 0, centreOwn: !!hit && (hit === e || e.contains(hit)) }; };
+      /* The CSSOM, not a grep: what the browser actually parsed. This is how row G can hold the
+         derivation — the two `.opt` rules the dose copies — without driving two more surfaces. */
+      const decl = (needle) => {
+        for (const sheet of document.styleSheets) {
+          let rules; try { rules = sheet.cssRules; } catch (_) { continue; }
+          for (const r of rules || []) {
+            if (r.selectorText && r.selectorText.replace(/\s+/g, ' ').trim() === needle) {
+              return r.style.getPropertyValue('text-decoration-line') || r.style.getPropertyValue('text-decoration') || '';
+            }
+          }
+        }
+        return null;
+      };
+      return {
+        links: [...document.querySelectorAll('.hero-links .more')].map(m),
+        lbl: m(document.querySelector('.hero .lbl')),
+        row: m(document.querySelector('.hero-links')),
+        heroH: +document.querySelector('.hero').getBoundingClientRect().height.toFixed(2),
+        chipsBottom: +document.querySelector('.hero .chips').getBoundingClientRect().bottom.toFixed(2),
+        whatifTop: +document.querySelector('.whatif').getBoundingClientRect().top.toFixed(2),
+        docH: document.documentElement.scrollHeight,
+        optSheet: decl('.sheet button.opt'), optBanner: decl('.sync-banner button.opt'),
+      };
+    });
+
+    for (const [w, h, tag] of [[390, 844, '390'], [320, 568, '320']]) {
+      const cx108 = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York',
+        viewport: { width: w, height: h }, screen: { width: w, height: h } });
+      const pg = await cx108.newPage();
+      if (STEP_TIMEOUT) { pg.setDefaultTimeout(STEP_TIMEOUT); pg.setDefaultNavigationTimeout(30000); }
+      pg.on('pageerror', (e) => err108.push(e.message));
+      await pg.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+        [STORAGE_KEY, { setupComplete: true, baseRate: 62 }]);
+      await pg.goto(url, { waitUntil: 'domcontentloaded' });
+      const booted = await pg.waitForSelector('.hero-links .more', { timeout: 20000 }).then(() => true).catch(() => false);
+      /* #splash is `inset:0; z-index:9999` for 400ms past opacity 0 and carries its own dark
+         background, so a screenshot taken inside that window reads the splash and not the card —
+         the 12-27b lesson, which already made one FLOOR flaky. */
+      if (booted) await pg.waitForFunction(() => !document.getElementById('splash'), { timeout: 15000 }).catch(() => {});
+      if (booted) await pg.waitForTimeout(220);
+
+      const m = booted ? await read108(pg) : null;
+      const L = m ? m.links : [];
+
+      /* F — THE FLOOR, and every row below rests on it. `getComputedStyle` keeps answering for a
+         `display:none` element, so without this each row could report a beautifully underlined
+         control on a card that paints none; and `[].every()` is true, so an empty read satisfies
+         A, B and D at once. It is deliberately NOT enough on its own — the 12-28b rule, a red floor
+         protects nothing above it — so every row below requires two real links of its own. */
+      ok(`108 hero-affordance [${tag}]: F — FLOOR: both links are drawn, labelled and take their own centre`,
+        !!m && L.length === 2 && L.every((x) => x.drawn && x.centreOwn && /\w/.test(x.text))
+          && /breakdown/i.test(L[0].text) && /share/i.test(L[1].text),
+        m ? `${JSON.stringify(L.map((x) => [x.text, x.drawn, x.centreOwn]))}` : 'no read');
+
+      /* A — THE HEADLINE. Both controls carry an underline; nothing else on this card does. */
+      ok(`108 hero-affordance [${tag}]: A — both hero controls resolve text-decoration underline`,
+        L.length === 2 && L.every((x) => x.deco === 'underline'),
+        L.length ? L.map((x) => `${JSON.stringify(x.text)}=${x.deco}`).join(' ') + ' (was none/none)' : 'no read');
+
+      /* A2 — THE METHOD, asserted rather than assumed (§106 row A2's shape). A declared property is
+         not a painted one, so this reads real pixels — and the LABEL is the built-in control in the
+         same read, which is what makes it a comparison rather than a threshold picked to pass. */
+      const pBreak = booted ? await paint(pg, '.hero-links .more', 0) : null;
+      const pShare = booted ? await paint(pg, '.hero-links .more', 1) : null;
+      const pLbl = booted ? await paint(pg, '.hero .lbl', 0) : null;
+      ok(`108 hero-affordance [${tag}]: A2 — the underline is PAINTED: a multi-row rule the width of each control's own text, and none under the label`,
+        !!pBreak && !!pShare && !!pLbl
+          && pBreak.run >= 2 && pShare.run >= 2 && pLbl.run === 0,
+        `breakdown run ${pBreak && pBreak.run} rows @max ${pBreak && pBreak.max} (expected ${pBreak && pBreak.expected}, bar ${pBreak && pBreak.bar}) / share run ${pShare && pShare.run} @max ${pShare && pShare.max} (expected ${pShare && pShare.expected}, bar ${pShare && pShare.bar}) / label run ${pLbl && pLbl.run} @max ${pLbl && pLbl.max} against its own bar ${pLbl && pLbl.bar} — glyph rows topped out at 0.547 and 0.656 before`);
+
+      /* B — CONTROL, and the reason it exists is that an affordance is cheap to buy with the ink
+         §106 spent a night deriving. The controls' colour must still be byte-for-byte `.hero .lbl`'s,
+         and the underline must take that same colour rather than introducing a seventh token.
+         Break 2 is `#CFD2DB` — the `:hover` value, which reads as the obvious "make it look more
+         like a link" — and it reds B alone while A stays green. */
+      ok(`108 hero-affordance [${tag}]: B — CONTROL: §106's ink is untouched, and the rule takes it too`,
+        L.length === 2 && !!m.lbl && L.every((x) => x.color === m.lbl.color && x.decoColor === x.color)
+          && L.every((x) => x.fs === m.lbl.fs && x.fw === m.lbl.fw),
+        L.length ? `control ${L[0].color} / label ${m.lbl.color} / rule ${L[0].decoColor}` : 'no read');
+
+      /* C — CONTROL, the vacuity door: "the controls are underlined" is cheap to satisfy by
+         underlining the whole card, which would put the distinction back to nothing from the other
+         side. The label two lines up must stay bare. Break 4 underlines `.hero .lbl` too and reds C
+         at BOTH widths — and A2 at 390 ONLY, which is a finding about A2's label clause rather than
+         about the app: `.hero .lbl` is a block, its text fills its box at 390 and fills 131 of 236px
+         at 320, so the label's own painted fraction is above the bar at one width and below it at
+         the other. C is what holds this property at both widths; A2's label clause is a bonus. */
+      ok(`108 hero-affordance [${tag}]: C — CONTROL: the label beside them carries no underline, so the distinction is real`,
+        !!m.lbl && m.lbl.deco === 'none' && /take-home/i.test(m.lbl.text) && m.lbl.drawn === true,
+        m.lbl ? `${JSON.stringify(m.lbl.text)} deco=${m.lbl.deco}` : 'no label read');
+
+      /* D — ZERO COST, as RELATIONSHIPS rather than pinned pixels. §105's 44px band must survive,
+         the row must still be one 16px line, and the band must still start exactly at `.chips`'
+         bottom edge — which is what `margin-top:14px` against a 14px padding buys and what any
+         implementation that adds a box (a border, an offset that grows the line box) breaks.
+         Break 3 is `border-bottom:1px solid` — the plausible wrong implementation — and it reds D
+         at `links [45,45], row 17` together with A and G, while **A2 stays green**: measured, not
+         assumed, and it is the reason D exists at all, since the painted-rule row cannot tell a
+         decoration under the words from a hairline across the bottom of the tap band. */
+      ok(`108 hero-affordance [${tag}]: D — the 44px band, the one-line row and the flush seam all survive the decoration`,
+        L.length === 2 && L.every((x) => Math.abs(x.box[3] - 44) < 0.5)
+          && !!m.row && Math.abs(m.row.box[3] - 16) < 0.5
+          && Math.abs(L[0].box[1] - m.chipsBottom) < 0.5 && Math.abs(L[1].box[1] - m.chipsBottom) < 0.5,
+        L.length ? `links ${JSON.stringify(L.map((x) => x.box[3]))}, row ${m.row.box[3]}, band top ${L[0].box[1]} vs chips bottom ${m.chipsBottom}; hero ${m.heroH}, whatif ${m.whatifTop}, docH ${m.docH}` : 'no read');
+
+      /* E — CONTROL: both controls still DO what they say. "It has an underline" is otherwise
+         satisfied by a decorated thing that opens nothing, and this band's whole claim is that the
+         decorated thing is a control. Real `mouse.click`s at each measured centre, because a
+         selector click succeeds where a finger misses (§72b) and a decoration must not be allowed
+         to stand in for the handler. */
+      let opened = { modal: false, share: false };
+      if (L.length === 2) {
+        await pg.mouse.click(L[0].box[0] + L[0].box[2] / 2, L[0].box[1] + L[0].box[3] / 2);
+        opened.modal = await pg.waitForSelector('.modal[aria-label="Your paycheck math"]', { timeout: 6000 })
+          .then(() => true).catch(() => false);
+        if (opened.modal) {
+          await pg.keyboard.press('Escape');
+          await pg.waitForSelector('.modal[aria-label="Your paycheck math"]', { state: 'detached', timeout: 6000 }).catch(() => {});
+        }
+        const after = await read108(pg);
+        const s1 = after.links[1];
+        if (s1) {
+          await pg.mouse.click(s1.box[0] + s1.box[2] / 2, s1.box[1] + s1.box[3] / 2);
+          opened.share = await pg.waitForSelector('.sheet-h .t:text-is("Share BadgeBudget")', { timeout: 6000 })
+            .then(() => true).catch(() => false);
+        }
+      }
+      ok(`108 hero-affordance [${tag}]: E — CONTROL: a real tap at each control's own centre still opens what it names`,
+        opened.modal === true && opened.share === true, JSON.stringify(opened));
+
+      await cx108.close();
+    }
+
+    /* G — THE DERIVATION, held as a claim rather than left in a comment. The dose is this app's own
+       pattern for a quiet text control, and if that pattern silently leaves the app the dose becomes
+       an orphan one-off of exactly the kind §106 and §107 each spent a night removing. Read off the
+       CSSOM — what the browser parsed — rather than grepped, and it is named honestly: **no edit in
+       this band can red this row**, so it is an anti-drift guard on the two neighbours the dose was
+       copied from, not a claim about tonight's change (the 12-13b rule, stated instead of hidden).
+       Break 5 strips the underline from `.sheet button.opt` and reds G alone. */
+    {
+      const cxG = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York',
+        viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 } });
+      const pgG = await cxG.newPage();
+      if (STEP_TIMEOUT) { pgG.setDefaultTimeout(STEP_TIMEOUT); pgG.setDefaultNavigationTimeout(30000); }
+      pgG.on('pageerror', (e) => err108.push(e.message));
+      await pgG.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+        [STORAGE_KEY, { setupComplete: true, baseRate: 62 }]);
+      await pgG.goto(url, { waitUntil: 'domcontentloaded' });
+      const bootedG = await pgG.waitForSelector('.hero-links .more', { timeout: 20000 }).then(() => true).catch(() => false);
+      const g = bootedG ? await read108(pgG) : null;
+      ok('108 hero-affordance: G — the app pattern this dose copies is still in the stylesheet, both rules',
+        !!g && /underline/.test(String(g.optSheet)) && /underline/.test(String(g.optBanner))
+          && g.links.length === 2 && g.links.every((x) => x.deco === 'underline'),
+        g ? `.sheet button.opt ${JSON.stringify(g.optSheet)} / .sync-banner button.opt ${JSON.stringify(g.optBanner)} / hero ${JSON.stringify(g.links.map((x) => x.deco))}` : 'no read');
+      await cxG.close();
+    }
+
+    const real108 = err108.filter((e) => !isExpectedNetwork(e));
+    ok('108 hero-affordance: no page errors across section 108', real108.length === 0, real108[0] || '');
+  }
+
 
 
 
@@ -22640,8 +22916,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 106 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 106,
+    ok('roll-call: a full run means all 107 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 107,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58

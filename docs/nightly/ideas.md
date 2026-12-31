@@ -23,7 +23,13 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   `text-decoration:underline` is this app's own pattern for a quiet text control — `.sheet
   button.opt` and `.sync-banner button.opt` both carry it, and the boot watchdog's *Copy error log*
   button is **`#9A9DAB` + underline on a dark ground**, which is byte-for-byte the combination this
-  would ship. Three notes before building: an underline costs **zero layout** (it paints inside the
+  **BET (2026-12-31, §108):** *"I can tell at a glance which line on that card I can tap — the
+  breakdown link reads as a link now, not as another label."* Ask: `none` (`val-check-glance` is
+  about the figure; this is about the two controls beside it). Predicted eval: **7** — the last two
+  nights on this card were colour work and scored 6 each, and this one is the first dose a sighted
+  nurse can actually perceive at rest, which is the whole argument for it; the deduction is that it
+  changes nothing she could not already do.
+  Three notes before building: an underline costs **zero layout** (it paints inside the
   box, so §105's 44px band and the hero's height are untouched — verify, do not assume); there is a
   council row asserting these are *"inline links, not cards"*, and an underline is MORE inline-link,
   so check that row rather than trusting this sentence; and `.hero .more:hover{color:#cfd2db}` is

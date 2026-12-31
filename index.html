@@ -187,7 +187,34 @@
      deliberately no geometry row here (the 12-13 rule), and §105's 44px band is untouched.
      `:hover` stays as it was: it never fires on a phone, so the resting state is the only
      state this card has on touch. Pinned by smoke §106. */
-  .hero .more{margin-top:14px;font-weight:600;font-size:12.5px;color:#9A9DAB;display:inline-flex;align-items:center;gap:4px}
+  /* UNDERLINED because after sections 105 and 106 nothing else on this card said "control".
+     Measured at both widths before anything was written, on a day holding one 12h night shift at
+     a $62 base: both links resolved `12.5px / 600 / rgb(154,157,171) / text-decoration none`, which
+     is BYTE-IDENTICAL to `.hero .lbl` -- the card's own quiet label, two lines up -- so the only
+     thing distinguishing the control she taps right after reading the check from the word
+     describing the figure was the trailing `›`. Section 105 gave these two a 44px target and
+     section 106 gave them this ink; the ink is what closed the AA gap and also what removed the
+     last difference, so this is the visible half of a pairing those two each fixed one side of.
+     THE FAMILY WAS MEASURED BEFORE THE DOSE (the 12-30b rule): every word-shaped bare text control
+     in this app distinguishes itself by HUE -- `.edit-link` and `.link` are sage, `.danger-link` is
+     red, both `button.opt` rules are indigo -- or by an UNDERLINE, or by being one half of a
+     segmented control (`.viewseg`, where the sibling is filled). These two are the ONLY ones whose
+     ink is the same token as the label beside them, so the family really is this one declaration.
+     The dose is DERIVED and already in the app, never invented: `.sheet button.opt` and
+     `.sync-banner button.opt` both carry plain `text-decoration:underline`, and the boot watchdog's
+     own "Copy error log" button is `#9A9DAB` + underline on a dark ground, which is byte-for-byte
+     the combination shipping here. Plain, with no `text-underline-offset`, because that is what the
+     two `.opt` rules take and matching them is the whole derivation; neither string carries a
+     descender today ("See the full breakdown", "Share"), so nothing collides, and that is a fact
+     about today's copy rather than a property this relies on.
+     ZERO layout cost, measured and not claimed: an underline paints inside the line box, so both
+     link boxes, the row box, `.chips`' bottom, `.hero`'s height, `.whatif`'s top and docH
+     (1921 at 390, 1955 at 320) are BYTE-IDENTICAL to the build before at both widths. The plausible
+     wrong implementation is NOT free -- `border-bottom:1px` grows the border box 44 -> 45px and
+     paints a rule across the whole 44px band rather than under the words (break 3). `:hover` stays
+     as it was: it never fires on a phone, so the resting state is the only state touch has, which
+     is exactly why the resting state had to carry the affordance. Pinned by smoke §108. */
+  .hero .more{margin-top:14px;font-weight:600;font-size:12.5px;color:#9A9DAB;display:inline-flex;align-items:center;gap:4px;text-decoration:underline}
   .hero .more:hover{color:#cfd2db}
 
   .hero-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;column-gap:12px}
