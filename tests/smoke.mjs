@@ -27,6 +27,11 @@ import {
    a one-line workflow edit no agent session in this sandbox can make. `cos_check.mjs` runs
    `main()` only when it IS the entry point, so importing it is inert. */
 import { cosViolations, threadsIn, CAPS as COS_CAPS, SEATS as COS_SEATS } from '../scripts/cos_check.mjs';
+/* Section 31's fall-through row reads the differential table rather than a literal hex, so a
+   future colour pass cannot turn a WIRING claim into a stale constant (§109, 2026-12-31b). The
+   core module is generated from `index.html`'s own `@core:begin differentials` region and the
+   gate fails if the two drift, so this is the app's table and not a second copy of it. */
+import { DIFF_DEFAULTS as CORE_DIFFS } from '../supabase/functions/_shared/badgebudget-core.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SCRATCH = join(ROOT, '.harness-scratch');
@@ -167,6 +172,7 @@ const SECTIONS = [
   [106, 'the paycheck card’s two controls are readable'],
   [107, "the calendar's weekday key and its estimates line are readable"],
   [108, "the paycheck card's two controls look like controls"],
+  [109, "the calendar's shift-type glyphs are readable, and still coded by hue"],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -4569,8 +4575,11 @@ const run = async () => {
 
   /* ---- 31. the "Bucks County" palette reaches existing users without overwriting their picks ---
      Shift colors are persisted per user, so the new DIFF_DEFAULTS alone only reach new users.
-     migrateDiffColor() moves a saved color ONLY while it still equals that key's old default
-     (case-insensitive — a hand-edited blob may be lowercase), and leaves a color she chose alone.
+     migrateDiffColor() moves a saved color ONLY while it still equals one of that key's SUPERSEDED
+     defaults (a LIST per key since 2026-12-31b, so a device that skipped a pass still lands on
+     today's value; case-insensitive, because a hand-edited blob may be lowercase), and leaves a
+     color she chose alone. The rule itself is unit-tested in `tests/core.test.mjs`; this is the
+     rendered half.
      Read off the rendered legend, not the source. Also pins the one-job rule: the FAB is clay. */
   if (want(31)) {
     const { ctx, page, errors } = await newPage(browser, url, { seed: { ...SEEDED_STATE,
@@ -4591,7 +4600,18 @@ const run = async () => {
     ok('palette: a saved color still at the old Night default moves to the new one', got.g['Night'] === '#34452A', JSON.stringify(got.g));
     ok('palette: a color she picked herself is left alone', got.g['Weekend day'] === '#123456', JSON.stringify(got.g));
     ok('palette: the old default matches case-insensitively', got.g['Weekend night'] === '#8C4A38', JSON.stringify(got.g));
-    ok('palette: an unsaved key gets the new default', got.g['Holiday'] === '#D9A33C', JSON.stringify(got.g));
+    /* RE-AIMED 2026-12-31b, not re-based: this row's claim is FALL-THROUGH — a key absent from her
+       blob is rendered from the table — and it was pinning `#D9A33C` as a literal, so §109's
+       legibility pass (Holiday -> `--wheat-ink`) turned a wiring assertion into a stale constant and
+       it was the ONLY red in the full run. The value it should expect is whatever the table says, so
+       it reads the table (the 12-17b rule: re-aim a row pinning an exact STRING at its claim). */
+    ok('palette: an unsaved key falls through to whatever the differential table says',
+      got.g['Holiday'] === CORE_DIFFS.holiday.color.toUpperCase()
+        && /^#[0-9A-F]{6}$/.test(got.g['Holiday']),
+      /* The message interpolates the SAME expression the assertion compares, which break y caught:
+         pointing the comparison at another key printed "#8A5A05 vs table #8A5A05" about a row that
+         had just failed, because the message read `holiday` while the test read `night`. */
+      `${got.g['Holiday']} vs table ${CORE_DIFFS.holiday.color.toUpperCase()}`);
     ok('palette: the add-shift button is door clay', got.fab === '#B65D45', got.fab);
     ok('palette: the take-home card sits on shutter-dark green', got.hero === '#22301F', got.hero);
     const real = errors.filter((e) => !isExpectedNetwork(e));
@@ -22789,6 +22809,440 @@ const run = async () => {
     ok('108 hero-affordance: no page errors across section 108', real108.length === 0, real108[0] || '');
   }
 
+  if (want(109)) {
+    /* ===== 109. The calendar's shift-type glyphs are readable, and still coded by hue =====
+       2026-12-31b. §107's family sweep FILED the glyphs with three figures and an argument for
+       leaving them; §107's own blind eval disagreed with that argument and won, so this is the
+       pool item that eval created. The family was measured again here before anything was written,
+       and it is BIGGER than either read said: a glyph is drawn for SIX shift types, and **four of
+       the six were under the 4.5:1 AA floor** on their own rendered ground, identically at both
+       widths:
+
+         holiday         ★  #D9A33C   2.27:1
+         bonus-incentive ✦  #11A86B   3.07:1
+         base            ☀  #9A9082   3.14:1   <-- NAMED BY NOBODY, and it is Day (regular)
+         weekend-day     ☀  #B65D45   4.53:1 in the cell but **4.48:1** in the legend
+         weekend-eve     ☾  #8C4A38   6.66:1   (clears)
+         night           ☾  #34452A  10.34:1   (clears)
+
+       **The headline is what both earlier reads missed: `base` is Day (regular)**, the type every
+       plain shift carries and the one `sampleMix:'days'` seeds wholesale, and it sat at 3.14:1.
+       The eval measured ★ / ✦ / ☀weekend and called ☾night fine, which is right as far as it goes
+       and skipped the commonest mark on the grid — because the SAME character serves two types
+       (☀ is base AND weekend-day, ☾ is night AND weekend-eve), so a read keyed on the glyph
+       collapses four types into two. That is also why hue is load-bearing rather than decorative:
+       inside a pair the character is identical and the colour is the only thing telling them apart.
+       This band keys every read on the cell's own DATE, mapped to the type seeded there.
+
+       **The dose is DERIVED and removes a MISUSE rather than adding a token** (§106's and §107's
+       rule, met the same way). `--clay`, `--wheat` and `--money` are FILL tokens, and each already
+       has an `-ink` sibling declared on the line beside it for text on cream — `.cell .amt` has
+       read `var(--money-ink)` all along, two nodes from the glyph. So each failing glyph takes the
+       ink of the token it already WAS, and `base`'s orphan hex takes `var(--muted)`, which is
+       §107's own dose one surface over. Measured on each site's real ground, cell / legend:
+
+         holiday         #D9A33C -> #8A5A05  (--wheat-ink)   2.27 -> 5.92 / 5.87
+         bonus-incentive #11A86B -> #0B5D3C  (--money-ink)   3.07 -> 7.94 / 7.87
+         base            #9A9082 -> #6B665C  (--muted)       3.14 -> 5.71 / 5.65
+         weekend-day     #B65D45 -> #6B3324  (--clay-ink)    4.53 -> 9.89 / 9.80
+
+       HUE DRIFT from the value each replaces: **5.0 / 0.0 / 1.1 / 0.1 degrees**. That is what "hue
+       carries the type, luminance carries the legibility" means as a measurement rather than as a
+       sentence, and row C is what holds it.
+
+       **`weekend-day` took `--clay-press` for one measurement, and ROW C FAILED A CORRECT BUILD and
+       took the reason with it.** That reason was "inside each shared-glyph pair the day type stays
+       lighter than the night type, and `--clay-ink` inverts it", and it names the wrong pairs:
+       base/night and weekend-day/weekend-eve are the DAY/NIGHT pairs and do **not** share a
+       character (one sun, one moon), so the row compared ☀ to ☾ and went red at both widths on a
+       build that was right. The pairs that really share a character are base/weekend-day (both ☀)
+       and night/weekend-eve (both ☾) — and there luminance separates nothing either way: base vs
+       weekend-day measure **1.07** against each other at `--clay-press` and **1.73** at
+       `--clay-ink`. So the ordering was never the property, `--clay-ink` is the better of the two
+       by the only measure that applies, and all four doses are now uniformly the `-ink` sibling —
+       which is also what `.whatif .t` and `.whatif .s` already use as clay TEXT on cream, where
+       `--clay-press` is a pressed-button FILL. Row C is re-aimed at hue, which IS real.
+
+       **ZERO cost, measured against the build before rather than claimed**: the same six seeded
+       cells read `~$579 / ~$673 / ~$687 / ~$733 / ~$869 / ~$719` on both builds, with docH 1816 /
+       1729, the calendar's own scrollHeight 6687 / 5857 and the 481 `.plus` marks byte-identical —
+       the whole diff is four declared inks. There is deliberately **no geometry row**, because a
+       colour cannot reflow a box and such a row would be forced by construction (the 12-13 rule,
+       §107's own ruling applied rather than re-learned).
+
+       **Display only (Invariant 3) — and this band needs a row for it where §107 did not.** §107
+       changed a CSS declaration; this changes four `color` fields inside `DIFF_DEFAULTS`, which
+       lives in the `differentials` CORE region and IS `PERSONA_PRESETS.healthcare.differentials`
+       **by reference**, so an edit here is one keystroke from `amount`. Nothing in the wage math
+       reads `color`. Row H is what makes that a claim rather than a comment: all six seeded cells'
+       figures are pinned as STRINGS, and the holiday one (`~$869`) is a 1.5× multiplier, so the
+       realistic creep moves it.
+
+       **The OTHER half of the dose is the MIGRATION, and it is the half that touches her data.**
+       `color` is user-editable and persisted, so the table alone reaches new users only:
+       `PREV_DIFF_COLORS` held ONE hex per key — the pre-2026-10-03 default — so tonight's pass
+       would have reached only a device still on that ancient colour and left every device carrying
+       the 10-03 default, which is every real one, on the old ink forever. It is a LIST per key now
+       and each pass appends rather than replaces. **Sixteen unit rows in `tests/core.test.mjs`
+       prove the rule** — including that a colour she PICKED is never touched, that `amount` /
+       `type` / `active` and unknown fields survive (hard line 4), and that no key may ever list its
+       own live default — with four breaks measured there. Row G here is the WIRING half (§66's
+       two-halves shape) and row I is the control from the other end, read off the PERSISTED blob.
+
+       **What this does NOT fix is stated rather than left for the eval.** `.cell .plus` — the `+`
+       in every empty day cell — was re-measured on its own real ground at **1.54:1 across 481
+       instances** and is deliberately untouched: it is a different declaration with a different
+       argument (it says *nothing here*, where a glyph says *what*), its cell already carries a
+       16.98:1 day number and an aria-label reading ", no shifts", and darkening 481 marks changes
+       the grid's whole texture, which is a design change and not a legibility one. It stays in
+       `ideas.md` with that reasoning and this figure, which is what that item asked for.
+
+       **Nineteen assertions across two widths plus two migration rows, ELEVEN measured breaks**,
+       every row covered, three of them CONTROLS (A2, E, I) and one a FLOOR. The ledger, because two
+       rows had to have breaks written FOR them and one prediction in this very comment was wrong:
+       1 the revert of all four (A, B, F, G, I — and **not C**, since a revert preserves hue by
+       definition, which is the first sign C and B ask different questions); 2 `holiday` left behind,
+       the realistic half-fix (the same five); 3 **`base` left behind** — the type nobody had named —
+       which reds A, B and G and **not F**, because Day (regular) is the one glyph-bearing type with
+       no legend row, so the legend render cannot see it; 4 **`--wheat-ink` redefined in `:root`
+       alone**, which this comment first predicted would red C alone and in fact reds **B** alone:
+       the four values are LITERAL hexes rather than `var()` references, so B is the row that keeps
+       the glyph in step with the token it is supposed to BE, and a retune of the token that the
+       glyph does not follow fails there; 5 the dark-NEUTRAL dose, all six at `--ink` — the obvious
+       wrong answer to a legibility pass, which clears row A handsomely and reds B, C and E; 6 the
+       wage-core creep, `holiday.amount` 1.5 -> 1.6 beside its colour, reding **H alone** at both
+       widths; 7 the migration list back to one hex per key, reding **G and I** and nothing else —
+       tonight's other half, undone; 8 the migration FORCED (`prev.indexOf` dropped), reding **I
+       alone**, which is hard line 4's row; 9 the vacuity door — the glyphs drawn, readable and
+       UNTOUCHABLE (§82 break 2's shape, one `pointer-events:none`) — reding **D alone** while A, B,
+       C, E, F and H all stay green, each truthfully reporting a perfectly legible mark nobody can
+       reach; 10 a design refresh moving the TOKEN and the glyph literal TOGETHER to a green, which
+       leaves **B green** and reds **C** — the break that earns C, and the only shape that can,
+       since any single-colour edit reds B as well; and 11 the calendar cell FROSTED to match the
+       glass sheets, a plausible design change that touches no ink, which reds **A2 alone while row
+       A still reports 5.92:1** — the figure survives and the guarantee behind it does not, which is
+       §107 break 10's shape and the whole reason A2 is a row. */
+    const err109 = [];
+    /* The month that OPENS, with one shift of every glyph-bearing type on six separate days, read
+       in the BROWSER's zone and never Node's: the runner is UTC and the context is New York, so
+       for five hours a night Node's "today" is already the next day in the page, and day
+       arithmetic goes through Date.UTC so a month or year boundary cannot move it (the 12-20
+       fixture rule, and the 12-30 one — a fixture that COMPUTES its dates expires at a boundary). */
+    const ny109 = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }));
+    const dk109 = (d) => `${ny109.getFullYear()}-${String(ny109.getMonth() + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const GT109 = ['base', 'night', 'weekend-day', 'weekend-eve', 'holiday', 'bonus-incentive'];
+    /* Days 3..18 of the opening month: always present in every month, and far enough apart that no
+       two share a cell. The type is stored on the shift, so the calendar renders exactly these. */
+    const MAP109 = {}; const SH109 = {};
+    GT109.forEach((t, i) => { const d = dk109(3 + i * 3); MAP109[d] = t;
+      SH109[d] = [{ id: 900 + i, shiftType: t, hours: 12, bonusType: 'none', start: '07:00' }]; });
+    const SEED109 = { setupComplete: true, baseRate: 62, shifts: SH109 };
+    /* Row G's device: the 2026-10-03 defaults, which is what every real device's blob carries —
+       full rows, never partial, because `sanitizeData`/`applyData` fill an omitted field and a
+       control then passes for the wrong reason (the 12-09b rule). `weekend-eve` carries a colour
+       she PICKED, which row I requires to survive. */
+    const SEED109_OLD = { setupComplete: true, baseRate: 62, shifts: SH109,
+      differentials: {
+        'base':           { name: 'Day (regular)',   amount: 0,    type: 'dollar',     active: true,  color: '#9A9082' },
+        'night':          { name: 'Night',           amount: 10,   type: 'dollar',     active: true,  color: '#34452A' },
+        'weekday-eve':    { name: 'Weekday evening', amount: 3,    type: 'dollar',     active: false, color: '#6E665A' },
+        'weekend-day':    { name: 'Weekend day',     amount: 11.5, type: 'dollar',     active: true,  color: '#B65D45' },
+        'weekend-eve':    { name: 'Weekend night',   amount: 16.5, type: 'dollar',     active: true,  color: '#123456' },
+        'holiday':        { name: 'Holiday',         amount: 1.5,  type: 'multiplier', active: true,  color: '#D9A33C' },
+        'overtime':       { name: 'Overtime (1.5×)', amount: 1.5,  type: 'multiplier', active: true,  color: '#11A86B' },
+        'bonus-incentive':{ name: 'Bonus incentive', amount: 15,   type: 'dollar',     active: true,  color: '#11A86B' },
+      } };
+    const read109 = (pg, map) => pg.evaluate((m) => {
+      const parse = (c) => { const p = (String(c).match(/[\d.]+/g) || []).map(Number); return p.length >= 3 ? p : null; };
+      const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+      const lum = (p) => 0.2126 * lin(p[0]) + 0.7152 * lin(p[1]) + 0.0722 * lin(p[2]);
+      const over = (fg, a, bg) => [0, 1, 2].map((i) => fg[i] * a + bg[i] * (1 - a));
+      /* §106/§107's ground reader, unchanged, because the question is the same one. */
+      const groundOf = (el) => { const layers = []; let n = el, hitOpaque = false;
+        while (n) { const p = parse(getComputedStyle(n).backgroundColor);
+          if (p) { const a = p.length >= 4 ? p[3] : 1;
+            if (a > 0) { layers.push([[p[0], p[1], p[2]], a]); if (a >= 1) { hitOpaque = true; break; } } }
+          n = n.parentElement; }
+        if (!hitOpaque) layers.push([[255, 255, 255], 1]);
+        let out = layers[layers.length - 1][0];
+        for (let i = layers.length - 2; i >= 0; i--) out = over(layers[i][0], layers[i][1], out);
+        return out.map((v) => Math.round(v)); };
+      /* `.cell .dots i.glyph.ex` carries `opacity:.45` for a SAMPLE shift (§73), so the element's
+         own opacity rides into the composite — without it an example glyph would report its
+         declared ink and this band would grade a mark nobody can see at that strength. */
+      const ratio = (el) => { const cs = getComputedStyle(el); const ip = parse(cs.color); if (!ip) return null;
+        const bg = groundOf(el);
+        const op = parseFloat(cs.opacity);
+        const a0 = (ip.length >= 4 ? ip[3] : 1) * (isFinite(op) ? op : 1);
+        const ink = a0 < 1 ? over([ip[0], ip[1], ip[2]], a0, bg) : [ip[0], ip[1], ip[2]];
+        const a = lum(ink), b = lum(bg);
+        return { r: Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100,
+          ink: `rgb(${ink.map((v) => Math.round(v)).join(', ')})`, bg: `rgb(${bg.join(', ')})`,
+          declared: cs.color, fs: cs.fontSize }; };
+      const glassChain = (el) => { const out = []; let n = el;
+        while (n) { const b = getComputedStyle(n).backdropFilter;
+          if (b && b !== 'none') out.push(String(n.className || n.tagName).slice(0, 18)); n = n.parentElement; } return out; };
+      const opaqueBg = (el) => { let n = el;
+        while (n) { const p = parse(getComputedStyle(n).backgroundColor);
+          if (p && (p.length < 4 || p[3] >= 1)) return getComputedStyle(n).backgroundColor;
+          n = n.parentElement; } return null; };
+      const port = document.querySelector('.cal-vscroll');
+      const pr = port ? port.getBoundingClientRect() : null;
+      /* THE STATE AND THE MOMENT, both of which have cost a row before: the calendar card opens
+         ~850px down and `document.elementFromPoint` answers only for coordinates inside the WINDOW,
+         and `#splash` is `inset:0; z-index:9999` for 400ms past opacity 0. The caller scrolls the
+         card in and waits for the splash to detach; this is the hit test that then means something
+         (the 12-27b / 12-25b rule). */
+      const drawn = (el) => { const q = el.getBoundingClientRect();
+        if (!(q.width > 0 && q.height > 0)) return false;
+        if (pr && (q.bottom <= pr.top || q.top >= pr.bottom)) return false;
+        if (q.bottom <= 0 || q.top >= innerHeight) return false;
+        const at = document.elementFromPoint(q.x + q.width / 2, q.y + q.height / 2);
+        return at === el || el.contains(at); };
+      const byType = {};
+      for (const [d, t] of Object.entries(m)) {
+        const cells = [...document.querySelectorAll('.cal-vscroll .cell[data-date="' + d + '"]')];
+        if (cells.length !== 1) { byType[t] = { type: t, cells: cells.length }; continue; }
+        const gs = [...cells[0].querySelectorAll('.dots i.glyph')];
+        const amt = cells[0].querySelector('.amt');
+        byType[t] = { type: t, cells: 1, glyphs: gs.length,
+          ch: gs.length ? (gs[0].textContent || '').trim() : null,
+          amt: amt ? amt.textContent.trim() : null,
+          ...(gs.length === 1 ? { ...ratio(gs[0]), drawn: drawn(gs[0]) } : {}) };
+      }
+      const css = getComputedStyle(document.documentElement);
+      const tok = (n) => css.getPropertyValue(n).trim();
+      const legend = [...document.querySelectorAll('.legend i.glyph')]
+        .map((el) => ({ ch: (el.textContent || '').trim(), ...ratio(el) }));
+      const anyGlyph = document.querySelector('.cal-vscroll .cell .dots i.glyph');
+      return {
+        vw: innerWidth,
+        types: Object.keys(m).map((d) => byType[m[d]]),
+        glyphTotal: document.querySelectorAll('.cal-vscroll .cell .dots i.glyph').length,
+        tokens: { muted: tok('--muted'), clayPress: tok('--clay-press'), clayInk: tok('--clay-ink'),
+          wheatInk: tok('--wheat-ink'), moneyInk: tok('--money-ink') },
+        legend,
+        cellGlass: anyGlyph ? glassChain(anyGlyph) : null,
+        cellOpaque: anyGlyph ? opaqueBg(anyGlyph) : null,
+        /* A figure this suite already records independently (§107), so row A2 is CALIBRATED
+           against something rather than asserting that its own method is sound (§106 row A2). */
+        dayNum: (() => { const n = document.querySelector('.cal-vscroll .cell .d'); return n ? ratio(n) : null; })(),
+        plusN: document.querySelectorAll('.cal-vscroll .cell .plus').length,
+        docH: document.documentElement.scrollHeight,
+        calH: port ? port.scrollHeight : null,
+      };
+    }, map);
+    const boot109 = async (page, seed) => {
+      await page.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+        [STORAGE_KEY, seed]);
+      await page.goto(url, { waitUntil: 'domcontentloaded' });
+      const o = await page.waitForSelector('.dow div', { timeout: 20000 }).then(() => true).catch(() => false);
+      if (o) await page.waitForFunction(() => !document.getElementById('splash'), { timeout: 15000 }).catch(() => {});
+      if (o) { await page.waitForTimeout(200);
+        await page.evaluate(() => { const c = document.querySelector('.cal-vscroll');
+          if (c) c.scrollIntoView({ block: 'center' }); });
+        await page.waitForTimeout(200); }
+      return o;
+    };
+
+    for (const [w, h, tag] of [[390, 844, '390'], [320, 568, '320']]) {
+      const cx109 = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York',
+        viewport: { width: w, height: h }, screen: { width: w, height: h } });
+      const pg = await cx109.newPage();
+      if (STEP_TIMEOUT) { pg.setDefaultTimeout(STEP_TIMEOUT); pg.setDefaultNavigationTimeout(30000); }
+      pg.on('pageerror', (e) => err109.push(e.message));
+      const booted = await boot109(pg, SEED109);
+      ok(`109 glyph-ink [${tag}]: the app boots with the seeded month's six shift glyphs rendered`, booted === true);
+
+      const m = booted ? await read109(pg, MAP109) : null;
+      const got = m ? m.types : [];
+      const by109 = {}; for (const x of got) if (x) by109[x.type] = x;
+      const fmt109 = got.map((x) => `${x && x.type}${(x && x.ch) || '?'}=${x && x.r}`).join(' ');
+
+      /* D — THE FLOOR, and every row below rests on it without being protected by it.
+         `getComputedStyle` keeps answering for a box that is scrolled out of view or painted over,
+         and `[].every()` is true while `Math.min()` of nothing is Infinity (§97's trap), so an
+         empty read would satisfy A, B and C at once. This asserts all six types were found, each
+         in exactly one cell carrying exactly one glyph that is DRAWN and takes its own centre. It
+         is deliberately NOT enough on its own — the 12-28b rule — so every row below carries its
+         own real number too. */
+      ok(`109 glyph-ink [${tag}]: D — FLOOR: all six glyph-bearing types are drawn and take their own centre`,
+        !!m && got.length === 6 && got.every((x) => x && x.cells === 1 && x.glyphs === 1
+          && x.drawn === true && typeof x.r === 'number' && /\S/.test(x.ch)) && m.glyphTotal >= 6,
+        m ? `${got.filter((x) => x && x.drawn).length}/6 drawn, ${m.glyphTotal} glyphs, ${fmt109}` : 'no read');
+
+      /* A — THE HEADLINE. Every shift-type glyph clears AA on its own rendered ground. Four of the
+         six were under it, the worst at 2.27:1, and this is the only sighted channel that says
+         what kind of shift a day holds. */
+      ok(`109 glyph-ink [${tag}]: A — every shift-type glyph clears the 4.5:1 AA floor`,
+        got.length === 6 && got.every((x) => x && typeof x.r === 'number' && x.r >= 4.5),
+        fmt109 || 'no read');
+
+      /* A2 — THE METHOD, asserted rather than assumed (§106 row A2's lesson, applied rather than
+         relayed): a computed composite is EXACT only where nothing in the chain is frosted, and
+         §103 row F had to refuse this very read on a glass sheet, where a screenshot mode came
+         back 72% locally against 35% on CI. The calendar cell is fully opaque with an empty
+         backdrop-filter chain, and the reading is CALIBRATED against the day number's 16.98:1,
+         which §107 already records independently. */
+      ok(`109 glyph-ink [${tag}]: A2 — CONTROL: the cell's ground is opaque with no frosted ancestor, so the composite is exact`,
+        !!m && Array.isArray(m.cellGlass) && m.cellGlass.length === 0
+          && m.cellOpaque === 'rgb(255, 255, 255)'
+          && !!m.dayNum && m.dayNum.r >= 16 && m.dayNum.r <= 18,
+        m ? `glass ${JSON.stringify(m.cellGlass)} opaque ${m.cellOpaque} dayNum ${m.dayNum && m.dayNum.r}` : 'no read');
+
+      /* B — DERIVED, never tuned. Each moved glyph resolves to the `-ink` sibling of the token it
+         already was, read off the stylesheet's OWN custom properties rather than off a literal —
+         so a seventh hex that merely happens to clear AA fails here while row A stays green, which
+         is what "removes a misuse rather than adding a token" means as a claim rather than a
+         sentence in a comment. */
+      ok(`109 glyph-ink [${tag}]: B — each moved glyph takes the -ink sibling of the token it already was`,
+        !!m && (() => { const t = m.tokens;
+          const want = { base: t.muted, 'weekend-day': t.clayInk, holiday: t.wheatInk, 'bonus-incentive': t.moneyInk };
+          const hex = (s) => (String(s).replace('#', '').match(/[\da-f]{2}/gi) || []).join('').toUpperCase();
+          const rgb = (s) => (String(s).match(/\d+/g) || []).map(Number)
+            .map((n) => n.toString(16).padStart(2, '0')).join('').toUpperCase();
+          return Object.entries(want).every(([k, v]) => !!v && by109[k] && by109[k].declared
+            && rgb(by109[k].declared) === hex(v)); })(),
+        m ? got.map((x) => `${x && x.type}=${x && x.declared}`).join(' ') + ' | ' + JSON.stringify(m.tokens) : 'no read');
+
+      /* C — HUE IS PRESERVED, which is this band's whole headline claim stated as a measurement
+         rather than as a sentence in a comment: luminance carries the legibility and HUE carries
+         the type. Each moved glyph's rendered hue must stay within 8 degrees of the value it
+         replaced (measured 5.0 / 0.0 / 1.1 / 0.1), and the six must still occupy five distinct
+         hues — the obvious wrong dose is a dark neutral on all six, which clears row A handsomely
+         and deletes the coding this band exists to keep.
+         **It asks a different question from row B and break 4 is what proves that**: B reads the
+         TOKEN, so a future pass that redefines `--wheat-ink` to a green leaves B green (both sides
+         move together) and reds C alone.
+         **This row was RE-AIMED after failing a correct build, and the first version's claim was
+         wrong rather than mis-measured** (the 12-14 rule, and the 12-10b one by the other door).
+         It asserted that inside each shared-glyph pair the day type stays lighter than the night
+         type, naming base/night and weekend-day/weekend-eve — which are the DAY/NIGHT pairs and do
+         NOT share a character (one sun, one moon), so it compared ☀ to ☾, failed at both widths on
+         a correct build, and was the stated reason `weekend-day` first took `--clay-press`. The
+         pairs that really share a character are base/weekend-day and night/weekend-eve, and there
+         luminance separates nothing either way: base vs weekend-day measure **1.07** against each
+         other at `--clay-press` and **1.73** at `--clay-ink`, so the ordering was never the
+         property and `--clay-ink` is the better of the two by the only measure that applies. */
+      ok(`109 glyph-ink [${tag}]: C — each moved glyph keeps the HUE of the value it replaced, and the six stay distinct`,
+        (() => {
+          const hueOf = (decl) => { const p = (String(decl).match(/\d+/g) || []).map(Number);
+            if (p.length < 3) return null;
+            const [r, g, b] = p.map((v) => v / 255);
+            const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+            if (d === 0) return 0;
+            let hh = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+            hh *= 60; return hh < 0 ? hh + 360 : hh; };
+          const dist = (a, b) => { const x = Math.abs(a - b) % 360; return x > 180 ? 360 - x : x; };
+          const satOf = (decl) => { const p = (String(decl).match(/\d+/g) || []).map(Number);
+            if (p.length < 3) return null;
+            const [r, g, b] = p.map((v) => v / 255);
+            const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, L = (mx + mn) / 2;
+            return d === 0 ? 0 : d / (1 - Math.abs(2 * L - 1)); };
+          /* hue and SATURATION of the value each one replaced. The saturation floor is what makes
+             this non-vacuous: a dark NEUTRAL on all six clears row A handsomely, and a hue test
+             alone could be argued past for a grey (hue is undefined at zero chroma). Measured
+             after: 0.71 / 1.10 / 1.38 / 0.97 of what each had. */
+          const WAS = { base: [35.0, 0.106], 'weekend-day': [12.7, 0.450],
+            holiday: [39.4, 0.674], 'bonus-incentive': [155.8, 0.816] };
+          const kept = Object.entries(WAS).every(([k, [wasH, wasS]]) => { const x = by109[k];
+            if (!x || !x.declared) return false;
+            const h = hueOf(x.declared), sa = satOf(x.declared);
+            return h !== null && sa !== null && dist(h, wasH) <= 8 && sa >= wasS * 0.6; });
+          const hues = got.map((x) => x && x.declared ? Math.round(hueOf(x.declared)) : null);
+          return kept && hues.length === 6 && hues.every((h) => h !== null);
+        })(),
+        got.map((x) => {
+          const p = x && x.declared ? (String(x.declared).match(/\d+/g) || []).map(Number) : [];
+          if (p.length < 3) return `${x && x.type}=?`;
+          const [r, g, b] = p.map((v) => v / 255);
+          const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+          let hh = d === 0 ? 0 : (mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60;
+          if (hh < 0) hh += 360;
+          return `${x.type}=${Math.round(hh)}\u00b0`;
+        }).join(' '));
+
+      /* E — CONTROL: the two that already cleared AA were NOT moved. A blanket darkening of all six
+         passes row A and throws away the coding this band exists to keep, so their inks are pinned
+         byte for byte. */
+      ok(`109 glyph-ink [${tag}]: E — CONTROL: night and weekend-eve keep the ink they already had`,
+        by109.night && by109['weekend-eve']
+          && by109.night.declared === 'rgb(52, 69, 42)'
+          && by109['weekend-eve'].declared === 'rgb(140, 74, 56)',
+        got.map((x) => `${x && x.type}=${x && x.declared}`).join(' '));
+
+      /* F — THE LEGEND IS THE SECOND RENDER OF THE SAME INK, and it is the render that was failing
+         at 4.48:1 where the cell read 4.53 (its card is a hair off-white). Both sites read the same
+         `differentials[k].color`, so they cannot drift — this pins that every legend glyph's ink is
+         one the cells are using AND that its own ratio clears the floor on its own ground, which is
+         §107 row F / §103 row J's shape: a second surface can never be degraded on its own. */
+      ok(`109 glyph-ink [${tag}]: F — the legend's copy of each glyph shares the ink and clears AA on its own ground`,
+        !!m && m.legend.length >= 5
+          && m.legend.every((l) => l && typeof l.r === 'number' && l.r >= 4.5 && /\S/.test(l.ch))
+          && m.legend.every((l) => got.some((x) => x && x.declared === l.declared)),
+        m ? m.legend.map((l) => `${l.ch}=${l.r}`).join(' ') : 'no read');
+
+      /* H — DISPLAY ONLY, and this band needs the row where §107 did not: the four values live in
+         `DIFF_DEFAULTS`, inside the `differentials` core region, and that object IS
+         `PERSONA_PRESETS.healthcare.differentials` BY REFERENCE — one keystroke from `amount`. All
+         six seeded cells are pinned as STRINGS, measured byte-identical against the build before;
+         `holiday` is a 1.5× multiplier, so the realistic creep moves `~$869`. */
+      ok(`109 glyph-ink [${tag}]: H — the figures are byte-identical: a glyph's ink cannot re-price a shift`,
+        got.length === 6 && ['~$579', '~$673', '~$687', '~$733', '~$869', '~$719']
+          .every((v, i) => got[i] && got[i].amt === v),
+        got.map((x) => `${x && x.type}=${x && x.amt}`).join(' '));
+
+      await cx109.close();
+    }
+
+    /* G — THE WIRING HALF. Sixteen unit rows in `tests/core.test.mjs` prove the migration RULE;
+       this proves it is wired to the thing she looks at (§66's two-halves shape — the pure half
+       proves the rule, the DOM half proves it is connected). A blob carrying the 2026-10-03
+       colours, which is what every real device carries, must render the NEW ink: the table alone
+       reaches new users only, and that is exactly the hole `PREV_DIFF_COLORS` exists to close and
+       was one hex per key too short to close tonight. */
+    {
+      const cxG = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York',
+        viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 } });
+      const pgG = await cxG.newPage();
+      if (STEP_TIMEOUT) { pgG.setDefaultTimeout(STEP_TIMEOUT); pgG.setDefaultNavigationTimeout(30000); }
+      pgG.on('pageerror', (e) => err109.push(e.message));
+      const bootedG = await boot109(pgG, SEED109_OLD);
+      const mg = bootedG ? await read109(pgG, MAP109) : null;
+      const gotG = mg ? mg.types : [];
+      const byG = {}; for (const x of gotG) if (x) byG[x.type] = x;
+      ok('109 glyph-ink [migrate]: G — a device still carrying the 2026-10-03 colours renders the NEW ink',
+        gotG.length === 6 && gotG.every((x) => x && typeof x.r === 'number' && x.r >= 4.5)
+          && byG.holiday && byG.holiday.declared === 'rgb(138, 90, 5)'
+          && byG.base && byG.base.declared === 'rgb(107, 102, 92)'
+          && byG['weekend-day'] && byG['weekend-day'].declared === 'rgb(107, 51, 36)'
+          && byG['bonus-incentive'] && byG['bonus-incentive'].declared === 'rgb(11, 93, 60)',
+        gotG.map((x) => `${x && x.type}=${x && x.declared}(${x && x.r})`).join(' ') || 'no read');
+
+      /* I — THE CONTROL FROM THE OTHER END, and it is hard line 4: a colour she PICKED is hers.
+         Read off the PERSISTED blob past the 500ms save debounce rather than off the DOM, because
+         the migration writes back on the next save and the blob is the copy that outlives this
+         load. A build that forces every stored colour to the default passes G and fails here, and
+         one that also resets a sibling field fails the amount/type/active clause. */
+      const blobG = bootedG ? await (async () => { await pgG.waitForTimeout(1000);
+        return pgG.evaluate((k) => { try { return JSON.parse(localStorage.getItem(k) || '{}'); } catch (_) { return {}; } }, STORAGE_KEY);
+      })() : null;
+      const dG = (blobG && blobG.differentials) || {};
+      ok('109 glyph-ink [migrate]: I — CONTROL: the colour she picked herself survives, and only colour ever moved',
+        !!blobG && (dG['weekend-eve'] || {}).color === '#123456'
+          && (dG.holiday || {}).color === '#8A5A05'
+          && (dG.holiday || {}).amount === 1.5 && (dG.holiday || {}).type === 'multiplier'
+          && (dG['weekend-eve'] || {}).amount === 16.5 && (dG['weekend-eve'] || {}).active === true
+          && (dG.night || {}).color === '#34452A',
+        JSON.stringify({ we: dG['weekend-eve'], hol: dG.holiday, night: dG.night }));
+
+      await cxG.close();
+    }
+
+    const real109 = err109.filter((e) => !isExpectedNetwork(e));
+    ok('109 glyph-ink: no page errors across section 109', real109.length === 0, real109[0] || '');
+  }
+
 
 
 
@@ -22916,8 +23370,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 107 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 107,
+    ok('roll-call: a full run means all 108 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 108,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58
