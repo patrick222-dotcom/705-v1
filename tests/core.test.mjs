@@ -194,11 +194,11 @@ const TODAY_DEFAULTS = {
     'base':           { name: 'Day (regular)',   amount: 0,    type: 'dollar',     active: true,  color: '#6B665C' },
     'night':          { name: 'Night',           amount: 10,   type: 'dollar',     active: true,  color: '#34452A' },
     'weekday-eve':    { name: 'Weekday evening', amount: 3,    type: 'dollar',     active: false, color: '#6E665A' },
-    'weekend-day':    { name: 'Weekend day',     amount: 11.5, type: 'dollar',     active: true,  color: '#6B3324' },
+    'weekend-day':    { name: 'Weekend day',     amount: 11.5, type: 'dollar',     active: true,  color: '#9C4A34' },
     'weekend-eve':    { name: 'Weekend night',   amount: 16.5, type: 'dollar',     active: true,  color: '#8C4A38' },
     'holiday':        { name: 'Holiday',         amount: 1.5,  type: 'multiplier', active: true,  color: '#8A5A05' },
     'overtime':       { name: 'Overtime (1.5×)', amount: 1.5,  type: 'multiplier', active: true,  color: '#11A86B' },
-    'bonus-incentive':{ name: 'Bonus incentive', amount: 15,   type: 'dollar',     active: true,  color: '#0B5D3C' },
+    'bonus-incentive':{ name: 'Bonus incentive', amount: 15,   type: 'dollar',     active: true,  color: '#008038' },
   },
 };
 {

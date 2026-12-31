@@ -233,20 +233,36 @@ key §107 fixed only in that a screen reader does reach the cell's own label.
 `--wheat` and `--money` are **FILL** tokens, and each already has an `-ink` sibling declared on the line beside it for text on
 cream — `.cell .amt` has read `var(--money-ink)` all along, two nodes from the glyph — so each failing glyph takes the ink of
 the token it already WAS, and `base`'s orphan hex takes `var(--muted)`, which is §107's own dose one surface over. Cell /
-legend: holiday **2.27 → 5.92 / 5.87**, bonus-incentive **3.07 → 7.94 / 7.87**, base **3.14 → 5.71 / 5.65**, weekend-day
-**4.53 → 9.89 / 9.80**. HUE DRIFT from the value each replaces: **5.0 / 0.0 / 1.1 / 0.1 degrees**, which is what "hue carries
-the type, luminance carries the legibility" means as a MEASUREMENT rather than as a sentence, and row C is what holds it.
-**ROW C FAILED A CORRECT BUILD AND TOOK A DECISION WITH IT, which is the night's sharpest finding and it is about my own
-assertion.** `weekend-day` first took `--clay-press` on the stated reason that *"inside each shared-glyph pair the day type
-stays lighter than the night type, and `--clay-ink` inverts it"* — and that names the **wrong pairs**: base/night and
-weekend-day/weekend-eve are the DAY/NIGHT pairs and do **not** share a character (one sun, one moon), so the row compared ☀ to
-☾ and went red at both widths on a build that was right. The pairs that really share a character are base/weekend-day and
-night/weekend-eve, and there luminance separates **nothing** either way: base vs weekend-day measure **1.07** against each
-other at `--clay-press` and **1.73** at `--clay-ink`. So the ordering was never the property, `--clay-ink` is the better of
-the two by the only measure that applies, all four doses are uniformly the `-ink` sibling — which is also what `.whatif .t`
-and `.whatif .s` already use as clay TEXT on cream, where `--clay-press` is a pressed-button FILL — and row C is re-aimed at
-hue, which IS real. A row's claim being wrong is a different failure from a row being mis-measured, and only the full set of
-six types could say so.
+legend: holiday **2.27 → 5.92 / 5.87**, base **3.14 → 5.71 / 5.65**, weekend-day **4.53 → 6.10 / 6.04** (`--clay-press`),
+bonus-incentive **3.07 → 5.07** at `#008038`, which is the ONE value here that is NOT a token. HUE DRIFT from the value each
+replaces: **5.0 / 0.0 / 1.1 / 9.8 degrees**, which is what "hue carries the type, luminance carries the legibility" means as a
+MEASUREMENT rather than as a sentence, and row C is what holds it.
+**TWO of the four values were decided TWICE, one of them three times, and the night's sharpest findings are both about my own
+reasoning rather than about the app.** (a) `weekend-day` took `--clay-press`, then `--clay-ink`, then `--clay-press` again.
+The FIRST reason was *"inside each shared-glyph pair the day type stays lighter than the night type, and `--clay-ink` inverts
+it"* — and it names the **wrong pairs**: base/night and weekend-day/weekend-eve are the DAY/NIGHT pairs and do **not** share a
+character (one sun, one moon), so row C compared ☀ to ☾ and went red at both widths on a build that was right. The SECOND
+reason was that `--clay-ink` separates the real ☀ pair better, measured as luminance contrast BETWEEN the two marks (1.07 at
+press against 1.73 at ink) — and **that is the wrong instrument**, which the build's own blind eval found: two inks can be far
+apart in luminance and closer in perceived colour. By ΔE76, the measure for *can she tell these two marks apart*, the ☀ pair
+was **40.4** before, is **39.5** at `--clay-press` and **31.4** at `--clay-ink`, so the darker ink costs **9 points** of the
+coding this band exists to keep where press costs **0.9**. Press, for a third reason, and the first two are recorded as wrong.
+(b) **`bonus-incentive` is the one value here that is NOT derived, and the derivation rule is exactly why**: `--money-ink` IS
+`.cell .amt`'s ink, the money figure drawn directly beneath the glyph in the same cell, so taking the token's `-ink` sibling
+made the category mark **byte-identical** to the amount beside it — ΔE **0.0**, reading as a stray piece of the dollar figure,
+and it SHIPPED that way for one deploy. There is no second green text ink in this palette: `--sage-ink` collides with the NIGHT
+moon at ΔE 3.5, and every value within 8 degrees of the original hue that clears AA sits inside ΔE 13.5 of `--money-ink`.
+`#008038` is a new one-off and is stated as one — hue 146 against 156, AA 5.07:1, ΔE **26.4** from the amount.
+**The guard that was missing is row J**: no two inks a cell draws may be perceptually the same, SCOPED to what can be confused
+— pairs sharing a CHARACTER get a floor of 20 (shipped minimum **39.5**, because colour is their only discriminator) and every
+other pair a floor of 5 (shipped minimum 8.9, where the shape already separates them). Its own first draft used one floor of 10
+and went red on a correct build, on `weekend-day` ☀ against `weekend-eve` ☾ at **8.9** — the third time in one night that a
+row of mine was wrong about its own claim. Break j1 restores the shipped defect and reds J at both widths; break j3 gives every
+type a unique glyph and reds J alone, the anti-vacuity door for the floor of 20.
+**What the eval was right about and this did NOT fix**: at the size these marks really render (~1.6mm on a phone) the change is
+close to imperceptible, and the grid still asks a 9.5px hue difference to carry half the meaning. Distinct SHAPES per type —
+six types across three characters today — plus the missing `Day (regular)` legend row (5 rows for 6 types, pre-existing) are
+the structural answer, and both are filed in `ideas.md` rather than done here.
 **ZERO cost, measured against the build before in a worktree rather than claimed**: the same six seeded cells read
 `~$579 / ~$673 / ~$687 / ~$733 / ~$869 / ~$719` on BOTH builds, with docH (1816 / 1729), the calendar's own `scrollHeight`
 (6687 / 5857) and the 481 `.plus` marks byte-identical — the whole diff is four declared inks. There is deliberately **no
