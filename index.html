@@ -1391,24 +1391,34 @@ const animateScrollTop = (el, target, duration=380) => {
    already has an `-ink` sibling declared beside it for exactly this -- `.cell .amt` has used
    `--money-ink` all along -- so each failing glyph takes the ink of the token it already was, and
    `base`'s orphan hex takes `--muted`, this app's body ink (sections 107's dose). Hue is therefore
-   preserved: hue drift from the value each replaces is 5.0 / 0.0 / 1.1 / 0.1 degrees, which is what
+   preserved: hue drift from the value each replaces is 5.0 / 0.0 / 1.1 / 9.8 degrees, which is what
    "hue carries the type, luminance carries the legibility" means as a MEASUREMENT rather than as a
    sentence -- and it is what refuses the obvious wrong dose, a dark neutral on all six, which
    clears AA and deletes the coding. The two pairs that share a character (base/weekend-day both ☀,
    night/weekend-eve both ☾) are separated by hue and never by luminance: base vs weekend-day
    measure 1.07 against each other before and 1.73 after, so hue is not decoration here, it is the
    whole channel.
-   `weekend-day` first took `--clay-press` (#9C4A34) on a reason that MEASUREMENT then refuted, and
-   the refutation is recorded here rather than quietly dropped. That reason was "inside both glyph
-   pairs the day type is lighter than the night type, and `--clay-ink` inverts it" -- and it names
-   the wrong pairs: base/night and weekend-day/weekend-eve are the DAY/NIGHT pairs and they do NOT
-   share a character (one sun, one moon), so the glyph already separates them and their relative
-   luminance carries nothing. The pairs that DO share a character are base/weekend-day (both ☀) and
-   night/weekend-eve (both ☾), and there `--clay-ink` is the BETTER of the two: base vs weekend-day
-   measure 1.07 against each other at `--clay-press` and 1.73 at `--clay-ink`. Hue drift from the
-   value replaced is 0.0 degrees either way, so nothing about the coding preferred press.
-   So all four take their token's `-ink` sibling, which is also the one `.whatif .t`/`.whatif .s`
-   already use as clay TEXT on cream, where `--clay-press` is a pressed-button FILL.
+   TWO of these four were decided TWICE, and both corrections are recorded rather than dropped.
+   (a) `weekend-day` took `--clay-press`, then `--clay-ink`, then `--clay-press` again, and only the
+   third reason is sound. The first was "inside each shared-glyph pair the day type stays lighter
+   than the night type, and `--clay-ink` inverts it", which names the DAY/NIGHT pairs -- and those do
+   not share a character at all (one sun, one moon), so the glyph already separates them. The second
+   was that `--clay-ink` separates the real ☀ pair better, measured as luminance contrast BETWEEN
+   the two marks (1.07 at press against 1.73 at ink) -- and that is the wrong instrument: two inks
+   can be far apart in luminance and closer in perceived colour. By ΔE76, which is the measure for
+   "can she tell these two marks apart", the ☀ pair was **40.4** before, is **39.5** at
+   `--clay-press` and **31.4** at `--clay-ink`. So the darker ink costs 9 points of the very coding
+   this band exists to keep, and press costs 0.9. Found by the build's own blind eval.
+   (b) `bonus-incentive` is the ONE value here that is NOT derived, and the derivation rule is why:
+   `--money-ink` IS `.cell .amt`'s ink, the money figure drawn directly beneath the glyph in the
+   same cell, so "take the token's `-ink` sibling" made the category mark **byte-identical** to the
+   amount beside it (ΔE 0.0) -- it read as a stray piece of the dollar figure. There is no second
+   green text ink in this palette: `--sage-ink` collides with the NIGHT moon at ΔE 3.5, and every
+   value inside 8 degrees of the original hue that clears AA sits within ΔE 13.5 of `--money-ink`.
+   `#008038` is a new one-off, stated as one: it keeps the hue (146 against 156), clears AA at
+   5.07:1, and sits ΔE **26.4** from the amount it must not be mistaken for. The structural answer
+   is distinct SHAPES per type rather than six types across three characters, which is a design
+   change and is filed.
    `night` (10.34), `weekend-eve` (6.66) and `weekday-eve` already clear AA and are untouched.
    `overtime` keeps `#11A86B`: `active` excludes it from the shift-type chips (`k!=='overtime'`),
    so no shift can carry it and it never renders as text -- only as a Settings swatch, where 3:1
@@ -1417,11 +1427,11 @@ const DIFF_DEFAULTS = {
   'base':         { name:'Day (regular)',   amount:0,    type:'dollar',     active:true,  color:'#6B665C' },
   'night':        { name:'Night',           amount:10,   type:'dollar',     active:true,  color:'#34452A' },
   'weekday-eve':  { name:'Weekday evening',  amount:3,    type:'dollar',     active:false, color:'#6E665A' },
-  'weekend-day':  { name:'Weekend day',      amount:11.5, type:'dollar',     active:true,  color:'#6B3324' },
+  'weekend-day':  { name:'Weekend day',      amount:11.5, type:'dollar',     active:true,  color:'#9C4A34' },
   'weekend-eve':  { name:'Weekend night',    amount:16.5, type:'dollar',     active:true,  color:'#8C4A38' },
   'holiday':      { name:'Holiday',          amount:1.5,  type:'multiplier', active:true,  color:'#8A5A05' },
   'overtime':     { name:'Overtime (1.5×)',  amount:1.5,  type:'multiplier', active:true,  color:'#11A86B' },
-  'bonus-incentive':{ name:'Bonus incentive',amount:15,   type:'dollar',     active:true,  color:'#0B5D3C' },
+  'bonus-incentive':{ name:'Bonus incentive',amount:15,   type:'dollar',     active:true,  color:'#008038' },
 };
 const CUSTOM_DIFF_COLOR = '#5F6C45';
 /* Shift colors are user-editable and persisted, so changing DIFF_DEFAULTS alone only reaches new

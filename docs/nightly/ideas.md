@@ -85,6 +85,23 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   (it says *nothing here*, where a glyph says *what*), its cell already carries a 16.98:1 day number
   and an aria-label reading ", no shifts", and darkening 481 marks changes the grid's whole texture,
   which is a design change and not a legibility one.
+  **Scored 5 against a predicted 6, and the eval FAILED the bet — rightly, on the half this band
+  could not reach.** It confirmed every contrast figure off real screenshot pixels (3 of 6 under AA
+  → 6 of 6 clear) and a zero-regression diff of 3,973 element rows, then said the sentence's first
+  clause is still false: *"at the size these marks actually render it is close to imperceptible, it
+  answers 'is there a mark' rather than 'which mark'."* Two findings were FIXED the same night
+  (CLAUDE.md §109): the bonus glyph had become byte-identical to `.cell .amt` (ΔE 0.0 — the
+  derivation rule's one blind spot, since `--money-ink` is already in that cell), and `--clay-ink`
+  cost the ☀ pair 9 points of ΔE where `--clay-press` costs 0.9.
+  **What is left is the eval's own wish and it is now this item's headline**: SIX shift types are
+  drawn with THREE characters (☀ = base + weekend-day, ☾ = night + weekend-eve), so hue is asked
+  to carry half the meaning at 9.5px, and the legend has **5 rows for 6 types** with no
+  `Day (regular)` entry — so matching a plain-day ☀ against the legend reads "Weekend day", which
+  is wrong, and is PRE-EXISTING on `HEAD~1`. The dose is a distinct shape (or filled-vs-outline on
+  the shared pair) per type plus the missing legend row · **V3/C5/E2 = 7.5** · re-scored
+  2026-12-31b. Note before building: §109 row J already pins that no two inks in one cell may be
+  perceptually the same, and a shape change has to keep that true while the 44px-target and
+  zero-height rules this loop keeps re-learning still apply to a glyph inside a fixed grid cell.
 
 - [ ] **§97's reorder moved the `Charge` chip off the opening screen, at BOTH widths** —
   veteran-charge-val · measured by the 2026-12-26 canary run, incidentally and not by any canary's

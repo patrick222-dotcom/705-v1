@@ -23028,6 +23028,15 @@ const run = async () => {
            against something rather than asserting that its own method is sound (§106 row A2). */
         dayNum: (() => { const n = document.querySelector('.cal-vscroll .cell .d'); return n ? ratio(n) : null; })(),
         plusN: document.querySelectorAll('.cal-vscroll .cell .plus').length,
+        /* Every OTHER ink drawn inside a calendar cell, for row J. The amount is the one that
+           matters: `.cell .amt` is `var(--money-ink)`, which is why a glyph taking that token
+           became indistinguishable from the money figure beneath it. */
+        cellInks: (() => { const out = {};
+          const a = document.querySelector('.cal-vscroll .cell .amt');
+          const d = document.querySelector('.cal-vscroll .cell .d');
+          if (a) out.amt = getComputedStyle(a).color;
+          if (d) out.dayNum = getComputedStyle(d).color;
+          return out; })(),
         docH: document.documentElement.scrollHeight,
         calH: port ? port.scrollHeight : null,
       };
@@ -23097,7 +23106,10 @@ const run = async () => {
          sentence in a comment. */
       ok(`109 glyph-ink [${tag}]: B — each moved glyph takes the -ink sibling of the token it already was`,
         !!m && (() => { const t = m.tokens;
-          const want = { base: t.muted, 'weekend-day': t.clayInk, holiday: t.wheatInk, 'bonus-incentive': t.moneyInk };
+          /* `bonus-incentive` is deliberately NOT in this list: it is the one value here that is
+             not a token, because `--money-ink` IS `.cell .amt`'s ink and taking it made the glyph
+             byte-identical to the money figure beside it. Row J is what holds that one instead. */
+          const want = { base: t.muted, 'weekend-day': t.clayPress, holiday: t.wheatInk };
           const hex = (s) => (String(s).replace('#', '').match(/[\da-f]{2}/gi) || []).join('').toUpperCase();
           const rgb = (s) => (String(s).match(/\d+/g) || []).map(Number)
             .map((n) => n.toString(16).padStart(2, '0')).join('').toUpperCase();
@@ -23145,10 +23157,14 @@ const run = async () => {
              after: 0.71 / 1.10 / 1.38 / 0.97 of what each had. */
           const WAS = { base: [35.0, 0.106], 'weekend-day': [12.7, 0.450],
             holiday: [39.4, 0.674], 'bonus-incentive': [155.8, 0.816] };
+          /* bonus moved 9.8 degrees rather than under 8, which is the cost of row J: it is the one
+             value that had to leave its token, and the band says so rather than widening quietly
+             for all four. The other three stay inside 8. */
+          const TOL = { base: 8, 'weekend-day': 8, holiday: 8, 'bonus-incentive': 11 };
           const kept = Object.entries(WAS).every(([k, [wasH, wasS]]) => { const x = by109[k];
             if (!x || !x.declared) return false;
             const h = hueOf(x.declared), sa = satOf(x.declared);
-            return h !== null && sa !== null && dist(h, wasH) <= 8 && sa >= wasS * 0.6; });
+            return h !== null && sa !== null && dist(h, wasH) <= TOL[k] && sa >= wasS * 0.6; });
           const hues = got.map((x) => x && x.declared ? Math.round(hueOf(x.declared)) : null);
           return kept && hues.length === 6 && hues.every((h) => h !== null);
         })(),
@@ -23192,6 +23208,61 @@ const run = async () => {
           .every((v, i) => got[i] && got[i].amt === v),
         got.map((x) => `${x && x.type}=${x && x.amt}`).join(' '));
 
+      /* J — NO TWO INKS INSIDE ONE CELL MAY BE PERCEPTUALLY THE SAME, and this row exists because
+         its absence let a real defect ship. The band's rule — each failing glyph takes the `-ink`
+         sibling of the token it already was — is right for clay and wheat and WRONG for money,
+         because `--money-ink` IS `.cell .amt`'s ink: the first build made the bonus glyph
+         **byte-identical** (ΔE 0.0) to the money figure drawn directly beneath it in the same cell,
+         so the category mark read as a stray piece of the dollar figure. Nothing here could see it
+         — every other row asks "is this mark dark enough", none asked "is it the same as its
+         neighbour" — and the build's own blind eval is what found it.
+         ΔE76 over every pair of inks a cell draws: the six glyphs, the day number and the amount.
+         **The floor is SCOPED to what can actually be confused, and the first draft was not** --
+         it used one floor of 10 for every pair and went red on a correct build, because
+         `weekend-day` ☀ and `weekend-eve` ☾ sit at ΔE **8.9** and are told apart by their
+         CHARACTER, not by their colour. Two classes:
+           - pairs sharing a character, where colour is the ONLY discriminator -- floor **20**,
+             shipped minimum **39.5** (base/weekend-day; night/weekend-eve is 41.6);
+           - every other pair, where the shape already separates them -- floor **5**, which asks
+             only that two inks are not the SAME ink; shipped minimum 8.9 (weekend-day/weekend-eve,
+             a cross-pair that `--clay-press` narrowed from 14.8 and `--clay-ink` would hold at
+             11.3 -- the trade is taken deliberately, because the ☀ pair is the one with no second
+             channel and ink costs it 9 points where press costs this one 5.9).
+         The defect measured **0.0**. Hue alone could not hold this (it was a 0.1-degree hue match)
+         and contrast alone could not either (both inks cleared AA comfortably). */
+      ok(`109 glyph-ink [${tag}]: J — no two inks drawn inside one cell are perceptually the same`,
+        (() => {
+          if (!m || got.length !== 6) return false;
+          const labOf = (decl) => { const p = (String(decl).match(/\d+/g) || []).map(Number);
+            if (p.length < 3) return null;
+            const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+            const [r, g, b] = p.slice(0, 3).map(lin);
+            const X = (r * 0.4124 + g * 0.3576 + b * 0.1805) / 0.95047;
+            const Y = (r * 0.2126 + g * 0.7152 + b * 0.0722);
+            const Z = (r * 0.0193 + g * 0.1192 + b * 0.9505) / 1.08883;
+            const f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+            const fx = f(X), fy = f(Y), fz = f(Z);
+            return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)]; };
+          /* Each entry carries the CHARACTER it is drawn as, so the two classes can be told
+             apart; the day number and the amount are digits and share a character with nothing. */
+          const inks = got.map((x) => x && ({ ch: x.ch, c: x.declared }))
+            .concat(Object.entries(m.cellInks || {}).map(([k, c]) => ({ ch: '#' + k, c })));
+          if (inks.length < 8 || inks.some((x) => !x || !x.c || !x.ch)) return false;
+          const labs = inks.map((x) => labOf(x.c));
+          if (labs.some((l) => l === null)) return false;
+          let worstSame = Infinity, worstDiff = Infinity, sameSeen = 0;
+          for (let i = 0; i < labs.length; i++) for (let j = i + 1; j < labs.length; j++) {
+            const d = Math.sqrt(labs[i].reduce((acc, v, k) => acc + (v - labs[j][k]) ** 2, 0));
+            if (inks[i].ch === inks[j].ch) { sameSeen++; if (d < worstSame) worstSame = d; }
+            else if (d < worstDiff) worstDiff = d;
+          }
+          /* Anti-vacuity: this app draws SIX types across THREE characters, so there must be at
+             least two same-character pairs. A build where every glyph became unique would pass
+             the same-character clause by having none of them. */
+          return sameSeen >= 2 && worstSame >= 20 && worstDiff >= 5;
+        })(),
+        m ? `inks ${got.length} glyphs + ${Object.keys(m.cellInks || {}).length} others: ${got.map((x) => x && x.declared).join(' | ')} || ${JSON.stringify(m.cellInks)}` : 'no read');
+
       await cx109.close();
     }
 
@@ -23215,8 +23286,8 @@ const run = async () => {
         gotG.length === 6 && gotG.every((x) => x && typeof x.r === 'number' && x.r >= 4.5)
           && byG.holiday && byG.holiday.declared === 'rgb(138, 90, 5)'
           && byG.base && byG.base.declared === 'rgb(107, 102, 92)'
-          && byG['weekend-day'] && byG['weekend-day'].declared === 'rgb(107, 51, 36)'
-          && byG['bonus-incentive'] && byG['bonus-incentive'].declared === 'rgb(11, 93, 60)',
+          && byG['weekend-day'] && byG['weekend-day'].declared === 'rgb(156, 74, 52)'
+          && byG['bonus-incentive'] && byG['bonus-incentive'].declared === 'rgb(0, 128, 56)',
         gotG.map((x) => `${x && x.type}=${x && x.declared}(${x && x.r})`).join(' ') || 'no read');
 
       /* I — THE CONTROL FROM THE OTHER END, and it is hard line 4: a colour she PICKED is hers.
