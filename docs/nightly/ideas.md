@@ -124,12 +124,37 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   scored 6 and 5 and nothing here changes the ~1.6mm mark section 109's eval called
   near-imperceptible: naming a mark she still struggles to tell apart helps, and only once she
   consults the key.
-  **What stays OPEN is the SHAPE half, which is now the whole of this item**: six types across four
-  characters, two shared pairs told apart by hue alone at 9.5px, and a `●` that serves
-  `weekday-eve` and every custom type at once — so two custom differentials are distinguished by
-  colour only, which a key cannot fix. Section 111 row J pins that no two key rows may be the same
-  mark in the same ink, and a shape change has to keep that true; section 109 row J is the same
-  property in a cell · **V3/C5/E2 = 7.5** · re-stated 2027-01-01b.
+  **Scored 7 against a predicted 6 — beating the prediction — and the eval corrected the framing
+  and found one new thing, both handled the same night.** Clauses 1 and 2 PASS (base cell
+  `☀ rgb(107,102,92)` against key row 1 `☀ rgb(107,102,92) Day (regular)`, and HEAD~1's key holding
+  exactly one ☀, rust, labelled Weekend day, in all five states it drove). **Clause 3 FAILED as
+  stated and the correction is the useful part**: the two suns were never the same colour — grey
+  hue 89.5 against rust hue 41.8, **ΔE76 39.5** — and tapping the day has always read
+  `Day (regular)` on both builds, so the old key was **SILENT** about her everyday mark rather than
+  **WRONG** about it. "I'd been reading them as weekend ones" over-claims a mis-read the colour
+  already ruled out; the honest sentence is "the key had no answer for my commonest mark". Fixed in
+  `index.html`, `tests/smoke.mjs` §111 and CLAUDE.md the same night rather than left standing.
+  It also verified the rest does more than the bet claimed (honours a rename, drops a switched-off
+  type, names a custom one, zero first-screen cost, no figure moved) and scored 7 because the
+  payoff sits on a key **353px below the fold at 390 and 542px at 320** — at 320 the grid and the
+  key cannot be on screen together, which is pre-existing and is the one thing that caps this item.
+
+  **What stays OPEN is the SHAPE half, which is now the whole of this item, and the eval sharpened
+  it into a defect rather than an aesthetic**: `addDiff` assigns every custom differential the same
+  `CUSTOM_DIFF_COLOR` and `SHIFT_GLYPH` has no key for them, so **two custom types are one mark in
+  one ink — `● #5F6C45` twice, ΔE 0.0** — and the key now carries two rows a finger cannot tell
+  apart where before it carried none. The grid-side collision is pre-existing and byte-identical on
+  the build before; the key asserting it is new, and only a distinct MARK per type fixes it. §111
+  row K holds the half that IS true (both named, names distinct, every row clearing AA at the
+  colours the app assigns — 5.02 to 10.25:1) and row J is deliberately NOT widened to this state,
+  because its claim was measured over the types carrying a glyph of their own. So the dose is now
+  two things with one shape: a distinct mark per type (six types, four characters, two shared pairs
+  told apart by hue alone at 9.5px) **and a mark for the custom family**, keeping §109 row J and
+  §111 row J true in the cell and in the key. One more figure for whoever takes it: a blob carrying
+  no `color` at all falls back to `applyData`'s default `#9A9082` — the orphan hex §109 replaced on
+  `base` at 3.14:1 and whose entry wrongly claims it appears nowhere in the file — and that default
+  writes to her persisted differential, so it is hard line 4's territory and needs a migration
+  branch and a unit test, not a render tweak · **V3/C5/E2 = 7.5** · re-stated 2027-01-01b.
 
 - [ ] **§97's reorder moved the `Charge` chip off the opening screen, at BOTH widths** —
   veteran-charge-val · measured by the 2026-12-26 canary run, incidentally and not by any canary's
