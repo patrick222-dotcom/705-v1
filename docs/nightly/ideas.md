@@ -27,6 +27,42 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   button shapes, and that is a visual design change to the first screen rather than a nightly's
   declaration. Either way the trade is stated up front: three inert pills outranking a 1px underline
   is the one thing on this card that still lies about what she can tap.
+  **2027-01-01 SHIPPED as §110, and the DOSE is the whole row rather than the eval's one chip.**
+  Headline re-driven off the same instrument the fix would be judged by before anything was written
+  (the 12-28/12-29 rule) and reproduced exactly at both widths: `elementFromPoint` returns
+  `SPAN.chip` at each centre and a real `mouse.click` there does nothing — 0 of 3 at 390 AND at 320,
+  no modal, no sheet, no toast. **The tie-break pointed the other way and was overruled on a
+  measurement, which is stated rather than hidden**: the glyph/legend item below is a day older at
+  the same 7.5, and its family has now had two consecutive doses score at or below prediction
+  (§107 → 6, §109 → 5) with §109's own eval calling the dimension near-imperceptible at ~1.6mm —
+  which is the 12-14 rule's exclusion (when cheap fixes for one complaint keep scoring low, the
+  DIMENSION is wrong). This card's family scored 7 and 7 (§105, §108) and §108's eval escalated
+  this as what is left on it.
+  Wiring one of three was refused because it leaves two thirds of the lie standing, and all three
+  figures are itemised by the card they now open — so the rule she learns in one tap is "any figure
+  on this row opens the card that breaks it down". That choice is also what makes the geometry safe:
+  a 44px band on a 30px pill bleeds 7px against an 8px gap, so stacked chips overlap by 6px and
+  `Keep 78%` reaches 7px into `See the full breakdown ›`'s own band (which begins at EXACTLY the
+  chips row's bottom edge — 405 at 320, 341.8 at 390, gap 0px, already true the night before) —
+  and **every one of those overlaps is between controls that do the identical thing**, so unlike
+  §89's `Edit`/`Remove` seam no wrong outcome is reachable. The band is §104's `::after` expander
+  and never padding: zero layout cost, measured, where `padding:14px 12px` grows the row 14px a line
+  (break 3).
+  **bet**: "I tapped the taxes figure on my paycheck card and it opened the breakdown that itemises
+  it — all three of those pills look like buttons and until now not one of them did anything."
+  Ask `none` (the adjacent ask, `nia-why-less`, is a *candidate* rather than active). Predicted
+  eval **7**: it removes a measured lie on the primary screen and gives the figure itself the
+  gesture a finger already reaches for, but nothing on the card LOOKS different, so a nurse who
+  never tried tapping a pill sees no change and the breakdown was already one tap away.
+  **The band cost a NEIGHBOUR's floor and that is what the 8px guard bought** — `.hero-links .more`
+  carries `margin:-14px -8px`, so its 44px band began at exactly the chips row's bottom edge, and
+  the moment the figures became controls §105 row A measured the breakdown link's own band at
+  **`162x37`** at both widths. `.hero-links`' `margin-top` went 14 → 22px; the link is 44px again
+  and the lowest chip's band ends 1px clear. Three neighbouring rows were RE-AIMED with their
+  claims intact and all three negative-tested (§105 D → a control with a *different* action, still
+  reding at `CONTROL:Open`; §108 D → the seam DERIVED from the declared margin, still reding on a
+  1px border; §106 A/C/D → the control count a floor rather than `=== 2`, still reding at
+  `chip=1.72` and now watching five controls instead of two).
 
 - [ ] **The calendar's two NON-TEXT families are fainter still, and both were deliberately left** —
   veteran-charge-val · measured by §107's own family sweep (every text-bearing leaf on the first

@@ -118,9 +118,9 @@ the goals, the schedule, or the first five minutes. Gate-hardening, test-only an
 - A FLOOR that fires says what your change cost a neighbour — raise it, never re-base it — and re-AIM a
   row pinning a CONSTANT or exact STRING at its claim. But a red FLOOR protects NOTHING above it: an
   absent subject must red each row itself: `null` clears a cap, two absences are EQUAL, a deref ABORTS. (2026-12-17b, 12-14, 12-24b, 12-26b, 12-28b)
-- A sample is only as good as the REGION, the STATE **and the MOMENT** it comes from: sweep the
-  SUBJECT's box, take a region's MODE, drive the ASK's own row count — and wait for `#splash`, which
-  is `inset:0 z-index:9999` for 400ms past opacity 0 and made a FLOOR flaky. (2026-12-27b, 12-25b, 12-25, 12-21b)
+- A sample is only as good as the REGION, the STATE **and the MOMENT**: sweep the SUBJECT's box,
+  take a region's MODE, wait out `#splash` — and a fixture's DATE is a moment too, since the grid
+  renders only today−3mo..+12mo: nine pinned Sept keys left it at the year turn, reddening 75 rows and aborting the run. (2026-12-27b, 12-25b, 2027-01-01)
 - Price the top idea's DOSE and RE-DRIVE its headline off the SAME instrument the fix will be judged
   by: it goes stale on a neighbour's build (§97 moved BONUS) and false on the wrong read — `22.1x24`
   was a border box over a control whose target is a `::after`, already half fixed. (2026-12-28, 12-29, 12-18)
