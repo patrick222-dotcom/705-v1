@@ -248,7 +248,7 @@ Display only (Invariant 3): not one of the three expressions is changed and each
 nothing and the extracted core is **byte-identical**. Row H is the wage-core-creep direction and is a CROSS-SURFACE identity
 rather than a pinned literal — the Gross chip's own figure must appear in the card it opens, so a chip that grows a second
 number fails against the breakdown's own arithmetic (break 10 appends ` of $864` and reds H alone).
-**Twenty-one assertions across two widths, TEN measured breaks**, every row covered, two of them CONTROLS (D, I) and one a
+**Twenty-one assertions across two widths, ELEVEN measured breaks**, every row covered, two of them CONTROLS (D, I) and one a
 FLOOR (F). **Break 4 is the vacuity door**: the chips drawn, pill-shaped, labelled and INERT (§82 break 2's shape, one
 `pointer-events:none`) leaves B, C, E, G and I all green, each truthfully reporting a perfectly shaped 44px control nobody can
 press. **Break 2 is what separates the two halves of the headline**: the expander removed leaves A **green** — the centre still
@@ -298,6 +298,40 @@ each figure is keyboard-reachable at all, and that is row G's `tag === 'BUTTON'`
 that sheet covering the screen for every row after it and D reported `chips reached 0/3` while CONTROL row I reported a broken
 link — about a build whose link is untouched. A contaminated red is worse than a missing one, because it reads as coverage;
 with the cleanup fixed, break 7 reds A, A2 and H and leaves D and I green.
+**The blind eval scored it 7 against a predicted 7 — an exact prediction — and its two findings were
+both about this band's own claims rather than about the app, so both were fixed the same night.** It
+confirmed the headline off `HEAD~1` (all three pills `<span>`, `cursor:auto`, no `aria-label`, **42
+real clicks, zero modals**) and the band by gesture rather than by declaration (the modal opens from
+`dy −22 to +20 = 44px` at both widths, in 19-20ms). (a) **Row B read the DECLARED box where §105 row
+A reads what the link ANSWERS for** — this band's own version of the mistake it had just repaired in
+a neighbour. At 320 the three pills stack on a 38px pitch with 44px bands, so `Gross $864` owns only
+**38px** of its 44, yielding its bottom 6px to `Taxes & deductions`, which paints later. Both clauses
+are asserted now — declared 44px, AND whatever a chip yields to must be another control that opens
+the same card — so the floor this app really holds here is *"44px of breakdown-opener"*, stated as
+the measurement it is. Closing it per node means widening the row's 8px gap to 16, which costs 16px
+of the first screen at 320 to buy nothing a finger can tell apart; break 16 (a layout change putting
+`Share ›` under the chips) is what gives the new clause teeth. (b) **The header's "ZERO LAYOUT COST"
+line was true of the BAND and false of the CARD** and said so in one breath; it separates them now,
+because the seam guard is what grew the hero 8px. **Its third finding is worth the most and is FILED
+rather than fixed** (`docs/nightly/ideas.md`, 6.7): the sheet this pill opens does not contain the
+figure she tapped — `Taxes & deductions` appears nowhere in it, nor does `191`, and the three rows it
+does show sum to **$192** against a pill reading **–$191**, with **7 of 16 seeds disagreeing by $1 in
+both directions**. Pre-existing and verified on `HEAD~1`; §110 is what moved it from a memory test to
+a tap. Both halves are Invariant 3.
+**AND CI FALSIFIED A NEIGHBOUR'S ROW THAT THIS CONTAINER CALLED GREEN, which is the one direction a
+local run cannot see and the THIRD time it has happened** (§92's screenshot mode, §76 row I's fold,
+now this). The 8px seam guard pushes the whole page down 8px, which moved §100's named calendar cell
+to the very bottom edge at 320 — and that row's anti-vacuity guard, `cellDrawn`, demanded the cell be
+WHOLLY inside the viewport. Measured on the same build: `530.9-567.2` here and **`531.9-568.2`** on
+the runner against a 568px viewport, so **1px of renderer difference** flipped the row while the
+toast covered **0%** of the cell in both — the property the row exists for held at both ends. That
+clause was stricter than its own purpose (refusing *"0% of a cell that is not on screen at all"*,
+which is what the band's first probe measured), and a verdict decided by 0.2px is the 12-14b rule's
+own definition of not-a-guard. It asks for a real overlap and a centre on screen now, and row A
+pairs it with `cellMine`, so the cell must also ANSWER at that centre — strictly stronger than the
+containment test it replaces, since an off-screen cell has neither. Negative-tested both ways: the
+band's own scroll removed still reds row A at both widths (break 17, the original defect), and the
+fraction clause made impossible reds exactly row A and nothing else (break 18).
 **And two of my own declarations were measured rather than assumed.** `line-height:16px` PINS the `<span>`'s own line box
 (30px with 7px of padding each side, so 16px) and is not a tuned number, because a `<button>` takes `line-height:normal` from
 the UA stylesheet instead of inheriting — measured, `normal` renders the identical 30px in this font, so the declaration

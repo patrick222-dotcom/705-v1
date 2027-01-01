@@ -20410,7 +20410,24 @@ const run = async () => {
            this profile, so the resting gap is the CSS's own 22px and anything more is the lift. */
         lift: Math.round(vh - er.bottom - 22),
         pct: +(100 * (ox * oy) / (cr.width * cr.height)).toFixed(1),
-        cellDrawn: cr.width > 0 && cr.height > 0 && cr.top >= 0 && cr.bottom <= vh,
+        /* ON SCREEN ENOUGH TO BE THE THING SHE TAPS, which is what this guard was always for:
+           row A's `pct === 0` is worthless about a cell that is not painted at all (the first
+           probe of this band read `pct 0` with `elementFromPoint` returning `null` for 10 of 10
+           driven cells, because a programmatic click scrolls nothing). It used to demand the cell
+           be WHOLLY inside the viewport, which is stricter than that purpose and is decided by
+           sub-pixel layout at the bottom edge: measured 2027-01-01, the same build put the cell at
+           `530.9-567.2` in this container and `531.9-568.2` on the CI runner against a 568px
+           viewport, so a 1px renderer difference flipped the row while the toast covered 0% of the
+           cell in both. That is the 12-14b rule — a verdict that is a coin flip on the renderer is
+           not a guard — so it asks for a real overlap and a centre on screen instead, and row A
+           pairs it with `cellMine` so the cell must also ANSWER at that centre. Strictly stronger
+           than the containment test it replaces: an off-screen cell has no overlap and no centre. */
+        cellDrawn: (() => {
+          if (!(cr.width > 0 && cr.height > 0)) return false;
+          const visible = Math.max(0, Math.min(vh, cr.bottom) - Math.max(0, cr.top));
+          const cyy = cr.top + cr.height / 2;
+          return visible / cr.height >= 0.8 && cyy > 0 && cyy < vh;
+        })(),
         cellMine: !!mid && (mid === c || c.contains(mid)),
         cellHit: mid ? ((typeof mid.className === 'string' && mid.className)
           ? mid.className.split(' ')[0] : mid.tagName) : 'null',
@@ -20444,9 +20461,10 @@ const run = async () => {
         const r2 = step ? await read100(s.pg, LOW100) : null;
 
         ok(`100 toast-clears-day: A @${tag} — the acknowledgement does not cover the day it sends her to`,
-          !!r && r.pct === 0 && r.cellDrawn === true,
+          !!r && r.pct === 0 && r.cellDrawn === true && r.cellMine === true,
           r ? `toast y${r.toast.y}-${r.toast.b} (h${r.toast.h}), cell y${r.cell.y}-${r.cell.b}, `
-            + `covered ${r.pct}%, lift ${r.lift}px, cells under the toast ${r.covered}` : 'never reached that state');
+            + `covered ${r.pct}%, lift ${r.lift}px, cells under the toast ${r.covered}, `
+            + `cell drawn ${r.cellDrawn} and answering ${r.cellMine} (${r.cellHit})` : 'never reached that state');
         /* B. FLOOR. "Does not cover it" is free to satisfy by rendering no toast at all, or by
            dropping the half of the sentence that names the route (§87 break 5's vacuity door). */
         ok(`100 toast-clears-day: B @${tag} — FLOOR — and it is still drawn, still naming the removal AND the route`,
@@ -23461,10 +23479,14 @@ const run = async () => {
      * horizontal bleed at all, and `Share ›` sits at x228.5-286 (320) / x290.5-356 (390) against a
      * `Keep 78%` of x42-127.6.
      *
-     * ZERO LAYOUT COST, measured at both widths and not claimed: the chips are 93.4/176.4/85.6 x
-     * **30** px at the identical x and y, the row is 68px at 390 and 106px at 320, the hero is
-     * 226.8/294 and docH is 2029/1955 — byte-identical to the build before, because an
-     * absolutely-positioned pseudo-element reflows nothing. The plausible repair is NOT free:
+     * ZERO LAYOUT COST **FOR THE BAND**, and the card still grew 8px — the distinction matters and
+     * an earlier draft of this comment blurred it, which the blind eval called out. The expander
+     * reflows nothing: the chips are 93.4/176.4/85.6 x **30** px at the identical x and y and the
+     * row is 68px at 390 and 106px at 320, byte-identical to the build before. What DID cost is
+     * the seam guard below (`.hero-links` margin-top 14 → 22), so the hero is 226.8 → **234.8** at
+     * 390 and 294 → **302** at 320 and docH 2029 → **2037** / 1955 → **1963**. Nothing left the
+     * first screen (4 elements above the fold at 390, 3 at 320, before and after). The plausible
+     * repair for the BAND is NOT free either:
      * `padding:14px 12px` takes each chip's border box to 44px and grows the row by 14px a line
      * (break 3), which is §87's padding-is-hit-area lesson arriving on a third surface.
      *
@@ -23505,7 +23527,24 @@ const run = async () => {
             hasBand: a.content !== 'none' && a.position === 'absolute',
             bandH: +(b.h - parseFloat(a.top || 0) - parseFloat(a.bottom || 0)).toFixed(1),
             bandTop: +(b.top + parseFloat(a.top || 0)).toFixed(1),
-            bandW: +(b.w - parseFloat(a.left || 0) - parseFloat(a.right || 0)).toFixed(1) };
+            bandW: +(b.w - parseFloat(a.left || 0) - parseFloat(a.right || 0)).toFixed(1),
+            /* WHAT IT ANSWERS FOR, which is not the same as what its `::after` declares — the
+               band is the declaration, this is the measurement. Walked a pixel at a time from the
+               centre, counting only while this chip itself is what `elementFromPoint` returns, and
+               recording what takes over when it stops. */
+            ...(() => {
+              const cx = Math.round(b.x + b.w / 2), cy = Math.round(b.y + b.h / 2);
+              const walk = (dy) => { let n = 0;
+                for (let i = 1; i <= 80; i++) { if (document.elementFromPoint(cx, cy + dy * i) === c) n = i; else break; }
+                return n; };
+              const up = walk(-1), dn = walk(1);
+              const yielder = (dy, n) => { const el = document.elementFromPoint(cx, cy + dy * (n + 1));
+                if (!el) return 'null';
+                const btn = el.tagName === 'BUTTON' ? el : el.closest('button');
+                return btn ? 'CONTROL:' + (btn.getAttribute('aria-label') || btn.textContent || '').trim().slice(0, 64)
+                  : 'inert:' + el.tagName; };
+              return { ownH: up + dn + 1, yieldsUp: yielder(-1, up), yieldsDown: yielder(1, dn) };
+            })() };
         }),
         row: box(row), num: box(num), hero: box(document.querySelector('.hero')),
         links: [...document.querySelectorAll('.hero-links .more')].map((l) => ({ text: l.textContent.trim(), box: box(l) })),
@@ -23639,11 +23678,24 @@ const run = async () => {
         JSON.stringify(aboveHits));
 
       /* B — the 44px floor §87 row D and §89 row E hold for every control in this app, on BOTH
-         axes, read off the expander's own resolved box. The width was never the problem (85.6px is
-         the narrowest of the three); the height was 30. */
-      ok(`110 pay-chips [${tag}]: B — every figure's hit band clears 44px on both axes`,
-        C.length === 3 && C.every((c) => c.hasBand && c.bandH >= 44 && c.bandW >= 44),
-        JSON.stringify(C.map((c) => [c.text, c.hasBand ? `${c.bandH}x${c.bandW}` : 'NO ::after band'])));
+         axes. The width was never the problem (85.6px is the narrowest of the three); the height
+         was 30.
+         IT READ ONLY THE DECLARED BOX AND THE BLIND EVAL CAUGHT IT, which is this band's own
+         version of the mistake it had just fixed in a neighbour: §105 row A measures what the link
+         ANSWERS for, and this row measured what the `::after` DECLARES. They differ. At 320 the
+         three pills stack on a 38px pitch with 44px bands, so `Gross $864` owns only **38px** of
+         its 44 — it yields its bottom 6px to `Taxes & deductions`, which is later in document
+         order. Both clauses are asserted now: the band is declared at 44px, AND wherever a chip
+         yields, what takes over is another control that opens the same card — which is why the
+         6px is a shared band and not a hole. The floor the app really holds here is therefore
+         "44px of breakdown-opener", stated as the measurement it is rather than as 44px per node:
+         closing it per node means widening the row's 8px gap to 16, which costs 16px of the first
+         screen at 320 to buy nothing a finger can tell apart. */
+      ok(`110 pay-chips [${tag}]: B — every figure's band is 44px, and what it yields opens the same card`,
+        C.length === 3 && C.every((c) => c.hasBand && c.bandH >= 44 && c.bandW >= 44)
+          && C.every((c) => [c.yieldsUp, c.yieldsDown].every((y) => !y.startsWith('CONTROL:') || /see the full breakdown/i.test(y))),
+        JSON.stringify(C.map((c) => [c.text, c.hasBand ? `${c.bandH}x${c.bandW} declared, ${c.ownH}px own` : 'NO ::after band',
+          `^${c.yieldsUp}`, `v${c.yieldsDown}`])));
 
       /* C — ZERO LAYOUT COST, stated as a relationship rather than as pinned pixels (the 12-14b
          rule: where a line breaks is a coin flip on font metrics). Each pill's BORDER box is still

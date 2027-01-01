@@ -10,59 +10,22 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Open
 
-- [ ] **The three pills on the paycheck card are the loudest "press me" shapes on it and all three
-  are inert** — veteran-charge-val · §108's blind eval, having confirmed the two underlined controls
-  are the two tappable text lines with no false positives, then named what stops that being true of
-  the CARD: `Gross $864`, `Taxes & deductions –$191` and `Keep 78%` are `background
-  rgba(255,255,255,.08)` + `border-radius:999px`, which in this app's own visual language IS a
-  button (`.btn-primary`, the shift-type `.chip-sel` row), and a real `page.mouse.click` at each
-  centre does **nothing** — 0 of 3, no dialog, no toast · V3/C5/E2 = 7.5 · added 2026-12-31
-  (measured by the eval and verified byte-identical on `HEAD~1`, so PRE-EXISTING and filed rather
-  than fixed at the end of a run). **The eval's own wish names the cheaper of the two doses**: tap
-  `Taxes & deductions –$191` → the breakdown, which is literally the card that itemises that figure,
-  so the chip would do the thing it is already about. Read before taking this on the score: the
-  chips are `<span>`, so this is markup and not a declaration — a `<button>` with an accessible name,
-  and the §105/§106/§108 pairing re-asked (a 30px pill already clears the 44px floor on neither
-  axis — measured `78.9x30`), which is why E=2 and not 1. The OTHER dose is to stop them wearing
-  button shapes, and that is a visual design change to the first screen rather than a nightly's
-  declaration. Either way the trade is stated up front: three inert pills outranking a 1px underline
-  is the one thing on this card that still lies about what she can tap.
-  **2027-01-01 SHIPPED as §110, and the DOSE is the whole row rather than the eval's one chip.**
-  Headline re-driven off the same instrument the fix would be judged by before anything was written
-  (the 12-28/12-29 rule) and reproduced exactly at both widths: `elementFromPoint` returns
-  `SPAN.chip` at each centre and a real `mouse.click` there does nothing — 0 of 3 at 390 AND at 320,
-  no modal, no sheet, no toast. **The tie-break pointed the other way and was overruled on a
-  measurement, which is stated rather than hidden**: the glyph/legend item below is a day older at
-  the same 7.5, and its family has now had two consecutive doses score at or below prediction
-  (§107 → 6, §109 → 5) with §109's own eval calling the dimension near-imperceptible at ~1.6mm —
-  which is the 12-14 rule's exclusion (when cheap fixes for one complaint keep scoring low, the
-  DIMENSION is wrong). This card's family scored 7 and 7 (§105, §108) and §108's eval escalated
-  this as what is left on it.
-  Wiring one of three was refused because it leaves two thirds of the lie standing, and all three
-  figures are itemised by the card they now open — so the rule she learns in one tap is "any figure
-  on this row opens the card that breaks it down". That choice is also what makes the geometry safe:
-  a 44px band on a 30px pill bleeds 7px against an 8px gap, so stacked chips overlap by 6px and
-  `Keep 78%` reaches 7px into `See the full breakdown ›`'s own band (which begins at EXACTLY the
-  chips row's bottom edge — 405 at 320, 341.8 at 390, gap 0px, already true the night before) —
-  and **every one of those overlaps is between controls that do the identical thing**, so unlike
-  §89's `Edit`/`Remove` seam no wrong outcome is reachable. The band is §104's `::after` expander
-  and never padding: zero layout cost, measured, where `padding:14px 12px` grows the row 14px a line
-  (break 3).
-  **bet**: "I tapped the taxes figure on my paycheck card and it opened the breakdown that itemises
-  it — all three of those pills look like buttons and until now not one of them did anything."
-  Ask `none` (the adjacent ask, `nia-why-less`, is a *candidate* rather than active). Predicted
-  eval **7**: it removes a measured lie on the primary screen and gives the figure itself the
-  gesture a finger already reaches for, but nothing on the card LOOKS different, so a nurse who
-  never tried tapping a pill sees no change and the breakdown was already one tap away.
-  **The band cost a NEIGHBOUR's floor and that is what the 8px guard bought** — `.hero-links .more`
-  carries `margin:-14px -8px`, so its 44px band began at exactly the chips row's bottom edge, and
-  the moment the figures became controls §105 row A measured the breakdown link's own band at
-  **`162x37`** at both widths. `.hero-links`' `margin-top` went 14 → 22px; the link is 44px again
-  and the lowest chip's band ends 1px clear. Three neighbouring rows were RE-AIMED with their
-  claims intact and all three negative-tested (§105 D → a control with a *different* action, still
-  reding at `CONTROL:Open`; §108 D → the seam DERIVED from the declared margin, still reding on a
-  1px border; §106 A/C/D → the control count a floor rather than `=== 2`, still reding at
-  `chip=1.72` and now watching five controls instead of two).
+- [ ] **The breakdown does not contain the figure she tapped to reach it** — veteran-charge-val ·
+  §110's blind eval, which opened "Your paycheck math" from the `Taxes & deductions –$191` pill and
+  then measured what is in it: the phrase `Taxes & deductions` appears **nowhere** in the sheet and
+  neither does the figure (`modal contains "191" = false`). There is no reconciling subtotal — the
+  three rows it does show (`Federal income tax –$104`, `FICA –$66`, `State tax –$22`) sum to
+  **$192** against a pill reading **–$191**, and across 16 seeds (base $48–$74 × 8h/12h) **7 of 16
+  disagree by $1, in both directions** · V4/C5/E3 = 6.7 · added 2027-01-01. Its own sentence is the
+  item: *"the first thing I do with an itemisation is add it."* **PRE-EXISTING and verified** —
+  `HEAD~1`'s pill reads the identical `–$191` and its breakdown the identical rows — but §110 is
+  what made it reachable in one gesture and explicitly paired the two by an aria-label, so the
+  discrepancy moved from a memory test to a tap. **Almost certainly NOT a nightly**: the $1 is
+  per-row rounding inside `computeNet`, and a subtotal line is a new displayed dollar figure, so
+  both halves are Invariant 3's dedicated session. Note when it is built: the hero's own pill is
+  rounded ONCE from gross − net (the 2026-10-03 fix, `council #2 / wage-math-00`) while the
+  breakdown rounds each row, so the honest dose is probably to make the sheet's rows and its
+  subtotal round the same way rather than to add a line on top of the current arithmetic.
 
 - [ ] **The calendar's two NON-TEXT families are fainter still, and both were deliberately left** —
   veteran-charge-val · measured by §107's own family sweep (every text-bearing leaf on the first
@@ -432,6 +395,15 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   a control in the toast: `.toast` is `pointer-events:none` and §89 rows Q and R are what hold that.
 
 ## Shipped / dropped (newest first, max 30 lines)
+- [x] _(2027-01-01 SHIPPED as §110: **the paycheck card's three figures are controls** — ask
+  `none`, veteran-charge-val, predicted **7**, scored **7** — an exact prediction. 0 of 3 pills
+  tapped before, 3 of 3 after, at both widths; §104's `::after` expander, zero cost to the band.
+  Its eval confirmed every clause but called the middle one a PARTIAL: the sheet it opens does not
+  contain the figure she tapped, which is now the pool item above. Two same-night fixes from it —
+  row B measured the DECLARED box where §105 row A measures what the link ANSWERS for (at 320 the
+  top pill owns 38 of its 44px, yielding 6px to the pill below, which opens the same card), and
+  this band's own "zero layout cost" line was true of the band and false of the card, which grew
+  8px for the seam guard.)_
 - [x] _(2026-12-31 SHIPPED as §108: **the paycheck card's two controls look like controls** — ask
   `none`, veteran-charge-val, predicted **7**, scored **7** — an exact prediction. **bet**: "I can
   tell at a glance which line on that card I can tap — the breakdown link reads as a link now, not
