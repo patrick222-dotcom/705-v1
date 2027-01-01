@@ -10,23 +10,22 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Open
 
-- [ ] **The three pills on the paycheck card are the loudest "press me" shapes on it and all three
-  are inert** — veteran-charge-val · §108's blind eval, having confirmed the two underlined controls
-  are the two tappable text lines with no false positives, then named what stops that being true of
-  the CARD: `Gross $864`, `Taxes & deductions –$191` and `Keep 78%` are `background
-  rgba(255,255,255,.08)` + `border-radius:999px`, which in this app's own visual language IS a
-  button (`.btn-primary`, the shift-type `.chip-sel` row), and a real `page.mouse.click` at each
-  centre does **nothing** — 0 of 3, no dialog, no toast · V3/C5/E2 = 7.5 · added 2026-12-31
-  (measured by the eval and verified byte-identical on `HEAD~1`, so PRE-EXISTING and filed rather
-  than fixed at the end of a run). **The eval's own wish names the cheaper of the two doses**: tap
-  `Taxes & deductions –$191` → the breakdown, which is literally the card that itemises that figure,
-  so the chip would do the thing it is already about. Read before taking this on the score: the
-  chips are `<span>`, so this is markup and not a declaration — a `<button>` with an accessible name,
-  and the §105/§106/§108 pairing re-asked (a 30px pill already clears the 44px floor on neither
-  axis — measured `78.9x30`), which is why E=2 and not 1. The OTHER dose is to stop them wearing
-  button shapes, and that is a visual design change to the first screen rather than a nightly's
-  declaration. Either way the trade is stated up front: three inert pills outranking a 1px underline
-  is the one thing on this card that still lies about what she can tap.
+- [ ] **The breakdown does not contain the figure she tapped to reach it** — veteran-charge-val ·
+  §110's blind eval, which opened "Your paycheck math" from the `Taxes & deductions –$191` pill and
+  then measured what is in it: the phrase `Taxes & deductions` appears **nowhere** in the sheet and
+  neither does the figure (`modal contains "191" = false`). There is no reconciling subtotal — the
+  three rows it does show (`Federal income tax –$104`, `FICA –$66`, `State tax –$22`) sum to
+  **$192** against a pill reading **–$191**, and across 16 seeds (base $48–$74 × 8h/12h) **7 of 16
+  disagree by $1, in both directions** · V4/C5/E3 = 6.7 · added 2027-01-01. Its own sentence is the
+  item: *"the first thing I do with an itemisation is add it."* **PRE-EXISTING and verified** —
+  `HEAD~1`'s pill reads the identical `–$191` and its breakdown the identical rows — but §110 is
+  what made it reachable in one gesture and explicitly paired the two by an aria-label, so the
+  discrepancy moved from a memory test to a tap. **Almost certainly NOT a nightly**: the $1 is
+  per-row rounding inside `computeNet`, and a subtotal line is a new displayed dollar figure, so
+  both halves are Invariant 3's dedicated session. Note when it is built: the hero's own pill is
+  rounded ONCE from gross − net (the 2026-10-03 fix, `council #2 / wage-math-00`) while the
+  breakdown rounds each row, so the honest dose is probably to make the sheet's rows and its
+  subtotal round the same way rather than to add a line on top of the current arithmetic.
 
 - [ ] **The calendar's two NON-TEXT families are fainter still, and both were deliberately left** —
   veteran-charge-val · measured by §107's own family sweep (every text-bearing leaf on the first
@@ -396,6 +395,15 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   a control in the toast: `.toast` is `pointer-events:none` and §89 rows Q and R are what hold that.
 
 ## Shipped / dropped (newest first, max 30 lines)
+- [x] _(2027-01-01 SHIPPED as §110: **the paycheck card's three figures are controls** — ask
+  `none`, veteran-charge-val, predicted **7**, scored **7** — an exact prediction. 0 of 3 pills
+  tapped before, 3 of 3 after, at both widths; §104's `::after` expander, zero cost to the band.
+  Its eval confirmed every clause but called the middle one a PARTIAL: the sheet it opens does not
+  contain the figure she tapped, which is now the pool item above. Two same-night fixes from it —
+  row B measured the DECLARED box where §105 row A measures what the link ANSWERS for (at 320 the
+  top pill owns 38 of its 44px, yielding 6px to the pill below, which opens the same card), and
+  this band's own "zero layout cost" line was true of the band and false of the card, which grew
+  8px for the seam guard.)_
 - [x] _(2026-12-31 SHIPPED as §108: **the paycheck card's two controls look like controls** — ask
   `none`, veteran-charge-val, predicted **7**, scored **7** — an exact prediction. **bet**: "I can
   tell at a glance which line on that card I can tap — the breakdown link reads as a link now, not

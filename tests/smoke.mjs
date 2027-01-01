@@ -48,6 +48,46 @@ const LAUNCH = chromiumLaunch();
    Unset, both default to the full suite at normal timeouts — CI is unaffected. */
 const ONLY = (process.env.SMOKE_ONLY || '').split(',').map((x) => x.trim()).filter(Boolean);
 
+/* THE CALENDAR RENDERS A MOVING WINDOW, AND FIVE BANDS HAD PINNED A DAY OUTSIDE IT (2027-01-01).
+ *
+ * Every band that opens a day sheet finds its cell with `.cell[data-date="<key>"]`, and that grid
+ * is not the whole calendar: measured today it renders **2026-10-01 to 2028-01-31** — three months
+ * back and twelve forward, 488 cells. Sections 72, 73, 81, 84 and 85 each pinned a September 2026
+ * key, which sat in the *first* rendered month on 2026-12-31 and fell out of the window when the
+ * month turned. The cost was not a clean failure: **75 assertions failed on the unmodified deploy
+ * branch** and §81 took the whole run down with `Cannot read properties of null (reading
+ * 'querySelector')`, so sections 82 onward never ran at all — an aborted run, not a failed
+ * assertion, which is the first way this rig lies about itself.
+ *
+ * This is the THIRD time the same family has bitten (§83 on 2026-12-20, §99 on 2026-12-30), and
+ * CLAUDE.md's note that only two pinned seeds survived was simply wrong — it had counted the
+ * pattern-CYCLE fixtures and missed nine calendar keys across five bands. So the arithmetic lives
+ * in ONE place now rather than in five copies that can each rot on their own day.
+ *
+ * Anchored to today in the BROWSER's zone and never Node's: the runner is UTC and these contexts
+ * are America/New_York, so for five hours every night Node's "today" is already tomorrow in the
+ * page — which is the window the nightly loop actually runs in. Day arithmetic goes through
+ * `Date.UTC`, which carries month and year overflow and cannot be moved by a DST transition.
+ * Forward only, and never more than a week out, so the day is inside the rendered window whatever
+ * the date is — the month boundary that expired §99's picker cannot reach a forward search across
+ * a 16-month grid. */
+const NY_TODAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York',
+  year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+const [NY_Y, NY_M, NY_D] = NY_TODAY.split('-').map(Number);
+const dayKeyAt = (off) => new Date(Date.UTC(NY_Y, NY_M - 1, NY_D + off)).toISOString().slice(0, 10);
+const dowAt = (off) => new Date(Date.UTC(NY_Y, NY_M - 1, NY_D + off)).getUTCDay();
+/* The first offset strictly after today whose weekday is `dow` (0 = Sunday). Strictly after,
+   because a band that seeds TODAY can collide with whatever the app already shows for today. */
+const nextDowOff = (dow) => {
+  for (let i = 1; i <= 7; i++) if (dowAt(i) === dow) return i;
+  throw new Error('nextDowOff: unreachable — seven days always contain every weekday');
+};
+/* A run of `n` consecutive days starting at the next `dow`. The day of the WEEK is preserved on
+   purpose wherever a band had one: §85 renders its `pays more` tag on a weekend, which wraps a
+   row from 45 to 69px, so a weekday fixture that drifts onto a Saturday fails a correct build —
+   measured as §89 row F on 2026-12-26. */
+const dayRunFrom = (dow, n) => { const o = nextDowOff(dow); return Array.from({ length: n }, (_, i) => dayKeyAt(o + i)); };
+
 /* THE SUITE'S OWN ROLL-CALL (section 58, 2026-11-12).
  *
  * `check_build.mjs` grew a roster on 2026-10-27 because "All N mechanical checks passed" was a
@@ -173,6 +213,7 @@ const SECTIONS = [
   [107, "the calendar's weekday key and its estimates line are readable"],
   [108, "the paycheck card's two controls look like controls"],
   [109, "the calendar's shift-type glyphs are readable, and still coded by hue"],
+  [110, "the paycheck card's three figures are controls"],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -10499,12 +10540,15 @@ const run = async () => {
     if (STEP_TIMEOUT) { page72.setDefaultTimeout(STEP_TIMEOUT); page72.setDefaultNavigationTimeout(30000); }
     page72.on('pageerror', (e) => err72.push(e.message));
 
-    const DAY72 = '2026-09-10';
-    const BLANK72 = '2026-09-11';
+    /* Thursday, Friday and Saturday, derived rather than pinned (see `dayKeyAt` above: the
+       pinned September keys left the rendered grid when the month turned into January 2027 and
+       every row below reported `null`). The weekdays are kept because row F's claim is about a
+       DEFAULT row being one line, and §85's weekend tag wraps it to 69px. */
+    const [DAY72, BLANK72, DAY72B_] = dayRunFrom(4, 3);
     /* A SECOND day holding its own two shifts, for row Z: one day cannot prove that state failed
        to cross a boundary, and two ids are what make "day B came back as a clone of day A" fail
        on identity rather than only on count. */
-    const DAY72B = '2026-09-12';
+    const DAY72B = DAY72B_;
     const UID72 = 'ng-abc-123@nursegrid.com';
     /* `templateId` is the provenance field row K watches: the draft controls do not own it, so a
        merge that rebuilds the row from the draft alone drops it. */
@@ -10538,6 +10582,24 @@ const run = async () => {
       await page72.waitForTimeout(450);
       return true;
     };
+    /* THE WINDOW GUARD, and it is here because §72 is the first band to open a calendar cell.
+       The grid renders a MOVING window (measured 2027-01-01: 2026-10-01 to 2028-01-31), and on
+       that date five bands were still pinned to a September 2026 key that had just left it — 75
+       assertions went red across §§72, 73, 84 and 85 and §81 aborted the run outright. Every row
+       in those bands reported `null`, which reads as "the feature is gone" rather than "the test
+       is looking at a day the app does not paint". One legible row instead, naming the grid's own
+       extent, so the next time the window moves this says so in one line. */
+    const grid72 = await page72.goto(url, { waitUntil: 'domcontentloaded' })
+      .then(() => page72.waitForSelector('.cell[data-date]', { timeout: 20000 }))
+      .then(() => page72.evaluate(() => {
+        const ds = [...document.querySelectorAll('.cell[data-date]')].map((c) => c.getAttribute('data-date')).sort();
+        return { n: ds.length, first: ds[0], last: ds[ds.length - 1], all: ds };
+      })).catch(() => null);
+    ok('72 edit: the days this band seeds are inside the grid the app actually renders',
+      !!grid72 && [DAY72, BLANK72, DAY72B].every((d) => grid72.all.includes(d)),
+      grid72 ? `seeded ${JSON.stringify([DAY72, BLANK72, DAY72B])} vs grid ${grid72.first}..${grid72.last} (${grid72.n} cells)`
+        : 'the grid never rendered');
+
     /* Every read goes through one evaluate so a geometry row can never be compared against a
        different scroll position than the one it names, and so a missing node comes back as a
        value rather than a 30s locator timeout (§50/§51, and the 12-09 rule). */
@@ -11041,10 +11103,13 @@ const run = async () => {
     page73.on('pageerror', (e) => err73.push(e.message));
 
     const SAMPLE73 = '__sample__';
-    const SEEDED73 = '2026-09-08';   // all seeded      -> faded
-    const HERS73 = '2026-09-09';     // all hers        -> untouched (control)
-    const MIXED73 = '2026-09-10';    // one of each     -> NOT faded (control), tagged per row
-    const EMPTY73 = '2026-09-11';    // no shifts       -> NOT faded (control for [].every())
+    /* Four consecutive days from the next Tuesday, derived rather than pinned (see `dayKeyAt`):
+       all seeded -> faded, all hers -> untouched, one of each -> NOT faded, none -> NOT faded. */
+    const [SEEDED73, HERS73, MIXED73, EMPTY73] = dayRunFrom(2, 4);
+    /* A SECOND all-seeded day, a week on, so row C's claim is "exactly these two and no others"
+       rather than "this one". It was a pinned literal in the seed AND again inside row C's own
+       expected value, which is how it survived the first sweep of this band. */
+    const SEEDED73B = dayKeyAt(nextDowOff(2) + 7);
     /* Three seeded shifts across two days, so the confirm's count is a number no other figure in
        this seed coincides with: 3 seeded, 2 hers, 5 in all. A build that counts shifts rather
        than seeded shifts reads 5 and fails row M on magnitude, not merely on identity. */
@@ -11056,7 +11121,7 @@ const run = async () => {
         [SEEDED73]: [mk({ id: 101, patternId: SAMPLE73 })],
         [HERS73]: [mk({ id: 102 })],
         [MIXED73]: [mk({ id: 103, patternId: SAMPLE73 }), mk({ id: 104, shiftType: 'base', hours: 8 })],
-        '2026-09-14': [mk({ id: 105, patternId: SAMPLE73 })],
+        [SEEDED73B]: [mk({ id: 105, patternId: SAMPLE73 })],
       },
     };
     await page73.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
@@ -11127,7 +11192,7 @@ const run = async () => {
     /* And the set, so a build that marks something this seed does not name fails on the whole
        calendar rather than on the four days spelled out above. */
     ok('73 sample: exactly the two all-seeded days are faded, no others',
-      C.faded.join(',') === [SEEDED73, '2026-09-14'].sort().join(','), C.faded.join(',') || '(none)');
+      C.faded.join(',') === [SEEDED73, SEEDED73B].sort().join(','), C.faded.join(',') || '(none)');
 
     /* C2 -- THE MIXED DAY, and the row the blind eval of #264 bought. Three states, not two: the
        seeded shift's glyph fades, hers does not, and the AMOUNT stays money-green because a mixed
@@ -11343,10 +11408,14 @@ const run = async () => {
     /* A new grad straight out of onboarding: rates from her answers, a seeded fortnight, nothing
        of her own yet. `estimateMode` is unset here, which is the branch whose sentence ends
        "clear them once your real ones are in" — the one the clause is answering. */
+    /* Derived rather than pinned (see `dayKeyAt`): two consecutive days from the next Tuesday and
+       a third a week on, which is §73's own seed shape. */
+    const [D74A, D74B] = dayRunFrom(2, 2);
+    const D74C = dayKeyAt(nextDowOff(2) + 7);
     const seedSample74 = { setupComplete: true, baseRate: 62, shifts: {
-      '2026-09-08': [mk74({ id: 201, patternId: SAMPLE74 })],
-      '2026-09-09': [mk74({ id: 202, patternId: SAMPLE74 })],
-      '2026-09-14': [mk74({ id: 203, patternId: SAMPLE74 })],
+      [D74A]: [mk74({ id: 201, patternId: SAMPLE74 })],
+      [D74B]: [mk74({ id: 202, patternId: SAMPLE74 })],
+      [D74C]: [mk74({ id: 203, patternId: SAMPLE74 })],
     } };
     /* CONTROL seed: the same nurse once the sample is gone. Carries the SAME number of shifts so
        it differs from the headline in `patternId` and nothing else — a seed that drops the shifts
@@ -11357,17 +11426,17 @@ const run = async () => {
        INSIDE a rendered one. Measured: the first draft seeded this without it and the row failed
        reading `btns: []`. */
     const seedHers74 = { setupComplete: true, baseRate: 62, estimateMode: 'rough', shifts: {
-      '2026-09-08': [mk74({ id: 201 })],
-      '2026-09-09': [mk74({ id: 202 })],
-      '2026-09-14': [mk74({ id: 203 })],
+      [D74A]: [mk74({ id: 201 })],
+      [D74B]: [mk74({ id: 202 })],
+      [D74C]: [mk74({ id: 203 })],
     } };
     /* CONTROL seed: every seeded shift shares its day with one she logged, so NO day is entirely
        seeded and no `.cell.sample` exists anywhere — only the per-glyph fade remains. The clause
        must still show, because a faded mark is still what she is looking at; this pins the gate
        on seeded SHIFTS rather than on faded DAYS, which is the plausible "be more accurate" edit. */
     const seedMixed74 = { setupComplete: true, baseRate: 62, shifts: {
-      '2026-09-08': [mk74({ id: 201, patternId: SAMPLE74 }), mk74({ id: 301, shiftType: 'base', hours: 8 })],
-      '2026-09-09': [mk74({ id: 202, patternId: SAMPLE74 }), mk74({ id: 302, shiftType: 'base', hours: 8 })],
+      [D74A]: [mk74({ id: 201, patternId: SAMPLE74 }), mk74({ id: 301, shiftType: 'base', hours: 8 })],
+      [D74B]: [mk74({ id: 202, patternId: SAMPLE74 }), mk74({ id: 302, shiftType: 'base', hours: 8 })],
     } };
 
     const boot74 = async (seed) => {
@@ -13437,7 +13506,7 @@ const run = async () => {
       /* A saved NurseGrid-shaped row: it carries `icsUid`, so row C can assert section 72's
          headline property survives a correction made through this offer rather than only
          through the chips. */
-      const SAT81 = '2026-09-05';   // a Saturday, split-and-built below, never `new Date(key)`
+      const SAT81 = dayKeyAt(nextDowOff(6));   // the next Saturday, derived (see `dayKeyAt`), never pinned
       await pg.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
         [STORAGE_KEY, { ...SEEDED_STATE, baseRate: 62,
           shifts: { [SAT81]: [{ id: 811, shiftType: 'night', hours: 12, bonusType: 'none',
@@ -13624,7 +13693,12 @@ const run = async () => {
          Since 2026-12-17b the button is in the FOOTER, so the first clause got stronger rather
          than weaker: it must take its own tap AND be on screen at the OPENING scroll too, which
          is the whole point of the move and is asserted in row B3a below. */
+      /* GUARDED, because this line is what turned the 2027-01-01 fixture expiry into an ABORTED
+         RUN rather than a failed row: with the sheet shut `sh` is null, the deref throws inside
+         `page.evaluate`, and sections 82 onward never ran. An absent subject must red this band's
+         own rows (it does — every read below is `upA ? … : null`), never take the suite down. */
       await pg.evaluate(() => { const sh = document.querySelector('.sheet.sheet-col');
+        if (!sh) return;
         const p = sh.querySelector('.sheet-scroll') || sh; p.scrollTop = p.scrollHeight; });
       await pg.waitForTimeout(400);
       const B3 = upA ? await read81() : null;
@@ -13675,7 +13749,7 @@ const run = async () => {
     const pgE = await cxE.newPage();
     if (STEP_TIMEOUT) { pgE.setDefaultTimeout(STEP_TIMEOUT); pgE.setDefaultNavigationTimeout(30000); }
     pgE.on('pageerror', (e) => err81.push(e.message));
-    const SATE = '2026-09-05';
+    const SATE = dayKeyAt(nextDowOff(6));   // the next Saturday, derived (see `dayKeyAt`), never pinned
     await pgE.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
       [STORAGE_KEY, { ...SEEDED_STATE, baseRate: 62,
         shifts: { [SATE]: [{ id: 831, shiftType: 'night', hours: 12, bonusType: 'none',
@@ -13760,7 +13834,7 @@ const run = async () => {
     const pgF = await cxF.newPage();
     if (STEP_TIMEOUT) { pgF.setDefaultTimeout(STEP_TIMEOUT); pgF.setDefaultNavigationTimeout(30000); }
     pgF.on('pageerror', (e) => err81.push(e.message));
-    const SATF = '2026-09-05';
+    const SATF = dayKeyAt(nextDowOff(6));   // the next Saturday, derived (see `dayKeyAt`), never pinned
     await pgF.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
       [STORAGE_KEY, { ...SEEDED_STATE, baseRate: 62,
         shifts: { [SATF]: [
@@ -14446,8 +14520,8 @@ const run = async () => {
      `shiftGross` on a different type and stays in `BACKLOG.md`. */
   if (want(84)) {
     const err84 = [], rows84 = [];
-    const SAT84 = '2026-09-05';   // a Saturday; split-and-built everywhere, never `new Date(key)`
-    const SUN84 = '2026-09-06';
+    /* The next Saturday and the Sunday after it, derived rather than pinned (see `dayKeyAt`). */
+    const [SAT84, SUN84] = dayRunFrom(6, 2);
     const cx84 = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York' });
     const pg84 = await cx84.newPage();
     if (STEP_TIMEOUT) { pg84.setDefaultTimeout(STEP_TIMEOUT); pg84.setDefaultNavigationTimeout(30000); }
@@ -14600,7 +14674,7 @@ const run = async () => {
          weekend chip being lit ended the question. */
       await pw.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
         [STORAGE_KEY, { ...SEEDED_STATE, baseRate: 62,
-          shifts: { ['2026-09-06']: [{ id: 841, shiftType: 'weekend-day', hours: 12, bonusType: 'none',
+          shifts: { [SUN84]: [{ id: 841, shiftType: 'weekend-day', hours: 12, bonusType: 'none',
             customBonus: 0, isOvertime: false, start: '19:00', icsUid: 'ng-84-abc' }] } }]);
       await pw.goto(url, { waitUntil: 'domcontentloaded' });
       const up = await pw.waitForSelector('.avatar', { timeout: 20000 }).then(() => true).catch(() => false);
@@ -14693,7 +14767,7 @@ const run = async () => {
       /* --- row M: section 81's surface, in the state it could not reach ---------------- */
       await pw.keyboard.press('Escape');
       await pw.waitForSelector('.sheet.sheet-col', { state: 'detached', timeout: 5000 }).catch(() => {});
-      const openedEdit = up ? await openKey('2026-09-06') : false;
+      const openedEdit = up ? await openKey(SUN84) : false;
       const hitEdit = openedEdit ? await pw.evaluate(() => {
         const b = [...document.querySelectorAll('.sheet.sheet-col .row-item')]
           .map((r) => [...r.querySelectorAll('button')].find((x) => /^Edit$/i.test((x.innerText || '').trim())))
@@ -14742,9 +14816,12 @@ const run = async () => {
      wage-core-creep direction fails in this band and nowhere else. */
   if (want(85)) {
     const err85 = [];
-    const SAT85 = '2026-09-05';   // a Saturday, split-and-built (section 84's ECMA-262 trap)
-    const WED85 = '2026-09-02';
-    const OFF85 = '2026-09-12';   // a Saturday she has marked OFF
+    /* Derived rather than pinned (see `dayKeyAt`). The WEEKDAY of each is load-bearing here:
+       the tag this band is about only renders on a weekend, so WED85 is the silence control and
+       OFF85 is a second Saturday, a week on, that she has marked off. */
+    const SAT85 = dayKeyAt(nextDowOff(6));
+    const WED85 = dayKeyAt(nextDowOff(3));
+    const OFF85 = dayKeyAt(nextDowOff(6) + 7);   // a Saturday she has marked OFF
     /* Four saved rows on one Saturday, which is what makes rows A/B/D/E read off ONE screen:
        the two the tag is for, and the two `weekendSuggestion` must stay silent about. */
     const seed85 = {
@@ -20333,7 +20410,24 @@ const run = async () => {
            this profile, so the resting gap is the CSS's own 22px and anything more is the lift. */
         lift: Math.round(vh - er.bottom - 22),
         pct: +(100 * (ox * oy) / (cr.width * cr.height)).toFixed(1),
-        cellDrawn: cr.width > 0 && cr.height > 0 && cr.top >= 0 && cr.bottom <= vh,
+        /* ON SCREEN ENOUGH TO BE THE THING SHE TAPS, which is what this guard was always for:
+           row A's `pct === 0` is worthless about a cell that is not painted at all (the first
+           probe of this band read `pct 0` with `elementFromPoint` returning `null` for 10 of 10
+           driven cells, because a programmatic click scrolls nothing). It used to demand the cell
+           be WHOLLY inside the viewport, which is stricter than that purpose and is decided by
+           sub-pixel layout at the bottom edge: measured 2027-01-01, the same build put the cell at
+           `530.9-567.2` in this container and `531.9-568.2` on the CI runner against a 568px
+           viewport, so a 1px renderer difference flipped the row while the toast covered 0% of the
+           cell in both. That is the 12-14b rule — a verdict that is a coin flip on the renderer is
+           not a guard — so it asks for a real overlap and a centre on screen instead, and row A
+           pairs it with `cellMine` so the cell must also ANSWER at that centre. Strictly stronger
+           than the containment test it replaces: an off-screen cell has no overlap and no centre. */
+        cellDrawn: (() => {
+          if (!(cr.width > 0 && cr.height > 0)) return false;
+          const visible = Math.max(0, Math.min(vh, cr.bottom) - Math.max(0, cr.top));
+          const cyy = cr.top + cr.height / 2;
+          return visible / cr.height >= 0.8 && cyy > 0 && cyy < vh;
+        })(),
         cellMine: !!mid && (mid === c || c.contains(mid)),
         cellHit: mid ? ((typeof mid.className === 'string' && mid.className)
           ? mid.className.split(' ')[0] : mid.tagName) : 'null',
@@ -20367,9 +20461,10 @@ const run = async () => {
         const r2 = step ? await read100(s.pg, LOW100) : null;
 
         ok(`100 toast-clears-day: A @${tag} — the acknowledgement does not cover the day it sends her to`,
-          !!r && r.pct === 0 && r.cellDrawn === true,
+          !!r && r.pct === 0 && r.cellDrawn === true && r.cellMine === true,
           r ? `toast y${r.toast.y}-${r.toast.b} (h${r.toast.h}), cell y${r.cell.y}-${r.cell.b}, `
-            + `covered ${r.pct}%, lift ${r.lift}px, cells under the toast ${r.covered}` : 'never reached that state');
+            + `covered ${r.pct}%, lift ${r.lift}px, cells under the toast ${r.covered}, `
+            + `cell drawn ${r.cellDrawn} and answering ${r.cellMine} (${r.cellHit})` : 'never reached that state');
         /* B. FLOOR. "Does not cover it" is free to satisfy by rendering no toast at all, or by
            dropping the half of the sentence that names the route (§87 break 5's vacuity door). */
         ok(`100 toast-clears-day: B @${tag} — FLOOR — and it is still drawn, still naming the removal AND the route`,
@@ -21877,6 +21972,10 @@ const run = async () => {
           const el = document.elementFromPoint(cx + dx, cy + dy);
           const key = (el === b || b.contains(el)) ? 'SELF'
             : (el && links.includes(el)) ? 'OTHER-LINK'
+            /* A neighbour that does the SAME THING is not a foreign control. The three paycheck
+               figures became buttons on 2027-01-01 and every one of them opens this very card, so
+               they sit one row above these bands by design — see row D's own note. */
+            : (el && el.closest && el.closest('.hero .chip')) ? 'SAME-ACTION'
             : (el && (el.tagName === 'BUTTON' || el.tagName === 'A' || el.getAttribute('role') === 'button'))
               ? 'CONTROL:' + ((el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 18))
               : id(el);
@@ -21971,12 +22070,22 @@ const run = async () => {
           + ` band ${m.links.map((l) => `${l.band.left}..${l.band.right}`).join('/')}`
           + ` · ${JSON.stringify(bd.hits)} | ${JSON.stringify(sh.hits)}` : 'no read');
 
-      /* D — CONTROL: no other control is anywhere in either band's own region. "The band is
-         bigger" is cheap to satisfy by swallowing a neighbour, and this states the PROXIMITY
-         rather than the swallowing on purpose, which is §104 row E's shape: `.whatif` paints over
-         anything that reaches it, so a band that has grown past the hero is CLAMPED by the sweep
-         and looks innocent — at -110px the band still stops at the Pattern lab's own top edge
-         while `Open` (390) and the `+ Log a shift` FAB (320) sit inside the region around it. */
+      /* D — CONTROL: no control with a DIFFERENT ACTION is anywhere in either band's own region.
+         "The band is bigger" is cheap to satisfy by swallowing a neighbour, and this states the
+         PROXIMITY rather than the swallowing on purpose, which is §104 row E's shape: `.whatif`
+         paints over anything that reaches it, so a band that has grown past the hero is CLAMPED by
+         the sweep and looks innocent — at -110px the band still stops at the Pattern lab's own top
+         edge while `Open` (390) and the `+ Log a shift` FAB (320) sit inside the region around it.
+         RE-AIMED 2027-01-01 from "no other control", and the re-aim was UNAVOIDABLE rather than
+         convenient: §110 made the three paycheck figures above this row into buttons, and the
+         region is the band +5px, so a control one row up is inside it **whatever band this dose
+         takes** — measured, it trips with the expander removed too, so this is not a consequence
+         of a band choice that could have been made differently. What makes it safe is the thing
+         the re-aim keys on: all three open THIS CARD, the same card these links open, so unlike
+         §89's `Edit`/`Remove` seam there is no wrong outcome in the overlap (§110 row D sweeps it
+         and says so). The claim MOVED rather than vanished, which is the test for a re-aim (§97):
+         a band grown to reach `Open` or the FAB still reds this row, because those do something
+         else — break 10 is that break and it is unchanged. */
       const foreign = !m ? null : m.links.flatMap((l) => Object.keys(l.hits).filter((k) => k.startsWith('CONTROL:')));
       ok(`105 hero-links [${tag}]: D — CONTROL: no other control is in either band's region`,
         !!m && foreign.length === 0,
@@ -22171,16 +22280,21 @@ const run = async () => {
          green — each one truthfully reporting a 5.15:1 control nobody can see or press. It
          overlaps §105 row G deliberately: an absent subject has to red each band's own rows,
          not a neighbour's (the 12-28b rule). */
-      ok(`106 hero-ink [${tag}]: D — FLOOR: both controls are DRAWN and take their own centre`,
-        !!m && ctl.length === 2 && lab.length >= 4 && ctl.every((x) => typeof x.r === 'number')
+      ok(`106 hero-ink [${tag}]: D — FLOOR: every control on the card is DRAWN and takes its own centre`,
+        !!m && ctl.length >= 2 && lab.length >= 4 && ctl.every((x) => typeof x.r === 'number')
         && ctl.every((x) => x.drawn === true && x.centreOwn === true)
         && lab.every((x) => x.drawn === true),
         m ? `${ctl.length} controls / ${lab.length} labels · drawn ${JSON.stringify(ctl.map((x) => x.drawn))}`
           + ` centre ${JSON.stringify(ctl.map((x) => x.centreOwn))} · ${fmt106(ctl)} | ${fmt106(lab)}` : 'no read');
 
-      /* A — THE HEADLINE. Every control on this card clears the 4.5:1 AA floor. */
-      ok(`106 hero-ink [${tag}]: A — both controls on the paycheck card clear the 4.5:1 AA floor`,
-        !!m && ctl.length === 2 && ctl.every((x) => x.r >= 4.5),
+      /* A — THE HEADLINE. Every control on this card clears the 4.5:1 AA floor.
+         THE COUNT WENT FROM `=== 2` TO `>= 2` on 2027-01-01, and that is a GENERALISATION rather
+         than a loosening: §110 made the three paycheck figures into controls, so `every` now ranges
+         over FIVE and asserts strictly more than it did over two. What the equality was also doing
+         — holding the number of LINKS — is held by row B, which still pins `linkInks.length === 2`,
+         so nothing is left uncovered. The chips measure 7.81:1 on this ground, comfortably over. */
+      ok(`106 hero-ink [${tag}]: A — every control on the paycheck card clears the 4.5:1 AA floor`,
+        !!m && ctl.length >= 2 && ctl.every((x) => x.r >= 4.5),
         m ? `${fmt106(ctl)} (ink ${ctl.map((x) => x.ink).join('/')} on ${ctl[0] && ctl[0].bg})` : 'no read');
 
       /* A2 — and the METHOD is exact here, asserted rather than assumed. Two structural
@@ -22211,7 +22325,7 @@ const run = async () => {
       const minCtl = ctl.length ? Math.min(...ctl.map((x) => x.r)) : null;
       const minLab = lab.length ? Math.min(...lab.map((x) => x.r)) : null;
       ok(`106 hero-ink [${tag}]: C — no control on the card is fainter than its faintest label`,
-        !!m && ctl.length === 2 && lab.length >= 4 && minCtl !== null && minLab !== null
+        !!m && ctl.length >= 2 && lab.length >= 4 && minCtl !== null && minLab !== null
         && minCtl >= minLab && minLab >= 4.5,
         m ? `faintest control ${minCtl}:1 vs faintest label ${minLab}:1 · ${fmt106(lab)}` : 'no read');
 
@@ -22666,6 +22780,8 @@ const run = async () => {
         row: m(document.querySelector('.hero-links')),
         heroH: +document.querySelector('.hero').getBoundingClientRect().height.toFixed(2),
         chipsBottom: +document.querySelector('.hero .chips').getBoundingClientRect().bottom.toFixed(2),
+        /* Read rather than assumed, so row D derives the seam instead of pinning it at zero. */
+        rowMarginTop: parseFloat(getComputedStyle(document.querySelector('.hero-links')).marginTop),
         whatifTop: +document.querySelector('.whatif').getBoundingClientRect().top.toFixed(2),
         docH: document.documentElement.scrollHeight,
         optSheet: decl('.sheet button.opt'), optBanner: decl('.sync-banner button.opt'),
@@ -22739,18 +22855,29 @@ const run = async () => {
         m.lbl ? `${JSON.stringify(m.lbl.text)} deco=${m.lbl.deco}` : 'no label read');
 
       /* D — ZERO COST, as RELATIONSHIPS rather than pinned pixels. §105's 44px band must survive,
-         the row must still be one 16px line, and the band must still start exactly at `.chips`'
-         bottom edge — which is what `margin-top:14px` against a 14px padding buys and what any
-         implementation that adds a box (a border, an offset that grows the line box) breaks.
+         the row must still be one 16px line, and the band must still begin exactly `margin-top
+         − 14px` below `.chips`' bottom edge — which is what any implementation that adds a box (a
+         border, an offset that grows the line box) breaks.
+         RE-AIMED 2027-01-01, and DERIVED where it used to be pinned at zero. That clause read
+         `band top === chips bottom` — FLUSH — which was true only because §105's 14px padding and
+         this row's 14px margin happened to be the same number. §110 turned the three figures above
+         into controls, and a 44px band abutting another 44px band at 0px is the hazard §87 and §89
+         exist for, so the margin went 14 → 22px and the seam is 8px. The property this row was
+         bought for is intact and is now stated as what it always meant: the band begins a KNOWN
+         distance below the chips, derived from the row's own declared margin, so a box added
+         anywhere still reds it while a deliberate, measured gap does not.
          Break 3 is `border-bottom:1px solid` — the plausible wrong implementation — and it reds D
          at `links [45,45], row 17` together with A and G, while **A2 stays green**: measured, not
          assumed, and it is the reason D exists at all, since the painted-rule row cannot tell a
          decoration under the words from a hairline across the bottom of the tap band. */
-      ok(`108 hero-affordance [${tag}]: D — the 44px band, the one-line row and the flush seam all survive the decoration`,
+      ok(`108 hero-affordance [${tag}]: D — the 44px band, the one-line row and the derived seam all survive the decoration`,
         L.length === 2 && L.every((x) => Math.abs(x.box[3] - 44) < 0.5)
           && !!m.row && Math.abs(m.row.box[3] - 16) < 0.5
-          && Math.abs(L[0].box[1] - m.chipsBottom) < 0.5 && Math.abs(L[1].box[1] - m.chipsBottom) < 0.5,
-        L.length ? `links ${JSON.stringify(L.map((x) => x.box[3]))}, row ${m.row.box[3]}, band top ${L[0].box[1]} vs chips bottom ${m.chipsBottom}; hero ${m.heroH}, whatif ${m.whatifTop}, docH ${m.docH}` : 'no read');
+          && typeof m.rowMarginTop === 'number' && m.rowMarginTop >= 14
+          && L.every((x) => Math.abs(x.box[1] - (m.chipsBottom + m.rowMarginTop - 14)) < 0.5),
+        L.length ? `links ${JSON.stringify(L.map((x) => x.box[3]))}, row ${m.row.box[3]}, band top ${L[0].box[1]}`
+          + ` vs chips bottom ${m.chipsBottom} + (margin ${m.rowMarginTop} − 14) = ${m.chipsBottom + m.rowMarginTop - 14}`
+          + `; hero ${m.heroH}, whatif ${m.whatifTop}, docH ${m.docH}` : 'no read');
 
       /* E — CONTROL: both controls still DO what they say. "It has an underline" is otherwise
          satisfied by a decorated thing that opens nothing, and this band's whole claim is that the
@@ -23314,6 +23441,363 @@ const run = async () => {
     ok('109 glyph-ink: no page errors across section 109', real109.length === 0, real109[0] || '');
   }
 
+  if (want(110)) {
+    /* ===== 110. The paycheck card's three FIGURES are controls ===============================
+     *
+     * §105 gave the two hero links a 44px target, §106 gave them a readable ink and §108 gave them
+     * an underline — and §108's own blind eval then named what stops any of that being true of the
+     * CARD: the three summary figures above them are `background rgba(255,255,255,.08)` +
+     * `border-radius:999px`, which in this app's own visual language IS a button (`.btn-primary`,
+     * the shift-type `.chip-sel` row), and every one of them was an inert `<span>`.
+     *
+     * RE-DRIVEN OFF THE SAME INSTRUMENT THE FIX IS JUDGED BY before anything was written (the
+     * 12-28/12-29 rule), at both widths, on a day holding one 12h night shift at a $62 base:
+     * `Gross $864` (93.4x30), `Taxes & deductions –$191` (176.4x30) and `Keep 78%` (85.6x30),
+     * `elementFromPoint` returning `SPAN.chip` at each centre, and a real `mouse.click` there
+     * doing NOTHING — 0 of 3, no modal, no sheet, no toast, at 390 AND at 320. So the loudest
+     * "press me" shapes on the first screen outranked the 1px underline §108 had just put under
+     * the two real controls beneath them, which is the one thing left on this card that lies about
+     * what she can tap.
+     *
+     * THE DOSE IS THE WHOLE ROW AND NOT THE EVAL'S ONE CHIP, on a measurement rather than on
+     * taste. The eval's own wish named the cheaper half — `Taxes & deductions –$191` → the card
+     * that itemises it — and wiring one of three leaves two thirds of the lie standing, which is
+     * the half-fix this pool warns about. All three figures are itemised by "Your paycheck math"
+     * (`Gross pay $864`, each deduction, the take-home), so each pill now does the thing it is
+     * already about, and the rule she learns in one tap is "any figure on this row opens the card
+     * that breaks it down". It is ALSO what makes the geometry safe, which is the argument below.
+     *
+     * EVERY SEAM THIS CREATES IS BETWEEN CONTROLS THAT DO THE SAME THING, measured and not
+     * assumed. A 44px band on a 30px pill means 7px of bleed each side against an 8px gap, so
+     * stacked chips really do overlap by 6px, and `Keep 78%` reaches 7px into
+     * `See the full breakdown ›`'s own band — which begins at EXACTLY the chips row's bottom edge
+     * (405 at 320, 341.8 at 390: gap 0px, already true the night before this shipped). Unlike
+     * §89's `Edit`/`Remove` seam there is no wrong outcome reachable anywhere in that band, and
+     * row D is the sweep that says so rather than a sentence claiming it: every control resolved
+     * inside the three bands names the same destination. `Share ›` is the one neighbour that does
+     * something else and the bands never reach it — the expander is `inset:-7px 0`, so it has no
+     * horizontal bleed at all, and `Share ›` sits at x228.5-286 (320) / x290.5-356 (390) against a
+     * `Keep 78%` of x42-127.6.
+     *
+     * ZERO LAYOUT COST **FOR THE BAND**, and the card still grew 8px — the distinction matters and
+     * an earlier draft of this comment blurred it, which the blind eval called out. The expander
+     * reflows nothing: the chips are 93.4/176.4/85.6 x **30** px at the identical x and y and the
+     * row is 68px at 390 and 106px at 320, byte-identical to the build before. What DID cost is
+     * the seam guard below (`.hero-links` margin-top 14 → 22), so the hero is 226.8 → **234.8** at
+     * 390 and 294 → **302** at 320 and docH 2029 → **2037** / 1955 → **1963**. Nothing left the
+     * first screen (4 elements above the fold at 390, 3 at 320, before and after). The plausible
+     * repair for the BAND is NOT free either:
+     * `padding:14px 12px` takes each chip's border box to 44px and grows the row by 14px a line
+     * (break 3), which is §87's padding-is-hit-area lesson arriving on a third surface.
+     *
+     * Display only (Invariant 3): not one of the three expressions is changed, and each stays
+     * inside its own chip — `payChip` computes nothing and the extracted core is byte-identical.
+     * Row H is the wage-core-creep direction, and it is a CROSS-SURFACE identity rather than a
+     * pinned literal: the Gross chip's own figure must appear in the card it opens, so a chip that
+     * starts printing a second or a different number fails against the breakdown's own arithmetic
+     * (break 10).
+     *
+     * Twenty-one assertions across two widths, TEN measured breaks, every row covered, two of
+     * them CONTROLS (D, I) and one a FLOOR (F). **Break 4 is the vacuity door**: the chips
+     * drawn, pill-shaped, labelled and INERT (§82 break 2's shape, one `pointer-events:none`)
+     * leaves B, C, D, E and G all green, each truthfully reporting a perfectly shaped 44px control
+     * nobody can press. **Break 2 is what separates the two halves of the headline**: the expander
+     * removed leaves A green — the centre still opens the card — and reds A2 and B alone, so A
+     * says the pill is wired and A2 says the band is real. */
+    const err110 = [];
+
+    const read110 = (pg) => pg.evaluate(() => {
+      const box = (e) => { const b = e.getBoundingClientRect();
+        return { x: +b.x.toFixed(1), y: +b.y.toFixed(1), w: +b.width.toFixed(1), h: +b.height.toFixed(1),
+          top: +b.top.toFixed(1), bottom: +b.bottom.toFixed(1), left: +b.left.toFixed(1), right: +b.right.toFixed(1) }; };
+      const chips = [...document.querySelectorAll('.hero .chip')];
+      const row = document.querySelector('.hero .chips');
+      const num = document.querySelector('.hero .num');
+      if (!chips.length || !row || !num) return null;
+      return {
+        chips: chips.map((c) => {
+          const a = getComputedStyle(c, '::after'); const b = box(c);
+          const cx = Math.round(b.x + b.w / 2), cy = Math.round(b.y + b.h / 2);
+          return { tag: c.tagName, text: c.textContent, aria: c.getAttribute('aria-label'), box: b,
+            drawn: b.w > 0 && b.h > 0,
+            centreOwn: document.elementFromPoint(cx, cy) === c,
+            /* `content:'none'` is how a missing `::after` reports, and `top`/`bottom` then resolve
+               to `auto`, which parses to NaN — so an absent expander is NAMED rather than printed
+               as `null` in every band figure below it (break 2's own output said `null,null`). */
+            hasBand: a.content !== 'none' && a.position === 'absolute',
+            bandH: +(b.h - parseFloat(a.top || 0) - parseFloat(a.bottom || 0)).toFixed(1),
+            bandTop: +(b.top + parseFloat(a.top || 0)).toFixed(1),
+            bandW: +(b.w - parseFloat(a.left || 0) - parseFloat(a.right || 0)).toFixed(1),
+            /* WHAT IT ANSWERS FOR, which is not the same as what its `::after` declares — the
+               band is the declaration, this is the measurement. Walked a pixel at a time from the
+               centre, counting only while this chip itself is what `elementFromPoint` returns, and
+               recording what takes over when it stops. */
+            ...(() => {
+              const cx = Math.round(b.x + b.w / 2), cy = Math.round(b.y + b.h / 2);
+              const walk = (dy) => { let n = 0;
+                for (let i = 1; i <= 80; i++) { if (document.elementFromPoint(cx, cy + dy * i) === c) n = i; else break; }
+                return n; };
+              const up = walk(-1), dn = walk(1);
+              const yielder = (dy, n) => { const el = document.elementFromPoint(cx, cy + dy * (n + 1));
+                if (!el) return 'null';
+                const btn = el.tagName === 'BUTTON' ? el : el.closest('button');
+                return btn ? 'CONTROL:' + (btn.getAttribute('aria-label') || btn.textContent || '').trim().slice(0, 64)
+                  : 'inert:' + el.tagName; };
+              return { ownH: up + dn + 1, yieldsUp: yielder(-1, up), yieldsDown: yielder(1, dn) };
+            })() };
+        }),
+        row: box(row), num: box(num), hero: box(document.querySelector('.hero')),
+        links: [...document.querySelectorAll('.hero-links .more')].map((l) => ({ text: l.textContent.trim(), box: box(l) })),
+        docH: document.documentElement.scrollHeight,
+        /* DOM order inside the card and its link row. The three chips are NEW focusables inserted
+           ahead of two that already existed, which is precisely the shape §79 row J exists for:
+           the hazard is a focus order that disagrees with PAINT order, so both are read. */
+        order: [...document.querySelectorAll('.hero button, .hero-links button')].map((b) => b.className.split(' ')[0]),
+      };
+    });
+
+    /* D's sweep. Scoped to the union of the three BANDS — the region this change created — rather
+       than to the card, because the claim is about what the bleed can reach and nothing else.
+       Every control is keyed by its own accessible name, so the assertion can ask the question
+       that matters (does everything in here name the SAME destination?) instead of matching class
+       names that a refactor would rename. */
+    const sweep110 = (pg) => pg.evaluate(() => {
+      const chips = [...document.querySelectorAll('.hero .chip')];
+      const seen = new Map(); let pts = 0;
+      /* The whitelist is ELEMENT IDENTITY, not a label: the three chips themselves and the
+         breakdown link. A name test would be nearly tautological here, because every chip's
+         accessible name is built by the same helper — so a control that appears in this band the
+         day something else is laid out under the chips has to be caught by being a different
+         NODE, not by saying a different word. */
+      const allowed = new Set([...chips, document.querySelector('.hero-links .more')]);
+      let foreign = 0; const foreignNames = new Set(); const chipsSeen = new Set(); let overlap = 0;
+      for (const c of chips) {
+        const a = getComputedStyle(c, '::after'); const b = c.getBoundingClientRect();
+        const L = Math.ceil(b.left + parseFloat(a.left || 0)), R = Math.floor(b.right - parseFloat(a.right || 0));
+        const T = Math.ceil(b.top + parseFloat(a.top || 0)), B = Math.floor(b.bottom - parseFloat(a.bottom || 0));
+        for (let x = L; x <= R; x += 2) for (let y = T; y <= B; y++) {
+          pts++;
+          const el = document.elementFromPoint(x, y);
+          if (!el) { seen.set('null', (seen.get('null') || 0) + 1); continue; }
+          const btn = el.tagName === 'BUTTON' ? el : el.closest('button');
+          if (btn) {
+            if (chips.includes(btn)) { chipsSeen.add(btn); if (btn !== c) overlap++; }
+            if (!allowed.has(btn)) { foreign++; foreignNames.add((btn.getAttribute('aria-label') || btn.textContent || '').trim().slice(0, 40)); }
+            seen.set('CONTROL:' + (btn.getAttribute('aria-label') || btn.textContent || '').trim().slice(0, 44), 1);
+          } else {
+            seen.set('inert:' + el.tagName + '.' + (typeof el.className === 'string' ? el.className : ''), 1);
+          }
+        }
+      }
+      return { pts, keys: [...seen.keys()], foreign, foreignNames: [...foreignNames],
+        chipsReached: chipsSeen.size, overlap };
+    });
+
+    const BD110 = '.modal[role="dialog"][aria-label="Your paycheck math"]';
+    /* A real gesture, never `element.click()`: a programmatic click walks straight through
+       `pointer-events:none` (§101's measured lesson), which is exactly break 4 here. */
+    const tapAt = async (pg, x, y) => {
+      await pg.mouse.click(x, y);
+      await pg.waitForTimeout(260);
+      const open = await pg.locator(BD110).count() > 0;
+      const txt = open ? (await pg.locator(BD110).innerText()).slice(0, 400) : '';
+      /* Dismiss WHATEVER opened, not just the card this band is about. The first draft closed the
+         breakdown alone, and break 7 (the figures wired to `Share ›` instead) then left that sheet
+         covering the screen for every row after it — so D reported `chips reached 0/3` and the
+         CONTROL row I reported a broken link, about a build in which the link is untouched. A
+         contaminated red is worse than a missing one, because it reads as coverage. */
+      for (let i = 0; i < 3; i++) {
+        if (await pg.locator('.modal, .sheet').count() === 0) break;
+        await pg.keyboard.press('Escape');
+        await pg.waitForTimeout(240);
+      }
+      return { open, txt };
+    };
+
+    for (const [w, h, tag] of [[390, 844, '390'], [320, 568, '320']]) {
+      const cx110 = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York',
+        viewport: { width: w, height: h }, screen: { width: w, height: h } });
+      const pg = await cx110.newPage();
+      if (STEP_TIMEOUT) { pg.setDefaultTimeout(STEP_TIMEOUT); pg.setDefaultNavigationTimeout(30000); }
+      pg.on('pageerror', (e) => err110.push(e.message));
+      /* The pay period containing TODAY is what the card renders, so the seed is anchored to
+         today in the BROWSER's zone and never to a calendar date — the 12-20 rule, and the runner
+         is UTC while this context is New York, so Node's "today" is already tomorrow for five
+         hours every night. */
+      const NY110 = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York',
+        year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+      await pg.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+        [STORAGE_KEY, { ...SEEDED_STATE, setupComplete: true, baseRate: 62, payPeriodStart: NY110,
+          shifts: { [NY110]: [{ id: 's110', shiftType: 'night', hours: 12, bonusType: 'none', customBonus: 0, start: '19:00' }] } }]);
+      await pg.goto(url, { waitUntil: 'domcontentloaded' });
+      const booted110 = await pg.waitForSelector('.hero .chip', { timeout: 20000 }).then(() => true).catch(() => false);
+      /* #splash is `inset:0; z-index:9999` for 400ms past opacity 0, so a hit test taken inside
+         that window measures the splash and not the card (the 12-27b lesson). */
+      if (booted110) await pg.waitForFunction(() => !document.getElementById('splash'), { timeout: 15000 }).catch(() => {});
+      if (booted110) await pg.waitForTimeout(220);
+
+      const m = booted110 ? await read110(pg) : null;
+      const C = m ? m.chips : [];
+
+      /* F — THE FLOOR, and every row below rests on it. `getComputedStyle` keeps answering for a
+         `display:none` element and `[].every()` is true, so without this each row could report a
+         beautifully shaped 44px control on a card that paints none. It asks whether all three are
+         DRAWN, carry words, and take their OWN centre — not merely whether they exist. It is
+         deliberately not enough on its own (the 12-28b rule): every row below requires three real
+         chips of its own. */
+      ok(`110 pay-chips [${tag}]: F — FLOOR: all three figures are drawn, worded and take their own centre`,
+        !!m && C.length === 3 && C.every((c) => c.drawn && c.centreOwn && /\w/.test(c.text)),
+        m ? JSON.stringify(C.map((c) => [c.text, c.drawn, c.centreOwn])) : 'never booted');
+
+      /* A — THE HEADLINE. A real tap at each figure's own centre opens the card that itemises it.
+         3 of 3, where the build this replaces was 0 of 3 at both widths. */
+      let centreHits = [];
+      if (m && C.length === 3) {
+        for (const c of C) {
+          const r = await tapAt(pg, Math.round(c.box.x + c.box.w / 2), Math.round(c.box.y + c.box.h / 2));
+          centreHits.push([c.text, r.open, /Your paycheck math/.test(r.txt)]);
+        }
+      }
+      ok(`110 pay-chips [${tag}]: A — a real tap at each figure's own centre opens "Your paycheck math"`,
+        centreHits.length === 3 && centreHits.every(([, open, right]) => open && right),
+        JSON.stringify(centreHits));
+
+      /* A2 — THE BAND, as a gesture rather than as a declaration. 4px above each pill's top edge
+         is OUTSIDE the 30px box it had last night and INSIDE the 44px band it has now, so this row
+         is red on the revert AND on the expander alone being removed, at both widths, while A
+         stays green for the second of those. */
+      let aboveHits = [];
+      if (m && C.length === 3) {
+        for (const c of C) {
+          const r = await tapAt(pg, Math.round(c.box.x + c.box.w / 2), Math.round(c.box.top) - 4);
+          aboveHits.push([c.text, r.open]);
+        }
+      }
+      ok(`110 pay-chips [${tag}]: A2 — a tap 4px ABOVE each pill, outside its old 30px box, still opens it`,
+        aboveHits.length === 3 && aboveHits.every(([, open]) => open),
+        JSON.stringify(aboveHits));
+
+      /* B — the 44px floor §87 row D and §89 row E hold for every control in this app, on BOTH
+         axes. The width was never the problem (85.6px is the narrowest of the three); the height
+         was 30.
+         IT READ ONLY THE DECLARED BOX AND THE BLIND EVAL CAUGHT IT, which is this band's own
+         version of the mistake it had just fixed in a neighbour: §105 row A measures what the link
+         ANSWERS for, and this row measured what the `::after` DECLARES. They differ. At 320 the
+         three pills stack on a 38px pitch with 44px bands, so `Gross $864` owns only **38px** of
+         its 44 — it yields its bottom 6px to `Taxes & deductions`, which is later in document
+         order. Both clauses are asserted now: the band is declared at 44px, AND wherever a chip
+         yields, what takes over is another control that opens the same card — which is why the
+         6px is a shared band and not a hole. The floor the app really holds here is therefore
+         "44px of breakdown-opener", stated as the measurement it is rather than as 44px per node:
+         closing it per node means widening the row's 8px gap to 16, which costs 16px of the first
+         screen at 320 to buy nothing a finger can tell apart. */
+      ok(`110 pay-chips [${tag}]: B — every figure's band is 44px, and what it yields opens the same card`,
+        C.length === 3 && C.every((c) => c.hasBand && c.bandH >= 44 && c.bandW >= 44)
+          && C.every((c) => [c.yieldsUp, c.yieldsDown].every((y) => !y.startsWith('CONTROL:') || /see the full breakdown/i.test(y))),
+        JSON.stringify(C.map((c) => [c.text, c.hasBand ? `${c.bandH}x${c.bandW} declared, ${c.ownH}px own` : 'NO ::after band',
+          `^${c.yieldsUp}`, `v${c.yieldsDown}`])));
+
+      /* C — ZERO LAYOUT COST, stated as a relationship rather than as pinned pixels (the 12-14b
+         rule: where a line breaks is a coin flip on font metrics). Each pill's BORDER box is still
+         exactly 30px and the row is still exactly its own lines — so the band was bought with a
+         pseudo-element and not with padding. Break 3 is the plausible repair and reds this alone. */
+      const lines110 = m ? [...new Set(C.map((c) => c.box.y))].length : 0;
+      ok(`110 pay-chips [${tag}]: C — the band cost no height: pills still 30px, row still its own lines`,
+        C.length === 3 && C.every((c) => c.box.h === 30)
+          && lines110 > 0 && m.row.h === lines110 * 30 + (lines110 - 1) * 8,
+        m ? `pills ${JSON.stringify(C.map((c) => c.box.h))} row ${m.row.h} lines ${lines110} hero ${m.hero.h} docH ${m.docH}` : 'never booted');
+
+      /* D — CONTROL, and the safety argument of the band: the 6px chip-to-chip overlap and the 7px
+         reach into the breakdown link's own band are real, and nothing reachable inside them does
+         anything but open the card. Two clauses the sweep can actually establish — all three chips
+         answer somewhere in the union (the anti-vacuity floor, which is what breaks 1, 4 and 5 red)
+         and NO foreign control answers anywhere in it.
+         ITS FIRST DRAFT ASSERTED SOMETHING THE REGION COULD NOT SEE, which is a finding about this
+         row rather than about the app (the 12-27b rule, in one of my own sweeps): it required four
+         controls, counting the breakdown link, and the sweep visits each chip's OWN x-range only —
+         so the link answers at 320, where `Keep 78%` sits a third line down, and not at 390, and
+         the row failed a correct build at one width. The floor is the three chips now, which is
+         the part the region can establish.
+         AND THE `Share ›` HALF IS FORCED BY CONSTRUCTION, named here rather than claimed as a
+         guard (the 12-13 rule): `Keep 78%` is the only chip whose band is vertically adjacent to
+         the links row, and it is ~93px short of `Share ›` horizontally at BOTH widths — measured,
+         even a `-40px` symmetric bleed never reaches it, so no edit to this expander can red that
+         clause. What the foreign-control clause really buys is a regression guard for the day
+         something else is laid out under this row (§54's and §62's shape, with no live defect). */
+      const sw = m ? await sweep110(pg) : { pts: 0, keys: [], foreign: 99, foreignNames: ['never booted'], chipsReached: 0, overlap: 0 };
+      ok(`110 pay-chips [${tag}]: D — CONTROL: nothing but a breakdown-opener is reachable inside the bands`,
+        sw.pts > 2000 && sw.chipsReached === 3 && sw.foreign === 0,
+        `${sw.pts} pts  chips reached ${sw.chipsReached}/3  foreign ${sw.foreign} ${JSON.stringify(sw.foreignNames)}`
+        + `  cross-chip overlap pts ${sw.overlap}  resolved ${JSON.stringify(sw.keys)}`);
+
+      /* E — the upward bleed stops clear of the one thing on this card that must never become a
+         control: the mint take-home figure. 7px of clearance at 390 and 37px at 320, so the
+         unbounded "make it bigger" edit (break 8, `inset:-20px 0`) reds this at 390 alone. */
+      ok(`110 pay-chips [${tag}]: E — no band reaches the take-home figure`,
+        C.length === 3 && C.every((c) => c.hasBand) && m.num.bottom < Math.min(...C.map((c) => c.bandTop)),
+        m && C.length === 3
+          ? `figure bottom ${m.num.bottom} vs highest band top ${C.every((c) => c.hasBand) ? Math.min(...C.map((c) => c.bandTop)) : 'NO ::after band'}`
+          : 'never booted');
+
+      /* G — the accessible name is DERIVED, not written twice. A figure is an ambiguous button
+         name on its own ("Gross $864, button" says nothing about what pressing it does), so each
+         one names its destination — and it is built from the SAME binding that renders the visible
+         text, which is what stops the spoken figure drifting from the painted one (§85's rule,
+         §80's measurement). An exact equality is what makes that a claim: break 6 hand-writes the
+         label and reds this alone. */
+      ok(`110 pay-chips [${tag}]: G — each figure is a real button whose spoken name is its own text plus the destination`,
+        C.length === 3 && C.every((c) => c.tag === 'BUTTON' && c.aria === c.text + ' — see the full breakdown'),
+        JSON.stringify(C.map((c) => [c.tag, c.aria])));
+
+      /* H — the wage-core-creep direction, as a CROSS-SURFACE identity rather than a pinned
+         literal. The three figures keep their shape, and the Gross chip's own number has to appear
+         in the card it opens — so a chip that grows a second figure, or prints a different one,
+         fails against the breakdown's own arithmetic instead of against a string in this file. */
+      const grossFig = C.length === 3 ? (C[0].text.match(/\$[\d,]+/) || [''])[0] : '';
+      let bdHasGross = false;
+      if (grossFig) {
+        const r = await tapAt(pg, Math.round(C[0].box.x + C[0].box.w / 2), Math.round(C[0].box.y + C[0].box.h / 2));
+        bdHasGross = r.open && r.txt.includes(grossFig);
+      }
+      ok(`110 pay-chips [${tag}]: H — the figures keep their shape, and the gross it prints is the card's own`,
+        C.length === 3
+          && /^Gross \$[\d,]+$/.test(C[0].text)
+          && /^Taxes & deductions –\$[\d,]+$/.test(C[1].text)
+          && /^Keep \d+%$/.test(C[2].text)
+          && bdHasGross,
+        JSON.stringify(C.map((c) => c.text)) + ` gross ${grossFig} in card: ${bdHasGross}`);
+
+      /* I — CONTROL: the link these pills now duplicate still works. "Any figure opens the card"
+         is cheap to satisfy by routing the chips and breaking the control that was already there. */
+      let linkOpens = false;
+      if (m && m.links.length) {
+        const l = m.links[0].box;
+        const r = await tapAt(pg, Math.round(l.x + l.w / 2), Math.round(l.y + l.h / 2));
+        linkOpens = r.open && /Your paycheck math/.test(r.txt);
+      }
+      ok(`110 pay-chips [${tag}]: I — CONTROL: "See the full breakdown ›" still opens the same card`,
+        linkOpens, m ? JSON.stringify(m.links.map((l) => l.text)) : 'never booted');
+
+      /* THERE IS DELIBERATELY NO ROW ON FOCUS ORDER, and this is where it was and why it went.
+         Three new focusables go in AHEAD of two that already existed, which is the shape §79 row J
+         exists for — but the hazard that row names is a focus order that disagrees with PAINT
+         order, and here the two cannot disagree: `.hero` is a block, `order` only moves flex and
+         grid items, and the chips precede the links in the markup, so paint order follows document
+         order by construction (the 12-13 rule — a row whose outcome nothing in this change can
+         move). The half that IS a claim about this change is that each figure is keyboard-reachable
+         at all, and that is row G's `tag === 'BUTTON'`: the common wrong implementation here is a
+         `<div onClick>`, which takes a pointer and no Tab. Measured for the record rather than
+         asserted: the card's five focusables read ["chip","chip","chip","more","more"] at both
+         widths, and the chips row's bottom is exactly the first link's band top (341.8 at 390,
+         405 at 320). */
+
+      await cx110.close();
+    }
+
+    const real110 = err110.filter((e) => !isExpectedNetwork(e));
+    ok('110 pay-chips: no page errors across section 110', real110.length === 0, real110[0] || '');
+  }
+
 
 
 
@@ -23441,8 +23925,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 108 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 108,
+    ok('roll-call: a full run means all 109 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 109,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58

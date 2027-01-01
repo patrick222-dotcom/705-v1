@@ -214,10 +214,130 @@ never looks at `rule.days`, and the Breakdown's label is the hard-coded string `
 they are dead data, not because the suite is blind**, so the mutations are on the literals the
 engine really reads (all four caught) and anyone who "fixes" the 8/80 threshold in the obvious
 place changes nothing. Five deliberate breaks, measured in both directions |
-| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **2127 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
-§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93, §94, §95, §96, §97, §98, §99, §100, §101, §102, §103, §104, §105, §106, §107, §108 and §109 (the line read "2,090" and then "2,106" against a real total of **2,080**, so two consecutive nights
-wrote a figure nobody regenerated; this one is read off the run — 2,127 passed / 0 failed, 108/108 sections — which is what
-the parenthesis at the end of this list asks for. Read "2,106" until §109 MADE THE CALENDAR'S SHIFT-TYPE GLYPHS READABLE WITHOUT
+| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **2151 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
+§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93, §94, §95, §96, §97, §98, §99, §100, §101, §102, §103, §104, §105, §106, §107, §108, §109 and §110 (the line read "2,090" and then "2,106" against a real total of **2,080**, so two consecutive nights
+wrote a figure nobody regenerated; this one is read off the run — 2,151 passed / 0 failed, 109/109 sections — which is what
+the parenthesis at the end of this list asks for. Read "2,127" until §110 MADE THE PAYCHECK CARD'S THREE FIGURES CONTROLS
+2027-01-01 — §105 gave the two hero links a 44px target, §106 a readable ink and §108 an underline, and §108's own blind eval
+then named what stops any of that being true of the CARD: the three summary figures ABOVE those links are `background
+rgba(255,255,255,.08)` + `border-radius:999px`, which in this app's own visual language IS a button (`.btn-primary`, the
+shift-type `.chip-sel` row), and every one of them was an inert `<span>`. Re-driven off the same instrument the fix would be
+judged by before anything was written (the 12-28/12-29 rule) and reproduced exactly at BOTH widths: `Gross $864` (93.4x30),
+`Taxes & deductions –$191` (176.4x30) and `Keep 78%` (85.6x30), `elementFromPoint` returning `SPAN.chip` at each centre, and a
+real `mouse.click` there doing **NOTHING** — 0 of 3, no modal, no sheet, no toast. So the loudest *press me* shapes on the
+first screen outranked the 1px underline §108 had just put under the two real controls beneath them.
+**THE TIE-BREAK POINTED THE OTHER WAY AND WAS OVERRULED ON A MEASUREMENT, which is stated rather than hidden**: the
+glyph/legend item was a day older at the same 7.5, and that family has now had two consecutive doses score at or below
+prediction (§107 → 6, §109 → 5) with §109's own eval calling the dimension near-imperceptible at ~1.6mm — the 12-14 rule's
+exclusion. This card's family scored 7 and 7.
+**The dose is the WHOLE ROW and not the eval's one chip**, because wiring one of three leaves two thirds of the lie standing
+and all three figures are itemised by the card they now open (`Gross pay $864`, each deduction, the take-home) — so the rule
+she learns in one tap is *any figure on this row opens the card that breaks it down*. That choice is also what makes the
+geometry safe, which is the argument rather than a decoration: **every seam it creates is between controls that perform the
+IDENTICAL action.** A 44px band on a 30px pill is 7px of bleed against an 8px gap, so stacked chips really do overlap by 6px
+and `Keep 78%` reaches 7px into `See the full breakdown ›`'s own band — which begins at **exactly** the chips row's bottom
+edge (405 at 320, 341.8 at 390: gap 0px, and that was already true the night before). Unlike §89's `Edit`/`Remove` seam there
+is no wrong outcome reachable anywhere in it, and row D is the sweep that says so rather than a sentence claiming it.
+**The band is §104's `::after` expander and never padding** (`inset:-7px 0`, no horizontal bleed — every chip is already
+85-176px wide): **ZERO layout cost, measured and not claimed** — the pills stay 93.4/176.4/85.6 x **30** px at the identical
+x and y, the row stays 68px at 390 and 106px at 320, the hero 226.8/294 and docH 2029/1955, all byte-identical to the build
+before, because an absolutely-positioned pseudo-element reflows nothing. The plausible repair is NOT free: `padding:14px 12px`
+takes each border box to 44px and grows the row 14px a line (hero 226.8 → 254.8, 294 → 336), which is §87's
+padding-is-hit-area lesson arriving on a third surface — break 3, and it reds row C **alone**.
+Display only (Invariant 3): not one of the three expressions is changed and each stays inside its own chip, `payChip` computes
+nothing and the extracted core is **byte-identical**. Row H is the wage-core-creep direction and is a CROSS-SURFACE identity
+rather than a pinned literal — the Gross chip's own figure must appear in the card it opens, so a chip that grows a second
+number fails against the breakdown's own arithmetic (break 10 appends ` of $864` and reds H alone).
+**Twenty-one assertions across two widths, ELEVEN measured breaks**, every row covered, two of them CONTROLS (D, I) and one a
+FLOOR (F). **Break 4 is the vacuity door**: the chips drawn, pill-shaped, labelled and INERT (§82 break 2's shape, one
+`pointer-events:none`) leaves B, C, E, G and I all green, each truthfully reporting a perfectly shaped 44px control nobody can
+press. **Break 2 is what separates the two halves of the headline**: the expander removed leaves A **green** — the centre still
+opens the card — and reds A2 and B alone, so A says the pill is wired and A2 says the band is real.
+**THE 8px SEAM GUARD WAS BOUGHT BY A MEASURED REGRESSION IN A NEIGHBOUR'S FLOOR, and only the FULL
+run could say so** (the 12-10b rule: a narrowed run hides what the change broke elsewhere).
+`.hero-links .more` carries `margin:-14px -8px`, so its 44px band began at **exactly** the chips
+row's bottom edge — gap 0px, which was invisible while the three figures were inert `<span>`s. The
+moment they became controls with a 7px downward bleed, **§105 row A measured the breakdown link's
+own band at `162x37`** — a 44px floor broken at both widths — and the chips turned up inside the
+region §105 row D sweeps. Two rows of controls must not abut (§87's and §89's lesson), so the fix
+is the space and **neither floor was re-aimed to get green**: `.hero-links`' `margin-top` went
+14 → 22px, the link's band is 44px again, and the lowest chip's band ends **1px** clear of it. It
+costs 8px (hero 226.8 → 234.8 at 390, 294 → 302 at 320; docH 2029 → 2037 and 1955 → 1963) and
+pushed nothing off the first screen. **The first version of that fix moved NOTHING**, which is a
+finding rather than a preference: `margin-bottom:8px` on `.hero .chips` is ADJACENT to that 14px
+and vertical margins COLLAPSE, so the browser took max(8,14) and every box came back
+byte-identical.
+**THREE NEIGHBOURING ROWS WERE RE-AIMED, each keeping the claim it was bought for, and all three
+were negative-tested after the re-aim.** (a) **§105 row D** asked for no other control within 5px
+of either band, and the re-aim was **unavoidable rather than convenient**: the region is the band
++5px, so a control one row up is inside it **whatever band this dose takes** — measured, it trips
+with the expander removed too. It now flags a control with a DIFFERENT ACTION, which is what makes
+the overlap safe, and break 13 (§105's own unbounded `-110px`) still reds it naming
+`CONTROL:Open`. (b) **§108 row D** pinned the band top FLUSH with the chips' bottom, which was true
+only because §105's 14px padding and that row's 14px margin happened to be the same number; it
+DERIVES the seam from the row's own declared margin now, and break 14 (`border-bottom:1px`, its own
+break 3) still reds it at `links [45,45]`. (c) **§106 rows A, C and D** hardcoded `ctl.length === 2`
+and the card now has five controls — the count is a FLOOR rather than an equality, which is a
+generalisation and not a loosening, because `every` ranges over five and asserts strictly more;
+what the equality also held (the number of links) is row B's `linkInks.length === 2`, untouched.
+Break 15 (a genuinely faint chip) still reds A and C at `chip=1.72`, over five controls where it
+used to watch two. All three row TITLES were corrected to what they now hold rather than left to
+go stale.
+**FOUR of the rows were findings about my own assertions or my own CSS rather than about the app.** (a) **Row D's first draft
+asserted something its REGION could not see** (the 12-27b rule, in one of my own sweeps): it required four controls, counting
+the breakdown link, and the sweep visits each chip's OWN x-range only — so the link answers at 320, where `Keep 78%` sits a
+third line down, and **not at 390**, and the row failed a correct build at one width. Its floor is the three chips now.
+(b) **Row D's `Share ›` half is FORCED BY CONSTRUCTION and is named rather than claimed as a guard** (the 12-13 rule):
+`Keep 78%` is the only chip whose band is vertically adjacent to the links row and it is ~93px short of `Share ›`
+horizontally at both widths — measured, even a `-40px` symmetric bleed never reaches it, so no edit to this expander can red
+that clause; what the foreign-control clause really buys is a regression guard for the day something else is laid out under
+this row. (c) **There was a row on FOCUS ORDER and it was CUT for the same reason**: `.hero` is a block and `order` moves only
+flex and grid items, so paint order follows document order necessarily — the half that IS a claim about this change is that
+each figure is keyboard-reachable at all, and that is row G's `tag === 'BUTTON'`, the common wrong implementation here being a
+`<div onClick>`. (d) **`tapAt` dismissed only the card this band is about**, so break 7 (the figures wired to `Share ›`) left
+that sheet covering the screen for every row after it and D reported `chips reached 0/3` while CONTROL row I reported a broken
+link — about a build whose link is untouched. A contaminated red is worse than a missing one, because it reads as coverage;
+with the cleanup fixed, break 7 reds A, A2 and H and leaves D and I green.
+**The blind eval scored it 7 against a predicted 7 — an exact prediction — and its two findings were
+both about this band's own claims rather than about the app, so both were fixed the same night.** It
+confirmed the headline off `HEAD~1` (all three pills `<span>`, `cursor:auto`, no `aria-label`, **42
+real clicks, zero modals**) and the band by gesture rather than by declaration (the modal opens from
+`dy −22 to +20 = 44px` at both widths, in 19-20ms). (a) **Row B read the DECLARED box where §105 row
+A reads what the link ANSWERS for** — this band's own version of the mistake it had just repaired in
+a neighbour. At 320 the three pills stack on a 38px pitch with 44px bands, so `Gross $864` owns only
+**38px** of its 44, yielding its bottom 6px to `Taxes & deductions`, which paints later. Both clauses
+are asserted now — declared 44px, AND whatever a chip yields to must be another control that opens
+the same card — so the floor this app really holds here is *"44px of breakdown-opener"*, stated as
+the measurement it is. Closing it per node means widening the row's 8px gap to 16, which costs 16px
+of the first screen at 320 to buy nothing a finger can tell apart; break 16 (a layout change putting
+`Share ›` under the chips) is what gives the new clause teeth. (b) **The header's "ZERO LAYOUT COST"
+line was true of the BAND and false of the CARD** and said so in one breath; it separates them now,
+because the seam guard is what grew the hero 8px. **Its third finding is worth the most and is FILED
+rather than fixed** (`docs/nightly/ideas.md`, 6.7): the sheet this pill opens does not contain the
+figure she tapped — `Taxes & deductions` appears nowhere in it, nor does `191`, and the three rows it
+does show sum to **$192** against a pill reading **–$191**, with **7 of 16 seeds disagreeing by $1 in
+both directions**. Pre-existing and verified on `HEAD~1`; §110 is what moved it from a memory test to
+a tap. Both halves are Invariant 3.
+**AND CI FALSIFIED A NEIGHBOUR'S ROW THAT THIS CONTAINER CALLED GREEN, which is the one direction a
+local run cannot see and the THIRD time it has happened** (§92's screenshot mode, §76 row I's fold,
+now this). The 8px seam guard pushes the whole page down 8px, which moved §100's named calendar cell
+to the very bottom edge at 320 — and that row's anti-vacuity guard, `cellDrawn`, demanded the cell be
+WHOLLY inside the viewport. Measured on the same build: `530.9-567.2` here and **`531.9-568.2`** on
+the runner against a 568px viewport, so **1px of renderer difference** flipped the row while the
+toast covered **0%** of the cell in both — the property the row exists for held at both ends. That
+clause was stricter than its own purpose (refusing *"0% of a cell that is not on screen at all"*,
+which is what the band's first probe measured), and a verdict decided by 0.2px is the 12-14b rule's
+own definition of not-a-guard. It asks for a real overlap and a centre on screen now, and row A
+pairs it with `cellMine`, so the cell must also ANSWER at that centre — strictly stronger than the
+containment test it replaces, since an off-screen cell has neither. Negative-tested both ways: the
+band's own scroll removed still reds row A at both widths (break 17, the original defect), and the
+fraction clause made impossible reds exactly row A and nothing else (break 18).
+**And two of my own declarations were measured rather than assumed.** `line-height:16px` PINS the `<span>`'s own line box
+(30px with 7px of padding each side, so 16px) and is not a tuned number, because a `<button>` takes `line-height:normal` from
+the UA stylesheet instead of inheriting — measured, `normal` renders the identical 30px in this font, so the declaration
+**changes nothing today, is claimed by no row**, and what it buys is that the row cannot reflow on a font the webfont guard
+(§30) already exists for. `text-align:inherit` was tried beside it and **DROPPED rather than kept as decoration**: a chip is a
+shrink-to-fit flex item, so `center` and `start` resolve to the same pixels, measured. Read "2,106" until §109 MADE THE CALENDAR'S SHIFT-TYPE GLYPHS READABLE WITHOUT
 LOSING THE CODE 2026-12-31b — §107's family sweep FILED the glyphs with three figures and an argument for leaving them, and
 §107's own blind eval disagreed with that argument and won. Measured again before anything was written, keyed on each cell's
 own DATE rather than on the glyph CHARACTER — which is what both earlier reads got wrong, because ☀ serves base AND
@@ -3451,8 +3571,8 @@ measured breaks, and case 30 runs the regex it replaced and requires it to come 
 "simplify this back to a grep" fails there rather than silently dropping eight event names),
 `node tests/core.test.mjs` (223, the extracted core, no browser — 24 of those are a mutation
 band that re-runs the suite against a one-line break of the core and requires it to be caught, so
-since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 2127,
-iPhone 13 — §58 is its own roll-call: 108 declared sections, and a section that never ran or
+since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 2151,
+iPhone 13 — §58 is its own roll-call: 109 declared sections, and a section that never ran or
 asserted nothing fails the suite; since 2026-12-01 it also holds the **condition guard**, so an
 assertion whose condition is not a boolean — above all an un-awaited Promise, which is truthy and
 therefore permanently green — is recorded as a FAILURE rather than a pass). `tests/equality.mjs` is the wage-core check against
@@ -3487,6 +3607,33 @@ nightly loop runs in. Day arithmetic goes through `Date.UTC`, which carries mont
 and cannot be moved by a DST transition. The two surviving pinned seeds (`payPeriodStart:
 '2026-09-07'` at smoke.mjs:2737 and :2847) are pattern-CYCLE fixtures whose metrics are computed
 over the cycle rather than over the period containing today, which is why they have not expired.
+**And the claim above that only two pinned seeds survived was WRONG — there were NINE more, in five
+bands, and they all expired on the same morning** (2027-01-01). Every band that opens a day sheet
+finds its cell with `.cell[data-date="<key>"]`, and that grid is a **moving window**: measured that
+day it renders **2026-10-01 to 2028-01-31**, three months back and twelve forward, 488 cells.
+§§72, 73, 74, 81, 84 and 85 each pinned a September 2026 key — which sat in the *first* rendered
+month on 2026-12-31 and fell out of it when the month turned. The cost was not a clean failure:
+**75 assertions went red on the unmodified deploy branch** and §81 took the whole run down with
+`Cannot read properties of null (reading 'querySelector')`, so **sections 82 onward never ran at
+all** — an aborted run, not a failed assertion, which is the first way this rig lies about itself
+(the `harness` skill's own first rule). Nothing caught it because the deploy branch's CI had last
+run the night before, green; the expiry is triggered by the calendar, not by a commit. Fixed
+2027-01-01 by deriving all nine from today in **one** place (`dayKeyAt`/`nextDowOff`/`dayRunFrom`
+at the top of `tests/smoke.mjs`) rather than in five copies that can each rot on their own day:
+anchored in the BROWSER's zone and never Node's (the runner is UTC, the contexts are New York, so
+for five hours every night Node's "today" is already tomorrow in the page — which is the window the
+nightly loop runs in), arithmetic through `Date.UTC`, and **forward only, never more than a week
+out**, so a forward search across a 16-month grid cannot meet the month boundary that expired
+§99's picker. The day of the WEEK is preserved wherever a band had one, because §85's `pays more`
+tag renders only on a weekend and wraps a row from 45 to 69px — §89 row F failed a correct build on
+exactly that in 2026-12-26. §72 carries the **window guard**: one row that names the grid's own
+extent, so the next time the window moves it says so in one legible line instead of 75 `null`s
+(negative-tested both ways — restoring the old key reds it reading
+`seeded ["2026-09-10",…] vs grid 2026-10-01..2028-01-31 (488 cells)`, and removing the app's
+weekend offer still reds 27 rows across §§81/84/85, so the repair did not make them pass for the
+wrong reason). **The pinned dates that remain are deliberate and are inputs to PURE functions** —
+`weekendSuggestion('2026-09-05', …)` in §84 and the two pattern-CYCLE `payPeriodStart` seeds — none
+of which asks the app to paint a cell.
 Not in git: the swap-matching suite and `rls_audit.js`, so those Done-log figures are unreproducible.
 
 ## Open items

@@ -151,8 +151,56 @@
      which made the one sentence on the card she most needs to read the hardest to read on it
      (the figure is 7.23:1 and even "Projected take-home" is 5.15:1). Section 76 row A3 holds it. */
   .hero .ex-note{font-size:12px;line-height:1.45;color:#9A9DAB;margin:-6px 0 12px}
+  /* THE 8px IS A TAP GUARD, NOT RHYTHM, and it was bought by a measured regression in a
+     NEIGHBOUR'S floor. `.hero-links .more` carries `margin:-14px -8px` (SS105), so its 44px band
+     began at EXACTLY this row's bottom edge -- gap 0px -- which was invisible while these three
+     figures were inert `<span>`s. The moment they became controls with a 7px downward bleed, the
+     breakdown link's own band went 44 -> **37px** (measured: SS105 row A, `band 162x37`, at both
+     widths) and the chips turned up inside the region SS105 row D sweeps. Two rows of controls must
+     not abut (SS87's and SS89's lesson), so the space is the fix and neither floor is re-aimed:
+     after it the link's band is 44px again and the lowest chip's band ends 1px clear of it.
+     IT LIVES ON `.hero-links`' OWN `margin-top` (14 -> 22px) AND NOT HERE, which is a finding
+     rather than a preference: `margin-bottom:8px` on this row is ADJACENT to that 14px and
+     vertical margins COLLAPSE, so the first version of this fix took max(8,14) and moved nothing
+     at all -- measured, every box byte-identical. */
   .hero .chips{display:flex;flex-wrap:wrap;gap:8px}
-  .hero .chip{background:rgba(255,255,255,.08);color:#D9DBE4;padding:7px 12px;border-radius:var(--r-pill);font-weight:600;font-size:12.5px}
+  /* THE THREE FIGURES ON THIS ROW ARE CONTROLS, and until 2027-01-01 they were `<span>`s that
+     looked exactly like buttons and did nothing. Measured at both widths before anything was
+     written, on a day holding one 12h night shift at a $62 base: `Gross $864` (93.4x30),
+     `Taxes & deductions -$191` (176.4x30) and `Keep 78%` (85.6x30), each `background
+     rgba(255,255,255,.08)` + `border-radius:999px` -- which in this app's own visual language IS
+     a button (`.btn-primary`, the shift-type `.chip-sel` row) -- and a real `mouse.click` at each
+     centre did NOTHING: 0 of 3, no modal, no sheet, no toast. So the loudest "press me" shapes on
+     the first screen outranked the 1px underline SS108 had just put under the two real controls
+     beneath them. They open the breakdown, which is the card that ITEMISES all three of them, so
+     each pill now does the thing it is already about.
+     THE BAND IS AN `::after` EXPANDER, SS104's own pattern (`.period button::after`), and never
+     padding: padding is inside the hit area and would grow the row (SS87's measured lesson), where
+     an absolutely-positioned pseudo-element reflows NOTHING -- the chips stay 30px, the row stays
+     68px at 390 and 106px at 320, and docH is byte-identical. `inset:-7px 0` and not `-7px`:
+     7px each side takes the 30px box to the 44px floor SS87 row D and SS89 row E hold, while every
+     chip is already 85-176px wide, so a horizontal bleed would buy nothing and would only widen
+     the seams below.
+     WHAT THE SEAMS COST IS THE SAFETY ARGUMENT AND IT IS MEASURED, NOT ASSUMED. The bands really
+     do overlap -- 8px of gap against 14px of bleed is 6px between stacked chips, and `Keep 78%`
+     reaches 7px into `See the full breakdown`'s own 44px band, which begins at EXACTLY the chips
+     row's bottom edge (405 at 320, 341.8 at 390; gap 0px, and that was already true last night).
+     Every one of those overlaps is between controls that perform the IDENTICAL action, so unlike
+     SS89's `Edit`/`Remove` seam there is no wrong outcome reachable anywhere in the band -- row D
+     sweeps it and says so. `Share` is the one neighbour that does something else, and it never
+     overlaps: it sits at x228.5-286 (320) and x290.5-356 (390) against a `Keep 78%` of x42-127.6.
+     Upward the band stops 7px clear of the mint figure at both widths and lands on inert card
+     chrome (`.hero-main` / `.hero`), which is row E.
+     `line-height:16px` PINS THE SPAN'S OWN LINE BOX and is not a tuned number: the `<span>` these
+     replace measured 30px with 7px of padding each side, so its line box was 16px, and a `<button>`
+     takes `line-height:normal` from the UA stylesheet instead of inheriting. Measured, `normal`
+     renders the identical 30px in this font -- so the declaration changes NOTHING today and is
+     claimed by no row; what it buys is that the row cannot reflow on a font the webfont guard
+     (SS30) already exists for. `text-align:inherit` was tried beside it and DROPPED rather than
+     kept as decoration: a chip is a shrink-to-fit flex item, so `center` and `start` resolve to the
+     same pixels, measured, and nothing in this app can make that chip wrap inside itself today. */
+  .hero .chip{position:relative;background:rgba(255,255,255,.08);color:#D9DBE4;padding:7px 12px;border-radius:var(--r-pill);font-weight:600;font-size:12.5px;line-height:16px}
+  .hero .chip::after{content:'';position:absolute;inset:-7px 0}
   /* The two hero links are the only CONTROLS this app paints on a dark ground, and until
      2026-12-30 they were the only text on this card that did not clear the 4.5:1 AA floor.
      Measured at both widths before anything was written, off real screenshot pixels and not
@@ -222,7 +270,7 @@
   .hero-stats .hs{display:flex;align-items:baseline;justify-content:flex-end;gap:5px}
   .hero-stats .v{font-family:'Bricolage Grotesque';font-weight:800;font-size:20px;line-height:1;color:#fff;font-variant-numeric:tabular-nums}
   .hero-stats .k{font-size:12px;font-weight:600;color:#9A9DAB;min-width:34px}
-  .hero-links{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:14px}
+  .hero-links{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:22px}
   /* The two hero links are the only `.linklike` buttons left in the app with no tap geometry of
      their own, and `See the full breakdown ›` is the control she taps RIGHT AFTER reading the
      check -- the next step of the one flow this card exists for. Measured 2026-12-29 before
@@ -6413,6 +6461,16 @@ function App(){
     </>;
   }
 
+  /* The paycheck card's three summary figures. ONE binding per chip, read twice -- as the visible
+     text and as the tail of the accessible name -- because a second hand-written copy of the
+     figure is a copy that can disagree with the one on screen (SS85's rule, SS80's measurement).
+     The visible text is a FIGURE, so on its own it is an ambiguous button name: "Gross $864,
+     button" says nothing about what pressing it does, and the breakdown is the one thing it could
+     reasonably do. Display only (Invariant 3): not one of the three expressions below is changed
+     or moved out of its own chip, and this helper computes nothing. */
+  const payChip = (text) => <button type="button" className="chip" onClick={()=>setShowBreakdown(true)}
+    aria-label={text + ' — see the full breakdown'}>{text}</button>;
+
   /* ============== MAIN APP ============== */
 
   return (
@@ -6603,7 +6661,7 @@ function App(){
                   paycheck. Text, not a fade -- a screen reader gets this one. */}
               {periodSampleNote && <div className="ex-note">{periodSampleNote}</div>}
               <div className="chips">
-                <span className="chip">Gross {fmt(calc.gross)}</span>
+                {payChip(`Gross ${fmt(calc.gross)}`)}
                 {/* Gross − net, NOT calc.ded. computeNet caps the displayed pre/post rows so the
                     Breakdown sums, but `ded` is the uncapped figure and never caps flat custom
                     withholdings at all — so a paystub scan that set a pretax amount printed
@@ -6611,8 +6669,8 @@ function App(){
                     Breakdown one tap away. Deriving it from the two figures beside it also
                     closes the $1 rounding drift, since all three now round once, together
                     (council #2 / wage-math-00, wage-math-02). */}
-                <span className="chip">Taxes &amp; deductions –{fmt(Math.max(0, Math.round(calc.gross) - Math.round(calc.net)))}</span>
-                {calc.hours>0 && <span className="chip">Keep {calc.pct}%</span>}
+                {payChip(`Taxes & deductions –${fmt(Math.max(0, Math.round(calc.gross) - Math.round(calc.net)))}`)}
+                {calc.hours>0 && payChip(`Keep ${calc.pct}%`)}
               </div>
               <div className="hero-links">
                 <button className="more linklike" onClick={()=>setShowBreakdown(true)}>See the full breakdown ›</button>

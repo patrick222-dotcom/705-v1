@@ -7,6 +7,18 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2027-01-01 · nightly · **The suite's own fixtures expired at the year turn, and the deploy
+  branch's CI was silently red all morning.** Nine calendar keys pinned to September 2026 across
+  §§72/73/74/81/84/85 left the grid's moving window (it renders today−3mo..+12mo) when the month
+  turned: **75 assertions red on the UNMODIFIED deploy tip** and §81 aborted the whole run on a null
+  deref, so §§82-110 never ran. Nothing caught it because the expiry is triggered by the calendar,
+  not by a commit — the last CI run was the night before, green. Fixed by deriving all nine from
+  today in one place, plus a window guard in §72 that names the grid's extent. **No decision
+  needed.** Logged because it is a standing risk class rather than a one-off: any check that runs
+  only on push cannot see a time-triggered break, and this is its third instance (12-20, 12-30,
+  today). Worth a seat's eye only if Pat wants CI on a daily schedule as well as on push — that is
+  a workflow-file edit, which agent sessions here are blocked from making.
+
 - 2026-12-31b · nightly · **Four of the six calendar shift-type glyphs were under AA, and the one
   nobody had named was Day (regular).** §109 took each failing glyph to the `-ink` sibling of the
   token it already was (holiday 2.27 → 5.92, bonus 3.07 → 7.94, base 3.14 → 5.71, weekend-day 4.53
