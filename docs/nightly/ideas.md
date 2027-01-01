@@ -102,6 +102,35 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   perceptually the same, and a shape change has to keep that true while the 44px-target and
   zero-height rules this loop keeps re-learning still apply to a glyph inside a fixed grid cell.
 
+  **2027-01-01b: the LEGEND half SHIPPED as section 111, and re-driving it first corrected this
+  item's own headline in three places.** (a) It is **four** characters, not three — ★ and ✦ are
+  their own, and with the `●` fallback the grid can paint **five**. (b) The defect is a **WRONG
+  answer, not a missing one**, which is why it outranked the shape half: `base` is Day (regular),
+  the commonest mark on the grid, and the key's only ☀ row was `weekend-day`. (c) **Three** of the
+  types the grid can draw had no row, not one: `weekday-eve` (switchable on in Settings) and every
+  `custom-*` differential paint the unnamed `●`. Two further findings this item had not recorded:
+  the key's labels were **literals**, so renaming `night` to "Nights (7p-7a)" reached the chip and
+  the cell and never the key — and `bonus-incentive` read "Bonus" against its own stored name
+  "Bonus incentive", which needs no rename to be wrong; and the cell's **aria-label names no type
+  at all** (`"Sat Jan 02 2027, 1 shift, about $579 take-home"`), so section 109's note that a screen
+  reader reaches the cell's own label is true of the count and the money and **false of the type**.
+  The dose derives the key from the same expression the SHIFT TYPE chips read, union the types her
+  saved shifts use — that union is load-bearing, because `active:false` means "don't offer me this"
+  and she can switch Holiday off while ★ is still painted. Cost **zero at 390** (six rows, same two
+  lines) and **+27px at 320**, ~1110px below the fold.
+  **bet**: "I matched the plain sun on an ordinary day against the key and it finally says Day
+  (regular) — the only sun down there used to be Weekend day, so I'd been reading my own everyday
+  shifts as weekend ones." Ask `none`. Predicted eval **6**, because the family's last two doses
+  scored 6 and 5 and nothing here changes the ~1.6mm mark section 109's eval called
+  near-imperceptible: naming a mark she still struggles to tell apart helps, and only once she
+  consults the key.
+  **What stays OPEN is the SHAPE half, which is now the whole of this item**: six types across four
+  characters, two shared pairs told apart by hue alone at 9.5px, and a `●` that serves
+  `weekday-eve` and every custom type at once — so two custom differentials are distinguished by
+  colour only, which a key cannot fix. Section 111 row J pins that no two key rows may be the same
+  mark in the same ink, and a shape change has to keep that true; section 109 row J is the same
+  property in a cell · **V3/C5/E2 = 7.5** · re-stated 2027-01-01b.
+
 - [ ] **§97's reorder moved the `Charge` chip off the opening screen, at BOTH widths** —
   veteran-charge-val · measured by the 2026-12-26 canary run, incidentally and not by any canary's
   own assertion: on the Add-a-shift sheet the `Charge` chip sits at **y517-561 against a scrollport

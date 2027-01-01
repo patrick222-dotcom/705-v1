@@ -214,10 +214,61 @@ never looks at `rule.days`, and the Breakdown's label is the hard-coded string `
 they are dead data, not because the suite is blind**, so the mutations are on the literals the
 engine really reads (all four caught) and anyone who "fixes" the 8/80 threshold in the obvious
 place changes nothing. Five deliberate breaks, measured in both directions |
-| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **2151 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
-§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93, §94, §95, §96, §97, §98, §99, §100, §101, §102, §103, §104, §105, §106, §107, §108, §109 and §110 (the line read "2,090" and then "2,106" against a real total of **2,080**, so two consecutive nights
-wrote a figure nobody regenerated; this one is read off the run — 2,151 passed / 0 failed, 109/109 sections — which is what
-the parenthesis at the end of this list asks for. Read "2,127" until §110 MADE THE PAYCHECK CARD'S THREE FIGURES CONTROLS
+| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **2174 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
+§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93, §94, §95, §96, §97, §98, §99, §100, §101, §102, §103, §104, §105, §106, §107, §108, §109, §110 and §111 (the line read "2,090" and then "2,106" against a real total of **2,080**, so two consecutive nights
+wrote a figure nobody regenerated; this one is read off the run — 2,174 passed / 0 failed, 110/110 sections — which is what
+the parenthesis at the end of this list asks for. Read "2,151" until §111 MADE THE CALENDAR KEY NAME EVERY MARK THE GRID CAN DRAW
+2027-01-01b — §109 made four of the six shift-type glyphs clear AA, scored 5, and its own blind eval named the structural answer it
+had not reached: distinct marks per type, and **the missing `Day (regular)` legend row**. Re-driven off the same instrument the fix
+would be judged by before anything was written (the 12-28/12-29 rule) and keyed on each cell's own DATE rather than on the glyph
+CHARACTER (§109's own rule, which is what both earlier reads of this family got wrong), and the pool item's headline was wrong in
+three places. It is **FOUR** characters and not three — ★ and ✦ are their own, and with the `●` fallback the grid can paint
+**five**. **THREE** of the types the grid can draw had no row, not one: `weekday-eve`, which Settings can switch on, and every
+`custom-*` differential paint an unnamed `●`. And the defect is **a WRONG ANSWER rather than a missing one, which is why it
+outranked the shape half**: `base` IS Day (regular), the type every plain shift carries and the commonest mark on the grid, and the
+key's only ☀ row was `weekend-day` — so a nurse matching a plain sun against the key read **"Weekend day"**. Row A2 is that
+specific claim and row A the general one.
+**The glyph is the ONLY channel carrying type, for a screen reader too, and that CORRECTS a claim §109 made four hours earlier**:
+the cell's own aria-label reads `"Sat Jan 02 2027, 1 shift, about $579 take-home"` and **names no type at all** (measured), so
+"a screen reader does reach the cell's own label" is true of the count and the money and false of the type. Both §109's entry below
+and this band's comment say so now rather than leaving the stale half standing.
+**DERIVED from the SHIFT TYPE chips' own expression** (`active` in `AddShiftSheet`: every active differential except `overtime`),
+so the key and the chips she taps cannot disagree about what kinds of shift exist and they come out in the same order — one
+binding, two readers (§85's rule). Row B asserts that identity **on NAMES rather than on keys**, which is strictly stronger: it
+also catches a label drifting from the name she stored, and the old list had that wrong twice over — renaming `night` to
+"Nights (7p-7a)" reached the chip and the cell and never the key (the colour was read from her differentials while the label was a
+literal, two readers of one row disagreeing inside one node), and `bonus-incentive` read **"Bonus"** against its own stored name
+"Bonus incentive", which needs no rename to be wrong. `overtime` is excluded for the chips' own reason: it is a multiplier on a
+shift, never a `shiftType`, so it paints no glyph — break 6 reds row F **and** row H, because `Overtime (1.5×)` carries a DIGIT and
+that is the same defect arriving at the money clause.
+**The union with the types her SAVED shifts use is load-bearing, not tidiness**: `active:false` means *"don't offer me this"* and
+never *"stop paying it"* (Architecture), so she can switch Holiday off while holding holiday shifts and the grid keeps painting ★
+— a chip-derived set ALONE would drop that row while the mark is still on screen, which is this very defect through a different
+door. Break 4 reds row **D alone**. Row E is the CONTROL from the other end, because *"show everything"* satisfies D and is not the
+rule: Holiday off with no holiday marks left must LOSE its row, and break 5 reds B and E.
+**COST: ZERO at 390, +27px at 320, measured against the build before in a worktree rather than claimed.** Six rows fit the same two
+lines at 390 (legend 42px, docH 2037, byte-identical); at 320 the key takes a third line (42 → 69px, docH 1963 → 1990). It sits
+~1110px down, so nothing left the first screen, and the grid does not move: the calendar's own `scrollHeight` (6735 / 5895), its
+488 cells and its 482 `.plus` marks are byte-identical, which row H holds along with the six seeded amounts as STRINGS. Display
+only (Invariant 3): names, colours and glyphs she already stored, no expression moved, the extracted core **byte-identical**. The
+realistic creep is the one the CHIPS already carry — `diffRateLabel`'s `+$10.00/hr` under the name (§70) — so row H refuses a `$`
+or a digit in any row on the default-named state, and break 8 is that creep.
+**Twenty-two assertions across two widths and four states, TEN measured breaks**, every row covered, three of them CONTROLS (E, F,
+J) and one a FLOOR (I). **Break 7 is the vacuity door**: the key drawn, derived, correctly named and **INERT** (§82 break 2's
+shape, one `pointer-events:none`) reds **I alone** while A, A2, B, C, D, E, F, H and J all stay green, each truthfully reporting a
+perfectly derived key nobody can reach. **Break 9 is what earns CONTROL J**: every row given the FALLBACK ink reds A, A2, D and J,
+and J is the only row that refuses a key whose own marks cannot be told apart — §109 row J's property asked of the key instead of
+of a cell. **Break 10 earns B's ORDER clause** (the key sorted alphabetically, the plausible tidy, reds B and G alone), and
+**break 3 is the only break that isolates the LABEL claim** (set derived, labels still literal → A, B, C).
+**TWO of the rows failed a CORRECT build first and both were findings about this band's own reads.** (a) Row I reported every row
+as not taking its own box **at both widths**: the key sits ~1110px down and `document.elementFromPoint` answers only for
+coordinates inside the WINDOW, so it was asked about a point off screen — §107 row D's lesson (`0/112 drawn` on the weekday key,
+for the same reason) arriving for the third time in four weeks. The read scrolls the key into view now, which is the faithful state.
+(b) Row E's anti-vacuity half asked whether the holiday DATE appeared in the cell read at all, and a day with no shift is still a
+calendar cell, so it failed while the key was exactly right; it reads the MARK now, and the floor is that five marks remain.
+**What this does NOT fix is stated rather than left for the eval**: `weekday-eve` and every custom type still draw the unnamed `●`,
+so two custom differentials are told apart by colour alone — a distinct mark per type is the other half of that pool item and is a
+change to what the CELLS paint, not to what the key says. Read "2,127" until §110 MADE THE PAYCHECK CARD'S THREE FIGURES CONTROLS
 2027-01-01 — §105 gave the two hero links a 44px target, §106 a readable ink and §108 an underline, and §108's own blind eval
 then named what stops any of that being true of the CARD: the three summary figures ABOVE those links are `background
 rgba(255,255,255,.08)` + `border-radius:999px`, which in this app's own visual language IS a button (`.btn-primary`, the
@@ -348,7 +399,10 @@ the legend, whose card is a hair off-white; night ☾ (10.34) and weekend-eve �
 **THE HEADLINE IS THE ONE BOTH EARLIER READS MISSED: `base` IS Day (regular)**, the type every plain shift carries and the one
 `sampleMix:'days'` seeds wholesale, and it sat at 3.14:1. This glyph is the ONLY sighted channel that says what kind of shift
 a day holds — the cell otherwise shows a date and a dollar figure — so it is a different class from the `aria-hidden` column
-key §107 fixed only in that a screen reader does reach the cell's own label.
+key §107 fixed only in that a screen reader does reach the cell's own label. **Corrected 2027-01-01b by §111, which measured
+that label**: it reads `"Sat Jan 02 2027, 1 shift, about $579 take-home"` and names **no type at all**, so that last clause is
+true of the count and the money and false of the type — the glyph is the only channel for *what kind*, sighted or not, and this
+is a STRICTER class than the line above claimed rather than a looser one.
 **The dose is DERIVED and REMOVES A MISUSE rather than adding a token** (§106's and §107's rule, met the same way): `--clay`,
 `--wheat` and `--money` are **FILL** tokens, and each already has an `-ink` sibling declared on the line beside it for text on
 cream — `.cell .amt` has read `var(--money-ink)` all along, two nodes from the glyph — so each failing glyph takes the ink of
@@ -3571,8 +3625,8 @@ measured breaks, and case 30 runs the regex it replaced and requires it to come 
 "simplify this back to a grep" fails there rather than silently dropping eight event names),
 `node tests/core.test.mjs` (223, the extracted core, no browser — 24 of those are a mutation
 band that re-runs the suite against a one-line break of the core and requires it to be caught, so
-since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 2151,
-iPhone 13 — §58 is its own roll-call: 109 declared sections, and a section that never ran or
+since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 2174,
+iPhone 13 — §58 is its own roll-call: 110 declared sections, and a section that never ran or
 asserted nothing fails the suite; since 2026-12-01 it also holds the **condition guard**, so an
 assertion whose condition is not a boolean — above all an un-awaited Promise, which is truthy and
 therefore permanently green — is recorded as a FAILURE rather than a pass). `tests/equality.mjs` is the wage-core check against

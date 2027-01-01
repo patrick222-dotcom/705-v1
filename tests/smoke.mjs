@@ -214,6 +214,7 @@ const SECTIONS = [
   [108, "the paycheck card's two controls look like controls"],
   [109, "the calendar's shift-type glyphs are readable, and still coded by hue"],
   [110, "the paycheck card's three figures are controls"],
+  [111, 'the calendar key names every mark the grid can draw'],
 ];
 
 /* `ran` is the order sections FIRST ran; `marks` is how many assertions had been recorded when
@@ -23798,6 +23799,337 @@ const run = async () => {
     ok('110 pay-chips: no page errors across section 110', real110.length === 0, real110[0] || '');
   }
 
+  if (want(111)) {
+    /* ===== 111. The calendar key names every mark the grid can draw ==========================
+     *
+     * §109 made four of the six shift-type glyphs clear AA and its blind eval scored it 5, saying
+     * the dimension was near-imperceptible at ~1.6mm and naming the structural answer: distinct
+     * marks per type, and **the missing `Day (regular)` legend row**. This is that second half.
+     *
+     * RE-DRIVEN OFF THE SAME INSTRUMENT THE FIX IS JUDGED BY before anything was written (the
+     * 12-28/12-29 rule), at both widths, keyed on each cell's own DATE and never on the glyph
+     * CHARACTER (the 12-31b rule — the character collapses six types into four):
+     *
+     *   base            Day (regular)    ☀ rgb(107,102,92)   NO ROW   <-- every plain shift
+     *   night           Night            ☾ rgb(52,69,42)     row
+     *   weekend-day     Weekend day      ☀ rgb(156,74,52)    row
+     *   weekend-eve     Weekend night    ☾ rgb(140,74,56)    row
+     *   holiday         Holiday          ★ rgb(138,90,5)     row
+     *   bonus-incentive Bonus incentive  ✦ rgb(0,128,56)     row, labelled "Bonus"
+     *   weekday-eve     Weekday evening  ● rgb(110,102,90)   NO ROW
+     *   custom-*        her own name     ● her own colour    NO ROW
+     *
+     * **THE DEFECT IS A WRONG ANSWER, NOT A MISSING ONE, which is why it outranks a gap.** `base`
+     * is Day (regular) — the type every plain shift carries and the commonest mark on the grid —
+     * and the legend's only ☀ row is `weekend-day`, so a nurse matching a plain sun against the
+     * key reads **"Weekend day"**. Row A2 is that specific claim and row A is the general one.
+     *
+     * **The glyph is the ONLY channel that carries type, for a screen reader too** — measured
+     * here rather than relayed, and it corrects §109's own note that "a screen reader does reach
+     * the cell's own label": the cell's aria-label reads `"Sat Jan 02 2027, 1 shift, about $579
+     * take-home"` and names no type at all. True of the count and the money, false of the type.
+     *
+     * **DERIVED from the same expression the SHIFT TYPE chips read** (`active` in AddShiftSheet:
+     * every active differential except `overtime`), so the key and the chips cannot disagree
+     * about what kinds of shift exist, and they come out in the same order — one binding, two
+     * readers (§85's rule). Row B is that identity, asserted on NAMES rather than on keys, which
+     * is strictly stronger: it also catches a label drifting from the name she stored.
+     *
+     * **The union with the types her SAVED shifts use is load-bearing, not tidiness.**
+     * `active:false` means "don't offer me this", never "stop paying it" (Architecture), so she
+     * can switch Holiday off while holding holiday shifts and the grid keeps painting ★. A
+     * chip-derived set ALONE would drop that row while the mark is still on screen — this very
+     * defect, through a different door. Row D drives it and row E is the CONTROL from the other
+     * end, because "show everything" satisfies D and is not the rule: Holiday off with NO holiday
+     * shifts must lose its row.
+     *
+     * **COST: ZERO at 390, +27px at 320, measured against the build before in a worktree rather
+     * than claimed.** Six rows fit the same two lines at 390 (legend 42px, docH 2037, byte
+     * identical); at 320 the key takes a third line (42 → 69px, docH 1963 → 1990). The legend sits
+     * ~1110px down, so nothing leaves the first screen, and the grid itself does not move: the
+     * calendar's own `scrollHeight` (6735 / 5895), its 488 cells and its 482 `.plus` marks are
+     * byte-identical, which row H holds along with the six amounts as STRINGS.
+     *
+     * Display only (Invariant 3): names, colours and glyphs she already stored, no expression
+     * moved, the extracted core **byte-identical**. The realistic creep is the one the CHIPS
+     * already carry — `diffRateLabel`'s `+$10.00/hr` under the name (§70) — so row H refuses a
+     * `$` or a digit in any legend row on the default-named state, where every label is ours.
+     *
+     * **What this does NOT fix is stated rather than left for the eval.** `weekday-eve` and every
+     * custom type still draw the unnamed `●` fallback, because `SHIFT_GLYPH` has no key for them;
+     * they are now NAMED in the key (row G) and they still share one character, so two custom
+     * types are told apart by colour alone — §109 row J's problem, which a legend cannot solve. A
+     * distinct mark per type is the other half of that pool item and is a change to what the cells
+     * paint, not to what the key says.
+     *
+     * Twenty-two assertions across two widths and four states, TEN measured breaks, every row
+     * covered, three of them CONTROLS (E, F, J) and one a FLOOR (I). The ledger, because four
+     * rows had to have breaks written FOR them and two rows were findings about THIS BAND rather
+     * than about the app:
+     *   1  the hardcoded five reverted                -> I, A, A2, B, G, C, E  (7 rows, and NOT
+     *      D, because a list that always prints Holiday satisfies D by accident — which is
+     *      exactly why D needs break 4)
+     *   2  `base` excluded, the realistic half-fix     -> I, A, A2, B, G, E  (and not C: a rename
+     *      still reaches the rows that remain)
+     *   3  set derived, labels still LITERAL           -> A, B, C  — the shape an unfinished
+     *      version of this build takes, and the only break that isolates the label claim
+     *   4  the saved-shift union dropped               -> **D alone**
+     *   5  the filter dropped — "show everything"      -> B, E  — E is the row that refuses it
+     *   6  `overtime` not excluded                     -> F, H, B, G, E; H fires because
+     *      `Overtime (1.5×)` carries a DIGIT, which is the same defect reaching the money clause
+     *   7  the key drawn, derived, correctly named and **INERT** (§82 break 2's shape, one
+     *      `pointer-events:none`) -> **I alone**, while A, A2, B, C, D, E, F, H and J all stay
+     *      green, each truthfully reporting a perfectly derived key nobody can reach
+     *   8  `diffRateLabel` appended to every label     -> A, A2, H, B, G, C, D — the money creep
+     *   9  every row takes the FALLBACK ink            -> A, A2, **J**, D; J is the row that
+     *      refuses a key whose marks cannot be told apart, and nothing else sees it
+     *   10 the key sorted alphabetically, the plausible tidy -> B, G — earns B's ORDER clause,
+     *      which otherwise rides on its set clause
+     *
+     * TWO ROWS FAILED A CORRECT BUILD FIRST, both of them findings about this band's own reads.
+     * (a) Row I reported every row as not taking its own box at BOTH widths: the key sits ~1110px
+     * down and `document.elementFromPoint` answers only inside the WINDOW, so it was asked about a
+     * point off screen — §107 row D's lesson for the third time in four weeks. The read scrolls
+     * the key into view now. (b) Row E's anti-vacuity half asked whether the holiday DATE was in
+     * the cell read at all, and a day with no shift is still a calendar cell, so it failed while
+     * the key was exactly right; it reads the MARK now. */
+    const err111 = [];
+
+    /* The opening month, with one shift of every glyph-bearing type on six separate days — days
+       2..17, which exist in every month and are far enough apart that no two share a cell. Read in
+       the BROWSER's zone and never Node's (the runner is UTC, the context New York), and the
+       current month is always inside the grid's today−3mo..+12mo window. */
+    const ny111 = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York',
+      year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).split('-');
+    const dk111 = (d) => `${ny111[0]}-${ny111[1]}-${String(d).padStart(2, '0')}`;
+    const GT111 = ['base', 'night', 'weekend-day', 'weekend-eve', 'holiday', 'bonus-incentive'];
+    const MAP111 = {}; const SH111 = {};
+    GT111.forEach((t, i) => { const d = dk111(2 + i * 3); MAP111[d] = t;
+      SH111[d] = [{ id: 'k' + i, shiftType: t, hours: 12, bonusType: 'none', start: '07:00' }]; });
+    /* Full rows, never partial: `sanitizeData`/`applyData` fill an omitted field, so a seed that
+       OMITS one makes a control pass for the wrong reason (the 12-09b rule). */
+    const DIFFS111 = (over) => ({
+      'base':            { name: 'Day (regular)',   amount: 0,    type: 'dollar',     active: true,  color: '#6B665C' },
+      'night':           { name: 'Night',           amount: 10,   type: 'dollar',     active: true,  color: '#34452A' },
+      'weekday-eve':     { name: 'Weekday evening', amount: 3,    type: 'dollar',     active: false, color: '#6E665A' },
+      'weekend-day':     { name: 'Weekend day',     amount: 11.5, type: 'dollar',     active: true,  color: '#9C4A34' },
+      'weekend-eve':     { name: 'Weekend night',   amount: 16.5, type: 'dollar',     active: true,  color: '#8C4A38' },
+      'holiday':         { name: 'Holiday',         amount: 1.5,  type: 'multiplier', active: true,  color: '#8A5A05' },
+      'overtime':        { name: 'Overtime (1.5×)', amount: 1.5,  type: 'multiplier', active: true,  color: '#11A86B' },
+      'bonus-incentive': { name: 'Bonus incentive', amount: 15,   type: 'dollar',     active: true,  color: '#008038' },
+      ...over });
+
+    /* One read: the key's rows, and the grid's marks keyed on the DATE that decides the type.
+       IT SCROLLS THE KEY INTO VIEW FIRST, and that was a finding about this band's own FLOOR
+       rather than about the app: the legend sits ~1110px down the page, and
+       `document.elementFromPoint` answers only for coordinates inside the WINDOW — so row I
+       reported every row as not taking its own box, on a key that renders perfectly, at both
+       widths. That is §107 row D's lesson (`.dow` measured `0/112 drawn` for the same reason)
+       arriving for the third time in four weeks, and the faithful state is the one where she is
+       looking at the key. */
+    const read111 = (pg, map) => pg.evaluate((m) => {
+      const L = document.querySelector('.legend');
+      if (!L) return null;
+      L.scrollIntoView({ block: 'center' });
+      const b = (e) => { const r = e.getBoundingClientRect();
+        return { w: +r.width.toFixed(1), h: +r.height.toFixed(1), top: +r.top.toFixed(1) }; };
+      const rows = [...L.querySelectorAll(':scope > span')].map((sp) => {
+        const g = sp.querySelector('i.glyph');
+        const box = b(sp);
+        const cx = Math.round(sp.getBoundingClientRect().left + box.w / 2);
+        const cy = Math.round(box.top + box.h / 2);
+        return { label: (g ? sp.textContent.slice(g.textContent.length) : sp.textContent).trim(),
+          ch: g ? g.textContent : null, ink: g ? getComputedStyle(g).color : null,
+          glyphDrawn: !!g && g.getBoundingClientRect().width > 0 && g.getBoundingClientRect().height > 0,
+          box, own: L.contains(document.elementFromPoint(cx, cy)) };
+      });
+      const cells = {};
+      document.querySelectorAll('.cell[data-date]').forEach((c) => {
+        const k = c.getAttribute('data-date');
+        if (!(k in m)) return;
+        const g = c.querySelector('i.glyph');
+        cells[k] = { type: m[k], ch: g ? g.textContent : null, ink: g ? getComputedStyle(g).color : null,
+          aria: c.getAttribute('aria-label') || '' };
+      });
+      return { rows, cells,
+        legends: document.querySelectorAll('.legend').length,
+        legendH: +L.getBoundingClientRect().height.toFixed(1),
+        lines: new Set(rows.map((r) => r.box.top)).size,
+        amts: [...document.querySelectorAll('.cell .amt')].map((a) => a.textContent),
+        gridCells: document.querySelectorAll('.cell[data-date]').length,
+        plus: document.querySelectorAll('.cell .plus').length,
+        calH: document.querySelector('.cal-vscroll') ? document.querySelector('.cal-vscroll').scrollHeight : null,
+        docH: document.documentElement.scrollHeight };
+    }, map);
+
+    /* The SHIFT TYPE chips' own set, for row B. Found through the section label rather than by
+       class, because `.chip-sel` is also the BONUS, OVERTIME, pay-event and day-event chip. */
+    const chipNames111 = (pg) => pg.evaluate(() => {
+      const sh = document.querySelector('.sheet');
+      if (!sh) return null;
+      const lab = [...sh.querySelectorAll('.sec-lab')].find((l) => l.textContent.trim() === 'SHIFT TYPE');
+      const grid = lab ? lab.nextElementSibling : null;
+      if (!grid) return null;
+      return [...grid.querySelectorAll('.chip-sel')]
+        .map((btn) => { const n = btn.querySelector('.lines > span'); return (n ? n.textContent : btn.textContent).trim(); });
+    });
+
+    const open111 = async (seed, w, h) => {
+      const cx = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York',
+        viewport: { width: w, height: h }, screen: { width: w, height: h } });
+      const pg = await cx.newPage();
+      if (STEP_TIMEOUT) { pg.setDefaultTimeout(STEP_TIMEOUT); pg.setDefaultNavigationTimeout(30000); }
+      pg.on('pageerror', (e) => err111.push(e.message));
+      await pg.addInitScript(([k, v]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+        [STORAGE_KEY, seed]);
+      await pg.goto(url, { waitUntil: 'domcontentloaded' });
+      const up = await pg.waitForSelector('.cal-vscroll', { timeout: 20000 }).then(() => true).catch(() => false);
+      /* #splash is `inset:0; z-index:9999` for 400ms past opacity 0, so a hit test taken inside
+         that window measures the splash and not the app (the 12-27b lesson). */
+      if (up) await pg.waitForFunction(() => !document.getElementById('splash'), { timeout: 15000 }).catch(() => {});
+      if (up) await pg.waitForTimeout(200);
+      return { cx, pg, up };
+    };
+
+    const SEED111 = { ...SEEDED_STATE, setupComplete: true, baseRate: 62, shifts: SH111,
+      differentials: DIFFS111({}) };
+
+    for (const [w, h, tag] of [[390, 844, '390'], [320, 568, '320']]) {
+      const A = await open111(SEED111, w, h);
+      const m = A.up ? await read111(A.pg, MAP111) : null;
+      const rows = m ? m.rows : [];
+      const cells = m ? Object.values(m.cells) : [];
+
+      /* I — THE FLOOR, and every row below rests on it. `getComputedStyle` keeps answering for a
+         `display:none` element and `[].every()` is true (§73's own trap), so without this each
+         row could report a perfectly derived key that paints nothing. It asks whether the key is
+         DRAWN, whether every row carries a visible glyph and a word, and whether the rows take
+         their own box — not merely whether they exist. Deliberately not enough on its own (the
+         12-28b rule): every row below requires its own real rows. */
+      ok(`111 legend [${tag}]: I — FLOOR: the key is drawn, every row has a visible mark and a word`,
+        !!m && rows.length >= 6 && rows.every((r) => r.glyphDrawn && /\w/.test(r.label) && r.own && r.box.h > 0)
+          && cells.length === 6,
+        m ? `${rows.length} rows, ${cells.length} marked cells, h=${m.legendH}`
+          : `booted=${A.up}`);
+
+      /* A — THE CLAIM: every mark the grid paints is named by a row carrying the SAME character
+         and the SAME ink, labelled with the differential's own name. Keyed on the cell's DATE, so
+         a character serving two types cannot collapse them (the 12-31b rule). */
+      const named = cells.map((c) => {
+        const hit = rows.find((r) => r.ch === c.ch && r.ink === c.ink);
+        return { type: c.type, ch: c.ch, ok: !!hit, label: hit ? hit.label : null };
+      });
+      const NAMES111 = DIFFS111({});
+      ok(`111 legend [${tag}]: A — every mark on the grid has a row with its character, its ink and its own name`,
+        named.length === 6 && named.every((n) => n.ok && n.label === NAMES111[n.type].name),
+        JSON.stringify(named.map((n) => `${n.ch}${n.type}=${n.label}`)));
+
+      /* A2 — THE MEASURED DEFECT, stated as the wrong ANSWER it was. A plain-day ☀ must resolve to
+         `Day (regular)`, and the other ☀ row must still be `Weekend day` with a different ink —
+         because "add a row" is also satisfied by a key that now answers ambiguously. */
+      const baseCell = cells.find((c) => c.type === 'base');
+      const suns = rows.filter((r) => baseCell && r.ch === baseCell.ch);
+      const sunForBase = suns.filter((r) => baseCell && r.ink === baseCell.ink);
+      ok(`111 legend [${tag}]: A2 — a plain-day sun reads "Day (regular)", not "Weekend day"`,
+        !!baseCell && sunForBase.length === 1 && sunForBase[0].label === 'Day (regular)'
+          && suns.length === 2 && suns.some((r) => r.label === 'Weekend day')
+          && suns[0].ink !== suns[1].ink,
+        baseCell ? `${baseCell.ch} cell ${baseCell.ink} -> ${suns.map((r) => r.label + ' ' + r.ink).join(' / ')}`
+          : 'no base cell');
+
+      /* J — CONTROL: the key is only usable if no two rows are the same mark in the same ink.
+         §109 row J's property, asked of the key rather than of a cell, and it is what refuses the
+         lazy derivation that gives every row the fallback glyph or the fallback colour. */
+      const dup111 = rows.map((r) => `${r.ch}|${r.ink}`);
+      ok(`111 legend [${tag}]: J — CONTROL: no two rows are the same mark in the same ink`,
+        rows.length > 0 && new Set(dup111).size === dup111.length,
+        dup111.join(' , '));
+
+      /* F — CONTROL: `overtime` is active in this seed and must never get a row. It is a
+         multiplier on a shift, never a `shiftType`, so it paints no glyph — the chips exclude it
+         for that reason and a derivation that simply lists the active differentials would not. */
+      ok(`111 legend [${tag}]: F — CONTROL: Overtime is active and is still not a shift type`,
+        rows.length > 0 && !rows.some((r) => /overtime/i.test(r.label)),
+        rows.map((r) => r.label).join(' | '));
+
+      /* H — DISPLAY ONLY, in both directions. The grid does not move and no figure does: the six
+         amounts are pinned as STRINGS, and no row may print a `$` or a digit — the realistic creep
+         is `diffRateLabel`'s rate line, which the CHIPS already carry (§70). Scoped to this state,
+         where every label is a default of ours; her own renaming may contain anything. */
+      ok(`111 legend [${tag}]: H — the grid and its figures are untouched, and no row prints money`,
+        !!m && m.amts.slice(0, 6).join(',') === '~$579,~$673,~$687,~$733,~$869,~$719'
+          && m.gridCells === 488 && m.plus === 482
+          && rows.every((r) => !/[$\d]/.test(r.label)),
+        m ? `amts ${m.amts.slice(0, 6).join(',')} cells ${m.gridCells} plus ${m.plus} calH ${m.calH}` : 'no read');
+
+      /* B — ONE BINDING, TWO READERS: the key's rows are the SHIFT TYPE chips' own set, in the
+         same order. Asserted on names rather than keys, so a label drifting from the name she
+         stored fails here too — which is the half the old hardcoded list got wrong twice over
+         ("Bonus" for `Bonus incentive`, and a rename reaching the chip and not the key). */
+      await A.pg.locator('.fab').first().click();
+      await A.pg.waitForSelector('.sheet', { timeout: 15000 }).catch(() => {});
+      await A.pg.waitForTimeout(260);
+      const chips111 = await chipNames111(A.pg);
+      ok(`111 legend [${tag}]: B — the key IS the SHIFT TYPE chip set, same names, same order`,
+        Array.isArray(chips111) && chips111.length >= 6
+          && chips111.join('|') === rows.map((r) => r.label).join('|'),
+        `chips ${chips111 ? chips111.join('|') : 'none'}  ||  key ${rows.map((r) => r.label).join('|')}`);
+      await A.cx.close();
+
+      /* G + C — the unnamed `●` families get names, and her own renaming reaches the key. One
+         state, because both are the same claim about `d.name`: `weekday-eve` switched on and a
+         custom differential both paint the fallback mark, and `night` renamed proves the label is
+         read and not written. */
+      const S2 = await open111({ ...SEED111, differentials: DIFFS111({
+        'night':        { name: 'Nights (7p-7a)', amount: 10, type: 'dollar', active: true, color: '#34452A' },
+        'weekday-eve':  { name: 'Weekday evening', amount: 3, type: 'dollar', active: true, color: '#6E665A' },
+        'custom-float': { name: 'Float pool', amount: 7, type: 'dollar', active: true, color: '#5F6C45' },
+      }) }, w, h);
+      const m2 = S2.up ? await read111(S2.pg, MAP111) : null;
+      const lab2 = m2 ? m2.rows.map((r) => r.label) : [];
+      ok(`111 legend [${tag}]: G — the unnamed fallback marks are named, in the chips' own order`,
+        lab2.length === 8 && lab2[2] === 'Weekday evening' && lab2[7] === 'Float pool'
+          && m2.rows[2].ch === m2.rows[7].ch,
+        lab2.join(' | '));
+      ok(`111 legend [${tag}]: C — a differential she renamed reaches the key`,
+        lab2.includes('Nights (7p-7a)') && !lab2.includes('Night'),
+        lab2.join(' | '));
+      await S2.cx.close();
+
+      /* D — the union. Holiday switched OFF while holiday shifts exist: the grid keeps painting ★,
+         so the row must stay. */
+      const offDiffs = DIFFS111({ 'holiday': { name: 'Holiday', amount: 1.5, type: 'multiplier', active: false, color: '#8A5A05' } });
+      const S3 = await open111({ ...SEED111, differentials: offDiffs }, w, h);
+      const m3 = S3.up ? await read111(S3.pg, MAP111) : null;
+      const star3 = m3 ? Object.values(m3.cells).find((c) => c.type === 'holiday') : null;
+      ok(`111 legend [${tag}]: D — a type she switched OFF keeps its row while its marks are on the grid`,
+        !!m3 && !!star3 && !!star3.ch
+          && m3.rows.some((r) => r.label === 'Holiday' && r.ch === star3.ch && r.ink === star3.ink),
+        m3 ? `cell ${star3 ? star3.ch + ' ' + star3.ink : 'none'} / key ${m3.rows.map((r) => r.label).join(' | ')}` : 'no read');
+      await S3.cx.close();
+
+      /* E — CONTROL from the other end, because "show everything" satisfies D and is not the rule.
+         Same inactive Holiday, no holiday shift on the calendar: the row must be GONE. Its shifts
+         are the same fixture minus that one day, so nothing else about the state moves. */
+      const SH111b = { ...SH111 }; delete SH111b[dk111(2 + 4 * 3)];
+      const S4 = await open111({ ...SEED111, shifts: SH111b, differentials: offDiffs }, w, h);
+      const m4 = S4.up ? await read111(S4.pg, MAP111) : null;
+      /* The anti-vacuity half reads the MARK, not the entry: a day with no shift is still a
+         calendar cell, so the first draft asked whether the holiday DATE was in the read at all
+         and failed a correct build at both widths. What E claims is that the row went because the
+         mark went. */
+      ok(`111 legend [${tag}]: E — CONTROL: switched off with no marks left, the row goes`,
+        !!m4 && m4.rows.length === 5 && !m4.rows.some((r) => r.label === 'Holiday')
+          && !Object.values(m4.cells).some((c) => c.type === 'holiday' && !!c.ch)
+          && Object.values(m4.cells).filter((c) => !!c.ch).length === 5,
+        m4 ? `${m4.rows.map((r) => r.label).join(' | ')}  || marks ${Object.values(m4.cells).filter((c) => !!c.ch).length}` : 'no read');
+      await S4.cx.close();
+    }
+
+    const real111 = err111.filter((e) => !isExpectedNetwork(e));
+    ok('111 legend: no page errors across section 111', real111.length === 0, real111[0] || '');
+  }
+
 
 
 
@@ -23925,8 +24257,8 @@ const run = async () => {
   ok(`roll-call: this run covered what it claims — ${ran.length}/${ONLY.length ? ONLY.length : SECTIONS.length} sections`,
     liveProblems.length === 0, liveProblems.join(' | '));
   if (!ONLY.length) {
-    ok('roll-call: a full run means all 109 sections, counted not assumed',
-      ran.length === SECTIONS.length && SECTIONS.length === 109,
+    ok('roll-call: a full run means all 110 sections, counted not assumed',
+      ran.length === SECTIONS.length && SECTIONS.length === 110,
       `${ran.length} ran / ${SECTIONS.length} declared`);
     /* Anti-vacuity for (d): the wiring row above is an equality, and 0 === 0 satisfies it. On a
        full run the guard must have classified the whole suite. Scoped to a full run because §58

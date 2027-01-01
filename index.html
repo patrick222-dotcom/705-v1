@@ -5345,6 +5345,61 @@ function App(){
     });
   },[calView,calFocus,shifts,dayEvents,baseRate,differentials,activeJob]);
 
+  /* THE CALENDAR LEGEND, DERIVED FROM WHAT THE GRID CAN DRAW RATHER THAN FROM A LIST OF FIVE
+     (2027-01-01b, section 111). It was
+     `[['night','Night'],['weekend-day','Weekend day'],['weekend-eve','Weekend night'],
+       ['holiday','Holiday'],['bonus-incentive','Bonus']]`
+     -- five hardcoded pairs, while `SHIFT_GLYPH` has SIX keys and the grid can draw more than
+     that. Measured at both widths before anything was written, keyed on each cell's own DATE and
+     never on the glyph character (the 12-31b rule):
+
+       base            Day (regular)    ☀ rgb(107,102,92)  NO ROW  <-- every plain shift
+       night           Night            ☾ rgb(52,69,42)    row, label hardcoded
+       weekend-day     Weekend day      ☀ rgb(156,74,52)   row
+       weekend-eve     Weekend night    ☾ rgb(140,74,56)   row
+       holiday         Holiday          ★ rgb(138,90,5)    row
+       bonus-incentive Bonus incentive  ✦ rgb(0,128,56)    row, labelled "Bonus"
+       weekday-eve     Weekday evening  ● rgb(110,102,90)  NO ROW
+       custom-*        her own name     ● her own colour   NO ROW
+
+     **The defect is a WRONG answer, not a missing one**, which is why it outranks a gap: `base` is
+     Day (regular), the commonest mark on the grid, and the legend's only ☀ row is `weekend-day` --
+     so a nurse matching a plain sun against the key reads **"Weekend day"**. The glyph is also the
+     ONLY channel that carries type, for sighted users and not: the cell's own aria-label reads
+     `"Sat Jan 02 2027, 1 shift, about $579 take-home"` and names no type at all (measured -- so
+     section 109's note that "a screen reader does reach the cell's own label" is true of the count
+     and the money and false of the type).
+
+     Derived from **the same expression the SHIFT TYPE chips read** (`active` in AddShiftSheet:
+     every active differential except `overtime`), so the key and the chips she taps cannot
+     disagree about what kinds of shift exist, and they come out in the same order -- one binding,
+     two readers (section 85's rule). `overtime` is excluded for the chips' own reason: it is a
+     multiplier on a shift, never a `shiftType`, so it paints no glyph.
+
+     **The union with the types her SAVED shifts use is load-bearing, not tidiness**: `active:false`
+     means "don't offer me this", never "stop paying it" (Architecture), so she can switch Holiday
+     off while holding holiday shifts and the grid keeps painting ★. A chip-derived set alone would
+     drop that row while the mark is still on screen -- the same defect, through a different door.
+
+     Labels come from `d.name`, so her own renaming reaches the key: measured, renaming `night` to
+     "Nights (7p-7a)" left the legend reading "Night", because the colour was read from her
+     differentials and the label was a literal -- two readers of one row disagreeing inside one
+     node. It also ends `bonus-incentive` being labelled "Bonus" while the app's own name for it is
+     "Bonus incentive", which needs no rename to be wrong.
+
+     A shift type with no differential entry at all cannot be named -- there is no `name` to print
+     -- so it keeps today's unnamed `●`, stated rather than papered over. An empty legend needs no
+     guard and has none: it takes every active type, so emptying it means switching all of them off,
+     which empties the SHIFT TYPE chips too (the 12-13 rule -- a clause nothing can red is not a
+     clause). Display only (Invariant 3): names, colours and glyphs she already stored. */
+  const calLegendTypes = useMemo(()=>{
+    const used = new Set();
+    Object.values(shifts||{}).forEach(arr=>(arr||[]).forEach(s=>{ if(s && s.shiftType) used.add(s.shiftType); }));
+    return Object.entries(differentials||{})
+      .filter(([k,d])=>k!=='overtime' && d && (d.active || used.has(k)))
+      .map(([k,d])=>[k, d.name || k]);
+  },[shifts,differentials]);
+
   /* the per-paycheck tax inputs, as one stable object — read by calc() and the pattern lab */
   const taxInputs = useMemo(()=>({pretaxDeductions,pretaxHealth,posttaxDeductions,ficaType,ficaPct,federalTaxRate,stateTaxRate,customWithholdings}),
     [pretaxDeductions,pretaxHealth,posttaxDeductions,ficaType,ficaPct,federalTaxRate,stateTaxRate,customWithholdings]);
@@ -6764,7 +6819,7 @@ function App(){
                   What year view DOES show is named on the rows themselves (monthShiftLabel). */}
               {calView!=='year' &&
                 <div className="legend">
-                  {[['night','Night'],['weekend-day','Weekend day'],['weekend-eve','Weekend night'],['holiday','Holiday'],['bonus-incentive','Bonus']].map(([k,l])=>
+                  {calLegendTypes.map(([k,l])=>
                     <span key={k}><i className="glyph" style={{color:differentials[k]?.color||'#9A9082'}}>{glyphFor(k)}</i>{l}</span>)}
                 </div>}
               {calView!=='year' &&
