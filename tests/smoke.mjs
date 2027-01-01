@@ -23819,10 +23819,15 @@ const run = async () => {
      *   weekday-eve     Weekday evening  ● rgb(110,102,90)   NO ROW
      *   custom-*        her own name     ● her own colour    NO ROW
      *
-     * **THE DEFECT IS A WRONG ANSWER, NOT A MISSING ONE, which is why it outranks a gap.** `base`
-     * is Day (regular) — the type every plain shift carries and the commonest mark on the grid —
-     * and the legend's only ☀ row is `weekend-day`, so a nurse matching a plain sun against the
-     * key reads **"Weekend day"**. Row A2 is that specific claim and row A is the general one.
+     * **THE KEY HAD NO ANSWER FOR THE COMMONEST MARK, AND THE ONLY ROW CARRYING THAT MARK'S
+     * CHARACTER NAMED A DIFFERENT TYPE.** `base` is Day (regular), the type every plain shift
+     * carries. This comment first said "a WRONG answer, not a missing one" and the blind eval
+     * refuted it with a measurement worth keeping: the two suns were never the same colour — base
+     * grey `rgb(107,102,92)` (hue 89.5) against weekend-day rust `rgb(156,74,52)` (hue 41.8),
+     * **ΔE76 39.5** — so the key was SILENT about her everyday mark rather than wrong about it.
+     * Row A2 already held the true version and is why: it requires the base sun to be NAMED and
+     * the two ☀ rows to differ in INK, which is the clause that refuses a key answering
+     * ambiguously. Row A is the general claim.
      *
      * **The glyph is the ONLY channel that carries type, for a screen reader too** — measured
      * here rather than relayed, and it corrects §109's own note that "a screen reader does reach
@@ -23862,7 +23867,23 @@ const run = async () => {
      * distinct mark per type is the other half of that pool item and is a change to what the cells
      * paint, not to what the key says.
      *
-     * Twenty-two assertions across two widths and four states, TEN measured breaks, every row
+     * **ROW K IS THE BLIND EVAL'S OWN FINDING, TURNED INTO A MEASUREMENT.** It drove two custom
+     * differentials and reported a NEW ambiguity this build creates: `addDiff` assigns every
+     * custom the same `CUSTOM_DIFF_COLOR` and `SHIFT_GLYPH` has no key for them, so two custom
+     * types are one mark in one ink (`● #5F6C45` twice, **ΔE 0.0**) and the key now carries two
+     * rows a finger cannot tell apart where before it carried none. The grid-side collision is
+     * pre-existing and byte-identical on the build before; the key asserting it is new. Only a
+     * distinct MARK per type fixes it — a change to what the CELLS paint, so it is the remaining
+     * half of that pool item — and K holds the part that IS true and is the reason the trade is
+     * still worth it: both are NAMED, with her own two names, and the names differ, so the key is
+     * unambiguous about which types exist even where it is ambiguous about which mark is which.
+     * Row J is deliberately NOT widened to this state: its claim was measured over the types that
+     * carry a glyph of their own, and widening it would make it demand a fix this band does not
+     * ship. The eval also read 3.14:1 on those rows, which came from a blob carrying no `color`
+     * at all — through the app's own creation path every row clears AA (5.02 to 10.25:1, measured
+     * here), so K pins that too, scoped to the colour the app itself assigns.
+     *
+     * Twenty-four assertions across two widths and five states, ELEVEN measured breaks, every row
      * covered, three of them CONTROLS (E, F, J) and one a FLOOR (I). The ledger, because four
      * rows had to have breaks written FOR them and two rows were findings about THIS BAND rather
      * than about the app:
@@ -23885,6 +23906,8 @@ const run = async () => {
      *      refuses a key whose marks cannot be told apart, and nothing else sees it
      *   10 the key sorted alphabetically, the plausible tidy -> B, G — earns B's ORDER clause,
      *      which otherwise rides on its set clause
+     *   11 the lazy derivation — only types with a glyph of their OWN get a row — -> both of K's
+     *      clauses and G, which is the sibling claim about the same fallback family
      *
      * TWO ROWS FAILED A CORRECT BUILD FIRST, both of them findings about this band's own reads.
      * (a) Row I reported every row as not taking its own box at BOTH widths: the key sits ~1110px
@@ -24124,6 +24147,48 @@ const run = async () => {
           && Object.values(m4.cells).filter((c) => !!c.ch).length === 5,
         m4 ? `${m4.rows.map((r) => r.label).join(' | ')}  || marks ${Object.values(m4.cells).filter((c) => !!c.ch).length}` : 'no read');
       await S4.cx.close();
+
+      /* K — the blind eval's finding, as a measurement. TWO customs made the way `addDiff` makes
+         them (it assigns every one the same `CUSTOM_DIFF_COLOR`), so they share a mark AND an ink:
+         what K asserts is the half that is true and that pays for the trade — both are NAMED, with
+         her own two names, and those names DIFFER — plus that every row clears AA at the colours
+         the app itself assigns, which is the clause the eval's colour-less blob would have failed.
+         It deliberately does not assert they are distinguishable: they are not, and the fix for
+         that is a distinct mark per type. */
+      const S5 = await open111({ ...SEED111,
+        shifts: { ...SH111, [dk111(20)]: [{ id: 'c1', shiftType: 'custom-a', hours: 12, bonusType: 'none', start: '07:00' }],
+          [dk111(23)]: [{ id: 'c2', shiftType: 'custom-b', hours: 12, bonusType: 'none', start: '07:00' }] },
+        differentials: DIFFS111({
+          'custom-a': { name: 'Float pool', amount: 7, type: 'dollar', active: true, color: '#5F6C45' },
+          'custom-b': { name: 'Charge weekend', amount: 9, type: 'dollar', active: true, color: '#5F6C45' },
+        }) }, w, h);
+      const m5 = S5.up ? await read111(S5.pg, MAP111) : null;
+      const lab5 = m5 ? m5.rows.map((r) => r.label) : [];
+      const aa5 = m5 ? await S5.pg.evaluate(() => {
+        const parse = (c) => { const p = (String(c).match(/[\d.]+/g) || []).map(Number); return p.length >= 3 ? p : null; };
+        const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+        const lum = (p) => 0.2126 * lin(p[0]) + 0.7152 * lin(p[1]) + 0.0722 * lin(p[2]);
+        const over = (f, a, b) => [0, 1, 2].map((i) => f[i] * a + b[i] * (1 - a));
+        const ground = (el) => { const L = []; let n = el, op = false;
+          while (n) { const p = parse(getComputedStyle(n).backgroundColor);
+            if (p) { const a = p.length >= 4 ? p[3] : 1; if (a > 0) { L.push([[p[0], p[1], p[2]], a]); if (a >= 1) { op = true; break; } } }
+            n = n.parentElement; }
+          if (!op) L.push([[255, 255, 255], 1]);
+          let out = L[L.length - 1][0]; for (let i = L.length - 2; i >= 0; i--) out = over(L[i][0], L[i][1], out);
+          return out; };
+        return [...document.querySelectorAll('.legend i.glyph')].map((g) => {
+          const ip = parse(getComputedStyle(g).color); if (!ip) return 0;
+          const a = lum(ip), b = lum(ground(g));
+          return Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100; });
+      }) : null;
+      ok(`111 legend [${tag}]: K — two custom types are both named, with her own two names`,
+        lab5.length === 8 && lab5[6] === 'Float pool' && lab5[7] === 'Charge weekend'
+          && new Set(lab5).size === lab5.length,
+        lab5.join(' | '));
+      ok(`111 legend [${tag}]: K — and every row clears AA at the colours the app itself assigns`,
+        Array.isArray(aa5) && aa5.length >= 8 && aa5.every((r) => r >= 4.5),
+        aa5 ? aa5.join(' , ') : 'no read');
+      await S5.cx.close();
     }
 
     const real111 = err111.filter((e) => !isExpectedNetwork(e));

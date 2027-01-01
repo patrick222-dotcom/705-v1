@@ -7,6 +7,16 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2027-01-01b · nightly · **The calendar key was a hardcoded list of five while the grid could draw
+  eight marks, so the commonest one — Day (regular) — had no row and the only row with its character
+  named a different type.** §111 derives the key from the same expression the SHIFT TYPE chips read,
+  union the types her saved shifts use, labelled with her own differential names (which also ends a
+  rename reaching the chip and the cell but never the key). Zero cost at 390, +27px at 320, display
+  only. **No decision needed.** Logged because the residue is a design question a seat may care
+  about: `addDiff` gives every custom differential the same colour and there is no glyph for them,
+  so two custom types are one mark in one ink (ΔE 0.0) — the key now names both but cannot tell them
+  apart, and the only fix is a distinct mark per shift type, which touches the palette.
+
 - 2027-01-01 · nightly · **The suite's own fixtures expired at the year turn, and the deploy
   branch's CI was silently red all morning.** Nine calendar keys pinned to September 2026 across
   §§72/73/74/81/84/85 left the grid's moving window (it renders today−3mo..+12mo) when the month
