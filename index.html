@@ -1551,11 +1551,51 @@ const BONUS_LABEL = { none:'None', charge:'Charge +$3/hr', preceptor:'Preceptor 
 /* @core:end */
 
 /* Small colored glyphs (text, not emoji) that mark shift type on calendar cells + legend —
-   replaces plain solid dots so shift type reads at a glance without needing the legend. */
+   replaces plain solid dots so shift type reads at a glance without needing the legend.
+   The six below keep their characters on purpose: ☀/☾ carry day-vs-night across the
+   weekday/weekend pairs, and §109 row J is SCOPED to these six (pairs sharing a character get a
+   ΔE floor of 20 because colour is then their only discriminator). Nothing here moves. */
 const SHIFT_GLYPH = {
   'base':'☀', 'night':'☾', 'weekend-day':'☀', 'weekend-eve':'☾', 'holiday':'★', 'bonus-incentive':'✦',
 };
-const glyphFor = (type) => SHIFT_GLYPH[type] || '●';
+/* Every OTHER type the grid can draw -- `weekday-eve`, which Settings can switch on, and every
+   `custom-*` differential she makes herself -- had NO key above and fell through to one shared
+   `●`. Measured 2027-01-02 at both widths before this was written: a grid holding one shift of
+   every type draws NINE types with FOUR characters, and the ● family is a three-way collision --
+   `weekday-eve` rgb(110,102,90) plus TWO customs that are `● rgb(95,108,69)` twice, **ΔE 0.0**,
+   because `addDiff` assigns every custom the same `CUSTOM_DIFF_COLOR`. That pair is one mark in one
+   ink in the cell AND, since §111 derived the key from her own differentials, two key rows a finger
+   cannot tell apart. §111's own blind eval is what found it.
+   The mark is DERIVED from the type's position among the fallback family rather than stored, so it
+   needs no new field on her data (hard line 4) and the key and the cells read one binding (§85).
+   SILHOUETTES, not filled-vs-outline: circle / triangle / square / diamond are told apart at the
+   9.5px the cell renders, where ☀-vs-☼ is the ~1.6mm discrimination §109's eval called
+   near-imperceptible. `weekday-eve` sorts first in `DIFF_DEFAULTS`, so it KEEPS today's ● and a
+   nurse with no custom differentials sees nothing change. Past four customs the set wraps, which is
+   stated rather than hidden: the key still names every row. */
+const FALLBACK_GLYPHS = ['●', '▲', '■', '◆'];
+const glyphFor = (type, differentials) => {
+  if(SHIFT_GLYPH[type]) return SHIFT_GLYPH[type];
+  if(!differentials) return FALLBACK_GLYPHS[0];
+  const fam = Object.keys(differentials).filter(k=>k!=='overtime' && !SHIFT_GLYPH[k]);
+  const i = fam.indexOf(type);
+  return FALLBACK_GLYPHS[(i<0?0:i) % FALLBACK_GLYPHS.length];
+};
+/* The name of every shift type on a day, for the cell's own aria-label. Measured 2027-01-02 at
+   both widths: the label read `"Sat Jan 02 2027, 1 shift, about $579 take-home, today"` and named
+   NO type, for any of the nine -- so the glyph was the only channel carrying *what kind*, and a
+   screen reader got no answer about it at any depth from the grid. (§109's entry said a screen
+   reader does reach the cell's own label; §111 measured that as true of the count and the money and
+   false of the type.) Derived from `d.name`, the SAME binding §111's key and the SHIFT TYPE chips
+   read, so three readers cannot disagree about what a type is called -- and it closes the ΔE 0.0
+   custom collision outright for this channel, because her two names differ. Distinct, in render
+   order; a type with no differential entry has no name to print and is skipped (§111's rule). */
+const shiftTypeNames = (arr, differentials) => {
+  const out = [];
+  (arr||[]).forEach(s=>{ const n = s && differentials && differentials[s.shiftType] && differentials[s.shiftType].name;
+    if(n && out.indexOf(n)<0) out.push(n); });
+  return out;
+};
 
 /* The Add-a-shift sheet's BONUS chips: every bonus EXCEPT 'none', because nothing lit already
    means none and tapping the lit chip clears it. Derived from BONUS_LABEL so a new bonus gets a
@@ -6838,7 +6878,7 @@ function App(){
               {calView!=='year' &&
                 <div className="legend">
                   {calLegendTypes.map(([k,l])=>
-                    <span key={k}><i className="glyph" style={{color:differentials[k]?.color||'#9A9082'}}>{glyphFor(k)}</i>{l}</span>)}
+                    <span key={k}><i className="glyph" style={{color:differentials[k]?.color||'#9A9082'}}>{glyphFor(k,differentials)}</i>{l}</span>)}
                 </div>}
               {calView!=='year' &&
                 <div className="legend" style={{marginTop:6}}>
@@ -7453,6 +7493,7 @@ function Calendar({days,keyOf,statOf,differentials,shifts,dayEvents,notes,onPick
       <button key={k} data-date={k} className={'cell'+(has?' has':'')+(allSample?' sample':'')+(qfOn?' qf-on':'')+(isToday?' today':'')+(isActive?' pp-active':'')} onClick={()=>onPick(k)} aria-label={dt.toDateString()
           + (hasShift ? ', ' + arr.length + (allSample?' example':'') + ' shift' + (arr.length===1?'':'s')
               + ((sampleN>0 && !allSample) ? ', ' + sampleN + (sampleN===1?' of them an example':' of them examples') : '') : '')
+          + (hasShift && shiftTypeNames(arr,differentials).length ? ', ' + shiftTypeNames(arr,differentials).join(', ') : '')
           + (hasEvent ? ', ' + evs.map(e=>EVENT_KIND_META[e.kind]?.label||'event').join(', ') : '')
           + (t.g>0 ? ', about ' + fmt(Math.round(t.g*keepRatio)) + ' take-home' : '')
           + (hasOT ? ', includes overtime' : '')
@@ -7465,7 +7506,7 @@ function Calendar({days,keyOf,statOf,differentials,shifts,dayEvents,notes,onPick
               {/* Shift glyphs and event rings share one marker row (capped to 4 combined) so a day
                   with both never grows taller than a day with just one — see .cell min-height/overflow. */}
               <div className="dots">
-                {arr.slice(0,4).map((s,i)=><i key={'s'+i} className={'glyph'+(s.patternId===SAMPLE_PATTERN_ID?' ex':'')} style={{color:differentials[s.shiftType]?.color||'#9A9082'}}>{glyphFor(s.shiftType)}</i>)}
+                {arr.slice(0,4).map((s,i)=><i key={'s'+i} className={'glyph'+(s.patternId===SAMPLE_PATTERN_ID?' ex':'')} style={{color:differentials[s.shiftType]?.color||'#9A9082'}}>{glyphFor(s.shiftType,differentials)}</i>)}
                 {evs.slice(0,Math.max(0,4-Math.min(arr.length,4))).map((e,i)=><i key={'e'+i} className="ev" style={{borderColor:EVENT_KIND_META[e.kind]?.color||'#9A9082'}}></i>)}
               </div>
               {/* estimated take-home, not gross — see the "Day amounts are estimated take-home" hint below the legend */}

@@ -139,22 +139,52 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   payoff sits on a key **353px below the fold at 390 and 542px at 320** — at 320 the grid and the
   key cannot be on screen together, which is pre-existing and is the one thing that caps this item.
 
-  **What stays OPEN is the SHAPE half, which is now the whole of this item, and the eval sharpened
-  it into a defect rather than an aesthetic**: `addDiff` assigns every custom differential the same
-  `CUSTOM_DIFF_COLOR` and `SHIFT_GLYPH` has no key for them, so **two custom types are one mark in
-  one ink — `● #5F6C45` twice, ΔE 0.0** — and the key now carries two rows a finger cannot tell
-  apart where before it carried none. The grid-side collision is pre-existing and byte-identical on
-  the build before; the key asserting it is new, and only a distinct MARK per type fixes it. §111
-  row K holds the half that IS true (both named, names distinct, every row clearing AA at the
-  colours the app assigns — 5.02 to 10.25:1) and row J is deliberately NOT widened to this state,
-  because its claim was measured over the types carrying a glyph of their own. So the dose is now
-  two things with one shape: a distinct mark per type (six types, four characters, two shared pairs
-  told apart by hue alone at 9.5px) **and a mark for the custom family**, keeping §109 row J and
-  §111 row J true in the cell and in the key. One more figure for whoever takes it: a blob carrying
-  no `color` at all falls back to `applyData`'s default `#9A9082` — the orphan hex §109 replaced on
-  `base` at 3.14:1 and whose entry wrongly claims it appears nowhere in the file — and that default
-  writes to her persisted differential, so it is hard line 4's territory and needs a migration
-  branch and a unit test, not a render tweak · **V3/C5/E2 = 7.5** · re-stated 2027-01-01b.
+  **2027-01-02: the SHAPE half SHIPPED as section 112, and re-driving it corrected this item's own
+  headline for the third run running.** Measured at both widths before anything was written, keyed
+  on each cell's own DATE: the grid draws **NINE** types with **FOUR** characters, and the real
+  defect was not the sun/moon pairs at all — it was the `●` family, a **THREE-WAY** collision
+  (`weekday-eve` rgb(110,102,90) plus two customs that are `● rgb(95,108,69)` **twice**). Those are
+  different classes: ☀ base/weekend-day sit **ΔE 39.5** apart and ☾ night/weekend-eve **41.6**,
+  where two customs were the same character in the SAME ink. The dose derives the mark from the
+  type's position among the fallback family — circle / triangle / square / diamond, SILHOUETTES
+  rather than filled-vs-outline, because ☀-vs-☼ is the ~1.6mm discrimination section 109's eval
+  called near-imperceptible and scored 5. `weekday-eve` sorts first, so it KEEPS today's ● and a
+  nurse with no customs sees nothing change. **The sun/moon sharing is now a PINNED DECISION rather
+  than an open defect** (§112 row J: they must still share a character and stay above §109 row J's
+  ΔE floor of 20), because ☀/☾ carry day-vs-night across the weekday/weekend pairs on purpose —
+  break 3 is the over-reach that gives all nine a unique character, and its figures are the
+  argument: ΔE is UNCHANGED and only the sharing flips, so nothing grading colour could see it.
+  **And the half nothing had dosed shipped with it**: the cell's own aria-label named **no type at
+  all**, for any of the nine, at both widths — so a screen reader had no answer about *what kind*
+  from the grid at any depth, and that closes the ΔE 0.0 case outright for that channel, because
+  her two names differ where her two inks do not. ZERO cost, measured in a worktree.
+  **bet**: "Two of my own differentials used to be the same dot in the same green on the calendar
+  and in the key — now one's a triangle and one's a square, and the day itself tells me which."
+  Ask `none`. Predicted eval **6**, because a nurse with no custom differentials sees nothing
+  change at all and the rest of the payoff is a channel a pointer user never meets — which is
+  exactly the shape §102 predicted 6 for and scored 4.
+
+  **What stays OPEN is the `+` family and two residues, and the score drops on that measurement
+  rather than to move a pick** — the mark-collision headline this item has carried since 2026-12-31b
+  is CLOSED (§112 rows A and A2, in the cell and in the key, at both widths).
+  (a) The **`+` half**, unchanged and keeping its original reasoning, re-measured 2026-12-31b on its
+  own real ground at **1.54:1 across 481 instances**: a different declaration with a different
+  argument (it says *nothing here*, where a glyph says *what*), its cell already carries a 16.98:1
+  day number and an aria-label reading ", no shifts", and darkening 481 marks changes the grid's
+  whole texture — a design change, not a legibility one. If the answer is "leave it", say so here
+  with that reasoning rather than measuring 1.54:1 for a fourth time.
+  (b) **The colour-less default is hard line 4's territory and is the real blocker on the rest.** A
+  blob carrying no `color` at all falls back to `applyData`'s default `#9A9082` — the orphan hex
+  §109 replaced on `base` at 3.14:1, and whose entry wrongly claims it appears nowhere in the file
+  (it survives at thirteen sites, two of them glyph ink). That default writes to her persisted
+  differential, so it needs a migration branch and a unit test, not a render tweak.
+  (c) **Past four customs the fallback set WRAPS**, which §112 states rather than hides: a fifth
+  custom draws `●` again, colliding with `weekday-eve`. Both are still NAMED in the key and in the
+  cell's own label, so it is ambiguity about *which mark* and never about *which types exist* —
+  worth a fifth character only if a real nurse turns up with five custom differentials, which none
+  has · **V2/C5/E2 = 5** (was V3/C5/E2 = 7.5; re-scored 2027-01-02, because what is left is one
+  deliberately-declined declaration, one hard-line-4 migration and a state nobody is in) ·
+  re-stated 2027-01-02.
 
 - [ ] **§97's reorder moved the `Charge` chip off the opening screen, at BOTH widths** —
   veteran-charge-val · measured by the 2026-12-26 canary run, incidentally and not by any canary's

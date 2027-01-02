@@ -214,10 +214,80 @@ never looks at `rule.days`, and the Breakdown's label is the hard-coded string `
 they are dead data, not because the suite is blind**, so the mutations are on the literals the
 engine really reads (all four caught) and anyone who "fixes" the 8/80 threshold in the obvious
 place changes nothing. Five deliberate breaks, measured in both directions |
-| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **2178 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
-§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93, §94, §95, §96, §97, §98, §99, §100, §101, §102, §103, §104, §105, §106, §107, §108, §109, §110 and §111 (the line read "2,090" and then "2,106" against a real total of **2,080**, so two consecutive nights
-wrote a figure nobody regenerated; this one is read off the run — 2,178 passed / 0 failed, 110/110 sections — which is what
-the parenthesis at the end of this list asks for. Read "2,151" until §111 MADE THE CALENDAR KEY NAME EVERY MARK THE GRID CAN DRAW
+| `tests/harness.mjs` + `tests/smoke.mjs` | the Playwright rig, in git since 2026-09-07; **2203 assertions** on an iPhone 13 profile, plus first-gen iPhone SE in §30, §38, §77, §78, §79,
+§80, §81, §82, §84, §85, §86, §87, §88, §89, §90, §91, §92, §93, §94, §95, §96, §97, §98, §99, §100, §101, §102, §103, §104, §105, §106, §107, §108, §109, §110, §111 and §112 (the line read "2,090" and then "2,106" against a real total of **2,080**, so two consecutive nights
+wrote a figure nobody regenerated; this one is read off the run — 2,203 passed / 0 failed, 111/111 sections — which is what
+the parenthesis at the end of this list asks for. Read "2,178" until §112 GAVE EVERY KIND OF SHIFT ITS OWN MARK, AND MADE THE DAY NAME IT
+2027-01-02 — §111 derived the calendar key from her own differentials and its blind eval then
+measured the half a key cannot fix: `addDiff` assigns every custom the same `CUSTOM_DIFF_COLOR` and
+`SHIFT_GLYPH` has no key for them, so two custom types are **one mark in one ink**. Re-driven off
+the same instrument the fix would be judged by before anything was written (the 12-28/12-29 rule),
+at both widths, keyed on each cell's own DATE rather than on the glyph CHARACTER (§109's own rule),
+and **the pool's headline was wrong about which collision mattered**. The grid draws **NINE** types
+with **FOUR** characters, and the defect is not the sun/moon pairs at all — it is the `●` family, a
+**THREE-WAY** collision: `weekday-eve` rgb(110,102,90) plus two customs that are `● rgb(95,108,69)`
+**twice**, ΔE **0.0**. Those are different classes, and the figures are the whole argument: ☀
+base/weekend-day sit **ΔE 39.5** apart and ☾ night/weekend-eve **41.6**, where two customs were the
+same character in the **same ink**, in the cell and — since §111 — in two key rows as well.
+**AND THE CELL'S OWN LABEL NAMED NO TYPE AT ALL, for any of the nine**, at both widths:
+`"Sat Jan 02 2027, 1 shift, about $579 take-home, today"`. So the glyph was the only channel
+carrying *what kind* and a screen reader had **no answer at any depth from the grid** — stricter than
+§109's note that it "does reach the cell's own label", which §111 had already measured as true of
+the count and the money and false of the type. That half is row D, and it is what closes the ΔE 0.0
+case **outright** for that channel, because her two names differ where her two inks do not.
+**DERIVED, never stored** (hard line 4): the mark comes from the type's position among the fallback
+family and the name from `d.name` — the SAME binding §111's key and the SHIFT TYPE chips read, so
+three readers cannot disagree. No new field on her data, no migration, no sanitizer branch.
+**SILHOUETTES, not filled-vs-outline** — circle / triangle / square / diamond — because ☀-vs-☼ is
+the ~1.6mm discrimination §109's own eval called near-imperceptible and scored **5** for, and this
+band deliberately does not spend the night there. `weekday-eve` sorts first in `DIFF_DEFAULTS`, so
+it **KEEPS today's ●** and a nurse with no custom differentials sees nothing change at all (row C).
+**Row J is the guard on the over-reach and only a figure could have written it**: ☀ and ☾ carry
+day-vs-night ACROSS the weekday/weekend pairs on purpose, so they must still SHARE a character and
+stay above §109 row J's ΔE floor of 20. Break 3 gives all nine a unique character (☀→☼, ☾→☽) and its
+measurement is the argument: **ΔE is UNCHANGED at 39.5 / 41.6 and only the sharing flips**, so
+nothing that grades colour could have seen it — and it reds §111 row A2 at the same time.
+**COST: ZERO, measured against the build before in a worktree rather than claimed.** At both widths
+the key's height (69 / 123), `docH` (1956 / 2044), the calendar's own `scrollHeight` (6735 / 5895),
+its 488 cells, its 479 `.plus` marks and all nine amounts are **byte-identical**. Display only
+(Invariant 3): a character and a name she already stored, no expression moved, the extracted core
+**byte-identical**. The realistic creep is the one the CHIPS carry — `diffRateLabel`'s `+$10.00/hr`
+(§70) — so row G refuses a `$` or a digit in any name the label prints on the default-named state,
+and break 8 is that creep.
+**WHAT IT COSTS IN ONE NARROW STATE IS STATED RATHER THAN HIDDEN, and it is PRE-EXISTING in kind.**
+A day holding FOUR fallback-family shifts already clipped its marks on the build before: `.dots` is
+`scrollWidth 44` against `clientWidth` **32** at 390 and **22** at 320, so the 3rd and 4th marks were
+already painted outside the box. ▲ and ◆ are ~1.3px wider than ●, so that becomes 46 against the
+same 32 / 22 — the **BOX does not move** (row I pins `.dots` and the cell byte-identical and every
+mark at the cell's own 9.5px, and break 7's "make them easier to see" reds it alone) and the clip
+gets 2px deeper where it was already 12 and 22px deep. Row I is deliberately the **PAIRING** rather
+than a complaint: in exactly that state the label now names **all four** types where the grid can
+paint about two and a half of them.
+**Twenty-five assertions across two widths and five states, NINE measured breaks**, every row
+covered, three of them CONTROLS (C, E, J) and one a FLOOR (H), and **four of the nine red exactly
+one row** (4 → C, 6 → H, 7 → I, 9 → D2). **Break 6 is the vacuity door**: the marks drawn, distinct,
+correctly named and the cell **INERT** (§82 break 2's shape, one `pointer-events:none`) reds **H
+alone** at `own 0/9` while A, A2, B, C, D, D2, E, F, G, I and J all stay green, each truthfully
+reporting a perfectly distinct, perfectly named mark on a cell nobody can open. **Break 1 — the
+whole revert — reds §111 row G as well**, which is the re-aimed row earning its place the same
+night: that row had pinned the two fallback marks as sharing ONE character, which was the defect, so
+it now requires a mark on each and requires them to DIFFER, strictly stronger than the equality it
+replaces (§111 row K's comment is corrected rather than left to go stale — the 12-16 rule).
+**ROW H FAILED A CORRECT BUILD FIRST, and it was a finding about this band's own read**: the nine
+marked days span 25 days of a calendar inside a **scroll container** and the shared read scrolls the
+KEY into view, so `document.elementFromPoint` — which answers only for coordinates inside the
+WINDOW — was asked about four cells that were off screen, and H reported `own 5/9` at both widths
+about a grid that is perfect. That is §107 row D's lesson (`.dow` read `0/112 drawn` for the same
+reason) and §111 row I's, arriving for the **FOURTH** time in five weeks. The hit test is its own
+pass now, bringing each cell into view before asking about it, which is the faithful state.
+**And one clause was named in the ledger before it was written**: break 9 (`shiftTypeNames` not
+deduped) had no row that could red it, because every seeded day held one shift — row D2 drives a day
+with TWO shifts of one type and requires `2 shifts, Night` rather than `, Night, Night,` (the 12-13b
+rule). What this does NOT fix is stated rather than left for the eval: past four custom
+differentials the fallback set **WRAPS**, so a fifth draws `●` again beside `weekday-eve` — both
+still named in the key and in the cell's own label, so it is ambiguity about which mark and never
+about which types exist, and it is filed with that reasoning.
+Read "2,151" until §111 MADE THE CALENDAR KEY NAME EVERY MARK THE GRID CAN DRAW
 2027-01-01b — §109 made four of the six shift-type glyphs clear AA, scored 5, and its own blind eval named the structural answer it
 had not reached: distinct marks per type, and **the missing `Day (regular)` legend row**. Re-driven off the same instrument the fix
 would be judged by before anything was written (the 12-28/12-29 rule) and keyed on each cell's own DATE rather than on the glyph
@@ -3643,8 +3713,8 @@ measured breaks, and case 30 runs the regex it replaced and requires it to come 
 "simplify this back to a grep" fails there rather than silently dropping eight event names),
 `node tests/core.test.mjs` (223, the extracted core, no browser — 24 of those are a mutation
 band that re-runs the suite against a one-line break of the core and requires it to be caught, so
-since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 2178,
-iPhone 13 — §58 is its own roll-call: 110 declared sections, and a section that never ran or
+since 2026-12-02 this file also answers whether its own assertions can fail; ~1.7s), `node tests/smoke.mjs` (Playwright, 2203,
+iPhone 13 — §58 is its own roll-call: 111 declared sections, and a section that never ran or
 asserted nothing fails the suite; since 2026-12-01 it also holds the **condition guard**, so an
 assertion whose condition is not a boolean — above all an un-awaited Promise, which is truthy and
 therefore permanently green — is recorded as a FAILURE rather than a pass). `tests/equality.mjs` is the wage-core check against
