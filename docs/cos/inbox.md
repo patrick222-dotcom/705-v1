@@ -7,6 +7,17 @@ each. Format: `- YYYY-MM-DD · source · what · → outcome`. Source is `sessio
 
 ## Open
 
+- 2027-01-02 · nightly · **Two of her own custom differentials were one mark in one ink on the
+  calendar and in the key (ΔE 0.0), and the cell's own label named no shift type at all — for any of
+  the nine types the grid can draw.** §112 derives a distinct mark per type from its position among
+  the fallback family (● ▲ ■ ◆, silhouettes rather than filled-vs-outline) and names the type in the
+  cell's aria-label from `d.name`, the same binding the key and the SHIFT TYPE chips read. Zero
+  cost, display only, LIVE at `f0f179a`. Blind eval 7 against a predicted 6. **No decision needed.**
+  Logged because two residues are design questions a seat may care about: the marks are POSITIONAL,
+  so deleting a custom silently reshuffles the others' marks across her whole calendar (the
+  identity-bound alternative collides ~1/3 of the time from creation, so the trade is recorded in
+  CLAUDE.md §112 with figures rather than fixed), and the set WRAPS at five customs. → open
+
 - 2027-01-01b · nightly · **The calendar key was a hardcoded list of five while the grid could draw
   eight marks, so the commonest one — Day (regular) — had no row and the only row with its character
   named a different type.** §111 derives the key from the same expression the SHIFT TYPE chips read,
