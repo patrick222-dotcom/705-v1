@@ -10,6 +10,25 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 
 ## Open
 
+- [ ] **The new shift-type marks are missing from the two screens where she NAMES and PICKS a
+  type** — veteran-charge-val · §112's blind eval, which is its stated WISHED and the best finding
+  of that run: the grid and the calendar key now carry a distinct mark per type (☀ ☾ ★ ✦ ● ▲ ■ ◆),
+  and the **SHIFT TYPE chip** in the Add-a-shift sheet and the **Settings → SHIFT DIFFERENTIALS
+  row** are both still a plain round colour swatch — measured `9x9` and `10x10`, `rgb(95,108,69)`,
+  **identical for two different custom differentials** · **V3/C5/E2 = 7.5** · added 2027-01-02.
+  So the alphabet exists on the screen she READS and is absent from the two she WRITES on, which is
+  the §85 one-binding-two-readers rule with a third reader left out — and `glyphFor(type,
+  differentials)` is already the one binding, so the dose is the same call at two more sites.
+  **This is also what would let §112's clause 3 read as true**: its eval scored 7 and named the cap
+  as the key sitting **425px below the fold at 390 and 542px at 320**, so a sighted nurse decodes
+  the mark two screens away — where a chip carrying the mark teaches it at the moment she picks the
+  type, with no key to visit. Notes before building: the swatch is a `border-radius:50%` box, not
+  text, so this is a node change rather than a colour one and the 44px-target and zero-height rules
+  apply (the chips are already 44px with §70's rate line under the name, and §97's measured trade
+  means the SHIFT TYPE block has **no slack at 390** — all six chips are exactly 44px); and Settings
+  rows are a different surface with their own geometry. Display only either way: it is a character
+  she already stores a name and a colour for.
+
 - [ ] **The breakdown does not contain the figure she tapped to reach it** — veteran-charge-val ·
   §110's blind eval, which opened "Your paycheck math" from the `Taxes & deductions –$191` pill and
   then measured what is in it: the phrase `Taxes & deductions` appears **nowhere** in the sheet and
@@ -365,50 +384,6 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   a 7:00 AM Saturday), because saying "this is priced too high" means naming the lower figure.
   That is unchanged and deliberate.
 
-- [ ] **Restoring a shift drops her focus to `<body>`, in a 1,303px scroll column** —
-  per-diem-priya · the pill she just activated is REMOVED from the DOM by its own success (the row
-  comes back in its place), so a keyboard or switch user lands nowhere: measured by §94's blind
-  eval, focus the pill (visible UA ring `1px auto rgb(16,16,16)`), press Enter, and
-  `document.activeElement` is `BODY` · V2/C5/E2 = 5 · added 2026-12-24 (blind eval of §94). This is
-  §81's shape one control over — there the confirmation REPLACED the button and the dose was
-  `role="status"`; here the control genuinely goes away, so the dose is where focus LANDS, not an
-  announcement, and the restored row's own `Edit` is the obvious candidate (§72b made the row
-  tappable, so there is a real control at that spot). Note before building: the row is
-  `role="status"` and §91 row S pins that the removal is announced, so moving focus must not
-  interrupt or double-speak the announcement — and the one-removal and two-removal cases differ,
-  since with two pills on screen the OTHER pill is still there to receive focus. The eval's
-  cheaper sibling finding rides here rather than as its own item: the pill's `border-radius:999px`
-  gives a 22px corner radius, so a tap 3px inside any corner misses (measured `(21,157.5)` →
-  `DIV.sheet-scroll` at 320), leaving an actionable stadium of **2,092px² of the 2,508px² box
-  (83.4%)** — still over the 1,936px² a 44x44 target is worth, so it is a nit and not a floor
-  breach.
-  **2026-12-28 SHIPPED as §102.** Re-driven at both widths before anything was written, and the
-  headline reproduced exactly: focus the pill, press Enter, `document.activeElement` is **BODY**,
-  in a **1,303px** column at 390 and **1,353px** at 320. The two-removal case is the sharper one
-  and this item predicted it backwards — a second pill really is still on screen to receive focus,
-  and focus went to BODY anyway, so "the OTHER pill is still there" is not a case that behaves
-  differently; it is the same defect with a tempting wrong answer beside it (break 5 is that
-  one-line answer and reds row D alone). The dose is the ROW, not its `Edit`: §96's gate takes
-  `Edit` off every row while one is being corrected, so that candidate is absent in a real state,
-  and its name is a verb where she needs confirmation. `role="status"` was considered and REFUSED
-  on this item's own note — focus IS the announcement, and a sentence on top of it is the
-  double-speak §81 warned about (row H is that CONTROL; break 8 adds the sentence and reds it
-  alone). The restore was also announced NOWHERE before tonight, which this item did not record:
-  `[role=status]` came back EMPTY after a one-removal restore. The sibling corner-radius nit is
-  NOT closed and stays filed here.
-  **bet**: "I hit Undo and it put me straight on the shift that came back — I didn't have to find
-  my place again in a page that long." Ask `none`. Predicted eval **6**, because a pointer user
-  sees nothing change: the whole payoff is for keyboard, switch control and VoiceOver.
-  **Scored 4 against that 6, and the eval FAILED the bet** -- rightly: it diffed the rendered DOM
-  between the builds, found the whole delta to be `tabindex="-1"` plus the focus call, and measured
-  the focused row's resolved style as **identical to the row beside it**. Its own sentence is what
-  the item was missing: *"on a day with three rows reading `7:00 AM · Day (regular) ×8h` I still
-  cannot tell which one came back."* It also measured that the half of the bet that IS true
-  (*"didn't have to find my place"*) was already true last night, because the undo line holds the
-  slot. Both halves were fixed the same night -- a 1.1s mark on the restored row, and a minimum
-  nudge when the pill is clipped at the port's edge (it had been bringing the row back **20px
-  hidden**). The focus half of this item is CLOSED; the sibling corner-radius nit stays filed.
-
 - [ ] **The paycheck figure admits a COUNT, and the money is far more lopsided than the count
   suggests** — new-grad-nia · "4 of these 6 shifts are examples" sounds like two thirds; clearing
   the sample took the figure from `$4,558 / 72 hrs / 6 shifts` to `$1,252 / 24 hrs / 2 shifts`, so
@@ -479,6 +454,8 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
   a control in the toast: `.toast` is `pointer-events:none` and §89 rows Q and R are what hold that.
 
 ## Shipped / dropped (newest first, max 30 lines)
+
+- [x] _(2027-01-02 CLOSED: "Restoring a shift drops her focus to `<body>`" — shipped as §102 on 12-28 and its own body recorded the focus half closed five days before the slot was freed. Its sibling nit (the undo pill's 22px corner radius leaves 83.4% of the box actionable, over the 44x44 floor) is dropped with it. Full record: CLAUDE.md §102.)_
 - [x] _(2027-01-01 SHIPPED as §110: **the paycheck card's three figures are controls** — ask
   `none`, veteran-charge-val, predicted **7**, scored **7** — an exact prediction. 0 of 3 pills
   tapped before, 3 of 3 after, at both widths; §104's `::after` expander, zero cost to the band.
@@ -504,5 +481,3 @@ Format: `- [ ] **title** — persona · hypothesis · V/C/E = score · added YYY
 - [x] _(2026-12-29b SHIPPED as §105: the two hero links take the tap her thumb lands on — scored 7 vs 7. Full record in CLAUDE.md §105.)_
 - [x] _(2026-12-29 SHIPPED as §104: the pager takes the tap her thumb lands on — scored 7 vs 6. Full record in CLAUDE.md §104.)_
 - [x] _(2026-12-28b SHIPPED as §103: FICA is spelled out where it is printed — scored 7 vs 7. Full record in CLAUDE.md §103.)_
-- [x] _(2026-12-28 SHIPPED as §102: the way back lands her somewhere — scored 4 vs 7. Full record in CLAUDE.md §102.)_
-- [x] _(2026-12-27b SHIPPED as §101: year view names the examples on its month rows and each view says whether its figures are gross or take — scored 6 vs 7. Full record in CLAUDE.md §101.)_

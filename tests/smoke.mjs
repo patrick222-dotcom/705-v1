@@ -24254,12 +24254,22 @@ const run = async () => {
      *
      * **WHAT IT COSTS IN ONE NARROW STATE IS STATED RATHER THAN HIDDEN, and it is PRE-EXISTING in
      * kind.** A day holding FOUR fallback-family shifts already clipped its marks on the build
-     * before: `.dots` is `scrollWidth 44` against `clientWidth 32` at 390 and **22** at 320, so the
-     * 3rd and 4th marks were already painted outside the box. ▲ and ◆ are ~1.3px wider than ●, so
-     * that becomes 46 against the same 32 / 22 — the BOX does not move (row I pins `.dots` and the
-     * cell byte-identical) and the clip gets 2px deeper in a state that was already clipping 12 and
-     * 22px. Row I is deliberately the PAIRING rather than a complaint: in exactly that state the
-     * label now names all four types where the grid can paint about two and a half of them.
+     * before: measured locally, `.dots` is `scrollWidth 44` against `clientWidth 32` at 390 and
+     * **22** at 320, so the 3rd and 4th marks were already painted outside the box; ▲ and ◆ are
+     * ~1.3px wider than ●, so that becomes 46 against the same 32 / 22. Those figures are
+     * DIAGNOSTICS and are deliberately NOT a row, because **CI falsified the first version of row
+     * I that pinned them** — it read `dots 45x9.5 cw 45` at BOTH widths on the runner against
+     * `32.28 / 22.28` here, on a build this container called 2203/0, because a glyph's advance
+     * width is a coin flip on which font the renderer resolves. That is the 12-14b rule arriving
+     * in one of my own rows and the FOURTH time CI has refuted a row read as green locally (§92's
+     * screenshot mode, §76 row I's fold, §110's cell containment). The row asserts the
+     * RELATIONSHIP now, which is what this build can actually move and is renderer-independent:
+     * the four-mark cell's box equals a ONE-mark cell's box in the same grid, their `.dots` rows
+     * are the same height, and every mark renders at the size the one-mark cell's own glyph
+     * resolves to — so a dose that reflowed anything, or grew the marks, still fails here
+     * (break 7 reds it on the size clause, breaks 1 and 4 on the distinctness clause). Row I stays
+     * the PAIRING rather than a complaint: in exactly that state the label names all four types
+     * where the grid can paint about two and a half of them.
      *
      * Display only (Invariant 3): a character and a name she already stored, no expression moved,
      * the extracted core **byte-identical**. The realistic creep is the one the CHIPS carry —
@@ -24284,7 +24294,13 @@ const run = async () => {
      *                                                         -> **H ALONE** (`own 0/9`), while
      *      A, A2, B, C, D, D2, E, F, G, I and J all stay green, each truthfully reporting a
      *      perfectly distinct, correctly named mark on a cell nobody can open
-     *   7  the fallback marks set to `font-size:14px` — "make them easier to see" -> **I alone**
+     *   7  an inline `fontSize:14` on the FALLBACK marks only — "make the new shapes easier to
+     *      see", inside this band's own render -> **I alone** (`dotsH 14/9.5`). Its FIRST version
+     *      was a global `font-size:14px` on `.cell .dots i.glyph` and it failed **ZERO** rows (the
+     *      12-10b rule by the zero-rows door): row I reads the expected size off the ONE-MARK
+     *      cell's own glyph, and a global rule moves both, so the comparison was self-satisfying —
+     *      and rightly, because this band does not own the glyph's SIZE, it owns which character is
+     *      drawn. Re-aimed at the per-mark style, which is the shape the repair would really take
      *   8  `diffRateLabel` appended to the name the label prints -> D, D2, E, G (8 rows)
      *   9  `shiftTypeNames` not deduped                       -> **D2 alone** (`, Night, Night,`)
      * (*) F reds under break 2 because it requires the label to name nothing where there is no
@@ -24567,28 +24583,43 @@ const run = async () => {
       const D4 = dk112(14);
       const S4 = await open112({ setupComplete: true, baseRate: 62,
         differentials: DIFFS112({ 'custom-3': { name: 'Preceptor day', amount: 2, type: 'dollar', active: true, color: '#5F6C45' } }),
+        /* A SECOND day holding ONE mark, which is what row I compares against — read off the same
+           grid rather than off a literal, so the claim survives a renderer resolving a different
+           font (the CI failure that re-aimed this row). */
         shifts: { [D4]: ['weekday-eve', 'custom-1', 'custom-2', 'custom-3']
-          .map((t, i) => ({ id: 'q' + i, shiftType: t, hours: 6, bonusType: 'none', start: '07:00' })) } }, w, h);
+          .map((t, i) => ({ id: 'q' + i, shiftType: t, hours: 6, bonusType: 'none', start: '07:00' })),
+          [dk112(20)]: [{ id: 'q9', shiftType: 'night', hours: 12, bonusType: 'none', start: '19:00' }] } }, w, h);
       const box4 = S4.up ? await S4.pg.evaluate((d) => {
         const c = document.querySelector(`.cell[data-date="${d}"]`);
-        if (!c) return null;
-        const dots = c.querySelector('.dots');
-        if (!dots) return null;
-        const cr = c.getBoundingClientRect(), dr = dots.getBoundingClientRect();
-        return { cell: [+cr.width.toFixed(2), +cr.height.toFixed(2)],
-          dots: [+dr.width.toFixed(2), +dr.height.toFixed(2)],
-          cw: dots.clientWidth,
+        /* The comparison cell is a day in the SAME grid holding ONE mark, so the claim is read off
+           the page rather than off a literal: if the new marks reflowed anything, the four-mark
+           cell and the one-mark cell would stop agreeing. The comparison day deliberately carries
+           a BUILT-IN mark (`night` -> ☾), so it is a node this band cannot move — which is what
+           break 7 measured the hard way. */
+        const one = [...document.querySelectorAll('.cell[data-date] .dots')]
+          .map((n) => n.closest('.cell'))
+          .find((n) => n !== c && n.querySelectorAll('i.glyph').length === 1);
+        if (!c || !one) return null;
+        const box = (n) => { const r = n.getBoundingClientRect();
+          return [+r.width.toFixed(2), +r.height.toFixed(2)]; };
+        const dots = c.querySelector('.dots'), dots1 = one.querySelector('.dots');
+        if (!dots || !dots1) return null;
+        return { cell: box(c), cell1: box(one), dotsH: box(dots)[1], dots1H: box(dots1)[1],
           marks: [...dots.querySelectorAll('i.glyph')].map((g) => [g.textContent, getComputedStyle(g).fontSize]),
+          declared: getComputedStyle(dots1.querySelector('i.glyph')).fontSize,
           aria: c.getAttribute('aria-label') || '' }; }, D4) : null;
-      const want4 = w === 390 ? { cell: [46.28, 46.28], dots: [32.28, 9.5], cw: 32 }
-        : { cell: [36.28, 36.28], dots: [22.28, 9.5], cw: 22 };
+      /* 1px of tolerance, and it is the INSTRUMENT'S granularity rather than the app's slack
+         (§105 row C's lesson): two cells sit in different columns of a 7-column grid, so their
+         boxes land on different fractional pixels — measured 46.28 against 46.3 — and a strict
+         equality would be a verdict decided by 0.02px, which the 12-14b rule calls not a guard.
+         Anything this band could do to the box is a whole glyph wide. */
+      const near4 = (a, b) => a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) <= 1);
       ok(`112 marks [${tag}]: I — four marks on one day cost no box, and the label names all four`,
-        !!box4 && box4.cell.join() === want4.cell.join() && box4.dots.join() === want4.dots.join()
-          && box4.cw === want4.cw
+        !!box4 && near4(box4.cell, box4.cell1) && Math.abs(box4.dotsH - box4.dots1H) <= 1
           && box4.marks.length === 4 && new Set(box4.marks.map((x) => x[0])).size === 4
-          && box4.marks.every((x) => x[1] === '9.5px')
+          && box4.marks.every((x) => x[1] === box4.declared)
           && ['Weekday evening', 'Float pool', 'Weekend charge', 'Preceptor day'].every((n) => box4.aria.includes(n)),
-        box4 ? `cell ${box4.cell.join('x')} dots ${box4.dots.join('x')} cw ${box4.cw} marks ${box4.marks.map((x) => x[0] + '@' + x[1]).join('')} | "${box4.aria}"` : 'no read');
+        box4 ? `cell ${box4.cell.join('x')} vs one-mark ${box4.cell1.join('x')} dotsH ${box4.dotsH}/${box4.dots1H} marks ${box4.marks.map((x) => x[0] + '@' + x[1]).join('')} declared ${box4.declared} | "${box4.aria}"` : 'no read');
       await S4.cx.close();
     }
 

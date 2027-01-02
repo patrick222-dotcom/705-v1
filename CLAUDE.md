@@ -287,6 +287,60 @@ rule). What this does NOT fix is stated rather than left for the eval: past four
 differentials the fallback set **WRAPS**, so a fifth draws `●` again beside `weekday-eve` — both
 still named in the key and in the cell's own label, so it is ambiguity about which mark and never
 about which types exist, and it is filed with that reasoning.
+**CI FALSIFIED ROW I ON A BUILD THIS CONTAINER CALLED 2203/0, which is the one direction a local run
+cannot see and the FOURTH time it has happened** (§92's screenshot mode, §76 row I's fold, §110's
+cell containment, now this). That row pinned the four-mark cell's boxes as absolute literals —
+`.dots 32.28x9.5 cw 32` at 390 and `22.28 / cw 22` at 320 — and the runner read **`45x9.5 cw 45` at
+BOTH widths**, because a geometric glyph's advance width is a coin flip on which font the renderer
+resolves. The 12-14b rule, in one of my own rows. It asserts the RELATIONSHIP now, which is what
+this band can actually move: the four-mark cell's box equals a **ONE-MARK cell's box in the same
+grid** (a day carrying a BUILT-IN ☾, so a node this band cannot move), their `.dots` rows are the
+same height, and every mark renders at the size that cell's own glyph resolves to — with **1px of
+tolerance, the instrument's granularity rather than the app's slack**, because two cells sit in
+different columns of a 7-column grid and landed on 46.28 against 46.30, and a verdict decided by
+0.02px is not a guard (§110's own correction, re-met here). The clip figures are DIAGNOSTICS in the
+band's comment now rather than a row.
+**AND RE-AIMING IT MADE BREAK 7 FAIL ZERO ROWS, which is a finding about the break rather than the
+row** (the 12-10b rule by the zero-rows door): a global `font-size:14px` on `.cell .dots i.glyph`
+moves the comparison cell too, so the size clause was self-satisfying — and rightly, because **this
+band does not own the glyph's SIZE, it owns which character is drawn**. Break 7 is an inline
+`fontSize:14` on the FALLBACK marks only now, which is the shape "make the new shapes easier to see"
+would really take inside this band's own render, and it reds **I alone** at `dotsH 14/9.5`.
+**The blind eval scored it 7 against a predicted 6 — beating the prediction — with clauses 1 and 2
+PASS and clause 3 PARTIAL, and it measured the perceptibility question §109's eval had left open.**
+It confirmed the collision off `HEAD~1` (both customs `● rgb(95,108,69)`, **ΔE 0.0**, and tight
+crops at DSF 3 reading **58.3% against 58.5% ink coverage** — the same mark twice) and then measured
+the fix the same way: **`▲` 42.0% against `■` 68.1%**, a 26-point gap with the square carrying
+**1.6×** the triangle's ink and a mean pixel difference **6.9×** the `HEAD~1` figure. Its words:
+*"at that size shape difference reads far more strongly than the hue difference §109's family was
+working with — I would not call this imperceptible."* It re-verified the zero cost independently
+(docH, calendar `scrollHeight`, cell and `.plus` counts and the legend box byte-identical at both
+widths) and found boot time indistinguishable over three runs each. **Clause 3 is PARTIAL and the
+split is the useful part**: the aria half is new and real (`"Sun Jan 03 2027, 1 shift, Float pool,
+about $617 take-home"` against `HEAD~1`'s silence, deduping correctly on a 4-shift day), *tapping*
+the day was **already** true on `HEAD~1` (the row reads `7:00 AM · Float pool ×12h` on both), and for
+a sighted nurse the grid still prints no words, so the mark is decoded against a key **425px below
+the fold at 390 and 542px at 320** — pre-existing and identical on both builds, and the one thing
+capping this family.
+**Its WISHED is the best finding of the night and is FILED rather than patched at the end of a run**
+(`docs/nightly/ideas.md`, 7.5): the SHIFT TYPE chip and the Settings differential row are still a
+plain **circle** swatch in `rgb(95,108,69)` — identical for both customs — so the two screens where
+she NAMES and PICKS a differential are exactly where the new alphabet is missing, and closing that
+is also what would let clause 3 read as true without a trip to the key.
+**Of its four new findings, ONE is a deliberate trade and it is recorded as one rather than fixed.**
+(b) **Deleting a custom reshuffles every other custom's mark** — three customs `▲ ■ ◆`, delete the
+first and the survivors become `▲ ■`, across her whole calendar with nothing saying so; switching
+one OFF is stable, so only deletion does it. The marks are positional, which is stable under
+ADDITION and not under DELETION. The alternative is identity-bound — hashing the key — and that is
+**worse where it counts**: with three marks available, two customs collide about a third of the
+time from the moment she creates them, which is the very defect this band exists to fix, and it also
+reds row C by moving `weekday-eve` off its ●. A rare cosmetic surprise in which the key and the grid
+**move together** (so there is never ambiguity about which types exist) beats a common ambiguity, so
+positional stands, with the figures here rather than in a sentence. The other three are bounded and
+filed: (a) the set WRAPS at five customs, (c) a custom she coloured herself can share an ink with a
+built-in whose shape differs, and (d) `▲ ■ ◆` have been seen only in headless Chromium — they carry
+no variation selector, so iOS should give text presentation, but nobody has looked on a real iPhone.
+Canaries **5 passed / 6 run**, the one fail the recorded `expected: fail`, no pass→fail flip.
 Read "2,151" until §111 MADE THE CALENDAR KEY NAME EVERY MARK THE GRID CAN DRAW
 2027-01-01b — §109 made four of the six shift-type glyphs clear AA, scored 5, and its own blind eval named the structural answer it
 had not reached: distinct marks per type, and **the missing `Day (regular)` legend row**. Re-driven off the same instrument the fix
