@@ -87,8 +87,6 @@ the goals, the schedule, or the first five minutes. Gate-hardening, test-only an
 
 ## Rules learned (the loop's own; max 15, each ≤ 2 lines, each cites its scorecard rows)
 
-- "Not now" means "not this one", never "stop asking": a dismissal that mutes a surface has
-  shipped twice. (seed 2026-12-09, from #239 and the re-sync banner)
 - Copy she reads is asserted off the rendered DOM, or the next rewrite deletes it.
   (seed 2026-12-09, from #238)
 - The blind eval is eyes, not a score: fix what it reports before the run ends. A caveat or overlay
